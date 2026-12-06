@@ -7,9 +7,8 @@ import { spawnSync } from "node:child_process";
 /**
  * Real end to end: no `Executor` is injected. This is the same command the
  * person responsible ran by hand to discover that `setup` never installed
- * anything — generous timeout for the same reason as
- * `tests/hooks-context-mode-comando.test.ts`: two real third-party
- * subprocesses, under full-suite load.
+ * anything — generous timeout because real subprocesses run under
+ * full-suite load.
  *
  * `input` approves via standard input: since the setup gate reopened,
  * `formatSetup()` also wires in real `approval`, and without this the run

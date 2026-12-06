@@ -8,7 +8,6 @@ import { claudeCodeAdapter } from "../targets/claude-code.js";
 import { readHook } from "../hooks/source.js";
 import { translateForClaudeCode, renderSettings, type Settings, type TranslatedHook } from "../hooks/claude-code.js";
 import { resolveHookCommand, resolveDispatchCommand } from "../hooks/resolve.js";
-import { projectContextModeHooks } from "../hooks/upstream.js";
 import type { SkippedHook } from "../targets/adapter.js";
 import { realSource, type TraceSource } from "../telemetry/trace.js";
 import { installSkills, type Executor as SkillsExecutor, type InstallResult as SkillsInstallResult } from "../skills/install.js";
@@ -84,11 +83,6 @@ export interface SetupOptions {
   approval?: { context?: TerminalContext; source?: DecisionSource; stdin?: StdinReader };
   /** Directory of canonical hooks. Absent, the package's `resources/hooks/` — exists for cases that need a synthetic hook. */
   hooksDir?: string;
-  /**
-   * Upstream projections. `contextModeHooksJson`
-   * absent: the installed package's `hooks/hooks.json`; `null`: skip.
-   */
-  upstream?: { contextModeHooksJson?: string | null };
 }
 
 export interface SetupResult {
@@ -206,10 +200,6 @@ function instructionNotes(result: ReturnType<TargetAdapter["ensureInstructions"]
 
 const hooksDir = (): string => resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources", "hooks");
 
-/** The context-mode package's own hook manifest, resolved from this package's dependency, not from the target project. */
-const contextModeHooksJson = (): string =>
-  resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "node_modules", "context-mode", "hooks", "hooks.json");
-
 /** Reads the bundled hooks. They live in `resources/hooks/`. */
 export function loadHooks(dir: string = hooksDir()): ReturnType<typeof readHook>[] {
   return readdirSync(dir)
@@ -250,26 +240,22 @@ export function runSetup(opts: SetupOptions): SetupResult {
     codeReviewGraphLocal: codeReviewGraphWillBeLocal(opts.bridgeEnv, bridgePending),
   });
 
-  // Canonical hooks plus the context-mode projection read from the
-  // package's own manifest. A script hook's fragment passes
+  // Canonical hooks. A script hook's fragment passes
   // through `resolveHookCommand` unchanged; a dispatch hook gets the
   // runtime shim.
-  const upstreamPath = opts.upstream?.contextModeHooksJson === undefined ? contextModeHooksJson() : opts.upstream.contextModeHooksJson;
-  const upstream = upstreamPath === null ? { hooks: [] } : projectContextModeHooks(upstreamPath);
-  const hooks = [...loadHooks(opts.hooksDir), ...upstream.hooks].map((h) => ({
+  const hooks = loadHooks(opts.hooksDir).map((h) => ({
     ...h,
     script: h.kind === "dispatch" ? resolveDispatchCommand(h.script, dependencyResolution) : resolveHookCommand(h.script, dependencyResolution),
   }));
   const { settings, installed: translated, skipped } = adapter.formatHooks(hooks, dependencyResolution);
   const planned = translated.map((h) => ({ name: h.name, target: targetSettings, event: h.event }));
   const hookNames = translated.map((h) => h.name);
-  const upstreamNote = upstream.skipped ? `context-mode hooks skipped: ${upstream.skipped}` : null;
   const skippedNote = skipped.length > 0 ? `skipped: ${skipped.map((s) => `${s.name} (${s.reason})`).join(", ")}` : null;
 
   if (opts.dryRun === true) {
     return {
       ...empty, planned, settings, skipped,
-      report: [`dry run: ${planned.length} hooks would be installed in ${targetSettings}`, skippedNote, upstreamNote].filter(Boolean).join("; "),
+      report: [`dry run: ${planned.length} hooks would be installed in ${targetSettings}`, skippedNote].filter(Boolean).join("; "),
     };
   }
 
@@ -340,7 +326,6 @@ export function runSetup(opts: SetupOptions): SetupResult {
         ...instructions,
         ...projectionNotes(projection),
         skippedNote,
-        upstreamNote,
         nextNote,
       ].filter(Boolean).join("; "),
     };
@@ -514,7 +499,6 @@ export function runSetup(opts: SetupOptions): SetupResult {
       `${translated.length} hooks installed in ${targetSettings}`,
       ...notes,
       skippedNote,
-      upstreamNote,
       ...setsBySource.map((c) => c.report),
       bridge.refused ? `Python bridge: ${bridge.refused}` : null,
       nextNote,

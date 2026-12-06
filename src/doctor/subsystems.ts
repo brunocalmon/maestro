@@ -10,7 +10,7 @@ export interface SubsystemResult {
 
 /**
  * Runs one subsystem's own diagnostic. Injected so tests never depend on
- * `context-mode`, `skills` or `code-review-graph` actually being
+ * `skills` or `code-review-graph` actually being
  * on this machine's `PATH`.
  */
 export type SubsystemExecutor = (bin: string, args: readonly string[], timeoutMs: number) => SpawnOutcome;
@@ -36,13 +36,12 @@ interface SubsystemSpec {
 }
 
 /**
- * The four sub-doctors this layer orchestrates. Each one is the real
+ * The sub-doctors this layer orchestrates. Each one is the real
  * diagnostic its own package ships; the maestro adds nothing to their
  * judgment, only surfaces it.
  */
 function subsystemSpecs(root: string): readonly SubsystemSpec[] {
   return [
-    { name: "context-mode", bin: "context-mode", args: ["doctor"] },
     { name: "skills", bin: "skills", args: ["list"] },
     { name: "code-review-graph", bin: "code-review-graph", args: ["status"] },
   ];

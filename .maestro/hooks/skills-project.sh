@@ -23,7 +23,6 @@ fi
 
 HOOK_EVENT="after-tool"
 HOOK_TARGET_EVENT="PostToolUse"
-MAESTRO_BIN_context_mode='/home/bcalmon/Projects/maestro/node_modules/.bin/context-mode'
 
 # >>> hook fragment
 case "$HOOK_COMMAND" in

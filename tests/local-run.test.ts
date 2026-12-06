@@ -24,7 +24,7 @@ describe("the package doesn't require a global install", () => {
   });
 
   it("resolves the npm subsystems from node_modules, not the global PATH", () => {
-    for (const dep of ["context-mode"]) {
+    for (const dep of ["skills"]) {
       expect(existsSync(resolve(ROOT, "node_modules", dep))).toBe(true);
     }
   });

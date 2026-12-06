@@ -3,7 +3,7 @@ import { renderReport } from "../src/cli";
 import type { Report } from "../src/doctor";
 
 const reportBase: Report = {
-  results: [{ name: "context-mode", layer: "npm", present: true, origin: "local", version: "1.0.0" }],
+  results: [{ name: "code-review-graph", layer: "python", present: true, origin: "local", version: "1.0.0" }],
   exitCode: 1,
 };
 

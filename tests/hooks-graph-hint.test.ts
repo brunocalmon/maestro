@@ -49,7 +49,7 @@ describe("nova sessão recebe a dica de novo; Glob também conta", () => {
     expect(parse(r.stdout).hookSpecificOutput.additionalContext).toContain("code-review-graph");
     expect(runScript(script, grep("s2", "Glob"), root).stdout).toBe("");
     const setupRoot = project();
-    runSetup({ env: claudeEnv, root: setupRoot, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root: setupRoot, write: true });
     const [entry] = entriesFor(readSettings(setupRoot), "PreToolUse", "graph-hint");
     expect(entry?.matcher).toBe("Grep|Glob");
   });

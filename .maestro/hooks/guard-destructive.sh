@@ -23,7 +23,6 @@ fi
 
 HOOK_EVENT="before-shell"
 HOOK_TARGET_EVENT="PreToolUse"
-MAESTRO_BIN_context_mode='/home/bcalmon/Projects/maestro/node_modules/.bin/context-mode'
 
 # >>> hook fragment
 cmd="$HOOK_COMMAND"

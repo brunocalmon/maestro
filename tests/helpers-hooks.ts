@@ -2,7 +2,6 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, chmodSync, readdir
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { readHook, type Hook } from "../src/hooks/source";
-import { projectContextModeHooks } from "../src/hooks/upstream";
 
 /** Ambiente de detecção do Claude Code usado por todos os casos. */
 export const claudeEnv = { hasClaudeCode: true, files: [".claude/settings.json"] };
@@ -56,16 +55,10 @@ export function legacyEntry(name: string, fragment: string): SettingsEntry {
   };
 }
 
-export const FIXTURE_HOOKS_JSON = resolve(__dirname, "fixtures", "context-mode", "context-mode-hooks.json");
-
 /**
  * How many hooks a real `runSetup` installs on this checkout: the canonical
- * Markdown hooks plus the context-mode projection from the installed package.
- * Legacy cases used to hard-code 8; the projection makes
- * the number depend on the upstream manifest, so it is computed here.
+ * Markdown hooks.
  */
 export function installedHookCount(): number {
-  const canonical = readdirSync(resolve(__dirname, "..", "resources", "hooks")).filter((f) => f.endsWith(".md")).length;
-  const upstream = projectContextModeHooks(resolve(__dirname, "..", "node_modules", "context-mode", "hooks", "hooks.json")).hooks.length;
-  return canonical + upstream;
+  return readdirSync(resolve(__dirname, "..", "resources", "hooks")).filter((f) => f.endsWith(".md")).length;
 }

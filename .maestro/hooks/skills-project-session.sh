@@ -23,7 +23,6 @@ fi
 
 HOOK_EVENT="session-start"
 HOOK_TARGET_EVENT="SessionStart"
-MAESTRO_BIN_context_mode='/home/bcalmon/Projects/maestro/node_modules/.bin/context-mode'
 
 # >>> hook fragment
 if [ -d "$PROJECT_DIR/.claude" ] && [ -d "$PROJECT_DIR/.agents/skills" ]; then

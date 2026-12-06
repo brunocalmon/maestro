@@ -23,7 +23,7 @@ describe("translation preserves blocking semantics", () => {
   it("maps each canonical event to the name the target uses", () => {
     expect(translateForClaudeCode(hook("guard-secrets")).event).toBe("PreToolUse");
     expect(translateForClaudeCode(hook("code-review-graph-update")).event).toBe("PostToolUse");
-    // The context-mode Markdown hooks no longer exist; Stop is exercised by a synthetic hook.
+    // Stop is exercised by a synthetic hook.
     expect(translateForClaudeCode({ name: "stop-probe", description: "", event: "stop", blocking: false, script: "echo x", kind: "dispatch" }).event).toBe("Stop");
   });
 });

@@ -3,7 +3,7 @@ import { renderPlan } from "../src/approval/render";
 
 const PLANO = [
   { name: "guard-secrets", target: ".claude/settings.json", event: "PreToolUse" },
-  { name: "context-mode-stop", target: ".claude/settings.json", event: "Stop" },
+  { name: "code-review-graph-stop", target: ".claude/settings.json", event: "Stop" },
 ];
 
 describe("texto e documento contam a mesma história", () => {

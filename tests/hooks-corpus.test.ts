@@ -10,8 +10,7 @@ const names = () =>
 
 describe("the eight remaining hooks survive the round trip", () => {
   it("finds exactly the ported hooks", () => {
-    // The context-mode hooks come from the upstream projection; the corpus also
-    // holds guard-docs, graph-hint, code-review-graph-stop, skills-project,
+    // The corpus holds guard-docs, graph-hint, code-review-graph-stop, skills-project,
     // skills-project-session, setup-gate and guard-defer-conversational.
     expect(names()).toHaveLength(8);
   });

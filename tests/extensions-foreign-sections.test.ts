@@ -7,7 +7,6 @@ import { computeChecksum } from "../src/extensions/anchor";
 import { claudeEnv, project } from "./helpers-hooks";
 import { read, registry, AGENT_SKILLS_SECTION, count } from "./helpers-skills";
 
-const opts = { upstream: { contextModeHooksJson: null } };
 const foreign = (root: string) => registry(root).artifacts.find((a) => (a as { category: string }).category === "foreign") as
   | { category: string; name: string; origin?: string; checksum: string; content: string; target: string }
   | undefined;
@@ -17,7 +16,7 @@ describe("## Agent skills movido de CLAUDE.md para AGENTS.md", () => {
   it("seção movida com o mesmo texto e registrada como foreign", () => {
     const root = project();
     writeFileSync(resolve(root, "CLAUDE.md"), `# Projeto\n\n${AGENT_SKILLS_SECTION}\n## Outra seção humana\n\nfica.\n`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(read(root, "AGENTS.md")).toContain(AGENT_SKILLS_SECTION.trim());
     expect(read(root, "CLAUDE.md")).not.toContain("## Agent skills");
     expect(read(root, "CLAUDE.md")).toContain("## Outra seção humana");
@@ -34,10 +33,10 @@ describe("conteúdo foreign nunca é reescrito pelo maestro", () => {
   it("texto alterado em AGENTS.md permanece, é relatado e não vai para quarentena", () => {
     const root = project();
     writeFileSync(resolve(root, "CLAUDE.md"), `${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     writeFileSync(resolve(root, "AGENTS.md"), read(root, "AGENTS.md").replace("Issues live in GitHub.", "Issues live in Linear."));
     const before = quarantine(root).length;
-    const result = runSetup({ env: claudeEnv, root, write: true, ...opts });
+    const result = runSetup({ env: claudeEnv, root, write: true });
     expect(read(root, "AGENTS.md")).toContain("Issues live in Linear.");
     expect(read(root, "AGENTS.md")).not.toContain("Issues live in GitHub.");
     expect(result.report).toMatch(/foreign|terceiro/i);
@@ -50,7 +49,7 @@ describe("só assinaturas conhecidas são movidas; duplicata idêntica resolvida
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
     writeFileSync(resolve(root, "CLAUDE.md"), `## Minhas notas\n\nnotas humanas.\n\n${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(read(root, "CLAUDE.md")).toContain("## Minhas notas");
     expect(read(root, "CLAUDE.md")).not.toContain("## Agent skills");
     expect(count(read(root, "AGENTS.md"), "## Agent skills")).toBe(1);
@@ -58,7 +57,7 @@ describe("só assinaturas conhecidas são movidas; duplicata idêntica resolvida
     const other = project();
     writeFileSync(resolve(other, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
     writeFileSync(resolve(other, "CLAUDE.md"), AGENT_SKILLS_SECTION.replace("GitHub", "Jira"));
-    const result = runSetup({ env: claudeEnv, root: other, write: true, ...opts });
+    const result = runSetup({ env: claudeEnv, root: other, write: true });
     expect(read(other, "CLAUDE.md")).toContain("## Agent skills");
     expect(read(other, "CLAUDE.md")).toContain("Jira");
     expect(count(read(other, "AGENTS.md"), "## Agent skills")).toBe(1);
@@ -73,7 +72,7 @@ describe("seção já nascida em AGENTS.md também é registrada como foreign", 
   it("registra o artefato mesmo sem nenhum conteúdo em CLAUDE.md", () => {
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const f = foreign(root);
     expect(f).toBeDefined();
     expect(f!.origin).toBe("mattpocock/skills");
@@ -86,17 +85,17 @@ describe("seção já nascida em AGENTS.md também é registrada como foreign", 
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
     writeFileSync(resolve(root, "CLAUDE.md"), `${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(foreign(root)).toBeDefined();
   });
 
   it("uma vez registrado, mudança no conteúdo é relatada como drift, nunca sobrescrita", () => {
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const before = foreign(root)!.checksum;
     writeFileSync(resolve(root, "AGENTS.md"), read(root, "AGENTS.md").replace("Issues live in GitHub.", "Issues live in Linear."));
-    const result = runSetup({ env: claudeEnv, root, write: true, ...opts });
+    const result = runSetup({ env: claudeEnv, root, write: true });
     expect(foreign(root)!.checksum).toBe(before);
     expect(result.report).toMatch(/foreign|terceiro/i);
   });
@@ -109,7 +108,7 @@ describe("## Agent skills fica envolta pelo anchor padrão do maestro em AGENTS.
   it("seção movida de CLAUDE.md fica com o anchor em AGENTS.md, sem anchor em CLAUDE.md", () => {
     const root = project();
     writeFileSync(resolve(root, "CLAUDE.md"), `# Projeto\n\n${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const agents = read(root, "AGENTS.md");
     const f = foreign(root)!;
     expect(agents).toContain(`<!-- maestro:foreign:${f.name}:start -->`);
@@ -120,7 +119,7 @@ describe("## Agent skills fica envolta pelo anchor padrão do maestro em AGENTS.
   it("seção já nascida em AGENTS.md também recebe o anchor, no mesmo lugar do arquivo", () => {
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `## Outra coisa\n\nantes.\n\n${AGENT_SKILLS_SECTION}\n## Depois\n\ndepois.\n`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const agents = read(root, "AGENTS.md");
     const f = foreign(root)!;
     const start = `<!-- maestro:foreign:${f.name}:start -->`;
@@ -135,9 +134,9 @@ describe("## Agent skills fica envolta pelo anchor padrão do maestro em AGENTS.
   it("uma segunda execução não duplica o anchor nem move a seção de novo", () => {
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const first = read(root, "AGENTS.md");
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const second = read(root, "AGENTS.md");
     expect(second).toBe(first);
     expect(count(second, "## Agent skills")).toBe(1);

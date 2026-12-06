@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readHook } from "../hooks/source.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
-import { isLegacyEntry, isMaestroEntry, LEGACY_HOOK_NAMES } from "../hooks/identity.js";
+import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
 import { readAnchor } from "../extensions/anchor.js";
 import { extractSection } from "../extensions/foreign.js";
 import { directoryChecksum } from "../skills/project.js";
@@ -123,7 +123,7 @@ export function assessConfiguration(root: string, target: "claude-code" | "antig
       const settings = JSON.parse(readFileSync(settingsPath, "utf8")) as { hooks?: Record<string, { matcher?: string; hooks: { command: string }[] }[]> };
       for (const entries of Object.values(settings.hooks ?? {})) {
         for (const entry of entries) {
-          if (isLegacyEntry(entry, [...layout.hooks, ...LEGACY_HOOK_NAMES])) legacyHookEntries.push(entry.matcher!);
+          if (isLegacyEntry(entry, layout.hooks)) legacyHookEntries.push(entry.matcher!);
           const name = isMaestroEntry(entry);
           if (name) recognizedHookNames.add(name);
         }

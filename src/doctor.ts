@@ -43,7 +43,7 @@ export interface Report {
   divergentExtensions?: DivergentArtifact[];
   /** Agent profile divergence, when a root is given — same read-only contract. */
   divergentAgents?: ProfileProblem[];
-  /** Each subsystem's own diagnostic (`context-mode doctor`, `skills list`, `code-review-graph status`), when a root is given. */
+  /** Each subsystem's own diagnostic (`skills list`, `code-review-graph status`), when a root is given. */
   subsystems?: SubsystemResult[];
   /** What the maestro itself guarantees — hooks, instruction direction, projections, configuration traces. `FAIL` items move `exitCode`; `WARN` items never do. */
   maestro?: MaestroFinding[];
@@ -66,7 +66,8 @@ export interface Environment {
   resolveOnPath(): string | null;
 }
 
-export const NPM_SUBSYSTEMS = ["context-mode"] as const;
+/** npm-layer dependencies the doctor resolves itself. Empty: `skills` is checked by its own sub-doctor (`doctor/subsystems.ts`). */
+export const NPM_SUBSYSTEMS: readonly string[] = [];
 export const PYTHON_SUBSYSTEM = "code-review-graph";
 
 const NPM_HINT =

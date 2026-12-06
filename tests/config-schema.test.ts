@@ -59,12 +59,10 @@ describe("real language and git-tracking defaults are already populated", () => 
 });
 
 describe("a field with no available evidence stays empty, never absent", () => {
-  it("leaves code-review-graph and context-mode groups with empty paths", () => {
+  it("leaves the code-review-graph group with empty paths", () => {
     const doc = buildDefaultConfig({ platform: () => "linux" });
     expect(doc.git.groups.code_review_graph.paths).toEqual([]);
-    expect(doc.git.groups.context_mode.paths).toEqual([]);
     expect(doc.git.groups.code_review_graph.ignored).toBe(true);
-    expect(doc.git.groups.context_mode.ignored).toBe(true);
   });
 
   it("leaves unmapped project fields as empty text, not absent", () => {

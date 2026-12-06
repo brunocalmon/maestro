@@ -26,8 +26,8 @@ describe("bloco hooks-fallback com até três regras condicionais", () => {
 describe("bloco instalado uma vez e idempotente", () => {
   it("dois setups deixam um único bloco e um único artefato registrado", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
-    runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root, write: true });
+    runSetup({ env: claudeEnv, root, write: true });
     const claude = readFileSync(resolve(root, "CLAUDE.md"), "utf8") + (existsSync(resolve(root, "AGENTS.md")) ? readFileSync(resolve(root, "AGENTS.md"), "utf8") : "");
     expect(claude.match(/extension:hooks-fallback:start/g) ?? []).toHaveLength(1);
     const registry = JSON.parse(readFileSync(resolve(root, ".maestro", "extensions.json"), "utf8")) as { artifacts: { name: string }[] };
@@ -38,7 +38,7 @@ describe("bloco instalado uma vez e idempotente", () => {
 describe("bloco separado do router", () => {
   it("router já registrado permanece intacto quando o bloco novo entra", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root, write: true });
     const registry = JSON.parse(readFileSync(resolve(root, ".maestro", "extensions.json"), "utf8")) as { artifacts: { name: string; checksum: string; content: string }[] };
     const routerArtifact = registry.artifacts.find((a) => a.name === "router");
     const fallback = registry.artifacts.find((a) => a.name === "hooks-fallback");

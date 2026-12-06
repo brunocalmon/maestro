@@ -28,7 +28,7 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
     findings.push({ level: "FAIL", area: "hooks", message: `settings.json references a hook script that no longer exists: ${assessment.missingHookScripts.join(", ")}` });
   }
   if (assessment.wrongDirectionBlocks.length > 0) {
-    findings.push({ level: "FAIL", area: "instructions", message: `blocks installed in CLAUDE.md instead of AGENTS.md (pre-SPEC-0024 direction): ${assessment.wrongDirectionBlocks.join(", ")}` });
+    findings.push({ level: "FAIL", area: "instructions", message: `blocks installed in CLAUDE.md instead of AGENTS.md (former direction): ${assessment.wrongDirectionBlocks.join(", ")}` });
   }
   if (assessment.unpairedMarkers.length > 0) {
     findings.push({ level: "FAIL", area: "instructions", message: `anchor markers without a matching pair: ${assessment.unpairedMarkers.join(", ")}` });

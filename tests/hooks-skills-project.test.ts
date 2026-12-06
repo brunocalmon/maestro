@@ -4,10 +4,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { claudeEnv, project, readSettings, entriesFor } from "./helpers-hooks";
-import { scriptFor, runScript, shellEvent, CTX_EXECUTE } from "./helpers-shell-guards";
+import { scriptFor, runScript, shellEvent, MCP_SHELL } from "./helpers-shell-guards";
 import { skill, claudeSkill } from "./helpers-skills";
-
-const opts = { upstream: { contextModeHooksJson: null } };
 
 describe("hook de sessão copia o que falta", () => {
   it("SessionStart copia b, preserva a, sem stdout", () => {
@@ -56,7 +54,7 @@ describe("hooks de projeção inertes sem .claude/ ou sem .agents/skills", () =>
 describe("hooks de projeção instalados com os matchers corretos", () => {
   it("SessionStart e PostToolUse referenciam os scripts", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const s = readSettings(root);
     expect(entriesFor(s, "SessionStart", "skills-project-session")).toHaveLength(1);
     const [post] = entriesFor(s, "PostToolUse", "skills-project");

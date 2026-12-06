@@ -3,15 +3,14 @@
  * generated hook works even on a machine that never installed the
  * dependency globally.
  *
- * Every hook's `raw_command` — `context-mode hook claude-code pretooluse`,
- * `code-review-graph update --brief` — was embedded verbatim, trusting
+ * Every hook's `raw_command` — `code-review-graph update --brief` — was
+ * embedded verbatim, trusting
  * PATH at the moment Claude Code actually fires the hook inside the
  * consumer project. That's a different process, on a possibly different
  * machine, than the one running `maestro setup`; nothing guaranteed
- * PATH would resolve either binary there. `maestro` itself always
- * has both reachable at a known, absolute location — `context-mode` as
- * its own hard npm dependency, `code-review-graph` via the local bridge
- * in `bridge.ts` — so baking that path in at setup time, once, is strictly
+ * PATH would resolve the binary there. `maestro` itself has
+ * `code-review-graph` reachable at a known, absolute location via the
+ * local bridge in `bridge.ts` — so baking that path in at setup time, once, is strictly
  * more reliable than hoping the same name resolves again later, elsewhere.
  */
 

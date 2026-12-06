@@ -7,8 +7,6 @@ import { inspectSkills } from "../src/skills/inventory";
 import { claudeEnv, project } from "./helpers-hooks";
 import { skill, claudeSkill } from "./helpers-skills";
 
-const opts = { upstream: { contextModeHooksJson: null } };
-
 describe("matt-pocock instalado com -a universal em .agents/skills", () => {
   it("argv do instalador e inventário em .agents/skills", () => {
     const args = buildSkillsAddArgs("mattpocock/skills");
@@ -24,7 +22,7 @@ describe("sync antigo .claude → .agents deixa de existir", () => {
   it("skill só em .claude não é copiada para .agents", () => {
     const root = project();
     skill(root, ".claude/skills", "local-only");
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(existsSync(resolve(root, ".agents", "skills", "local-only"))).toBe(false);
     expect(claudeSkill(root, "local-only")).toContain("local-only");
   });

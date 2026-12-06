@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { project, syntheticHook } from "./helpers-hooks";
-import { scriptFor, runScript, CTX_EXECUTE } from "./helpers-shell-guards";
+import { scriptFor, runScript, MCP_SHELL } from "./helpers-shell-guards";
 
 describe("preâmbulo expõe HOOK_TOOL e o wrapper suporta context", () => {
   it("fragmento com context= emite o JSON de contexto e vê o tool_name", () => {
@@ -20,8 +20,8 @@ describe("preâmbulo expõe HOOK_TOOL e o wrapper suporta context", () => {
       "kind: hook\nname: command-probe\nevent: before-tool",
       "\n## Script\n\n```sh\nif [ \"$HOOK_COMMAND\" = \"echo hi\" ]; then context=\"ok:$HOOK_TOOL\"; fi\n```\n",
     );
-    const viaCtx = runScript(scriptFor(echo), { session_id: "s", tool_name: CTX_EXECUTE, tool_input: { language: "shell", code: "echo hi" } }, root);
-    expect(JSON.parse(viaCtx.stdout).hookSpecificOutput.additionalContext).toBe(`ok:${CTX_EXECUTE}`);
+    const viaCtx = runScript(scriptFor(echo), { session_id: "s", tool_name: MCP_SHELL, tool_input: { language: "shell", code: "echo hi" } }, root);
+    expect(JSON.parse(viaCtx.stdout).hookSpecificOutput.additionalContext).toBe(`ok:${MCP_SHELL}`);
     const silent = runScript(scriptFor(echo), { session_id: "s", tool_name: "Bash", tool_input: { command: "ls" } }, root);
     expect(silent.stdout).toBe("");
   });

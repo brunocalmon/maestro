@@ -6,7 +6,6 @@ import { spawnSync } from "node:child_process";
 import { readHook } from "../src/hooks/source";
 import { translateForClaudeCode } from "../src/hooks/claude-code";
 
-// The context-mode hooks are projected from the package manifest and
 // code-review-graph-update is a script, so no Markdown hook
 // without a block is left in the corpus. The fidelity contract for
 // `raw_command` still holds and is exercised on a synthetic hook written to a

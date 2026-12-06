@@ -1,17 +1,5 @@
 import type { SettingsEntry } from "./claude-code.js";
 
-/**
- * Names the inline-format setup (v0.3.x and earlier) wrote for the
- * context-mode hooks. They no longer exist as canonical hooks — the
- * upstream projection replaced them — but their legacy entries
- * still sit in consumer settings and must be recognized on migration.
- */
-export const LEGACY_HOOK_NAMES: readonly string[] = [
-  "context-mode-pretooluse",
-  "context-mode-posttooluse",
-  "context-mode-stop",
-];
-
 const REFERENCE = /\.maestro\/hooks\/([A-Za-z0-9._-]+)\.sh/;
 const MARKER = /#\s*maestro:hook=([A-Za-z0-9._-]+)\s*$/;
 
@@ -37,6 +25,6 @@ export function isMaestroEntry(entry: SettingsEntry | { matcher?: string; hooks:
  */
 export function isLegacyEntry(entry: { matcher?: string; hooks: { command: string }[] }, names: readonly string[]): boolean {
   if (entry.matcher === undefined) return false;
-  if (!names.includes(entry.matcher) && !LEGACY_HOOK_NAMES.includes(entry.matcher)) return false;
+  if (!names.includes(entry.matcher)) return false;
   return entry.hooks.some((h) => h.command.includes(">>> hook fragment"));
 }

@@ -6,13 +6,12 @@ import { buildRouterBlock, buildConfigLanguageBlock, buildHooksFallbackBlock } f
 import { claudeEnv, project } from "./helpers-hooks";
 import { read, block, count } from "./helpers-skills";
 
-const opts = { upstream: { contextModeHooksJson: null } };
 const antigravityEnv = { hasClaudeCode: false, hasAntigravity: true, files: [".agents/"] };
 
 describe("projeto novo recebe conteúdo em AGENTS.md e @AGENTS.md em CLAUDE.md", () => {
   it("blocos completos em AGENTS.md; bloco agents-import em CLAUDE.md", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(block(root, "AGENTS.md", "router")).toBe(buildRouterBlock());
     expect(block(root, "AGENTS.md", "config-language-rule")).toBe(buildConfigLanguageBlock());
     expect(block(root, "AGENTS.md", "hooks-fallback")).toBe(buildHooksFallbackBlock());
@@ -25,9 +24,9 @@ describe("projeto novo recebe conteúdo em AGENTS.md e @AGENTS.md em CLAUDE.md",
 describe("segundo setup não duplica nem altera", () => {
   it("arquivos idênticos e @AGENTS.md uma única vez", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const agents = read(root, "AGENTS.md"), claude = read(root, "CLAUDE.md");
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(read(root, "AGENTS.md")).toBe(agents);
     expect(read(root, "CLAUDE.md")).toBe(claude);
     expect(count(read(root, "CLAUDE.md"), "@AGENTS.md")).toBe(1);
@@ -37,7 +36,7 @@ describe("segundo setup não duplica nem altera", () => {
 describe("Antigravity usa os mesmos nomes de bloco em AGENTS.md", () => {
   it("nomes compartilhados e nenhum CLAUDE.md", () => {
     const root = project();
-    runSetup({ env: antigravityEnv, root, write: true, target: "antigravity", ...opts });
+    runSetup({ env: antigravityEnv, root, write: true, target: "antigravity" });
     expect(block(root, "AGENTS.md", "router")).toBe(buildRouterBlock());
     expect(block(root, "AGENTS.md", "config-language-rule")).toBe(buildConfigLanguageBlock());
     expect(block(root, "AGENTS.md", "hooks-fallback")).toBe(buildHooksFallbackBlock());

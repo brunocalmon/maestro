@@ -5,7 +5,7 @@ import { noBackends } from "./backends-fixtures";
 // code-review-graph absent from both sources; the npm ones resolve normally.
 const noCrg = {
   resolveNpm: (name: string) =>
-    ({ "context-mode": "1.0.169" })[name] ?? null,
+    ({ skills: "1.5.26" })[name as "skills"] ?? null,
   resolveLocalPython: () => null,
   resolveOnPath: () => null,
 };

@@ -43,11 +43,6 @@ git:
         project
       paths: []
       ignored: true
-    context_mode:
-      description: context-mode session/context-usage state — path not yet inspected
-        in this project
-      paths: []
-      ignored: true
 maestro:
   identity:
     name:

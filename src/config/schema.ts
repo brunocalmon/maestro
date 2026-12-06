@@ -151,7 +151,6 @@ export const SCHEMA_KEYS: string[] = [
   "git.groups.common_rules_state",
   "git.groups.installed_skills",
   "git.groups.code_review_graph",
-  "git.groups.context_mode",
   "maestro.identity.name",
   "maestro.identity.description",
   "maestro.cognition.model",
@@ -289,11 +288,6 @@ export function buildDefaultConfig(env: PlatformEnvironment): ConfigDocument {
         },
         code_review_graph: {
           description: "code-review-graph analysis output — path not yet inspected in this project",
-          paths: [],
-          ignored: true,
-        },
-        context_mode: {
-          description: "context-mode session/context-usage state — path not yet inspected in this project",
           paths: [],
           ignored: true,
         },

@@ -16,10 +16,7 @@ const run = () => runSetup({ env, root: project(), write: true, dryRun: false })
 describe("the four integration hooks end up installed", () => {
   it("writes the four subsystem integration entries", () => {
     const names = run().installed.map((h) => h.name);
-    // Context-mode hooks are projected from the package manifest, named by target event and index.
-    for (const n of ["context-mode-pretooluse-0", "context-mode-posttooluse-0", "context-mode-stop-0", "code-review-graph-update"]) {
-      expect(names).toContain(n);
-    }
+    expect(names).toContain("code-review-graph-update");
   });
 
   it("places each one under the event the hook declares", () => {

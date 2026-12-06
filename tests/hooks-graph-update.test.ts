@@ -54,7 +54,7 @@ describe("Stop fecha a rodada", () => {
 describe("PostToolUse amplo instalado com o matcher correto", () => {
   it("settings.json referencia os dois scripts", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root, write: true });
     const s = readSettings(root);
     const [update] = entriesFor(s, "PostToolUse", "code-review-graph-update");
     expect(update?.matcher).toBe("Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*");

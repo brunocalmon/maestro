@@ -57,10 +57,6 @@ git:
       description: ""
       paths: []
       ignored: true
-    context_mode:
-      description: ""
-      paths: []
-      ignored: true
 `;
 
 describe("setup doesn't overwrite a value the person already edited", () => {

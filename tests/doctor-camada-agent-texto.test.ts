@@ -10,13 +10,13 @@ const fullEnv = {
 };
 
 describe("the agent layer appears in the report text", () => {
-  it("the text names the agent layer, distinct from npm and python, without affecting the exit code", () => {
+  it("the text names the agent layer, distinct from python, without affecting the exit code", () => {
     const { env: backendEnv } = sourceFake({ pi: "0.84.3" });
     const report = inspectDependencies(fullEnv, undefined, backendEnv);
     const text = renderReport(report);
 
     expect(text).toMatch(/layer agent/);
-    expect(text).toMatch(/layer npm/);
+    expect(text).not.toMatch(/layer npm/);
     expect(text).toMatch(/layer python/);
     expect(report.exitCode).toBe(0);
   });

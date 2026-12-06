@@ -18,15 +18,6 @@
             "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/skills-project.sh\""
           }
         ]
-      },
-      {
-        "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep|TodoWrite|TaskCreate|TaskUpdate|EnterPlanMode|ExitPlanMode|Skill|Agent|AskUserQuestion|EnterWorktree|mcp__",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/posttooluse.mjs\" # maestro:hook=context-mode-posttooluse-0"
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -68,87 +59,6 @@
             "blocking": true
           }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-0"
-          }
-        ]
-      },
-      {
-        "matcher": "WebFetch",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-1"
-          }
-        ]
-      },
-      {
-        "matcher": "Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-2"
-          }
-        ]
-      },
-      {
-        "matcher": "Grep",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-3"
-          }
-        ]
-      },
-      {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-4"
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__plugin_context-mode_context-mode__ctx_execute",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-5"
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__plugin_context-mode_context-mode__ctx_execute_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-6"
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-7"
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/pretooluse.mjs\" # maestro:hook=context-mode-pretooluse-8"
-          }
-        ]
       }
     ],
     "Stop": [
@@ -159,14 +69,6 @@
             "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/code-review-graph-stop.sh\""
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/stop.mjs\" # maestro:hook=context-mode-stop-0"
-          }
-        ]
       }
     ],
     "SessionStart": [
@@ -175,34 +77,6 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/skills-project-session.sh\""
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/sessionstart.mjs\" # maestro:hook=context-mode-sessionstart-0"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/precompact.mjs\" # maestro:hook=context-mode-precompact-0"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/bcalmon/Projects/maestro/node_modules/context-mode/hooks/userpromptsubmit.mjs\" # maestro:hook=context-mode-userpromptsubmit-0"
           }
         ]
       }

@@ -156,7 +156,7 @@ const PREAMBLE = [
   "[ -n \"$HOOK_FILE\" ] || HOOK_FILE=$(_hook_str path)",
   // The command reaches a hook in different fields depending on the tool:
   // `command` (Bash, terminal), `code` + `language`
-  // (ctx_execute — only shell counts), `commands[]` (ctx_batch_execute).
+  // (MCP shell tools — only shell counts), `commands[]` (MCP batch shell tools).
   "HOOK_COMMAND=$(_hook_str command)",
   "if [ -z \"$HOOK_COMMAND\" ]; then",
   "  _hook_lang=$(_hook_str language)",

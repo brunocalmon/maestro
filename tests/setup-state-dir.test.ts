@@ -9,14 +9,14 @@ describe("estado por sessão fica em .maestro/state/ e é ignorado pelo git", ()
   it("setup cria a pasta e a linha única no .gitignore, idempotente", () => {
     const root = project();
     writeFileSync(resolve(root, ".gitignore"), "node_modules/\n");
-    runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(existsSync(resolve(root, ".maestro", "state"))).toBe(true);
-    runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root, write: true });
     const lines = readFileSync(resolve(root, ".gitignore"), "utf8").split("\n").filter((l) => l.trim() === ".maestro/state/");
     expect(lines).toHaveLength(1);
     expect(readFileSync(resolve(root, ".gitignore"), "utf8")).toContain("node_modules/");
     const fresh = project();
-    runSetup({ env: claudeEnv, root: fresh, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root: fresh, write: true });
     expect(readFileSync(resolve(fresh, ".gitignore"), "utf8")).toContain(".maestro/state/");
   });
 });

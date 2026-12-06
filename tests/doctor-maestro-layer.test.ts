@@ -9,9 +9,7 @@ import { diagnoseMaestro, diagnoseMaestroProject } from "../src/doctor/maestro";
 import { claudeEnv, project as freshProject } from "./helpers-hooks";
 import type { SubsystemResult } from "../src/doctor/subsystems";
 
-const opts = { upstream: { contextModeHooksJson: null } };
 const allOkSubsystems: SubsystemResult[] = [
-  { name: "context-mode", status: "OK" },
   { name: "skills", status: "OK" },
   { name: "code-review-graph", status: "OK" },
 ];
@@ -19,7 +17,7 @@ const allOkSubsystems: SubsystemResult[] = [
 function configuredProject(): string {
   const root = freshProject();
   writeFileSync(resolve(root, "PROJECT.md"), "x\n");
-  runSetup({ env: claudeEnv, root, write: true, ...opts });
+  runSetup({ env: claudeEnv, root, write: true });
   writeFileSync(resolve(root, "AGENTS.md"), `${readFileSync(resolve(root, "AGENTS.md"), "utf8")}\n## Agent skills\n\nfoo\n`);
   return root;
 }
@@ -97,7 +95,7 @@ describe("projeção divergente e cobertura hook ↔ regra", () => {
     const root = configuredProject();
     mkdirSync(resolve(root, ".agents", "skills", "sample-skill"), { recursive: true });
     writeFileSync(resolve(root, ".agents", "skills", "sample-skill", "SKILL.md"), "---\nname: sample-skill\n---\nv1\n");
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     writeFileSync(resolve(root, ".claude", "skills", "sample-skill", "SKILL.md"), "edited by hand\n");
 
     rmSync(resolve(root, ".maestro", "hooks", "graph-hint.sh"));

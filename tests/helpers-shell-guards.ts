@@ -7,8 +7,8 @@ import type { Hook } from "../src/hooks/source";
 import { corpusHook } from "./helpers-hooks";
 
 /** Tool names observed on this machine that execute shell outside `Bash`. */
-export const CTX_EXECUTE = "mcp__plugin_context-mode_context-mode__ctx_execute";
-export const CTX_BATCH = "mcp__plugin_context-mode_context-mode__ctx_batch_execute";
+export const MCP_SHELL = "mcp__shell__execute";
+export const MCP_SHELL_BATCH = "mcp__shell__batch_execute";
 export const TERMINAL = "mcp__terminal__run_in_terminal";
 export const PLAYWRIGHT_CODE = "mcp__plugin_playwright_playwright__browser_run_code_unsafe";
 
@@ -44,9 +44,9 @@ export function runScript(path: string, event: unknown, root: string, env: Recor
 }
 
 export const shellEvent = (tool: string, command: string, extra: Record<string, unknown> = {}) =>
-  tool === CTX_EXECUTE
+  tool === MCP_SHELL
     ? { session_id: "s-test", tool_name: tool, tool_input: { language: "shell", code: command, ...extra } }
-    : tool === CTX_BATCH
+    : tool === MCP_SHELL_BATCH
       ? { session_id: "s-test", tool_name: tool, tool_input: { commands: [command], ...extra } }
       : { session_id: "s-test", tool_name: tool, tool_input: { command, ...extra } };
 

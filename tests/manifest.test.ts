@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const manifest = () => JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8"));
-const NPM_SUBSYSTEMS = ["context-mode"];
+const NPM_SUBSYSTEMS = ["skills"];
 
 describe("a clean install completes", () => {
   it("declares the product package's name", () => {

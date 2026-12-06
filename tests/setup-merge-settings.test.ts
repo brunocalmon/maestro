@@ -45,7 +45,7 @@ describe("settings.json inválido é preservado em quarentena, nunca apagado", (
     expect(files.length).toBeGreaterThan(0);
     expect(readFileSync(resolve(q, files[0]!), "utf8")).toBe(broken);
     const s = readSettings(root);
-    for (const entries of Object.values(s.hooks)) for (const e of entries) expect(e.hooks[0]!.command).toMatch(/\.maestro\/hooks\/|context-mode|code-review-graph/);
+    for (const entries of Object.values(s.hooks)) for (const e of entries) expect(e.hooks[0]!.command).toMatch(/\.maestro\/hooks\/|code-review-graph/);
     expect(result.report).toMatch(/ileg[ií]vel|unreadable|invalid/i);
   });
 });

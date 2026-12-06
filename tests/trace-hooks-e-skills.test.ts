@@ -32,7 +32,7 @@ describe("the record's two lists point to the same run", () => {
 
   it("both lists exist in the same record", () => {
     const rec = fullRecord();
-    // Five canonical hooks plus the context-mode projection; the exact count depends on the installed upstream.
+    // At least the five canonical hooks.
     expect(rec["hooks"].length).toBeGreaterThanOrEqual(5);
     expect(rec["skills"].length).toBeGreaterThan(0);
   });

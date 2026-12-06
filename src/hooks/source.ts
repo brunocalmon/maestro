@@ -3,7 +3,7 @@
  *
  * The first four are the original vocabulary; the generic ones
  * (`before-tool`, `after-tool`, `before-compact`, `on-prompt`) exist
- * because the context-mode upstream needs events the narrow set never
+ * because hooks need events the narrow set never
  * expressed. Each target adapter declares which of
  * these it supports; the rest are reported as skipped, never silenced.
  */
