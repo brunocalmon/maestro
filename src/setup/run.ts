@@ -35,7 +35,6 @@ import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile } from "../config/write.js";
 import { seedAgentDefaults } from "../agents/seed.js";
-import { ensureReadmeHomepage } from "./readme.js";
 import { assessConfiguration, nextStepsNote } from "./layout.js";
 
 /** Where the target's file is written, relative to the project. */
@@ -120,11 +119,10 @@ export interface SetupResult {
  * have to exist for the configuration to resolve. Seeding only writes what's
  * absent, for the same reason the config itself does.
  */
-function ensureConfigYaml(root: string, nextNote: string | null = null): void {
+function ensureConfigYaml(root: string): void {
   ensureConfigFile(root);
   backfillConfigFile(root);
   seedAgentDefaults(root);
-  ensureReadmeHomepage(root, nextNote);
 }
 
 /** Where hooks keep per-session state (graph hash, one-time hints). Never versioned (SPEC-0023, DEC-006). */
@@ -333,7 +331,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
         writeRecordFile(root, RECORD_PATH, { ...readRecord(opts.previous ?? null), projections: projection.records });
       }
       nextNote = nextStepsNote(assessConfiguration(root, adapter.name === "claude-code" ? "claude-code" : "antigravity"));
-      ensureConfigYaml(root, nextNote);
+      ensureConfigYaml(root);
     }
     const quarantined = scripts.quarantined.map((q) => q.quarantinePath);
     return {
@@ -496,7 +494,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
       writeRecordFile(root, RECORD_PATH, record);
     }
     nextNote = nextStepsNote(assessConfiguration(root, adapter.name === "claude-code" ? "claude-code" : "antigravity"));
-    ensureConfigYaml(root, nextNote);
+    ensureConfigYaml(root);
   }
 
   // Approved (or with no `approval` required), the bridge actually runs

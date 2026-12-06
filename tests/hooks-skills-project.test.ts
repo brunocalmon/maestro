@@ -24,7 +24,7 @@ describe("AC-017 — hook de sessão copia o que falta", () => {
   });
 });
 
-describe("AC-018 — hook pós-ferramenta copia após skills add ou former tool skills", () => {
+describe("AC-018 — hook pós-ferramenta copia após skills add", () => {
   // TRACEABILITY: US-003 FR-007 NFR-001 AC-018
   it("copia após o comando de instalação e ignora comandos comuns", () => {
     const root = project();
@@ -36,9 +36,6 @@ describe("AC-018 — hook pós-ferramenta copia após skills add ou former tool 
     expect(r.status).toBe(0);
     expect(r.stdout).toBe("");
     expect(claudeSkill(root, "c")).toBe("fonte c\n");
-    skill(root, ".agents/skills", "d", "fonte d\n");
-    runScript(script, shellEvent(CTX_EXECUTE, "former tool skills install foo"), root);
-    expect(claudeSkill(root, "d")).toBe("fonte d\n");
   });
 });
 
