@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-006 |
-| Status | open (human decision 2026-12-06: fix the test; execution pending approval in its own phase) |
-| Target | `tests/setup-readme-homepage.test.ts` (AC-007) |
+| Status | fixed (2026-12-06, commit `7e8d821`: the generator and its tests were removed, so the failing tests no longer exist) |
+| Target | `tests/setup-readme-homepage.test.ts` (AC-007) and `src/setup/readme.ts`, both removed |
 | Evidence | In `docs/CLAUDE-KIT-001/baseline-verify.txt` (Phase 0, 2026-12-06): `npm run verify` ended with `cycle interrupted: step test failed with code 1`; `Tests 2 failed | 595 passed (597)`. Failures: "does not mention maestro, its package name or its own commands" and "still points to docs/README.md as the index and warns that title/description are pending". The generated README contains `# maestro (\`@brunocalmon/maestro\`)`, instead of the generic placeholder the test expects. |
 | Local mitigation | None. Not fixed in Phase 0, which only records findings and does not change code or tests. |
 | Definitive fix | Human decision 2026-12-06: fix the test (recommended option). Execution changes `tests/`, so it needs the human's explicit approval of a separate plan. No phase has been assigned to it yet; the plan proposes one, and the human approves it. The fix must be done before the Phase 9 gate. |
