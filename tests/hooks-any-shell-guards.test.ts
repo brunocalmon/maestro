@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { claudeEnv, project, readSettings, entriesFor } from "./helpers-spec-0022";
 import { scriptFor, runScript, shellEvent, CTX_EXECUTE, CTX_BATCH, TERMINAL, PLAYWRIGHT_CODE, AI_TRAILER } from "./helpers-spec-0023";
@@ -78,28 +76,5 @@ describe("AC-005 — os três guards declaram tools: cobrindo as ferramentas de 
     expect(re.test(TERMINAL)).toBe(true);
     expect(re.test(PLAYWRIGHT_CODE)).toBe(false);
     expect(re.test("Read")).toBe(false);
-  });
-});
-
-describe("AC-006 — hooks valem para subagentes (verificação manual registrada)", () => {
-  // TRACEABILITY: US-001 FR-006 AC-006
-  it("a seção 11 da spec registra a verificação manual com data e responsável", () => {
-    const specsDir = resolve(__dirname, "..", "specs");
-    const states = readdirSync(specsDir).filter((d) => !d.includes("."));
-    const spec = states
-      .flatMap((state) => {
-        const dir = resolve(specsDir, state);
-        try { return readdirSync(dir).filter((n) => n.startsWith("0023-")).map((n) => resolve(dir, n, "spec.md")); } catch { return []; }
-      })
-      .find((p) => { try { readFileSync(p); return true; } catch { return false; } });
-    expect(spec, "spec 0023 encontrada").toBeDefined();
-    const text = readFileSync(spec!, "utf8");
-    const row = text.split("\n").find((l) => l.startsWith("| US-001, FR-006, AC-006 |"));
-    expect(row, "linha de AC-006 na tabela RED-GREEN-REFACTOR").toBeDefined();
-    const cells = row!.split("|").map((c) => c.trim());
-    const green = cells[5] ?? "";
-    expect(green).toMatch(/\d{4}-\d{2}-\d{2}/);
-    expect(green).toMatch(/respons[aá]vel/i);
-    expect(green).not.toMatch(/^Pending$/);
   });
 });

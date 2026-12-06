@@ -214,7 +214,7 @@ const hooksDir = (): string => resolve(dirname(fileURLToPath(import.meta.url)), 
 const contextModeHooksJson = (): string =>
   resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "node_modules", "context-mode", "hooks", "hooks.json");
 
-/** Reads the bundled hooks. They live in `resources/hooks/`, not in `specs/`, whose path changes. */
+/** Reads the bundled hooks. They live in `resources/hooks/`. */
 export function loadHooks(dir: string = hooksDir()): ReturnType<typeof readHook>[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))

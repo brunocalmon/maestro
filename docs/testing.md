@@ -168,7 +168,6 @@
 | tests/recommend-sem-tipo.test.ts |
 | tests/rename-ci-workflow.test.ts |
 | tests/rename-commit-convention.test.ts |
-| tests/rename-completed-specs-untouched.test.ts |
 | tests/rename-package-identity.test.ts |
 | tests/rename-setup-directory.test.ts |
 | tests/run-command.test.ts |

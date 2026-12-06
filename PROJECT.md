@@ -320,9 +320,6 @@ próprio: a branch de trabalho nasceu de uma raiz órfã, sem ancestral comum co
 main, preservando apenas o registro de decisões e o framework de processo. Não
 há migração, guia de compatibilidade ou caminho de atualização entre os dois.
 
-O registro completo dessa transição está em
-`specs/completed/0001-phase-0-preparacao-limpeza/spec.md`.
-
 ## Onde as decisões vivem
 
 | Assunto | Arquivo |
@@ -331,4 +328,3 @@ O registro completo dessa transição está em
 | Regras confirmadas | `.project-context/RULES.md` |
 | Inventário de pacotes | `.project-context/PACKAGES.md` |
 | Documentação técnica | `docs/` |
-| Especificações e seu histórico | `specs/` |

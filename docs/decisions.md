@@ -14,12 +14,11 @@ Decisões explícitas em `PROJECT.md` e `.project-context/` prevalecem sobre inf
 
 ## Decisions Overview
 
-Architecture decisions in **Maestro** are formally recorded through specifications (`specs/`) and aligned with principles of deterministic, secure, and non-destructive orchestration.
+Architecture decisions in **Maestro** are formally recorded in the repository and aligned with principles of deterministic, secure, and non-destructive orchestration.
 
 In case of conflict, the following normative hierarchy applies:
 1. Explicit rules in `PROJECT.md` and `.project-context/RULES.md`.
-2. Formal specifications approved in `specs/completed/`.
-3. Contents of this decision synthesis document.
+2. Contents of this decision synthesis document.
 
 ---
 

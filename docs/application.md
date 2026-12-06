@@ -261,7 +261,6 @@ Relação: relaciona cada arquivo observado à sua superfície.
 | Testes | tests/recommend-sem-tipo.test.ts | — |
 | Testes | tests/rename-ci-workflow.test.ts | — |
 | Testes | tests/rename-commit-convention.test.ts | — |
-| Testes | tests/rename-completed-specs-untouched.test.ts | ROOT, walk, predatesRename, hashTree, EXPECTED_COMPLETED_SPECS_HASH |
 | Testes | tests/rename-package-identity.test.ts | — |
 <!-- maestro:inventory:end -->
 
