@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: ANALYSIS
+status: IMPLEMENTING
 updated: 2026-12-06
 ---
 
@@ -62,3 +62,18 @@ Verdicts are written by maestro from the antagonist's return. The antagonist is 
 - Round count: 3 of 3 limit, plus the authorized round 4 completed. Per METHODOLOGY, the human decides the next step; maestro does not self-review or start a fifth round.
 
 - Edits after round 3 (human chose option 1, "fix the points"): the open items above were addressed in the Wiki (METHODOLOGY rules on status, blocked numbers and round counting; REFERENCES task prompt row; FIND-INT-006 phase text; FINDINGS list; OVERVIEW literal; LOGBOOK correction of line 30). These edits were NOT reviewed by an antagonist. A fourth round would exceed the 3-round limit, so it needs a new decision from the human.
+
+## Plano de orquestração — Fase 1 (inventário)
+
+**Escopo:** Fase 1, item 1 (inventário de categoria I). Nada é apagado nem commitado. Aprovado pelo humano em 2026-12-06 (item 1 do plano, "aprovo"). Itens 2 (FIND-INT-006) e 3 (status `APPROVED`) não respondidos e não executados.
+
+| Agente | Tarefa | Contexto estipulado | Modelo escolhido | Modelo recomendado | Justificativa |
+|---|---|---|---|---|---|
+| executor (006) | Inventário somente leitura da categoria I (itens A–F) | Caminho absoluto do worktree; lista de itens; evidência `arquivo:linha`; sem `docs/CLAUDE-KIT-001/` exceto o próprio briefing | haiku | haiku | Busca com evidência, mesma escolha aprovada na Fase 0. Sobe para sonnet em nova rodada só se o antagonista reprovar por evidência fraca |
+| antagonist (rodada 1 da Fase 1) | Revisão do inventário contra os 9 critérios | Ainda não chamado; será planejado após o retorno do executor | sonnet | sonnet | Julgamento adversarial sobre o inventário |
+
+**Default configurado:** `maestro.subagents: []` (sem registro). Padrão proposto na Q5: `sonnet` para executor e antagonista. Alteração aprovada: executor em `haiku` nesta fase.
+
+**Limitação registrada:** sem registro, a chamada usa o agente de uso geral com o modelo passado explicitamente; restrições valem só pelo briefing.
+
+**Decisão do humano:** aprovado o item 1 em 2026-12-06.

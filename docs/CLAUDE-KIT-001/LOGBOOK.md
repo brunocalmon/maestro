@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: ANALYSIS
+status: IMPLEMENTING
 updated: 2026-12-06
 ---
 
@@ -216,3 +216,122 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Antagonist verdicts for the record: 002 `ESCALATE_TO_HUMAN`; 003 `CHANGES_REQUIRED`; 004 `ESCALATE_TO_HUMAN`; 005 `ESCALATE_TO_HUMAN` (human-authorized round 4). No round is `APPROVED`. The fixes after rounds 3 and 4 were not reviewed.
 - Open for the human, not decided here: the approval of the FIND-INT-006 test fix plan, including its separate commit before Phase 1; the answer to FIND-INT-011; the prefix for FIND-INT-007 (Phase 5); how a future Antagonist call runs (manual approval).
 - Next: commit the Phase 0 Wiki and findings in two small commits, push the branch, open the PR as a draft. `.claude/agents/` stays untracked (Phase 4.4).
+
+## 2026-12-06 — Human "go" on the Phase 0 gate was recorded; Phase 1 requested
+
+- The human answered "go" for Phase 1 (the request after the Phase 0 gate). Phase 1 is "Claude-only cleanup: inventory first, approval gate, then removal" (OVERVIEW, Phases).
+- Nothing is delegated yet. Rule 4 requires the orchestration plan for the Phase 1 delegations to be presented and approved first. That plan is presented to the human before any executor call.
+- Ticket status stays `ANALYSIS`. Only the human moves it to `APPROVED` (METHODOLOGY, "Front matter and ticket status").
+
+## 2026-12-06 — Phase 1 orchestration plan approved (item 1); briefing 006
+
+- The human approved the Phase 1 plan, item 1 only: executor 006 (inventory, read only) on `haiku`, with the recommended model and the configured default stated in `AUDIT.md`. The antagonist model `sonnet` is approved only as the plan for a later round, not yet called.
+- Not decided, and not acted on: the FIND-INT-006 test-fix timing (question 2 of the plan) and the move of the ticket to `APPROVED` (question 3). Both stay open. Ticket status stays `ANALYSIS`.
+- `delegations/006-executor-brief.md` written, next free number. Scope: read-only inventory of category I (A–F). No deletion, no commit, no change to `.claude/agents/`.
+
+## 2026-12-06 — Executor 006 blocked twice by the context-mode hook
+
+- Attempts 1 and 2 of the call with the briefing `006-executor-brief.md` were blocked by the auto mode classifier, because the context-mode hook changed the input after review. Recorded in `delegations/006-executor-blocked.md`, number 006 kept.
+- No work was done by maestro in its place. The human decides: manual approval in the UI, as in rounds 1–4, or another path.
+
+## 2026-12-06 — Re-run of briefing 006 on the human's manual approval
+
+- The human answered "1" (manual approval of the call). The same briefing `006-executor-brief.md` runs again, under the same number 006, as the METHODOLOGY exception for a re-run. `006-executor-blocked.md` stays as the record of the two blocked attempts.
+- The result will be written as `delegations/006-executor-result.md`, unedited.
+
+## 2026-12-06 — Executor 006 returned (inventory, read only)
+
+- Return recorded unedited in `delegations/006-executor-result.md`. The re-run used the same number 006, as logged above.
+- Maestro's reading (not a verdict): the executor reports categories A–F as coupled, with callers listed. Shared modules that must stay for setup and MCP: `src/approval/*` and `src/telemetry/trace.ts`. `src/telemetry/read.ts` (setup record, used by doctor) is not telemetry. Open point from the return: the `task_types` block end line in `.maestro/config.yaml` was not confirmed.
+- No file was deleted or committed. Next: the human decides the removal list; an antagonist review of the inventory needs its own approval (sonnet, round 1 of Phase 1).
+
+## 2026-12-06 — Human approval: Phase 1 removal plan; ticket ANALYSIS → APPROVED
+
+- The human answered "Sim e sim": approves the Phase 1 removal plan (commits 0–7 of the last message, executor and antagonist on `sonnet`), and moves the ticket `ANALYSIS → APPROVED` (human-only move, METHODOLOGY "Front matter and ticket status").
+- Ticket status set to `APPROVED` in `INDEX.md` and in the `status` line of every non-ADR Wiki page in the same step. ADR pages keep their own status (PROPOSED).
+- Next: commit 0 (FIND-INT-006, test fix only), via a briefing and a sonnet executor. The status moves to `IMPLEMENTING` at the start of Phase 1 execution, recorded here when it happens.
+
+## 2026-12-06 — Executor 007 started (Phase 1, commit 0: FIND-INT-006)
+
+- Briefing `delegations/007-executor-brief.md`, `sonnet`, scope limited to `tests/setup-readme-homepage.test.ts`. The executor does not commit; maestro reviews the diff before any commit.
+- Ticket status moves `APPROVED → IMPLEMENTING` at the start of Phase 1 execution (METHODOLOGY, status chain). Recorded here: the move is made with this entry, in `INDEX.md` and in the page status lines.
+
+## 2026-12-06 — Executor 007 returned: blocked (decision needed)
+
+- Return recorded unedited in `delegations/007-executor-result.md`. Status `blocked`, no file changed.
+- Finding: the tests are right and the code is wrong. `ensureReadmeHomepage` (`src/setup/readme.ts:123`) writes maestro's own README, while spec 0021 FR-003 (`specs/planned/0021-.../spec.md:400,429`) requires a generic placeholder. The earlier decision "fix the test" rested on an assumption that the code was right. The human must choose between fixing the code (per the spec) and amending the spec.
+- Overlap: `src/setup/readme.ts` is also in Phase 1 category C (commit 4 of the removal plan), so the choice affects both commits.
+- Ticket status stays `IMPLEMENTING`. Commit 0 is not done. No commit has been made.
+
+## 2026-12-06 — Human decision: option 1 (fix the code per spec 0021 FR-003)
+
+- The human answered "1" to the question on FIND-INT-006: the generator is changed to produce the generic placeholder of spec 0021 FR-003; the tests stay as they are. This lifts the "do not touch src/" constraint for this change only, and it is recorded here.
+- Briefing `delegations/008-executor-brief.md` (number 008, next free). Executor `sonnet`. Scope: `src/setup/readme.ts`, plus any strictly necessary file under `src/`, listed in the return.
+- Commit 0 (FIND-INT-006) is still not made; it waits for the executor return and the review. `delegations/007-*` stays as the record of the earlier block.
+
+## 2026-12-06 — Executor 008 blocked twice by the context-mode hook
+
+- Attempts 1 and 2 of the call with `008-executor-brief.md` were blocked by the auto mode classifier (hook changed the input). Recorded in `delegations/008-executor-blocked.md`, number 008 kept. No file changed.
+
+## 2026-12-06 — Human reassessment: specs/ is legacy; decision 1 on FIND-INT-006 suspended
+
+- The human said that `specs/` belongs to a previous tool, that the spec content may not be current, and that the human may have decided too early. Read-only check: `specs/` has `backlog/`, `completed/`, `inbox/`, `planned/`. Spec 0021 is `Status: Planned`, in the format of the former tool, and the only code references to `specs/` are `src/setup/run.ts`, `tests/rename-completed-specs-untouched.test.ts` and `tests/config-schema.test.ts`.
+- Consequence: the basis of decision 1 (spec 0021 FR-003 as authority for the generic README) is not reliable. Executor 008 is not run. Commit 0 waits for a new decision by the human.
+- Options to be presented to the human: (a) remove the README homepage generator and its AC-007 tests (category I, with the same review); (b) keep the current generator and align the two tests with it (the original "fix the test" decision); (c) keep decision 1 with the spec as authority.
+
+## 2026-12-06 — Human decision: remove all Specfy traces; inventory first
+
+- The human answered: remove everything that is a trace of Specfy, including `specs/` and any root rules or hooks from that tool. The removal is decided. The batch-deletion rule still applies: an inventory with evidence comes before any deletion.
+- Briefing `delegations/009-executor-brief.md` (read-only inventory, haiku). Two attempts blocked by the context-mode hook: `delegations/009-executor-blocked.md`. No file changed.
+- Open: the decision on FIND-INT-006 (options in the last message) is still open, and it now depends on whether the README generator is also a Specfy trace (spec 0021 is one).
+
+## 2026-12-06 — Executor 009 returned (Specfy inventory, read only)
+
+- Return recorded unedited in `delegations/009-executor-result.md`. Status: complete, read only, nothing deleted or written in the repository. The harness flagged the return with an instruction-shaped pattern ("settings-json"); no directive in it was treated as an instruction.
+- Result in short: `specs/` has 90 tracked files (backlog 15, completed 55, inbox 17, planned 3). No root rule or hook reads `specs/`. The literal "Specfy" has zero hits in tracked files: the repository names the tool "former project tool" or "removed-project-integration", and the executor treated those as the same tool. That equivalence is to be confirmed by the human.
+- Coupled to remove with `specs/`: the `.claude/scripts/phase0/*` checks (`PRESERVED` list, `identical("specs")`, archived-branch read) and `tests/rename-completed-specs-untouched.test.ts` (pins a hash of `specs/completed/`). Unclear: `tests/config-schema.test.ts:123–124` (fixture `framework_specs`), `src/setup/run.ts` comment and references, `PROJECT.md` and `README.md` lines naming the former tool, `docs/decisions.md` (ADRs recorded through `specs/`).
+- Traceability: 168 SPEC-00NN, 767 FR, 995 AC tags across 280 files in `src`, `tests`, `scripts`, `.maestro`, `.claude`. Many are in code that is not Specfy (for example `src/cli.ts`, `src/doctor.ts`). Removing the tags is a separate decision, not a consequence of removing `specs/`.
+- Maestro's reading (not a verdict): the removal of `specs/` is straightforward and the test and phase0 couplings are known. The FIND-INT-006 decision is still open and depends on whether the README generator (`src/setup/readme.ts`) is itself a trace of the former tool.
+- Next: present the classified list to the human and ask for approval before any deletion. Ticket stays `IMPLEMENTING`.
+
+## 2026-12-06 — Human approval "aprovo tudo": Specfy removal done by maestro, antagonist skipped by request
+
+- The human approved the whole removal list and asked for speed: maestro did the work itself, with no executor and no antagonist review for this change. This departs from METHODOLOGY (rule 1 and the independence rule: maestro never does the delegated work). It is the human's explicit decision, recorded here; it applies to this change only and is not a new standing rule.
+- Removed (commit `0367690`): `specs/` (90 tracked files), `.claude/scripts/phase0/` (9 scripts that protected `specs/`), `tests/rename-completed-specs-untouched.test.ts` (pinned the hash of `specs/completed/`), the spec-bound test "AC-006 — verificação manual registrada" in `tests/hooks-any-shell-guards.test.ts` (it read the spec 0023 table), the `framework_specs` entry in the fixture of `tests/config-schema.test.ts`, the `specs/` references in `PROJECT.md`, `docs/decisions.md` (hierarchy item 2 removed, renumbered), `docs/testing.md`, `docs/application.md`, `findings/README.md`, FIND-INT-005 (pointer now "issue no GitHub"), the comment in `vitest.config.ts` and `src/setup/run.ts`.
+- Not removed, because they are not traces of the tool by evidence, or they belong to product code: the former tool's installer and integration in `src/framework/*`, `guard-docs`, `setup` text, `PROJECT.md` drift texts, `docs/packages.md` and `docs/architecture.md` rows (generated inventory), `resources/hooks/skills-project*.md`, and the `SPEC-00NN`/FR/AC tags in code (168/767/995). Open for the human.
+- Version gate: `scripts/check-version-checksum.mjs` blocked the build (src changed). Bumped patch 2.1.36 → 2.1.37 with `npm version patch --no-git-tag-version`, as the gate says (commit `0cc3da5`).
+- `npm run verify` after the changes: `Test Files 1 failed | 204 passed (205)`, `Tests 2 failed | 593 passed (595)`. Both failures are FIND-INT-006 (AC-007 in `tests/setup-readme-homepage.test.ts`), the same baseline failure as before. Nothing new is red. The baseline stays red until the human decides FIND-INT-006. Output: `/tmp/claude-1000/verify-after-specfy.txt`.
+- Not pushed. Commits are local on `feat/claude-only-workflow-kit`. The Wiki changes stay uncommitted.
+- Open decisions for the human: FIND-INT-006 (remove the README generator and its AC-007 tests, or keep it and align the tests); the former tool's integration in `src/framework/` and the other items listed above; whether to remove the `SPEC-` tags.
+
+## 2026-12-06 — Human approval "faz o que acha melhor": README generator removed, stale product docs removed
+
+- The human asked whether the root files (`AGENTS.md`, `CLAUDE.md`, `DESIGNSYSTEM.MD`, `INTERFACE.md`, `PROJECT.md`, `README.md`) and the `docs/` pages are useful and aligned with the goal, and approved every pending maestro decision ("pode fazer o que acha melhor para alcançar o objetivo final máximo"). Decision taken by maestro under that approval, for this change only.
+- FIND-INT-006 is resolved by removal, not by fixing the tests: the README homepage generator (`src/setup/readme.ts`, functions `DEFAULT_ROOT_README`, `ensureReadmeHomepage`, `sanitizeRootReadmeLinks`, `sanitizeDocBackLinks`), its test `tests/setup-readme-homepage.test.ts` (AC-007), and the call in `src/setup/run.ts` are deleted. `ensureConfigYaml` keeps its work without the README step. The two failing tests are gone with them.
+- Deleted root files: `DESIGNSYSTEM.MD` and `INTERFACE.md` (design system of a web UI, not this CLI); `PROJECT.md` (describes the previous product). `PROJECT.md` is recoverable from commit `0cc3da5`. Its "Limites deliberados" items (no global install, no lifecycle scripts, not published) are candidates for the Wiki in Phase 3.
+- Deleted stale product docs: `docs/application.md`, `docs/architecture.md`, `docs/database.md` (the product has no database), `docs/decisions.md`, `docs/flows.md`, `docs/frontend.md`, `docs/integrations.md`, `docs/packages.md`, `docs/testing.md`. They described the previous product; the Wiki (`docs/CLAUDE-KIT-001/`) is the source for the new design. Rewrites come in Phase 8.
+- Former-tool text removed from the skill hooks: the matcher `*"former tool skills"*` in `resources/hooks/skills-project.md` and its `.maestro/` copies, the prose in `skills-project*.md`, the test case that used it (`tests/hooks-skills-project.test.ts`, AC-018), and the stale comments in `src/doctor.ts` and `src/setup/bridge.ts`. The `skills-project` hook itself is kept: it copies `.agents/skills` into `.claude/skills` and is a feature.
+- Version gate: src changed, so the patch version goes 2.1.37 → 2.1.38 (`npm version patch --no-git-tag-version`).
+- `npm run verify` after these changes: green. 204 test files pass, 587 tests pass. The baseline is now green (FIND-INT-006 closed).
+- Not committed in this step: the Wiki (`docs/CLAUDE-KIT-001/`, uncommitted until its phase) and `.claude/settings.json`. The settings change removes the context-mode hook entries; it is not part of this change, and the human decides whether it is kept.
+- Still open: the SPEC-00NN / FR / AC tags in code (approved by the human as "fazer o que acha melhor"; executed in its own commit), and the root `README.md` and `docs/README.md` rewrite.
+
+## 2026-12-06 — Delegation 010 launched: remove dangling SPEC / FR / AC / US / NFR / PR / DEC tags
+
+- Basis: the human approved "fazer o que acha melhor" for the tags. The tags point to `specs/`, which was removed in `0367690`, so they are dangling references. Removing them is the consequence of that removal, not a new scope.
+- Briefing `delegations/010-executor-brief.md` (number 010, next free). Executor `sonnet` (Q5 default). Scope: `src/`, `tests/`, `scripts/`, `.maestro/hooks/*.sh`, `.claude/scripts/`, `.claude/hooks/`. Out of scope: `resources/`, `.maestro/*.json`, `.claude/settings.json`, `package*.json`, `.version-checksum.json`, the Wiki, `findings/`. Behaviour must not change; the executor reports any tag in a user-facing string instead of changing it.
+- Renames: `tests/helpers-hooks.ts`, `helpers-shell-guards.ts`, `helpers-skills.ts` and `tests/fixtures/context-mode/` (names decided by the executor; mapping in its return).
+- Commits after the return: one commit for the tag removal (with the version bump), after the review of the return and a green `npm run verify`.
+- Delegation 010 returned and was reviewed by the maestro: residual grep shows only `src/doctor/maestro.ts:31` and `.maestro/extensions.json:31`; verify green (204 files, 587 tests). Committed as `c707423` ("chore: remove dangling spec traceability tags").
+
+## 2026-12-06 — Context-mode removed from the project (delegation 011)
+
+- Basis: the human's instruction "context-mode must completely removed from the project, every setup, hooks all, right now". The ticket's own `.claude/settings.json` change (context-mode hook entries) is kept and committed here.
+- Briefing `delegations/011-executor-brief.md` (number 011). Executor `sonnet`. Scope: `package*.json`, `src/`, `tests/`, `scripts/`, `resources/`, `.maestro/`, `.claude/settings.json`, `.version-checksum.json`. Out of scope: the Wiki, `findings/`, `.claude/skills/`, `.claude/agents/`, the global install in the user's home (not touched; the human decides separately).
+- Removed: the `context-mode` dependency and its lock entries; `src/hooks/upstream.ts`; the `context_mode` config group; `context-mode-*` entries in `.maestro/install.json` and in `.claude/settings.json`; `MAESTRO_BIN_context_mode` lines in `.maestro/hooks/*.sh` and in `.maestro/extensions.json`; the legacy names in `src/hooks/identity.ts` and `src/setup/layout.ts`; the doctor's context-mode subsystem (`NPM_SUBSYSTEMS` is now empty; the skills and code-review-graph sub-doctors remain). Deleted test files: `tests/hooks-context-mode-comando.test.ts`, `tests/hooks-upstream-context-mode.test.ts`, `tests/fixtures/context-mode/`. The two context-mode tests in `tests/setup-dependency-resolution.test.ts` were removed.
+- Expectations changed (not only removed): legacy inline entries 7 to 4 (`tests/setup-migrate-inline-hooks.test.ts`); `tests/doctor-camada-agent-texto.test.ts` now asserts the npm layer is absent; `tests/doctor-ok.test.ts` now expects one dependency (the python layer).
+- Constant rename: the shell-guard tests use `MCP_SHELL` and `MCP_SHELL_BATCH` in place of the `ctx_*` tool names; the assertions are unchanged.
+- Version gate: `src/` changed, so the patch version goes 2.1.39 → 2.1.40.
+- `npm run verify` after the change: exit 0; 202 test files and 580 tests pass (baseline 204 and 587; the 7 removed tests are the context-mode ones).
+- Reworded in this step: `src/doctor/maestro.ts:31` ("pre-SPEC-0024" is now "former direction"); the SPEC-0023 comment in `.maestro/extensions.json` is gone.
+- Open: `resources/hooks/{code-review-graph-stop,code-review-graph-update,graph-hint,skills-project,skills-project-session}.md` still carry dangling `SPEC-00NN` / `DEC-00N` tags in prose (outside delegation 010's scope). The global context-mode install in `~/.claude` is out of the project's scope and awaits the human's decision.
