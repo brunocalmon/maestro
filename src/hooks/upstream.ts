@@ -9,8 +9,7 @@ import type { CanonicalEvent, Hook } from "./source.js";
  * declared on the narrow four-event vocabulary. They fell behind the
  * upstream, which needs `Read|Grep|WebFetch`, `PreCompact` and
  * `UserPromptSubmit`. Reading the package's own `hooks/hooks.json` removes
- * that class of drift: events and matchers come from the source
- * (SPEC-0022, FR-006, DEC-005).
+ * that class of drift: events and matchers come from the source.
  */
 
 /** Claude Code event → canonical event. Anything else is skipped. */

@@ -50,8 +50,7 @@ function brokenProject(): string {
   return root;
 }
 
-describe("AC-010 — o doctor relata referência quebrada", () => {
-  // TRACEABILITY: US-001 FR-004 NFR-002 AC-010
+describe("o doctor relata referência quebrada", () => {
   it("o relatório que a pessoa lê nomeia o perfil e o caminho, com saída diferente de zero", async () => {
     const { diagnoseAgents } = await import("../src/agents/diagnose");
     const { renderReport } = await import("../src/cli");
@@ -71,8 +70,7 @@ describe("AC-010 — o doctor relata referência quebrada", () => {
   });
 });
 
-describe("AC-011 — o doctor não altera nada", () => {
-  // TRACEABILITY: US-001 FR-004 NFR-002 AC-011
+describe("o doctor não altera nada", () => {
   it("a árvore do projeto permanece idêntica depois do diagnóstico", async () => {
     const { diagnoseAgents } = await import("../src/agents/diagnose");
     const root = brokenProject();
@@ -84,8 +82,7 @@ describe("AC-011 — o doctor não altera nada", () => {
   });
 });
 
-describe("AC-012 — config íntegra passa limpa pelo doctor", () => {
-  // TRACEABILITY: US-001 FR-004 NFR-001 AC-012
+describe("config íntegra passa limpa pelo doctor", () => {
   it("nenhuma divergência de perfil de agente num projeto recém-configurado", async () => {
     const { diagnoseAgents } = await import("../src/agents/diagnose");
     const root = project();

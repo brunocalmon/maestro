@@ -8,19 +8,16 @@ const CORPUS = resolve(__dirname, "../resources/hooks");
 const names = () =>
   readdirSync(CORPUS).filter((f) => f.endsWith(".md") && f !== "README.md").map((f) => f.slice(0, -3));
 
-describe("AC-013 — the eight remaining hooks survive the round trip", () => {
-  // TRACEABILITY: US-002 FR-005 AC-013
+describe("the eight remaining hooks survive the round trip", () => {
   it("finds exactly the ported hooks", () => {
-    // SPEC-0022 replaced the three context-mode Markdown hooks by the upstream
-    // projection; SPEC-0023 added guard-docs, graph-hint and code-review-graph-stop;
-    // SPEC-0024 added skills-project and skills-project-session; SPEC-0026
-    // added setup-gate and guard-defer-conversational.
+    // The context-mode hooks come from the upstream projection; the corpus also
+    // holds guard-docs, graph-hint, code-review-graph-stop, skills-project,
+    // skills-project-session, setup-gate and guard-defer-conversational.
     expect(names()).toHaveLength(8);
   });
 
-  // TRACEABILITY: US-002 FR-002 NFR-003 AC-013
   it("recovers the seven scripts identical to the originals", () => {
-    // SPEC-0022: the settings entry now carries a reference to the script
+    // The settings entry now carries a reference to the script
     // file; the round trip is checked on the script body itself.
     for (const n of names()) {
       const original = readHook(readFileSync(resolve(CORPUS, `${n}.md`), "utf8"));
@@ -30,7 +27,6 @@ describe("AC-013 — the eight remaining hooks survive the round trip", () => {
     }
   });
 
-  // TRACEABILITY: US-002 FR-002 NFR-003 AC-013
   it("preserves the count of hostile characters in each one", () => {
     const hostile = (s: string) => (s.match(/["'\\$]/g) ?? []).length;
     for (const n of names()) {
@@ -42,8 +38,7 @@ describe("AC-013 — the eight remaining hooks survive the round trip", () => {
   });
 });
 
-describe("AC-021 (SPEC-0022) — round-trip do fragmento é fiel byte a byte", () => {
-  // TRACEABILITY: NFR-003 FR-002 FR-005 AC-021
+describe("round-trip do fragmento é fiel byte a byte", () => {
   it("scripts recuperam o bloco original; despachos não recebem wrapper", () => {
     for (const n of names()) {
       const original = readHook(readFileSync(resolve(CORPUS, `${n}.md`), "utf8"));

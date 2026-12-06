@@ -18,7 +18,7 @@ function recordPath(root: string, trace: string): string {
  * Reads a trace's telemetry record, or `null` when nothing was recorded.
  *
  * Malformed content also returns `null` rather than throwing — same
- * reading as `readApprovedPlan` (`SPEC-0016`): an unreadable artifact
+ * reading as `readApprovedPlan`: an unreadable artifact
  * proves nothing was recorded, which is the safe answer.
  */
 export function readTelemetryRecord(root: string, trace: string): TelemetryRecord | null {
@@ -37,7 +37,7 @@ export function readTelemetryRecord(root: string, trace: string): TelemetryRecor
  * Creates the directory and the file when absent, and accumulates onto an
  * existing record without ever overwriting a prior entry — a plan with
  * several `cli` agents produces several entries under the same trace, in
- * the order they were processed (`FR-003`).
+ * the order they were processed.
  */
 export function appendTelemetryEntry(root: string, trace: string, entry: AgentTelemetryEntry): void {
   const existing = readTelemetryRecord(root, trace) ?? { trace, agents: [] };

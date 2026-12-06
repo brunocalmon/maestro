@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { insertAnchor, readAnchor, computeChecksum } from "../src/extensions/anchor";
 import { readExtensionRegistry, writeExtensionRegistry, realChecksumEnvironment, type ExtensionArtifact } from "../src/extensions/registry";
-import { project } from "./helpers-spec-0022";
+import { project } from "./helpers-hooks";
 
 export const read = (root: string, rel: string): string => (existsSync(resolve(root, rel)) ? readFileSync(resolve(root, rel), "utf8") : "");
 export const block = (root: string, rel: string, name: string): string | null => readAnchor(read(root, rel), "extension", name);

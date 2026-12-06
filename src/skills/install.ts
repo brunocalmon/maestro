@@ -6,7 +6,7 @@ import type { SkillRecordEntry } from "./record.js";
 /**
  * `universal` lands in `.agents/skills`, the one canonical directory every
  * source (this installer, the source package) shares; targets that
- * don't read it get a projection (SPEC-0024, DEC-004).
+ * don't read it get a projection.
  */
 export const TARGET_AGENT = "universal";
 
@@ -16,7 +16,7 @@ export type Executor = (args: string[], cwd: string) => { status: number; skills
 /**
  * `add`'s real argv, extracted so it can be reused by whoever needs to
  * know the command without running it — the approval plan from fatia 1i
- * (`PR-062`: what's shown is what runs, never a parallel description).
+ * (what's shown is what runs, never a parallel description).
  */
 export function buildSkillsAddArgs(source: string): string[] {
   return ["add", source, "-a", TARGET_AGENT, "--skill", "*", "--copy", "-y"];

@@ -13,7 +13,7 @@ function planPath(root: string, traceId: string): string {
  * Persists an approved plan, named by the run that produced it.
  *
  * The run identifier is already the project's way of correlating what
- * happened (`SPEC-0006`), so the artifact borrows it instead of inventing a
+ * happened, so the artifact borrows it instead of inventing a
  * sequence — two approvals can't collide, and the file connects back to the
  * run that reported it.
  *

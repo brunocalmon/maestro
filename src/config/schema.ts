@@ -46,12 +46,12 @@ export interface GitSection {
  * `suggested` entra como ponto de partida: o planejamento pode propor algo
  * diferente, desde que explique o trade-off ao humano. `required` é
  * vinculante — se o maestro não puder respeitá-la, ele usa outro perfil ou
- * cria um subagent ad-hoc, nunca ignora a restrição (FR-001).
+ * cria um subagent ad-hoc, nunca ignora a restrição.
  */
 export type PropertyMode = "suggested" | "required";
 
 /**
- * Formato uniforme de toda propriedade configurável (`DEC-001`).
+ * Formato uniforme de toda propriedade configurável.
  *
  * A forma é sempre a mesma, mesmo no caso simples: uma única maneira de
  * escrever a mesma coisa elimina ambiguidade tanto para o parser quanto para
@@ -75,7 +75,7 @@ export interface AgentCognition {
   reasoning_effort: ConfiguredProperty<string>;
 }
 
-/** Como o agente se comporta — `behavior` substitui o padrão, `additional_behavior` soma a ele (`DEC-003`). */
+/** Como o agente se comporta — `behavior` substitui o padrão, `additional_behavior` soma a ele. */
 export interface AgentInstruction {
   behavior: ConfiguredProperty<string>;
   additional_behavior: ConfiguredProperty<string>;
@@ -92,7 +92,7 @@ export interface AgentCapability {
 export interface AgentExecution {
   runtime: ConfiguredProperty<"auto" | "native" | "cli">;
   concurrency: ConfiguredProperty<number>;
-  /** Which of `SUPPORTED_AGENT_BACKENDS` runs a `runtime: cli` agent. Absent picks the first detected, in fixed order (`SPEC-0019`, `FR-004`). */
+  /** Which of `SUPPORTED_AGENT_BACKENDS` runs a `runtime: cli` agent. Absent picks the first detected, in fixed order. */
   cli_backend?: ConfiguredProperty<string>;
 }
 
@@ -109,7 +109,7 @@ export interface AgentProfile {
  * Requisitos de um tipo de trabalho.
  *
  * `context_window_min` ausente significa tipo sem exigência de janela, o que
- * é diferente de exigir zero (`SPEC-0017`, `FR-002`).
+ * é diferente de exigir zero.
  */
 export interface TaskTypeRequirement {
   context_window_min?: ConfiguredProperty<number>;
@@ -129,7 +129,7 @@ export interface ConfigDocument {
   maestro: MaestroSection;
 }
 
-/** Every key the schema requires present — used to prove NFR-001 (never omitted). */
+/** Every key the schema requires present — used to prove none is ever omitted. */
 export const SCHEMA_KEYS: string[] = [
   "language.default",
   "language.exceptions",
@@ -173,7 +173,7 @@ export interface PlatformEnvironment {
 }
 
 /**
- * Fixed label-to-key mapping for `sync.ts` (DEC-003) — lives here so the
+ * Fixed label-to-key mapping for `sync.ts` — lives here so the
  * schema module stays the single place that names every `project.*` key.
  */
 export const STACK_LABEL_TO_PROJECT_KEY: Record<string, keyof ProjectSection> = {
@@ -184,7 +184,7 @@ export const STACK_LABEL_TO_PROJECT_KEY: Record<string, keyof ProjectSection> = 
   "Gerenciador de pacotes": "package_manager",
 };
 
-/** Diretório, dentro do projeto, onde cada agente guarda seus arquivos (`DEC-002`). */
+/** Diretório, dentro do projeto, onde cada agente guarda seus arquivos. */
 export const AGENTS_DIR = ".maestro/subagents";
 
 /** Sugestão (`suggested`) — o planejamento pode propor algo diferente, explicando o trade-off. */
@@ -202,7 +202,7 @@ function required<T>(value: T): ConfiguredProperty<T> {
  *
  * Os textos de identidade e comportamento não vivem aqui: são referências a
  * arquivos reais que a semeadura escreve em `.maestro/subagents/maestro/`
- * (`PR-001` — nada implícito, nada hardcoded). O default de execução é `auto`
+ * (nada implícito, nada hardcoded). O default de execução é `auto`
  * e o modelo fica vazio para o planejamento recomendar o mais econômico
  * disponível no momento.
  */
@@ -233,8 +233,8 @@ function defaultMaestroProfile(): MaestroSection {
     subagents: [],
     // Ponto de partida, não taxonomia definitiva: os nomes não significam
     // nada para o código, que só compara o mínimo declarado contra a janela
-    // do modelo. Acrescentar um tipo é editar este arquivo, não o código
-    // (`DEC-002`). Os valores refletem janelas comuns hoje: 8k basta para um
+    // do modelo. Acrescentar um tipo é editar este arquivo, não o código.
+    // Os valores refletem janelas comuns hoje: 8k basta para um
     // ajuste pontual, 32k para trabalho sobre alguns arquivos, e 128k para
     // leitura ampla de repositório.
     task_types: {
@@ -245,7 +245,7 @@ function defaultMaestroProfile(): MaestroSection {
   };
 }
 
-/** Pure default builder (FR-001–FR-004) — real evidence where known, empty otherwise, never omitted. */
+/** Pure default builder — real evidence where known, empty otherwise, never omitted. */
 export function buildDefaultConfig(env: PlatformEnvironment): ConfigDocument {
   return {
     language: {

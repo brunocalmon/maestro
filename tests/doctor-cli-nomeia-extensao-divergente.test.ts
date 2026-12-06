@@ -7,8 +7,7 @@ const reportBase: Report = {
   exitCode: 1,
 };
 
-describe("AC-133 — doctor's text names the divergent extension artifact", () => {
-  // TRACEABILITY: US-081 FR-083 FR-085 NFR-080 NFR-082 AC-133
+describe("doctor's text names the divergent extension artifact", () => {
   it("names each divergent artifact in the rendered text", () => {
     const report: Report = {
       ...reportBase,
@@ -19,7 +18,6 @@ describe("AC-133 — doctor's text names the divergent extension artifact", () =
     expect(text).toMatch(/checksum-mismatch/);
   });
 
-  // TRACEABILITY: US-081 FR-083 FR-085 NFR-080 NFR-082 AC-133
   it("with no divergence, no extra line appears", () => {
     const text = renderReport(reportBase);
     expect(text).not.toMatch(/divergent/);

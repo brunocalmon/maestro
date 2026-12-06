@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project, readSettings, entriesFor, legacyEntry, corpusHook } from "./helpers-spec-0022";
+import { claudeEnv, project, readSettings, entriesFor, legacyEntry, corpusHook } from "./helpers-hooks";
 
 const LEGACY_BY_EVENT: Record<string, string[]> = {
   PreToolUse: ["context-mode-pretooluse", "guard-destructive", "guard-secrets", "protect-authorship"],
@@ -14,8 +14,7 @@ function legacySettings(): string {
   return JSON.stringify({ permissions: { allow: ["Bash"] }, hooks }, null, 2);
 }
 
-describe("AC-009 — formato inline antigo é migrado sem duplicatas", () => {
-  // TRACEABILITY: US-002 FR-004 NFR-002 AC-009
+describe("formato inline antigo é migrado sem duplicatas", () => {
   it("remove as 7 entradas antigas, instala uma nova por hook e relata a contagem", () => {
     const root = project(legacySettings());
     const result = runSetup({ env: claudeEnv, root, write: true });
@@ -28,8 +27,7 @@ describe("AC-009 — formato inline antigo é migrado sem duplicatas", () => {
   });
 });
 
-describe("AC-010 — nome coincidente sem marcador não é tocado", () => {
-  // TRACEABILITY: US-002 FR-004 NFR-002 AC-010
+describe("nome coincidente sem marcador não é tocado", () => {
   it("preserva a entrada de terceiro que só coincide no matcher", () => {
     const foreign = { matcher: "guard-secrets", hooks: [{ type: "command", command: "echo ok" }] };
     const root = project(JSON.stringify({ hooks: { PreToolUse: [foreign] } }));

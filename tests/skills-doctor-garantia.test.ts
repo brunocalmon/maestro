@@ -14,18 +14,15 @@ function installedProject(): string {
   return root;
 }
 
-describe("AC-030 — the report doesn't promise what it doesn't deliver", () => {
-  // TRACEABILITY: US-021 FR-024 AC-030
+describe("the report doesn't promise what it doesn't deliver", () => {
   it("states that the reference isn't pinned by the source", () => {
     expect(reportSkills(installedProject()).note).toMatch(/doesn't pin/i);
   });
 
-  // TRACEABILITY: US-021 NFR-021 AC-030
   it("doesn't claim two machines will get identical content", () => {
     expect(reportSkills(installedProject()).note).not.toMatch(/reproducible|identical/i);
   });
 
-  // TRACEABILITY: US-021 NFR-021 AC-030
   it("the statement accompanies the report even without divergence", () => {
     const r = reportSkills(installedProject());
     expect(r.exitCode).toBe(0);

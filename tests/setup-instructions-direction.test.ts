@@ -3,14 +3,13 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { buildRouterBlock, buildConfigLanguageBlock, buildHooksFallbackBlock } from "../src/extensions/router";
-import { claudeEnv, project } from "./helpers-spec-0022";
-import { read, block, count } from "./helpers-spec-0024";
+import { claudeEnv, project } from "./helpers-hooks";
+import { read, block, count } from "./helpers-skills";
 
 const opts = { upstream: { contextModeHooksJson: null } };
 const antigravityEnv = { hasClaudeCode: false, hasAntigravity: true, files: [".agents/"] };
 
-describe("AC-001 — projeto novo recebe conteúdo em AGENTS.md e @AGENTS.md em CLAUDE.md", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 NFR-003 AC-001
+describe("projeto novo recebe conteúdo em AGENTS.md e @AGENTS.md em CLAUDE.md", () => {
   it("blocos completos em AGENTS.md; bloco agents-import em CLAUDE.md", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true, ...opts });
@@ -23,8 +22,7 @@ describe("AC-001 — projeto novo recebe conteúdo em AGENTS.md e @AGENTS.md em 
   });
 });
 
-describe("AC-002 — segundo setup não duplica nem altera", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-002
+describe("segundo setup não duplica nem altera", () => {
   it("arquivos idênticos e @AGENTS.md uma única vez", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true, ...opts });
@@ -36,8 +34,7 @@ describe("AC-002 — segundo setup não duplica nem altera", () => {
   });
 });
 
-describe("AC-003 — Antigravity usa os mesmos nomes de bloco em AGENTS.md", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-003 AC-003
+describe("Antigravity usa os mesmos nomes de bloco em AGENTS.md", () => {
   it("nomes compartilhados e nenhum CLAUDE.md", () => {
     const root = project();
     runSetup({ env: antigravityEnv, root, write: true, target: "antigravity", ...opts });

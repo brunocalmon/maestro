@@ -4,13 +4,12 @@ import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { buildSkillsAddArgs } from "../src/skills/install";
 import { inspectSkills } from "../src/skills/inventory";
-import { claudeEnv, project } from "./helpers-spec-0022";
-import { skill, claudeSkill } from "./helpers-spec-0024";
+import { claudeEnv, project } from "./helpers-hooks";
+import { skill, claudeSkill } from "./helpers-skills";
 
 const opts = { upstream: { contextModeHooksJson: null } };
 
-describe("AC-012 — matt-pocock instalado com -a universal em .agents/skills", () => {
-  // TRACEABILITY: US-003 FR-005 NFR-001 AC-012
+describe("matt-pocock instalado com -a universal em .agents/skills", () => {
   it("argv do instalador e inventário em .agents/skills", () => {
     const args = buildSkillsAddArgs("mattpocock/skills");
     expect(args[args.indexOf("-a") + 1]).toBe("universal");
@@ -21,8 +20,7 @@ describe("AC-012 — matt-pocock instalado com -a universal em .agents/skills", 
   });
 });
 
-describe("AC-021 — sync antigo .claude → .agents deixa de existir", () => {
-  // TRACEABILITY: US-003 FR-005 NFR-002 AC-021
+describe("sync antigo .claude → .agents deixa de existir", () => {
   it("skill só em .claude não é copiada para .agents", () => {
     const root = project();
     skill(root, ".claude/skills", "local-only");

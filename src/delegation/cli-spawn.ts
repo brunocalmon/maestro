@@ -5,13 +5,13 @@ export type SpawnResult =
   | { ok: false; reason: string };
 
 export interface SpawnOptions {
-  /** Defaults to 120s (`SPEC-0019`, section 8). */
+  /** Defaults to 120s. */
   timeoutMs?: number;
 }
 
 /**
  * Runs one CLI backend subprocess, capturing stdout/stderr/exit code
- * without interpreting them (`PR-004`) — same `spawnSync`-with-timeout
+ * without interpreting them — same `spawnSync`-with-timeout
  * pattern already used by `scripts/pinned-skills.mjs` and
  */
 export function spawnCliAgent(command: string, args: readonly string[], options: SpawnOptions = {}): SpawnResult {

@@ -6,8 +6,8 @@ import { spawnSync } from "node:child_process";
 import { readHook } from "../src/hooks/source";
 import { translateForClaudeCode } from "../src/hooks/claude-code";
 
-// SPEC-0022 projected the context-mode hooks from the package manifest and
-// SPEC-0023 turned code-review-graph-update into a script, so no Markdown hook
+// The context-mode hooks are projected from the package manifest and
+// code-review-graph-update is a script, so no Markdown hook
 // without a block is left in the corpus. The fidelity contract for
 // `raw_command` still holds and is exercised on a synthetic hook written to a
 // temp corpus directory.
@@ -24,8 +24,7 @@ function declaredCommand(fileName: string): string {
   return m[1].trim();
 }
 
-describe("AC-010 — fragment fidelity for a hook without a code block", () => {
-  // TRACEABILITY: US-001 FR-002 AC-010
+describe("fragment fidelity for a hook without a code block", () => {
   it("the fragment embedded in the script is exactly the declared raw_command", () => {
     for (const name of HOOKS_WITHOUT_BLOCK) {
       const hook = readHook(readFileSync(join(SYNTHETIC_DIR, name), "utf8"));
@@ -33,7 +32,6 @@ describe("AC-010 — fragment fidelity for a hook without a code block", () => {
     }
   });
 
-  // TRACEABILITY: US-001 FR-002 AC-010
   it("the translated script contains the command, not an empty fragment", () => {
     for (const name of HOOKS_WITHOUT_BLOCK) {
       const hook = readHook(readFileSync(join(SYNTHETIC_DIR, name), "utf8"));
@@ -42,7 +40,6 @@ describe("AC-010 — fragment fidelity for a hook without a code block", () => {
     }
   });
 
-  // TRACEABILITY: US-001 FR-002 AC-010
   it("the command actually runs when the script executes as a subprocess, not just appears in the text", () => {
     const hook = readHook(readFileSync(join(SYNTHETIC_DIR, "dispatch-probe.md"), "utf8"));
     const translated = translateForClaudeCode(hook);

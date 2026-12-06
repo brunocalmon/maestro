@@ -4,7 +4,7 @@ import type { PropertyMode } from "../config/schema.js";
 export type ToolsSupportResult = { ok: true } | { ok: false; reason: string };
 
 /**
- * `capability.tools` `required` is binding (`SPEC-0015`, `D6`; `PR-001`) —
+ * `capability.tools` `required` is binding:
  * a backend without an allowlist mechanism can't honor it, so it's refused
  * rather than run with broader access than declared.
  */

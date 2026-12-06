@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { AgentProfile } from "../src/config/schema";
 
-/** Perfil mínimo, só com o que a montagem usa — o resto é opcional (D6, SPEC-0015). */
+/** Perfil mínimo, só com o que a montagem usa — o resto é opcional. */
 function profile(name: string): AgentProfile {
   return {
     identity: { name: { value: name, mode: "required" }, description: { value: "", mode: "suggested" } },
@@ -30,8 +30,7 @@ const FULL = {
 };
 const EMPTY = { profiles: [profile("maestro")], backends: [], recommendation: { backend: null, localModel: null } };
 
-describe("AC-003 — o esqueleto propõe um agente com o que foi detectado", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-003
+describe("o esqueleto propõe um agente com o que foi detectado", () => {
   it("propõe exatamente um agente, com perfil, modelo e runtime nomeados", async () => {
     const { assemblePlan } = await import("../src/plan/assemble");
     const plan = assemblePlan({ ...FULL, task: "renomear um módulo", trace: "t1", createdAt: "2026-09-07T00:00:00.000Z" });
@@ -43,8 +42,7 @@ describe("AC-003 — o esqueleto propõe um agente com o que foi detectado", () 
   });
 });
 
-describe("AC-004 — o esqueleto não inventa o que não detectou", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-004
+describe("o esqueleto não inventa o que não detectou", () => {
   it("declara modelo ausente como null quando nada foi detectado", async () => {
     const { assemblePlan } = await import("../src/plan/assemble");
     const plan = assemblePlan({ ...EMPTY, task: "x", trace: "t2", createdAt: "2026-09-07T00:00:00.000Z" });
@@ -54,8 +52,7 @@ describe("AC-004 — o esqueleto não inventa o que não detectou", () => {
   });
 });
 
-describe("AC-005 — os candidatos detectados ficam anexados ao plano", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-005
+describe("os candidatos detectados ficam anexados ao plano", () => {
   it("carrega perfis disponíveis e backends detectados", async () => {
     const { assemblePlan } = await import("../src/plan/assemble");
     const plan = assemblePlan({ ...FULL, task: "x", trace: "t3", createdAt: "2026-09-07T00:00:00.000Z" });

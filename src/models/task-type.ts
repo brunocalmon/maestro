@@ -13,7 +13,7 @@ export interface ResolvedTaskType {
  * Recusa nomeando o tipo pedido e os disponíveis: um tipo escrito errado
  * silenciosamente ignorado devolveria uma recomendação que parece válida e
  * não respeita exigência nenhuma — falha silenciosa exatamente onde a fatia
- * existe para evitar (`FR-002`, `AC-006`).
+ * existe para evitar.
  */
 export function resolveTaskType(
   types: Record<string, TaskTypeRequirement>,

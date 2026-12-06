@@ -3,8 +3,7 @@ import type { CliBackendAdapter } from "./adapter.js";
 /**
  * `codex exec --help`: prompt por argumento ou stdin, `--json` (eventos
  * JSONL), `-m`/`--model`, `--sandbox` (modo, não lista de tools). Nenhuma
- * flag de system prompt — o comportamento vai por `AGENTS.md` temporário
- * (`SPEC-0019`, `FR-002`).
+ * flag de system prompt — o comportamento vai por `AGENTS.md` temporário.
  */
 export const codex: CliBackendAdapter = {
   name: "codex",

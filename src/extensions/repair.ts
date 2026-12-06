@@ -11,7 +11,7 @@ export interface QuarantineEnvironment {
   write(name: string, content: string): void;
 }
 
-/** `.maestro/quarantine/`, with no automatic expiration (`D7`, `NFR-081`). */
+/** `.maestro/quarantine/`, with no automatic expiration. */
 export const QUARANTINE_DIR = ".maestro/quarantine";
 
 export function realQuarantineEnvironment(root: string): QuarantineEnvironment {
@@ -32,9 +32,8 @@ export interface RepairResult {
 
 /**
  * Moves the divergent content to quarantine and restores the original
- * artifact from what the registry already had — never deletes (`FR-085`,
- * `PR-081`). Refuses the whole repair if quarantine isn't writable
- * (`AC-139`), instead of repairing halfway.
+ * artifact from what the registry already had — never deletes. Refuses the whole repair if quarantine isn't writable,
+ * instead of repairing halfway.
  */
 export function repairExtension(
   divergent: DivergentArtifact,

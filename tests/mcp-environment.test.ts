@@ -10,8 +10,7 @@ afterEach(() => {
   else process.env["CLAUDE_PROJECT_DIR"] = saved;
 });
 
-describe("AC-008 — project environment variables don't influence the write", () => {
-  // TRACEABILITY: US-002 FR-002 AC-008
+describe("project environment variables don't influence the write", () => {
   it("writes to the root given to the tool", async () => {
     const fromEnv = disposableProject("crs-env-");
     const target = disposableProject("crs-target-");
@@ -20,7 +19,6 @@ describe("AC-008 — project environment variables don't influence the write", (
     expect(existsSync(join(target, ".maestro", "install.json"))).toBe(true);
   });
 
-  // TRACEABILITY: US-002 NFR-001 AC-008
   it("leaves the project pointed to by the environment untouched", async () => {
     const fromEnv = disposableProject("crs-env-");
     const target = disposableProject("crs-target-");
@@ -30,7 +28,6 @@ describe("AC-008 — project environment variables don't influence the write", (
     expect(fileTree(fromEnv)).toEqual(before);
   });
 
-  // TRACEABILITY: US-002 NFR-003 AC-008
   it("refuses when only the environment points at a project and the tool gets no root", async () => {
     process.env["CLAUDE_PROJECT_DIR"] = disposableProject("crs-env-");
     expect((await executeSetup({})).isError).toBe(true);

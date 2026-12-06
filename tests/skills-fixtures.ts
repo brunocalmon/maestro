@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const TRACEABILITY_SET = ["sample-skill-one", "sample-skill-two", "sample-skill-setup"];
 export const MATTPOCOCK_SET = ["ask-matt", "code-review", "writing-shape"];
 
-/** Disposable root with what `framework` already occupies in `.agents/skills/` (the canonical directory since SPEC-0024). */
+/** Disposable root with what `framework` already occupies in `.agents/skills/` (the canonical directory). */
 export function projectWithSkills(prefix = "crs-sk-"): string {
   const root = mkdtempSync(join(tmpdir(), prefix));
   writeFileSync(join(root, "package.json"), '{"name":"disposable"}\n');

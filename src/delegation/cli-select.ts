@@ -9,7 +9,7 @@ export type BackendSelection = { ok: true; backend: string } | { ok: false; reas
  *
  * Absent `execution.cli_backend`, the first backend present in
  * `SUPPORTED_AGENT_BACKENDS`'s fixed order wins — same fallback the rest of
- * the project already uses for "nothing declared" (`SPEC-0019`, `FR-004`).
+ * the project already uses for "nothing declared".
  */
 export function selectBackend(agent: AgentProfile, detected: readonly BackendResult[]): BackendSelection {
   const present = new Set(detected.filter((b) => b.present).map((b) => b.name));

@@ -6,7 +6,7 @@ export type PlannedRuntime = "auto" | "native" | "cli";
  *
  * `model` is `null`, never an empty string, when nothing was detected:
  * absence has to be readable as absence, not as a name that happens to be
- * blank (`FR-002`).
+ * blank.
  */
 export interface PlannedAgent {
   profile: string;
@@ -20,7 +20,7 @@ export interface PlannedAgent {
  * `candidates` carries what was detected but not decided — the material the
  * refining agent works from. Keeping it in the plan, rather than leaving the
  * agent to rediscover it, is what makes the split between "the code
- * determines" and "the agent judges" legible (`PR-002`).
+ * determines" and "the agent judges" legible.
  */
 export interface OrchestrationPlan {
   trace: string;

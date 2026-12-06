@@ -10,8 +10,7 @@ const brief = (over: Partial<AgentBrief> = {}): AgentBrief => ({
   ...over,
 });
 
-describe("AC-001 — cada backend suportado tem um adaptador", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-001
+describe("cada backend suportado tem um adaptador", () => {
   it("resolve um adaptador para pi, agy, claude, codex e goose", async () => {
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
     const { SUPPORTED_AGENT_BACKENDS } = await import("../src/backends/known");
@@ -24,8 +23,7 @@ describe("AC-001 — cada backend suportado tem um adaptador", () => {
   });
 });
 
-describe("AC-002 — o modelo entra sem tradução", () => {
-  // TRACEABILITY: US-001 FR-001 FR-007 NFR-001 AC-002
+describe("o modelo entra sem tradução", () => {
   it("qwen3:8b aparece idêntico nos argumentos dos cinco adaptadores", async () => {
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
     const { SUPPORTED_AGENT_BACKENDS } = await import("../src/backends/known");
@@ -38,8 +36,7 @@ describe("AC-002 — o modelo entra sem tradução", () => {
   });
 });
 
-describe("AC-003 — os argumentos pedem saída estruturada", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-003
+describe("os argumentos pedem saída estruturada", () => {
   it("cada adaptador inclui sua própria flag de saída estruturada", async () => {
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
 
@@ -59,8 +56,7 @@ describe("AC-003 — os argumentos pedem saída estruturada", () => {
   });
 });
 
-describe("AC-004 — pi, claude e goose recebem comportamento por flag", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-004
+describe("pi, claude e goose recebem comportamento por flag", () => {
   it("o comportamento aparece na flag nativa daquele backend", async () => {
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
 
@@ -73,8 +69,7 @@ describe("AC-004 — pi, claude e goose recebem comportamento por flag", () => {
   });
 });
 
-describe("AC-019 — modelo desconhecido não é bloqueado antes do spawn", () => {
-  // TRACEABILITY: US-001 FR-007 NFR-001 AC-019
+describe("modelo desconhecido não é bloqueado antes do spawn", () => {
   it("construir argumentos com um nome de modelo qualquer nunca lança nem recusa", async () => {
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
     const { SUPPORTED_AGENT_BACKENDS } = await import("../src/backends/known");
@@ -86,8 +81,7 @@ describe("AC-019 — modelo desconhecido não é bloqueado antes do spawn", () =
   });
 });
 
-describe("AC-020 — nenhuma tabela de tradução é consultada", () => {
-  // TRACEABILITY: US-001 FR-007 NFR-001 AC-020
+describe("nenhuma tabela de tradução é consultada", () => {
   it("o mesmo modelo em dois adaptadores diferentes aparece com o mesmo valor exato", async () => {
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
 

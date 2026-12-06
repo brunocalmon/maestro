@@ -11,10 +11,10 @@ export interface BehaviorParts {
 /**
  * Compõe o comportamento final de um agente.
  *
- * A regra é a que a `SPEC-0015` fixou: `behavior` substitui o padrão por
+ * A regra: `behavior` substitui o padrão por
  * completo, `additional_behavior` soma a ele. Pura sobre conteúdo já lido —
  * quem resolve os caminhos e trata referência quebrada é o leitor de
- * configuração (`SPEC-0015`), não esta função.
+ * configuração, não esta função.
  */
 export function composeBehavior(parts: BehaviorParts): string {
   if (parts.behavior !== null) return parts.behavior;

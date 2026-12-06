@@ -3,16 +3,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project, readSettings, entriesFor, corpusHook } from "./helpers-spec-0022";
-import { scriptFor, runScript, gitRepo, fakeCrg, stateFile } from "./helpers-spec-0023";
+import { claudeEnv, project, readSettings, entriesFor, corpusHook } from "./helpers-hooks";
+import { scriptFor, runScript, gitRepo, fakeCrg, stateFile } from "./helpers-shell-guards";
 
 const treeHash = (root: string): string => {
   const status = spawnSync("git", ["status", "--porcelain", "--", ".", ":(exclude).maestro", ":(exclude).code-review-graph"], { cwd: root, encoding: "utf8" }).stdout;
   return spawnSync("sha256sum", [], { input: status, encoding: "utf8" }).stdout.split(" ")[0]!;
 };
 
-describe("AC-007 — edição via Bash atualiza o grafo", () => {
-  // TRACEABILITY: US-002 FR-003 FR-007 NFR-001 AC-007
+describe("edição via Bash atualiza o grafo", () => {
   it("dispara update --brief silencioso e grava o hash", () => {
     const root = gitRepo();
     const crg = fakeCrg();
@@ -26,8 +25,7 @@ describe("AC-007 — edição via Bash atualiza o grafo", () => {
   });
 });
 
-describe("AC-008 — sem mudança no working tree, o CLI não executa", () => {
-  // TRACEABILITY: US-002 FR-003 FR-007 NFR-001 AC-008
+describe("sem mudança no working tree, o CLI não executa", () => {
   it("segunda chamada sem edição não invoca o binário", () => {
     const root = gitRepo();
     const crg = fakeCrg();
@@ -40,8 +38,7 @@ describe("AC-008 — sem mudança no working tree, o CLI não executa", () => {
   });
 });
 
-describe("AC-009 — Stop fecha a rodada", () => {
-  // TRACEABILITY: US-002 FR-003 NFR-001 AC-009
+describe("Stop fecha a rodada", () => {
   it("edição fora do ciclo de ferramentas é capturada no Stop", () => {
     const root = gitRepo();
     const crg = fakeCrg();
@@ -54,8 +51,7 @@ describe("AC-009 — Stop fecha a rodada", () => {
   });
 });
 
-describe("AC-010 — PostToolUse amplo instalado com o matcher correto", () => {
-  // TRACEABILITY: US-002 FR-003 AC-010
+describe("PostToolUse amplo instalado com o matcher correto", () => {
   it("settings.json referencia os dois scripts", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });
@@ -68,8 +64,7 @@ describe("AC-010 — PostToolUse amplo instalado com o matcher correto", () => {
   });
 });
 
-describe("AC-020 — resoluções de binário chegam ao fragmento", () => {
-  // TRACEABILITY: US-002 FR-003 FR-007 AC-020
+describe("resoluções de binário chegam ao fragmento", () => {
   it("preâmbulo define MAESTRO_BIN_code_review_graph e cai para command -v sem resolução", () => {
     const withBin = scriptFor("code-review-graph-update", { "code-review-graph": "/opt/x/code-review-graph" });
     expect(readFileSync(withBin, "utf8")).toContain("MAESTRO_BIN_code_review_graph='/opt/x/code-review-graph'");
@@ -81,8 +76,7 @@ describe("AC-020 — resoluções de binário chegam ao fragmento", () => {
   });
 });
 
-describe("AC-024 — latência do PostToolUse amplo sem mudança", () => {
-  // TRACEABILITY: NFR-001 FR-003 AC-024
+describe("latência do PostToolUse amplo sem mudança", () => {
   it("mediana abaixo de 200 ms e nenhuma invocação", () => {
     const root = gitRepo();
     const crg = fakeCrg();

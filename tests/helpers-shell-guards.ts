@@ -4,9 +4,9 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { translateForClaudeCode } from "../src/hooks/claude-code";
 import type { Hook } from "../src/hooks/source";
-import { corpusHook } from "./helpers-spec-0022";
+import { corpusHook } from "./helpers-hooks";
 
-/** Tool names observed on this machine that execute shell outside `Bash` (SPEC-0023, R-001). */
+/** Tool names observed on this machine that execute shell outside `Bash`. */
 export const CTX_EXECUTE = "mcp__plugin_context-mode_context-mode__ctx_execute";
 export const CTX_BATCH = "mcp__plugin_context-mode_context-mode__ctx_batch_execute";
 export const TERMINAL = "mcp__terminal__run_in_terminal";
@@ -18,10 +18,10 @@ export const AI_TRAILER = ["Co-Authored", "-By: Cla", "ude <noreply@anthropic.co
 /** Writes the generated script of a hook (from the corpus or synthetic) to a temp file and returns its path. */
 export function scriptFor(hook: Hook | string, bins?: Record<string, string | null>): string {
   const h = typeof hook === "string" ? corpusHook(hook) : hook;
-  // `bins` is the SPEC-0023 extension of translateForClaudeCode; older signatures ignore it.
+  // `bins` is an extension of translateForClaudeCode; older signatures ignore it.
   const translated = (translateForClaudeCode as unknown as (x: Hook, b?: Record<string, string | null>) => { scriptBody?: string })(h, bins);
   if (!translated.scriptBody) throw new Error(`hook ${h.name} produced no script body`);
-  const dir = mkdtempSync(join(tmpdir(), "spec0023-script-"));
+  const dir = mkdtempSync(join(tmpdir(), "shell-guards-script-"));
   const path = join(dir, `${h.name}.sh`);
   writeFileSync(path, translated.scriptBody);
   chmodSync(path, 0o755);
@@ -52,7 +52,7 @@ export const shellEvent = (tool: string, command: string, extra: Record<string, 
 
 /** Temp git repository with one committed file, so `git status --porcelain` is meaningful. */
 export function gitRepo(): string {
-  const root = mkdtempSync(join(tmpdir(), "spec0023-repo-"));
+  const root = mkdtempSync(join(tmpdir(), "shell-guards-repo-"));
   const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } });
   git("init", "-q");
   writeFileSync(join(root, "x.ts"), "export const a = 1;\n");
@@ -64,7 +64,7 @@ export function gitRepo(): string {
 
 /** Fake `code-review-graph` binary that appends its argv to a log file. */
 export function fakeCrg(): { bin: string; log: string; calls: () => string[] } {
-  const dir = mkdtempSync(join(tmpdir(), "spec0023-crg-"));
+  const dir = mkdtempSync(join(tmpdir(), "shell-guards-crg-"));
   const log = join(dir, "calls.log");
   const bin = join(dir, "code-review-graph");
   writeFileSync(bin, `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\nexit 0\n`);

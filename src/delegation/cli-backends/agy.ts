@@ -3,8 +3,7 @@ import type { CliBackendAdapter } from "./adapter.js";
 /**
  * `agy --help`: `-p`/`--print`, `--output-format json`, `--model`,
  * `--dangerously-skip-permissions`. Nenhuma flag de system prompt nem de
- * allowlist de tools — o comportamento vai por `AGENTS.md` temporário
- * (`SPEC-0019`, `FR-002`).
+ * allowlist de tools — o comportamento vai por `AGENTS.md` temporário.
  *
  * `--print` toma o próximo argumento como o prompt em si — confirmado por
  * execução real: colocar outra flag logo depois faz `agy` interpretar essa

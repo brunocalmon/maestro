@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-describe("AC-016 — stdout e stderr são relatados como texto bruto", () => {
-  // TRACEABILITY: US-001 FR-006 NFR-001 AC-016
+describe("stdout e stderr são relatados como texto bruto", () => {
   it("devolve os dois como texto, sem interpretação", async () => {
     const { spawnCliAgent } = await import("../src/delegation/cli-spawn");
 
@@ -15,8 +14,7 @@ describe("AC-016 — stdout e stderr são relatados como texto bruto", () => {
   });
 });
 
-describe("AC-017 — o código de saída é repassado", () => {
-  // TRACEABILITY: US-001 FR-006 NFR-001 AC-017
+describe("o código de saída é repassado", () => {
   it("um comando que sai com código 3 devolve exitCode 3", async () => {
     const { spawnCliAgent } = await import("../src/delegation/cli-spawn");
 
@@ -27,8 +25,7 @@ describe("AC-017 — o código de saída é repassado", () => {
   });
 });
 
-describe("AC-018 — timeout produz erro claro, sem travar", () => {
-  // TRACEABILITY: US-001 FR-006 NFR-002 AC-018
+describe("timeout produz erro claro, sem travar", () => {
   it("um comando que nunca termina produz resultado de timeout", async () => {
     const { spawnCliAgent } = await import("../src/delegation/cli-spawn");
 

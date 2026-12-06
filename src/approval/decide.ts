@@ -89,7 +89,7 @@ export interface ApprovalResult {
  *
  * No answer means refusal, never consent: a source that throws can't, by
  * an implementation accident, unlock the write. Extracted so a second gate
- * (the orchestration plan, `SPEC-0016`) reuses the rule instead of
+ * (the orchestration plan) reuses the rule instead of
  * reimplementing it — duplicating this try/catch is exactly where a silent
  * consent would eventually appear.
  */
@@ -101,7 +101,7 @@ export function interpretDecision(ask: () => boolean): ApprovalResult {
   }
 }
 
-/** Interprets a setup decision, over hooks and dependency commands (`SPEC-0007`). */
+/** Interprets a setup decision, over hooks and dependency commands. */
 export function interpret(source: DecisionSource, hooks: PlannedItem[], commands: DependencyCommandItem[]): ApprovalResult {
   return interpretDecision(() => source.ask(hooks, commands));
 }

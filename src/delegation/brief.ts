@@ -2,7 +2,7 @@ import type { AgentProfile } from "../config/schema.js";
 import type { ApprovedPlan, PlannedAgent } from "../plan/model.js";
 import { composeBehavior } from "./behavior.js";
 
-/** Configuração mínima que o briefing precisa: o maestro e seus subagents, já validados pela SPEC-0015. */
+/** Configuração mínima que o briefing precisa: o maestro e seus subagents, já validados. */
 export interface DelegationConfig {
   maestro: AgentProfile;
   subagents: AgentProfile[];
@@ -18,17 +18,17 @@ export interface AgentBrief {
   behavior: string;
   skills: string[];
   tools: string[];
-  /** A tarefa do plano aprovado — o que o agente deve de fato fazer, além do comportamento. Vazio quando não houver `task` (`SPEC-0019`). */
+  /** A tarefa do plano aprovado — o que o agente deve de fato fazer, além do comportamento. Vazio quando não houver `task`. */
   task?: string;
 }
 
-/** Resolve um perfil pelo nome — o maestro ou um subagent. Exportado para o `runtime: cli` (`SPEC-0019`) reusar. */
+/** Resolve um perfil pelo nome — o maestro ou um subagent. Exportado para o `runtime: cli` reusar. */
 export function findProfile(config: DelegationConfig, name: string): AgentProfile | undefined {
   if (config.maestro.identity.name.value === name) return config.maestro;
   return config.subagents.find((p) => p.identity.name.value === name);
 }
 
-/** `""` na config é "nada declarado" (SPEC-0015); só um caminho real vira leitura. Exportado para o `runtime: cli` (`SPEC-0019`) reusar. */
+/** `""` na config é "nada declarado"; só um caminho real vira leitura. Exportado para o `runtime: cli` reusar. */
 export function readOrNull(path: string, read: FileReader): string | null {
   return path === "" ? null : read(path);
 }
@@ -47,7 +47,7 @@ export function resolveBehavior(profile: AgentProfile, read: FileReader, base: s
  *
  * Resolve o perfil pelo nome, compõe o comportamento e reúne capacidade e
  * modelo — tudo o que o agente hospedeiro precisaria descobrir sozinho para
- * delegar, entregue pronto (`FR-003`).
+ * delegar, entregue pronto.
  */
 export function buildBriefs(
   plan: ApprovedPlan,

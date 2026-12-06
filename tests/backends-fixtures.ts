@@ -5,7 +5,7 @@ export type Call = { name: string; kind: "presence" | "version" };
 /**
  * No agent backend present — for `doctor` tests that predate fatia 1d and
  * aren't meant to exercise the `agent` layer, and which would otherwise
- * silently fall through to the real environment (NFR-032, SPEC-0008).
+ * silently fall through to the real environment.
  */
 export const noBackends: BackendEnvironment = {
   resolvePresence: () => false,

@@ -23,7 +23,7 @@ export interface MigrationResult {
 
 /**
  * Moves registered blocks between instruction files without recreating
- * them (SPEC-0024, DEC-002).
+ * them.
  *
  * `createExtension` refuses a name that is already registered, so a
  * release that changes where a block lives cannot simply install it again:
@@ -31,7 +31,7 @@ export interface MigrationResult {
  * This walks the registry instead. A block whose on-disk content still
  * matches its checksum is moved verbatim (the content is the artifact's, not
  * this release's); one that diverged goes to quarantine and the registered
- * content is what gets moved — never a silent overwrite (PR-003). Blocks of
+ * content is what gets moved — never a silent overwrite. Blocks of
  * other tools and text outside our anchors are never touched.
  */
 export function migrateExtensionTargets(
@@ -81,7 +81,7 @@ export function migrateExtensionTargets(
   return result;
 }
 
-/** The direction change SPEC-0024 introduced: maestro content in AGENTS.md, one import line in CLAUDE.md. */
+/** The direction change: maestro content in AGENTS.md, one import line in CLAUDE.md. */
 export const DIRECTION_PLAN: readonly MigrationStep[] = [
   { name: "router", from: "CLAUDE.md", to: "AGENTS.md" },
   { name: "config-language-rule", from: "CLAUDE.md", to: "AGENTS.md" },

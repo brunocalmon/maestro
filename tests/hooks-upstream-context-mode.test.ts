@@ -3,12 +3,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { projectContextModeHooks } from "../src/hooks/upstream";
-import { claudeEnv, project, readSettings, FIXTURE_HOOKS_JSON } from "./helpers-spec-0022";
+import { claudeEnv, project, readSettings, FIXTURE_HOOKS_JSON } from "./helpers-hooks";
 
 const upstream = { contextModeHooksJson: FIXTURE_HOOKS_JSON };
 
-describe("AC-014 — hooks do context-mode projetados do hooks.json upstream", () => {
-  // TRACEABILITY: US-003 FR-006 FR-007 AC-014
+describe("hooks do context-mode projetados do hooks.json upstream", () => {
   it("uma entrada PreToolUse por matcher do fixture e PostToolUse com o matcher amplo", () => {
     const projected = projectContextModeHooks(FIXTURE_HOOKS_JSON, {});
     expect(projected.skipped).toBeUndefined();
@@ -28,8 +27,7 @@ describe("AC-014 — hooks do context-mode projetados do hooks.json upstream", (
   });
 });
 
-describe("AC-015 — hooks.json ausente não impede os demais hooks", () => {
-  // TRACEABILITY: US-003 FR-006 AC-015
+describe("hooks.json ausente não impede os demais hooks", () => {
   it("instala os canônicos e relata que o context-mode foi pulado", () => {
     const root = project();
     const result = runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: resolve(root, "nao-existe.json") } });
@@ -41,8 +39,7 @@ describe("AC-015 — hooks.json ausente não impede os demais hooks", () => {
   });
 });
 
-describe("AC-022 — eventos upstream fora do vocabulário antigo são mapeados e instalados", () => {
-  // TRACEABILITY: US-003 FR-006 FR-007 AC-022
+describe("eventos upstream fora do vocabulário antigo são mapeados e instalados", () => {
   it("PreCompact e UserPromptSubmit viram entradas e eventos canônicos no install.json", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true, upstream });

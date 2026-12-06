@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { installedHookCount } from "./helpers-spec-0022";
+import { installedHookCount } from "./helpers-hooks";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -17,26 +17,23 @@ function project(previousContent?: string): string {
   return root;
 }
 
-describe("AC-001 — installation actually writes to disk", () => {
-  // TRACEABILITY: US-001 FR-002 FR-004 AC-001
+describe("installation actually writes to disk", () => {
   it("creates the target's configuration file", () => {
     const root = project();
     runSetup({ env, root, write: true });
     expect(existsSync(resolve(root, TARGET_SETTINGS))).toBe(true);
   });
 
-  // TRACEABILITY: US-003 FR-004 AC-004
   it("creates the installation record", () => {
     const root = project();
     runSetup({ env, root, write: true });
     expect(existsSync(resolve(root, RECORD_PATH))).toBe(true);
   });
 
-  // TRACEABILITY: US-001 FR-002 AC-001
   it("writes the seven hooks into the written file", () => {
     const root = project();
     runSetup({ env, root, write: true });
-    // SPEC-0022: identity lives in the command (script path or dispatch marker), never in `matcher`.
+    // Identity lives in the command (script path or dispatch marker), never in `matcher`.
     const written = JSON.parse(readFileSync(resolve(root, TARGET_SETTINGS), "utf8")) as {
       hooks: Record<string, { hooks: { command: string }[] }[]>;
     };
@@ -44,7 +41,6 @@ describe("AC-001 — installation actually writes to disk", () => {
     expect(names).toHaveLength(installedHookCount());
   });
 
-  // TRACEABILITY: US-001 FR-002 NFR-002 AC-001
   it("preserves a third-party key already in the file", () => {
     const root = project(JSON.stringify({ permissions: { allow: ["Bash"] }, hooks: {} }));
     runSetup({ env, root, write: true });
@@ -54,7 +50,6 @@ describe("AC-001 — installation actually writes to disk", () => {
     expect(written.permissions).toEqual({ allow: ["Bash"] });
   });
 
-  // TRACEABILITY: US-003 FR-007 NFR-002 AC-007
   it("writes no file in dry-run mode", () => {
     const root = project();
     runSetup({ env, root, write: true, dryRun: true });

@@ -4,8 +4,8 @@ import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { buildRouterBlock } from "../src/extensions/router";
 import { computeChecksum } from "../src/extensions/anchor";
-import { claudeEnv, project } from "./helpers-spec-0022";
-import { read, registry, AGENT_SKILLS_SECTION, count } from "./helpers-spec-0024";
+import { claudeEnv, project } from "./helpers-hooks";
+import { read, registry, AGENT_SKILLS_SECTION, count } from "./helpers-skills";
 
 const opts = { upstream: { contextModeHooksJson: null } };
 const foreign = (root: string) => registry(root).artifacts.find((a) => (a as { category: string }).category === "foreign") as
@@ -13,8 +13,7 @@ const foreign = (root: string) => registry(root).artifacts.find((a) => (a as { c
   | undefined;
 const quarantine = (root: string): string[] => (existsSync(resolve(root, ".maestro", "quarantine")) ? readdirSync(resolve(root, ".maestro", "quarantine")) : []);
 
-describe("AC-008 — ## Agent skills movido de CLAUDE.md para AGENTS.md", () => {
-  // TRACEABILITY: US-002 FR-003 FR-004 NFR-002 AC-008
+describe("## Agent skills movido de CLAUDE.md para AGENTS.md", () => {
   it("seção movida com o mesmo texto e registrada como foreign", () => {
     const root = project();
     writeFileSync(resolve(root, "CLAUDE.md"), `# Projeto\n\n${AGENT_SKILLS_SECTION}\n## Outra seção humana\n\nfica.\n`);
@@ -31,8 +30,7 @@ describe("AC-008 — ## Agent skills movido de CLAUDE.md para AGENTS.md", () => 
   });
 });
 
-describe("AC-009 — conteúdo foreign nunca é reescrito pelo maestro", () => {
-  // TRACEABILITY: US-002 FR-004 NFR-002 AC-009
+describe("conteúdo foreign nunca é reescrito pelo maestro", () => {
   it("texto alterado em AGENTS.md permanece, é relatado e não vai para quarentena", () => {
     const root = project();
     writeFileSync(resolve(root, "CLAUDE.md"), `${AGENT_SKILLS_SECTION}`);
@@ -47,8 +45,7 @@ describe("AC-009 — conteúdo foreign nunca é reescrito pelo maestro", () => {
   });
 });
 
-describe("AC-010 — só assinaturas conhecidas são movidas; duplicata idêntica resolvida", () => {
-  // TRACEABILITY: US-002 FR-003 FR-004 NFR-002 AC-010
+describe("só assinaturas conhecidas são movidas; duplicata idêntica resolvida", () => {
   it("seção desconhecida fica; duplicata idêntica some de CLAUDE.md; seção diferente é mantida e relatada", () => {
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), `${AGENT_SKILLS_SECTION}`);
@@ -69,7 +66,7 @@ describe("AC-010 — só assinaturas conhecidas são movidas; duplicata idêntic
   });
 });
 
-describe("AC-012 — seção já nascida em AGENTS.md também é registrada como foreign", () => {
+describe("seção já nascida em AGENTS.md também é registrada como foreign", () => {
   // Content that never touched CLAUDE.md (e.g. CLAUDE.md didn't exist yet
   // when setup-matt-pocock-skills ran) must still be tracked, or drift can
   // never be detected for the common case.
@@ -105,7 +102,7 @@ describe("AC-012 — seção já nascida em AGENTS.md também é registrada como
   });
 });
 
-describe("AC-013 — ## Agent skills fica envolta pelo anchor padrão do maestro em AGENTS.md", () => {
+describe("## Agent skills fica envolta pelo anchor padrão do maestro em AGENTS.md", () => {
   // Owner requirement: standardize on the same <!-- maestro:...:start/end -->
   // convention every other managed block uses, whether the section was just
   // moved from CLAUDE.md or was already sitting in AGENTS.md.
@@ -147,8 +144,7 @@ describe("AC-013 — ## Agent skills fica envolta pelo anchor padrão do maestro
   });
 });
 
-describe("AC-011 — router instrui skills que editam CLAUDE.md", () => {
-  // TRACEABILITY: US-002 FR-003 NFR-003 AC-011
+describe("router instrui skills que editam CLAUDE.md", () => {
   it("texto do router menciona AGENTS.md e @AGENTS.md", () => {
     const text = buildRouterBlock();
     expect(text).toMatch(/AGENTS\.md/);

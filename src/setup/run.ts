@@ -73,7 +73,7 @@ export interface SetupOptions {
    * Source of the instant and identifier. Absent, the real one is used.
    *
    * Exists to give test cases predictability without freezing the value
-   * in production, which was the defect SPEC-0006 fixed.
+   * in production.
    */
   trace?: TraceSource;
   /**
@@ -85,7 +85,7 @@ export interface SetupOptions {
   /** Directory of canonical hooks. Absent, the package's `resources/hooks/` — exists for cases that need a synthetic hook. */
   hooksDir?: string;
   /**
-   * Upstream projections (SPEC-0022, FR-006). `contextModeHooksJson`
+   * Upstream projections. `contextModeHooksJson`
    * absent: the installed package's `hooks/hooks.json`; `null`: skip.
    */
   upstream?: { contextModeHooksJson?: string | null };
@@ -93,9 +93,9 @@ export interface SetupOptions {
 
 export interface SetupResult {
   installed: TranslatedHook[];
-  /** Hooks the target adapter refused, with the reason (FR-007). */
+  /** Hooks the target adapter refused, with the reason. */
   skipped: SkippedHook[];
-  /** Legacy inline entries replaced in the settings file (FR-004). */
+  /** Legacy inline entries replaced in the settings file. */
   migrated: number;
   /** Files copied to `.maestro/quarantine/` this run: divergent scripts and an unparsable settings file. */
   quarantined: string[];
@@ -110,11 +110,9 @@ export interface SetupResult {
 }
 
 /**
- * Ensures `.maestro/config.yaml` is present and complete (FR-001,
- * FR-008) — never overwrites a value the person already set
- * (FR-005).
+ * Ensures `.maestro/config.yaml` is present and complete — never overwrites a value the person already set.
  *
- * Also seeds each agent's factory files (`SPEC-0015`, `FR-002`): the
+ * Also seeds each agent's factory files: the
  * `maestro:` section the schema declares points at real files, so those files
  * have to exist for the configuration to resolve. Seeding only writes what's
  * absent, for the same reason the config itself does.
@@ -125,7 +123,7 @@ function ensureConfigYaml(root: string): void {
   seedAgentDefaults(root);
 }
 
-/** Where hooks keep per-session state (graph hash, one-time hints). Never versioned (SPEC-0023, DEC-006). */
+/** Where hooks keep per-session state (graph hash, one-time hints). Never versioned. */
 export const STATE_DIR = ".maestro/state";
 
 /**
@@ -164,8 +162,8 @@ function deliverLocalSkills(root: string, skillDirs: string[] = SKILL_TARGET_DIR
 
 /**
  * Projects `.agents/skills` into the target's own directory when it has
- * one, carrying the previous checksums so an edited copy is never replaced
- * (SPEC-0024, FR-006). Replaces the old one-way sync `.claude → .agents`.
+ * one, carrying the previous checksums so an edited copy is never replaced.
+ * Replaces the old one-way sync `.claude → .agents`.
  */
 function projectSkillsForTarget(root: string, adapter: TargetAdapter, known: readonly { name: string; checksum: string }[]): ReturnType<typeof projectSkills> {
   if (!adapter.projectsSkillsTo) return { copied: [], updated: [], kept: [], skipped: [], records: [] };
@@ -190,7 +188,7 @@ function projectionNotes(r: ReturnType<typeof projectSkills>): string[] {
   return notes;
 }
 
-/** Report lines for what the instruction migration did (SPEC-0024, FR-002). */
+/** Report lines for what the instruction migration did. */
 function instructionNotes(result: ReturnType<TargetAdapter["ensureInstructions"]>): string[] {
   if (!result) return [];
   const notes: string[] = [];
@@ -253,9 +251,9 @@ export function runSetup(opts: SetupOptions): SetupResult {
   });
 
   // Canonical hooks plus the context-mode projection read from the
-  // package's own manifest (FR-006). A script hook's fragment passes
+  // package's own manifest. A script hook's fragment passes
   // through `resolveHookCommand` unchanged; a dispatch hook gets the
-  // runtime shim (FR-008).
+  // runtime shim.
   const upstreamPath = opts.upstream?.contextModeHooksJson === undefined ? contextModeHooksJson() : opts.upstream.contextModeHooksJson;
   const upstream = upstreamPath === null ? { hooks: [] } : projectContextModeHooks(upstreamPath);
   const hooks = [...loadHooks(opts.hooksDir), ...upstream.hooks].map((h) => ({
@@ -279,7 +277,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
   const checksumEnv = realChecksumEnvironment(root);
 
   // Scripts are managed content: written once, compared by checksum after,
-  // divergence quarantined (FR-002, PR-004). Runs on every write, including
+  // divergence quarantined. Runs on every write, including
   // the "already configured" path, because drift is exactly what that path
   // would otherwise miss.
   const writeScripts = (): WriteHookScriptsResult =>
@@ -296,7 +294,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
   // do would pay an unnecessary cost in the common case, where nothing changed.
   // Matching names and version isn't enough once the settings can carry
   // the previous inline format or lack a script file: both mean the disk
-  // doesn't yet reflect the record (FR-004).
+  // doesn't yet reflect the record.
   const hooksAlreadyDone =
     matches(opts.previous ?? null, hookNames, version) &&
     !(adapter.settingsPath && hasLegacyEntries(root, adapter.settingsPath, hookNames)) &&
@@ -304,7 +302,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
 
   // Hooks matching is the only fast path. The skills installer runs on
   // every call where configured — it is
-  // idempotent by construction (SPEC-0025, FR-004), and a filesystem check
+  // idempotent by construction, and a filesystem check
   // here can't tell "nothing to do" from "deleted outside setup and needs
   // reconciling" without literally reinstalling to find out. What used to
   // gate on that check now only gates asking for approval again, via the
@@ -314,8 +312,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
   if (alreadyDone) {
     // The router is idempotent via `createExtension` itself (refuses on a
     // name conflict) and isn't a third-party command, so it neither
-    // blocks on nor depends on the rest already being pending (FR-086,
-    // FR-087, DEC-083).
+    // blocks on nor depends on the rest already being pending.
     let scripts: WriteHookScriptsResult = { written: [], unchanged: [], quarantined: [] };
     let instructions: string[] = [];
     let projection: ReturnType<typeof projectSkills> = { copied: [], updated: [], kept: [], skipped: [], records: [] };
@@ -350,13 +347,13 @@ export function runSetup(opts: SetupOptions): SetupResult {
   }
 
   // Dependency candidates: bin/args resolved without running anything
-  // (fatia 1i, `PR-062`) — this is what makes the approval plan show the
+  // — this is what makes the approval plan show the
   // real command, not a parallel description of what skills/the
   // bridge would do.
   //
   // Skills enter as candidates whenever configured — the same
   // pattern as `installSkills` below, which runs
-  // unconditionally whenever they're configured (SPEC-0025, FR-004),
+  // unconditionally whenever they're configured,
   // leaving real idempotency inside each installer. What decides whether
   // THIS specific command was already approved before is the registry,
   // via `partitionByApproval` — not the hooks shortcut above.
@@ -387,11 +384,11 @@ export function runSetup(opts: SetupOptions): SetupResult {
 
   // Approval precedes every write, including skill installation, and is
   // only consulted after the two early returns above — which write
-  // nothing — so AC-073 and AC-074 don't get asked for nothing. A command
+  // nothing — so nothing gets asked for nothing. A command
   // already approved before, with the exact same binary and argv, doesn't
-  // enter this question again (`FR-072`, fatia 1i) — and when hooks
+  // enter this question again — and when hooks
   // already match and no dependency command is new, the whole question is
-  // skipped (`AC-118`): asking for approval again over what's already
+  // skipped: asking for approval again over what's already
   // been approved isn't what "batch" means.
   const needsApproval = !hooksAlreadyDone || pendingCommands.length > 0;
   if (opts.approval && needsApproval) {
@@ -483,8 +480,8 @@ export function runSetup(opts: SetupOptions): SetupResult {
     }
     written.push(writeRecordFile(root, RECORD_PATH, record));
     // Same hook-plan approval already decided above — the router doesn't
-    // go through the third-party batch dependency-approval registry
-    // (SPEC-0010), because it isn't an external command (T018).
+    // go through the third-party batch dependency-approval registry,
+    // because it isn't an external command (T018).
     notes.push(...instructionNotes(adapter.ensureInstructions(root)));
     deliverLocalSkills(root, adapter.skillDirs);
     const projection = projectSkillsForTarget(root, adapter, previousProjections);

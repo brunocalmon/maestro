@@ -6,7 +6,7 @@ import { runSetup } from "../src/setup/run";
 import { inspectDependencies, defaultEnvironment } from "../src/doctor";
 import { expectedLayout, assessConfiguration } from "../src/setup/layout";
 import { diagnoseMaestro, diagnoseMaestroProject } from "../src/doctor/maestro";
-import { claudeEnv, project as freshProject } from "./helpers-spec-0022";
+import { claudeEnv, project as freshProject } from "./helpers-hooks";
 import type { SubsystemResult } from "../src/doctor/subsystems";
 
 const opts = { upstream: { contextModeHooksJson: null } };
@@ -41,8 +41,7 @@ function hashTree(dir: string): string {
   return hash.digest("hex");
 }
 
-describe("AC-012 — entrada legada e script ausente: FAIL hooks, exit 1", () => {
-  // TRACEABILITY: US-003 FR-006 FR-008 AC-012
+describe("entrada legada e script ausente: FAIL hooks, exit 1", () => {
   it("relata as duas causas e o exit fica em 1", () => {
     const root = configuredProject();
     const settingsPath = resolve(root, ".claude", "settings.json");
@@ -72,8 +71,7 @@ describe("AC-012 — entrada legada e script ausente: FAIL hooks, exit 1", () =>
   });
 });
 
-describe("AC-013 — direção antiga e marcador sem par: FAIL; seção desconhecida: WARN", () => {
-  // TRACEABILITY: US-003 FR-006 FR-007 FR-008 AC-013
+describe("direção antiga e marcador sem par: FAIL; seção desconhecida: WARN", () => {
   it("três desvios classificados corretamente", () => {
     const root = configuredProject();
     const claudePath = resolve(root, "CLAUDE.md");
@@ -94,8 +92,7 @@ describe("AC-013 — direção antiga e marcador sem par: FAIL; seção desconhe
   });
 });
 
-describe("AC-015 — projeção divergente e cobertura hook ↔ regra", () => {
-  // TRACEABILITY: US-003 FR-006 FR-007 AC-015
+describe("projeção divergente e cobertura hook ↔ regra", () => {
   it("cópia editada: WARN; hook citado no fallback sem script: FAIL", () => {
     const root = configuredProject();
     mkdirSync(resolve(root, ".agents", "skills", "sample-skill"), { recursive: true });
@@ -115,8 +112,7 @@ describe("AC-015 — projeção divergente e cobertura hook ↔ regra", () => {
   });
 });
 
-describe("AC-016 — layout esperado é a mesma função no setup e no doctor", () => {
-  // TRACEABILITY: US-003 FR-007 NFR-001 AC-016
+describe("layout esperado é a mesma função no setup e no doctor", () => {
   it("logo após um setup, assessConfiguration não acusa nada de hooks/blocos/projeções", () => {
     const root = configuredProject();
     const assessment = assessConfiguration(root, "claude-code");
@@ -132,8 +128,7 @@ describe("AC-016 — layout esperado é a mesma função no setup e no doctor", 
   });
 });
 
-describe("AC-017 — doctor nunca escreve", () => {
-  // TRACEABILITY: US-003 FR-008 NFR-001 AC-017
+describe("doctor nunca escreve", () => {
   it("hash da raiz antes = hash depois, mesmo com todos os desvios", () => {
     const root = configuredProject();
     writeFileSync(resolve(root, "CLAUDE.md"), `${readFileSync(resolve(root, "CLAUDE.md"), "utf8")}\n## Minhas notas\n\nx\n`);
@@ -144,8 +139,7 @@ describe("AC-017 — doctor nunca escreve", () => {
   });
 });
 
-describe("AC-018 — nível WARN não altera o exit; qualquer FAIL altera", () => {
-  // TRACEABILITY: US-003 FR-008 NFR-002 AC-018
+describe("nível WARN não altera o exit; qualquer FAIL altera", () => {
   it("só WARN: exit 0; com um FAIL: exit 1", () => {
     const root = configuredProject();
     writeFileSync(resolve(root, "CLAUDE.md"), `${readFileSync(resolve(root, "CLAUDE.md"), "utf8")}\n## Minhas notas\n\nx\n`);

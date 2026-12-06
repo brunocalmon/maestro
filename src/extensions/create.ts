@@ -37,7 +37,7 @@ export function realTargetFileEnvironment(root: string): TargetFileEnvironment {
   };
 }
 
-/** Names of the files present in `.maestro/extensions/`, without the `.md` extension — used by `doctor` to find an artifact with no record (`AC-135`). */
+/** Names of the files present in `.maestro/extensions/`, without the `.md` extension — used by `doctor` to find an artifact with no record. */
 export function listPresentExtensionNames(root: string): string[] {
   const dir = join(root, EXTENSIONS_DIR);
   if (!existsSync(dir)) return [];
@@ -57,8 +57,8 @@ export interface CreateOptions {
   managedHooks?: string[];
   /**
    * Source of the instant recorded in `createdAt`. Absent, uses the real
-   * `Date.now` — exists to avoid repeating the defect `SPEC-0006` already
-   * fixed (a frozen or non-injectable instant in tests).
+   * `Date.now` — injectable so tests don't depend on
+   * a frozen or non-injectable instant.
    */
   now?: () => string;
 }
@@ -72,8 +72,8 @@ export interface CreateResult {
 /**
  * Creates an extension artifact via the sole write path — writes the
  * anchor into the target file and records the checksum. Refuses `new`
- * for one of the seven managed hooks (`FR-081`) and a name conflict with
- * no default choice (`FR-082`).
+ * for one of the seven managed hooks and a name conflict with
+ * no default choice.
  */
 export function createExtension(opts: CreateOptions): CreateResult {
   const managedHooks = opts.managedHooks ?? [];

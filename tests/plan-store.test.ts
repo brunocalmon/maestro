@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-// TRACEABILITY: US-001 FR-004 AC-010 — projeto descartável, o mesmo padrão da SPEC-0013.
 function project(): string {
   const root = mkdtempSync(join(tmpdir(), "plan-store-"));
   mkdirSync(resolve(root, ".maestro"), { recursive: true });
@@ -19,8 +18,7 @@ const PLAN = {
   candidates: { profiles: ["maestro"], backends: ["claude"] },
 };
 
-describe("AC-010 — o plano aprovado é identificado pelo trace da execução", () => {
-  // TRACEABILITY: US-001 FR-004 NFR-001 AC-010
+describe("o plano aprovado é identificado pelo trace da execução", () => {
   it("grava com o identificador da execução, dentro e fora do arquivo", async () => {
     const { writeApprovedPlan } = await import("../src/plan/store");
     const root = project();
@@ -31,8 +29,7 @@ describe("AC-010 — o plano aprovado é identificado pelo trace da execução",
   });
 });
 
-describe("AC-011 — o gravado é o mesmo que foi apresentado", () => {
-  // TRACEABILITY: US-001 FR-004 NFR-001 AC-011
+describe("o gravado é o mesmo que foi apresentado", () => {
   it("agente, modelo e runtime sobrevivem ao round trip", async () => {
     const { writeApprovedPlan, readApprovedPlan } = await import("../src/plan/store");
     const root = project();
@@ -45,8 +42,7 @@ describe("AC-011 — o gravado é o mesmo que foi apresentado", () => {
   });
 });
 
-describe("AC-012 — o artefato é legível sem replanejar", () => {
-  // TRACEABILITY: US-001 FR-004 NFR-001 AC-012
+describe("o artefato é legível sem replanejar", () => {
   it("a leitura por identificador devolve a mesma forma gravada", async () => {
     const { writeApprovedPlan, readApprovedPlan } = await import("../src/plan/store");
     const root = project();

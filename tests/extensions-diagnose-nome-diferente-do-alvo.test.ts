@@ -4,8 +4,7 @@ import { registryFake, targetEnvFake } from "./extensions-fixtures";
 import { computeChecksum, insertAnchor } from "../src/extensions/anchor";
 import { FOREIGN_SIGNATURES } from "../src/extensions/foreign";
 
-describe("AC-133/AC-135 — disk presence is resolved by target, not by name", () => {
-  // TRACEABILITY: US-081 FR-083 NFR-080 NFR-082 AC-133 AC-135
+describe("disk presence is resolved by target, not by name", () => {
   it("an intact artifact whose name differs from its target isn't falsely reported as an orphan", () => {
     const content = "# original content";
     const anchored = insertAnchor("", "extension", "my-extension", content);
@@ -27,7 +26,7 @@ describe("AC-133/AC-135 — disk presence is resolved by target, not by name", (
   });
 });
 
-describe("AC-136 — foreign content wrapped in its maestro anchor diagnoses like any other block", () => {
+describe("foreign content wrapped in its maestro anchor diagnoses like any other block", () => {
   // Since relocateForeignSections now wraps every `## Agent skills` it sees
   // in the standard `<!-- maestro:foreign:<name>:start/end -->` anchor, the
   // generic readAnchor branch already covers the steady state.

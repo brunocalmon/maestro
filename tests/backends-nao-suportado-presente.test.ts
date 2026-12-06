@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { detectBackends } from "../src/backends/detect";
 import { sourceFake } from "./backends-fixtures";
 
-describe("AC-082 — a present unsupported backend appears as such, not as absent", () => {
-  // TRACEABILITY: US-031 FR-032 FR-033 AC-082
+describe("a present unsupported backend appears as such, not as absent", () => {
   it("dsh present and unsupported is distinct from absent", () => {
     const { env } = sourceFake({ dsh: "0.1.1-rc.1" });
     const result = detectBackends(env);

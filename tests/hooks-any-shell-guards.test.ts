@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project, readSettings, entriesFor } from "./helpers-spec-0022";
-import { scriptFor, runScript, shellEvent, CTX_EXECUTE, CTX_BATCH, TERMINAL, PLAYWRIGHT_CODE, AI_TRAILER } from "./helpers-spec-0023";
+import { claudeEnv, project, readSettings, entriesFor } from "./helpers-hooks";
+import { scriptFor, runScript, shellEvent, CTX_EXECUTE, CTX_BATCH, TERMINAL, PLAYWRIGHT_CODE, AI_TRAILER } from "./helpers-shell-guards";
 
 const TOOLS_REGEX = "Bash|mcp__.*(execute|run_in_terminal|shell).*";
 
-describe("AC-001 — comando destrutivo via ctx_execute shell é bloqueado", () => {
-  // TRACEABILITY: US-001 FR-001 FR-002 FR-006 NFR-002 AC-001
+describe("comando destrutivo via ctx_execute shell é bloqueado", () => {
   it("mesmo veredito e mensagem do Bash", () => {
     const root = project();
     const script = scriptFor("guard-destructive");
@@ -18,8 +17,7 @@ describe("AC-001 — comando destrutivo via ctx_execute shell é bloqueado", () 
   });
 });
 
-describe("AC-002 — trailer de IA via run_in_terminal é bloqueado", () => {
-  // TRACEABILITY: US-001 FR-001 FR-002 FR-006 NFR-002 AC-002
+describe("trailer de IA via run_in_terminal é bloqueado", () => {
   it("git commit com trailer de agente pelo terminal MCP", () => {
     const root = project();
     const script = scriptFor("protect-authorship");
@@ -35,8 +33,7 @@ describe("AC-002 — trailer de IA via run_in_terminal é bloqueado", () => {
   });
 });
 
-describe("AC-003 — código não-shell em ctx_execute não é avaliado como comando", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-002 AC-003
+describe("código não-shell em ctx_execute não é avaliado como comando", () => {
   it("javascript que menciona rm -rf passa", () => {
     const root = project();
     const script = scriptFor("guard-destructive");
@@ -48,8 +45,7 @@ describe("AC-003 — código não-shell em ctx_execute não é avaliado como com
   });
 });
 
-describe("AC-004 — ctx_batch_execute avalia cada comando da lista", () => {
-  // TRACEABILITY: US-001 FR-001 FR-002 AC-004
+describe("ctx_batch_execute avalia cada comando da lista", () => {
   it("cat .env no meio do lote é bloqueado", () => {
     const root = project();
     const script = scriptFor("guard-secrets");
@@ -59,8 +55,7 @@ describe("AC-004 — ctx_batch_execute avalia cada comando da lista", () => {
   });
 });
 
-describe("AC-005 — os três guards declaram tools: cobrindo as ferramentas de shell", () => {
-  // TRACEABILITY: US-001 FR-002 AC-005
+describe("os três guards declaram tools: cobrindo as ferramentas de shell", () => {
   it("matcher no settings.json e regex que exclui o playwright", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true, upstream: { contextModeHooksJson: null } });

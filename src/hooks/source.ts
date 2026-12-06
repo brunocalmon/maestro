@@ -4,7 +4,7 @@
  * The first four are the original vocabulary; the generic ones
  * (`before-tool`, `after-tool`, `before-compact`, `on-prompt`) exist
  * because the context-mode upstream needs events the narrow set never
- * expressed (SPEC-0022, FR-007). Each target adapter declares which of
+ * expressed. Each target adapter declares which of
  * these it supports; the rest are reported as skipped, never silenced.
  */
 export type CanonicalEvent =
@@ -21,7 +21,7 @@ export type CanonicalEvent =
  * `script`: a fragment that sets `decision`/`message` and needs the
  * wrapper. `dispatch`: a bare command (`raw_command`) that reads the
  * event JSON itself — it gets no wrapper, so stdin and exit code reach it
- * intact (SPEC-0022, FR-005).
+ * intact.
  */
 export type HookKind = "script" | "dispatch";
 
@@ -31,7 +31,7 @@ export interface Hook {
   event: CanonicalEvent;
   blocking: boolean;
   script: string;
-  /** Tool-name regex the target should match; overrides the per-event default (FR-001). */
+  /** Tool-name regex the target should match; overrides the per-event default. */
   tools?: string;
   kind: HookKind;
 }

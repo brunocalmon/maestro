@@ -4,12 +4,12 @@ import { join, resolve } from "node:path";
 import { readHook, type Hook } from "../src/hooks/source";
 import { projectContextModeHooks } from "../src/hooks/upstream";
 
-/** Ambiente de detecção do Claude Code usado por todos os casos da SPEC-0022. */
+/** Ambiente de detecção do Claude Code usado por todos os casos. */
 export const claudeEnv = { hasClaudeCode: true, files: [".claude/settings.json"] };
 
 /** Raiz descartável com `.claude/` pronta; opcionalmente já com um settings.json. */
 export function project(previousSettings?: string): string {
-  const root = mkdtempSync(join(tmpdir(), "spec0022-"));
+  const root = mkdtempSync(join(tmpdir(), "hooks-"));
   mkdirSync(resolve(root, ".claude"), { recursive: true });
   if (previousSettings !== undefined) writeFileSync(resolve(root, ".claude", "settings.json"), previousSettings);
   return root;
@@ -41,7 +41,7 @@ export function syntheticHook(frontmatter: string, body = ""): Hook {
 
 /** Script shell executável em diretório temporário. */
 export function executable(name: string, content: string): string {
-  const dir = mkdtempSync(join(tmpdir(), "spec0022-bin-"));
+  const dir = mkdtempSync(join(tmpdir(), "hooks-bin-"));
   const path = join(dir, name);
   writeFileSync(path, `#!/bin/sh\n${content}\n`);
   chmodSync(path, 0o755);
@@ -56,12 +56,12 @@ export function legacyEntry(name: string, fragment: string): SettingsEntry {
   };
 }
 
-export const FIXTURE_HOOKS_JSON = resolve(__dirname, "fixtures", "spec-0022", "context-mode-hooks.json");
+export const FIXTURE_HOOKS_JSON = resolve(__dirname, "fixtures", "context-mode", "context-mode-hooks.json");
 
 /**
  * How many hooks a real `runSetup` installs on this checkout: the canonical
- * Markdown hooks plus the context-mode projection from the installed package
- * (SPEC-0022, FR-006). Legacy cases used to hard-code 8; the projection makes
+ * Markdown hooks plus the context-mode projection from the installed package.
+ * Legacy cases used to hard-code 8; the projection makes
  * the number depend on the upstream manifest, so it is computed here.
  */
 export function installedHookCount(): number {

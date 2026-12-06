@@ -6,7 +6,6 @@ import { detectEnvironment } from "../src/setup/env";
 import { project, fixedDecision } from "./aprovacao-fixtures";
 
 describe("setup delivers .maestro/config.yaml and the language instruction", () => {
-  // TRACEABILITY: US-001 US-002 US-003 FR-001 FR-006 FR-007 AC-001 AC-007 AC-010
   it("creates a complete config.yaml and the CLAUDE.md/AGENTS.md language blocks on first run", () => {
     const root = project();
     runSetup({
@@ -25,7 +24,7 @@ describe("setup delivers .maestro/config.yaml and the language instruction", () 
     expect(config).toContain("system:");
     expect(config).toContain("git:");
 
-    // SPEC-0024: the language block lives in AGENTS.md; CLAUDE.md imports it.
+    // The language block lives in AGENTS.md; CLAUDE.md imports it.
     const claudeMd = readFileSync(join(root, "CLAUDE.md"), "utf8");
     expect(claudeMd).toMatch(/@AGENTS\.md/);
 

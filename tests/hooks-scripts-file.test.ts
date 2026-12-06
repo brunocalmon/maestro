@@ -3,12 +3,11 @@ import { existsSync, readFileSync, statSync, writeFileSync, readdirSync } from "
 import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { unwrap } from "../src/hooks/claude-code";
-import { claudeEnv, project, readSettings, entriesFor, corpusHook } from "./helpers-spec-0022";
+import { claudeEnv, project, readSettings, entriesFor, corpusHook } from "./helpers-hooks";
 
 const QUARANTINE = ".maestro/quarantine";
 
-describe("AC-004 — script em arquivo e referência no settings.json", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-003 AC-004
+describe("script em arquivo e referência no settings.json", () => {
   it("grava .maestro/hooks/<name>.sh executável com o fragmento byte a byte", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true });
@@ -23,8 +22,7 @@ describe("AC-004 — script em arquivo e referência no settings.json", () => {
   });
 });
 
-describe("AC-005 — script editado à mão vai para quarentena e é restaurado", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-003 AC-005
+describe("script editado à mão vai para quarentena e é restaurado", () => {
   it("detecta drift por checksum, preserva o conteúdo alterado e relata", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true });
@@ -41,8 +39,7 @@ describe("AC-005 — script editado à mão vai para quarentena e é restaurado"
   });
 });
 
-describe("AC-020 — segunda execução não reescreve scripts nem o registro", () => {
-  // TRACEABILITY: NFR-001 FR-002 AC-020
+describe("segunda execução não reescreve scripts nem o registro", () => {
   it("mantém mtime dos scripts e o conteúdo de .maestro/extensions.json", async () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true });

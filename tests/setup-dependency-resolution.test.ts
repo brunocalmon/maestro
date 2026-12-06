@@ -19,8 +19,7 @@ function commandsIn(root: string): string[] {
     .flatMap((entry) => entry.hooks.map((h) => h.command));
 }
 
-describe("AC-014 — the installed hook doesn't depend on PATH for a dependency maestro already knows the location of", () => {
-  // TRACEABILITY: US-001 FR-001 AC-014
+describe("the installed hook doesn't depend on PATH for a dependency maestro already knows the location of", () => {
   it("embeds context-mode's absolute bin path, not the bare command", () => {
     const bin = resolve(packageRoot(), "node_modules", ".bin", "context-mode");
     // Only meaningful on a real, fully-installed checkout; skip rather than
@@ -30,7 +29,7 @@ describe("AC-014 — the installed hook doesn't depend on PATH for a dependency 
     const root = disposableProject();
     runSetup({ env, root, write: true, bridgeEnv: realBridgeEnvironment() });
 
-    // SPEC-0022 (FR-006): the context-mode hooks are projected from the
+    // The context-mode hooks are projected from the
     // package's own manifest, so what gets embedded is the absolute path of
     // the package's hook scripts — same guarantee, no reliance on PATH.
     const pkg = resolve(packageRoot(), "node_modules", "context-mode");
@@ -42,7 +41,6 @@ describe("AC-014 — the installed hook doesn't depend on PATH for a dependency 
     }
   });
 
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-014
   it("the resolved hook still runs context-mode for real, with PATH stripped of it", () => {
     const bin = resolve(packageRoot(), "node_modules", ".bin", "context-mode");
     if (!existsSync(bin)) return;
@@ -67,7 +65,6 @@ describe("AC-014 — the installed hook doesn't depend on PATH for a dependency 
     expect(r.status).not.toBeNull();
   }, 30_000);
 
-  // TRACEABILITY: US-001 FR-002 AC-014
   it("leaves code-review-graph as a bare command when only a global copy exists (no forced local path)", () => {
     const localBin = resolve(packageRoot(), ".venv-crg", "bin", "code-review-graph");
     // This assertion is about the common case in this checkout — global
@@ -77,7 +74,7 @@ describe("AC-014 — the installed hook doesn't depend on PATH for a dependency 
     const root = disposableProject();
     runSetup({ env, root, write: true, bridgeEnv: realBridgeEnvironment() });
 
-    // SPEC-0023: the update hook is a script; with only a global copy, the
+    // The update hook is a script; with only a global copy, the
     // script must not receive a MAESTRO_BIN_* path and must fall back to PATH.
     const script = readFileSync(resolve(root, ".maestro", "hooks", "code-review-graph-update.sh"), "utf8");
     expect(script).not.toContain("MAESTRO_BIN_code_review_graph=");

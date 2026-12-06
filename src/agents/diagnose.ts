@@ -6,8 +6,8 @@ export type { ProfileProblem } from "./profile.js";
 /**
  * Relata divergências nos perfis de agente, sem tocar em disco.
  *
- * Função de leitura pura, no mesmo padrão de `extensions/diagnose.ts`
- * (`PR-003`): o `doctor` nunca altera o sistema de arquivos, nem para
+ * Função de leitura pura, no mesmo padrão de `extensions/diagnose.ts`:
+ * o `doctor` nunca altera o sistema de arquivos, nem para
  * "consertar" uma referência quebrada. Quem repara é um comando próprio,
  * pedido de propósito.
  *

@@ -10,25 +10,21 @@ const binTarget = () => {
   return typeof bin === "string" ? bin : bin?.["maestro"];
 };
 
-describe("AC-002 — build produces an executable", () => {
-  // TRACEABILITY: US-001 FR-001 AC-002
+describe("build produces an executable", () => {
   it("declares the maestro binary in the manifest", () => {
     expect(binTarget()).toBeDefined();
   });
 
-  // TRACEABILITY: US-001 FR-002 AC-002
   it("generates in dist/ the file the bin field declares", () => {
     const target = binTarget();
     expect(target).toBeDefined();
     expect(existsSync(resolve(ROOT, String(target)))).toBe(true);
   });
 
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-002
   it("points the binary into dist/, not at the source code", () => {
     expect(String(binTarget())).toMatch(/^\.?\/?dist\//);
   });
 
-  // TRACEABILITY: US-001 FR-002 AC-002
   it("produces a non-empty file", () => {
     const target = binTarget();
     expect(target).toBeDefined();

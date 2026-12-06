@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-describe("AC-013 — cada spawn real pede decisão antes de rodar", () => {
-  // TRACEABILITY: US-001 FR-005 NFR-002 AC-013
+describe("cada spawn real pede decisão antes de rodar", () => {
   it("decisão positiva injetada inicia o spawn", async () => {
     const { decideSpawn } = await import("../src/delegation/cli-gate");
 
@@ -11,8 +10,7 @@ describe("AC-013 — cada spawn real pede decisão antes de rodar", () => {
   });
 });
 
-describe("AC-014 — recusar um agente não impede os demais", () => {
-  // TRACEABILITY: US-001 FR-005 NFR-001 AC-014
+describe("recusar um agente não impede os demais", () => {
   it("recusar o primeiro de dois não impede o segundo, com decisão positiva", async () => {
     const { decideSpawn } = await import("../src/delegation/cli-gate");
 
@@ -24,8 +22,7 @@ describe("AC-014 — recusar um agente não impede os demais", () => {
   });
 });
 
-describe("AC-015 — ausência ou documento malformado é recusa", () => {
-  // TRACEABILITY: US-001 FR-005 NFR-002 AC-015
+describe("ausência ou documento malformado é recusa", () => {
   it("fonte de decisão que lança é tratada como recusa, sem spawn", async () => {
     const { decideSpawn } = await import("../src/delegation/cli-gate");
 

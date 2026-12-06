@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { installedHookCount } from "./helpers-spec-0022";
+import { installedHookCount } from "./helpers-hooks";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runSetup } from "../src/setup/run";
@@ -11,20 +11,17 @@ function recordOf(root: string): Record<string, any> {
   return JSON.parse(readFileSync(join(root, ".maestro", "install.json"), "utf8"));
 }
 
-describe("AC-040 — every entry from the same run shares the identifier", () => {
-  // TRACEABILITY: US-040 FR-040 AC-040
+describe("every entry from the same run shares the identifier", () => {
   it("the record carries a correlation identifier", () => {
     expect(recordOf(project())["trace"]).toBe(FIXED_ID);
   });
 
-  // TRACEABILITY: US-040 FR-040 AC-040
   it("the identifier isn't empty or absent", () => {
     const t = recordOf(project())["trace"];
     expect(typeof t).toBe("string");
     expect(String(t).length).toBeGreaterThan(0);
   });
 
-  // TRACEABILITY: US-040 FR-040 AC-040
   it("the hook entries belong to that run", () => {
     const rec = recordOf(project());
     expect(rec["hooks"].length).toBe(installedHookCount());

@@ -6,7 +6,6 @@ import { detectEnvironment } from "../src/setup/env";
 import { project, fixedDecision } from "./aprovacao-fixtures";
 
 describe("setup delivers the bundled maestro-extension-creator skill", () => {
-  // TRACEABILITY: US-080 US-082 FR-088 AC-140
   it("copies SKILL.md into both .claude/skills/ and .agents/skills/ on first run", () => {
     const root = project();
     runSetup({

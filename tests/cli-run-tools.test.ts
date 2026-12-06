@@ -9,8 +9,7 @@ const adapter = (over: Partial<CliBackendAdapter>): CliBackendAdapter => ({
   ...over,
 });
 
-describe("AC-007 — tools required não suportável é recusado", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-002 AC-007
+describe("tools required não suportável é recusado", () => {
   it("recusa nomeando o backend e a limitação", async () => {
     const { checkToolsSupport } = await import("../src/delegation/cli-tools");
     const limited = adapter({ name: "agy", supportsToolsAllowlist: false });
@@ -25,8 +24,7 @@ describe("AC-007 — tools required não suportável é recusado", () => {
   });
 });
 
-describe("AC-008 — tools required suportável é aplicado", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-001 AC-008
+describe("tools required suportável é aplicado", () => {
   it("a lista de tools aparece na flag de allowlist daquele backend", async () => {
     const { checkToolsSupport } = await import("../src/delegation/cli-tools");
     const { resolveAdapter } = await import("../src/delegation/cli-backends/registry");
@@ -40,8 +38,7 @@ describe("AC-008 — tools required suportável é aplicado", () => {
   });
 });
 
-describe("AC-009 — tools sem exigência não bloqueia backend limitado", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-001 AC-009
+describe("tools sem exigência não bloqueia backend limitado", () => {
   it("sem tools declaradas, prossegue normalmente mesmo sem allowlist", async () => {
     const { checkToolsSupport } = await import("../src/delegation/cli-tools");
     const limited = adapter({ name: "codex", supportsToolsAllowlist: false });

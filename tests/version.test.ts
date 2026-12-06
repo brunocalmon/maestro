@@ -12,18 +12,15 @@ const runBin = (args: string[]) => {
   return execFileSync("node", [resolve(ROOT, String(target)), ...args], { encoding: "utf8" });
 };
 
-describe("AC-004 — --version prints the manifest's version", () => {
-  // TRACEABILITY: US-001 FR-005 AC-004
+describe("--version prints the manifest's version", () => {
   it("prints exactly the declared version", () => {
     expect(runBin(["--version"]).trim()).toContain(String(manifest().version));
   });
 
-  // TRACEABILITY: US-001 FR-002 FR-005 AC-004
   it("exits with code zero", () => {
     expect(() => runBin(["--version"])).not.toThrow();
   });
 
-  // TRACEABILITY: US-001 FR-001 NFR-003 AC-004
   it("declares a version in the manifest to be able to print it", () => {
     expect(manifest().version).toBeDefined();
   });

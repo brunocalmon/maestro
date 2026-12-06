@@ -2,11 +2,10 @@ import { describe, it, expect } from "vitest";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project } from "./helpers-spec-0022";
-import { scriptFor, runScript, gitRepo, fakeCrg, stateFile } from "./helpers-spec-0023";
+import { claudeEnv, project } from "./helpers-hooks";
+import { scriptFor, runScript, gitRepo, fakeCrg, stateFile } from "./helpers-shell-guards";
 
-describe("AC-021 — estado por sessão fica em .maestro/state/ e é ignorado pelo git", () => {
-  // TRACEABILITY: FR-007 NFR-001 NFR-003 AC-021
+describe("estado por sessão fica em .maestro/state/ e é ignorado pelo git", () => {
   it("setup cria a pasta e a linha única no .gitignore, idempotente", () => {
     const root = project();
     writeFileSync(resolve(root, ".gitignore"), "node_modules/\n");
@@ -22,8 +21,7 @@ describe("AC-021 — estado por sessão fica em .maestro/state/ e é ignorado pe
   });
 });
 
-describe("AC-022 — estado não gravável não bloqueia os hooks", () => {
-  // TRACEABILITY: FR-007 FR-003 FR-004 AC-022
+describe("estado não gravável não bloqueia os hooks", () => {
   it("update executa sempre e a dica é emitida quando .maestro/state/ é somente leitura", () => {
     const root = gitRepo();
     const crg = fakeCrg();

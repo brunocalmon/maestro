@@ -5,8 +5,7 @@ import { runSetup } from "../src/setup/run";
 import { detectEnvironment } from "../src/setup/env";
 import { project, fixedDecision } from "./aprovacao-fixtures";
 
-describe("AC-136 — CLAUDE.md gets maestro' own section on the first setup", () => {
-  // TRACEABILITY: US-082 FR-086 FR-087 NFR-083 AC-136
+describe("CLAUDE.md gets maestro' own section on the first setup", () => {
   it("setup runs for the first time and CLAUDE.md gets the router's anchored block", () => {
     const root = project();
     runSetup({
@@ -16,7 +15,7 @@ describe("AC-136 — CLAUDE.md gets maestro' own section on the first setup", ()
       approval: { source: fixedDecision(true) },
     });
 
-    // SPEC-0024 moved the router's content into AGENTS.md; CLAUDE.md keeps the
+    // The router's content lives in AGENTS.md; CLAUDE.md keeps the
     // maestro's own anchored block too — the `@AGENTS.md` import — so the
     // original contract (a maestro section in CLAUDE.md on first setup) holds.
     const path = join(root, "CLAUDE.md");

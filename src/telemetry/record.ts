@@ -4,7 +4,7 @@
  * a field for the other's shape.
  *
  * Deliberately absent from both variants: stdout, stderr, or any other
- * subprocess text (`SPEC-0020`, `PR-003`/`NFR-002`) — the fields here are
+ * subprocess text — the fields here are
  * exactly what's needed to reconstruct what happened, structurally, never
  * what the subprocess said.
  */

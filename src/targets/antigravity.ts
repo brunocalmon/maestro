@@ -37,7 +37,7 @@ export const antigravityAdapter: TargetAdapter = {
   },
 
   ensureInstructions: (root: string) => {
-    // SPEC-0024: same blocks and names as every target, in AGENTS.md; no CLAUDE.md here.
+    // Same blocks and names as every target, in AGENTS.md; no CLAUDE.md here.
     return ensureSharedInstructions({ claudeImport: false, envs: realInstructionEnvs(root) });
   },
 

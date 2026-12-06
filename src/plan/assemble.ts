@@ -3,11 +3,11 @@ import type { OrchestrationPlan, PlannedRuntime } from "./model.js";
 
 /** What the assembly needs, all of it already determined elsewhere. */
 export interface AssembleInput {
-  /** Profiles read from the project's config — the first one leads (`AC-003`). */
+  /** Profiles read from the project's config — the first one leads. */
   profiles: readonly AgentProfile[];
-  /** Agent backends detected in the environment (`SPEC-0008`). */
+  /** Agent backends detected in the environment. */
   backends: readonly string[];
-  /** Model recommendation as `recommend()` produced it (`SPEC-0009`), consumed as is. */
+  /** Model recommendation as `recommend()` produced it, consumed as is. */
   recommendation: { backend: string | null; localModel: string | null };
   task: string;
   trace: string;
@@ -17,7 +17,7 @@ export interface AssembleInput {
 /**
  * Assembles the deterministic skeleton of a plan.
  *
- * Always proposes exactly one agent (`DEC-006`). Deciding that a task splits
+ * Always proposes exactly one agent. Deciding that a task splits
  * into three would require understanding the task, and this function has no
  * way to understand anything — it has profiles, backends and a memory-based
  * recommendation. So it proposes the one agent it can defend and attaches

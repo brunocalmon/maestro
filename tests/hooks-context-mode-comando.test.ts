@@ -4,15 +4,14 @@ import { resolve } from "node:path";
 import { projectContextModeHooks } from "../src/hooks/upstream";
 import { translateForClaudeCode } from "../src/hooks/claude-code";
 
-// SPEC-0022 (FR-006): the context-mode hooks are no longer Markdown files
+// The context-mode hooks are no longer Markdown files
 // the maestro maintains; they are projected from the installed package's
-// own `hooks/hooks.json`. This file keeps the original intent of AC-009
-// (SPEC-0003): the final command carries no unresolved placeholder and
+// own `hooks/hooks.json`. This file keeps the original intent:
+// the final command carries no unresolved placeholder and
 // runs as a real command line.
 const REAL_HOOKS_JSON = resolve(__dirname, "..", "node_modules", "context-mode", "hooks", "hooks.json");
 
-describe("AC-009 — the final command contains no unresolved placeholder", () => {
-  // TRACEABILITY: US-002 FR-002 AC-009
+describe("the final command contains no unresolved placeholder", () => {
   it("no projected command keeps the {ide} or ${CLAUDE_PLUGIN_ROOT} placeholder", () => {
     if (!existsSync(REAL_HOOKS_JSON)) return;
     const { hooks, skipped } = projectContextModeHooks(REAL_HOOKS_JSON);
@@ -24,7 +23,6 @@ describe("AC-009 — the final command contains no unresolved placeholder", () =
     }
   });
 
-  // TRACEABILITY: US-002 FR-002 AC-009
   it("every projected command points at a script inside the installed package", () => {
     if (!existsSync(REAL_HOOKS_JSON)) return;
     const { hooks } = projectContextModeHooks(REAL_HOOKS_JSON);

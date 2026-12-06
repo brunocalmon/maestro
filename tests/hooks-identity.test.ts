@@ -3,10 +3,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { isMaestroEntry } from "../src/hooks/identity";
-import { claudeEnv, project, readSettings } from "./helpers-spec-0022";
+import { claudeEnv, project, readSettings } from "./helpers-hooks";
 
-describe("AC-006 — identidade reconhecida pelo caminho, não pelo matcher", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-006
+describe("identidade reconhecida pelo caminho, não pelo matcher", () => {
   it("reconhece pelo command e registra o mesmo nome e evento no install.json", () => {
     expect(isMaestroEntry({ matcher: "Bash", hooks: [{ type: "command", command: '"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-secrets.sh"' }] })).toBe("guard-secrets");
     expect(isMaestroEntry({ matcher: "qualquer-coisa", hooks: [{ type: "command", command: '"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-secrets.sh"' }] })).toBe("guard-secrets");

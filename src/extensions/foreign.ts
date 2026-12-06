@@ -5,7 +5,7 @@ import { resolveTargetPath, type TargetFileEnvironment } from "./create.js";
 /**
  * Sections other tools write into CLAUDE.md that belong in AGENTS.md.
  *
- * Only what is listed here is ever moved (SPEC-0024, DEC-003): a heading
+ * Only what is listed here is ever moved: a heading
  * the maestro doesn't recognize is a person's text, and moving a person's
  * text is the kind of help that destroys trust in the tool. The table starts
  * with the one block `setup-matt-pocock-skills` writes.
@@ -53,11 +53,11 @@ const removeRange = (markdown: string, from: number, to: number): string =>
  * Moves known third-party sections from CLAUDE.md to AGENTS.md, wraps them
  * in the same `<!-- maestro:foreign:<name>:start/end -->` anchor every other
  * managed block uses, and records them as `foreign` — tracked by checksum so
- * drift is visible, never rewritten, repaired or quarantined by the maestro
- * (FR-003, FR-004). Wrapping is a deliberate standardization, not a content
+ * drift is visible, never rewritten, repaired or quarantined by the maestro.
+ * Wrapping is a deliberate standardization, not a content
  * change: the anchor sits around the third-party text as-is, in its
  * original position, so `AGENTS.md` looks and diffs the same as any other
- * maestro-managed section (owner requirement, follow-up to SPEC-0024).
+ * maestro-managed section (owner requirement).
  */
 export function relocateForeignSections(envs: { registryEnv: ChecksumEnvironment; targetEnv: TargetFileEnvironment; now?: () => string }): RelocationResult {
   const result: RelocationResult = { moved: [], deduplicated: [], conflicting: [], drifted: [] };
@@ -111,7 +111,7 @@ export function relocateForeignSections(envs: { registryEnv: ChecksumEnvironment
     // Whatever ended up in AGENTS.md must be tracked so drift has something
     // to compare against. Without this, content that never touched
     // CLAUDE.md (the common case) was silently never registered, and
-    // `drifted` could never fire for it (SPEC-0024 gap).
+    // `drifted` could never fire for it.
     const current = readAnchor(agents, "foreign", sig.name);
     if (current !== null) {
       if (!registered) {
@@ -123,7 +123,7 @@ export function relocateForeignSections(envs: { registryEnv: ChecksumEnvironment
         registry.artifacts = [...registry.artifacts, artifact];
         registryChanged = true;
       } else if (computeChecksum(current) !== registered.checksum) {
-        // Drift is only reported: the content is the other tool's (PR-002).
+        // Drift is only reported: the content is the other tool's.
         result.drifted.push(sig.heading);
       }
     }

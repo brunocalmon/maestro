@@ -4,8 +4,8 @@ import type { AgentBrief } from "../brief.js";
  * One backend's mapping from a briefing to real CLI arguments.
  *
  * `injectsBehaviorByFlag` and `supportsToolsAllowlist` are declared, not
- * probed — each was confirmed by real `--help` output during discovery
- * (`SPEC-0019`, `R-001`/`R-002`), the same way `SUPPORTED_AGENT_BACKENDS` is
+ * probed — each was confirmed by real `--help` output during discovery,
+ * the same way `SUPPORTED_AGENT_BACKENDS` is
  * a fixed list rather than something detected at runtime.
  */
 export interface CliBackendAdapter {

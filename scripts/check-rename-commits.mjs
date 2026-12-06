@@ -1,7 +1,7 @@
 /**
- * Classifica mensagens de commit da entrega de renomeação (SPEC-0014, AC-012).
+ * Classifica mensagens de commit da entrega de renomeação.
  *
- * A auditabilidade pedida pelo AC-012 é "dá para ver, olhando o histórico,
+ * A auditabilidade pedida é "dá para ver, olhando o histórico,
  * que a renomeação não veio misturada com lógica nova". Inspecionar o diff
  * de cada commit por heurística seria adivinhação; o que dá para verificar
  * de forma determinística é a convenção de mensagem. Por isso a função é

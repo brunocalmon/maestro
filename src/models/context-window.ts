@@ -17,8 +17,7 @@ const CONTEXT_LENGTH = /^\s*context length\s+(\d+)\s*$/im;
  *
  * Returns `null` when the output doesn't declare one — never `0`. A zero
  * would compare as "smaller than any requirement" and silently disqualify
- * the model for the wrong reason; absence has to stay readable as absence
- * (`FR-001`, `AC-002`).
+ * the model for the wrong reason; absence has to stay readable as absence.
  */
 export function parseContextLength(output: string): number | null {
   const match = CONTEXT_LENGTH.exec(output);
@@ -36,7 +35,7 @@ export type ContextWindowReader = (model: string) => number | null;
  * A failing command is absence, not an exception: a model that vanished
  * between `ollama list` and `ollama show`, or an `ollama` that errors for
  * one entry, must not take down the whole recommendation — the other
- * candidates are still perfectly answerable (`AC-003`).
+ * candidates are still perfectly answerable.
  */
 export function contextWindowReader(env: ContextWindowEnvironment): ContextWindowReader {
   return (model) => {

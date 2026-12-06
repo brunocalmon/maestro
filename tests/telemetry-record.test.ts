@@ -12,8 +12,7 @@ function collect() {
   return { entries, record: (entry: AgentTelemetryEntry) => entries.push(entry), now: () => "2026-09-07T00:00:00.000Z" };
 }
 
-describe("AC-001 — spawn executado grava um registro completo", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-001
+describe("spawn executado grava um registro completo", () => {
   it("grava outcome ran com backend, modelo, exitCode e duração", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -39,8 +38,7 @@ describe("AC-001 — spawn executado grava um registro completo", () => {
   });
 });
 
-describe("AC-002 — tools required não suportável grava recusa", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-002 AC-002
+describe("tools required não suportável grava recusa", () => {
   it("grava outcome refused com stage tools", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -62,8 +60,7 @@ describe("AC-002 — tools required não suportável grava recusa", () => {
   });
 });
 
-describe("AC-003 — backend ausente grava recusa", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-002 AC-003
+describe("backend ausente grava recusa", () => {
   it("grava outcome refused com stage backend", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -86,8 +83,7 @@ describe("AC-003 — backend ausente grava recusa", () => {
   });
 });
 
-describe("AC-004 — decisão negativa do gate grava recusa", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-002 AC-004
+describe("decisão negativa do gate grava recusa", () => {
   it("grava outcome refused com stage gate", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -108,8 +104,7 @@ describe("AC-004 — decisão negativa do gate grava recusa", () => {
   });
 });
 
-describe("AC-005 — native e auto nunca geram registro", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-005
+describe("native e auto nunca geram registro", () => {
   it("nenhum registro é gravado para native, mas o mesmo coletor grava para cli", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -131,8 +126,7 @@ describe("AC-005 — native e auto nunca geram registro", () => {
   });
 });
 
-describe("AC-007 — nenhum registro contém stdout/stderr", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-002 AC-007
+describe("nenhum registro contém stdout/stderr", () => {
   it("nenhuma chave do registro contém o texto do subprocesso", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -153,8 +147,7 @@ describe("AC-007 — nenhum registro contém stdout/stderr", () => {
   });
 });
 
-describe("AC-010 — plano misto grava telemetria só para o agente cli", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-010
+describe("plano misto grava telemetria só para o agente cli", () => {
   it("só o agente cli produz registro", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();
@@ -182,8 +175,7 @@ describe("AC-010 — plano misto grava telemetria só para o agente cli", () => 
   });
 });
 
-describe("AC-011 — plano só com native/auto não cria arquivo de telemetria", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-011
+describe("plano só com native/auto não cria arquivo de telemetria", () => {
   it("o hook nunca é chamado para auto, mas o mesmo coletor grava para cli", async () => {
     const { runDelegation } = await import("../src/delegation/run");
     const telemetry = collect();

@@ -20,7 +20,7 @@ export function buildRouterBlock(): string {
 
 /**
  * The one line the maestro leaves in CLAUDE.md: the Claude Code import of
- * AGENTS.md, where every instruction lives (SPEC-0024, DEC-001). Its own
+ * AGENTS.md, where every instruction lives. Its own
  * anchored block, so a migration can tell it apart from a hand-written
  * import.
  */
@@ -29,7 +29,7 @@ export function buildAgentsImport(): string {
 }
 
 /**
- * @deprecated SPEC-0024 moved the content itself into AGENTS.md; kept only
+ * @deprecated The content itself lives in AGENTS.md; kept only
  * so older registered pointers can be recognized and removed on migration.
  */
 export function buildAgentsPointer(): string {
@@ -40,8 +40,7 @@ export function buildAgentsPointer(): string {
  * Language/config.yaml instruction — a separate anchored block from
  * `buildRouterBlock`, never grown into it: `createExtension` refuses to
  * update a name already registered, so folding this into `"router"` would
- * make it unreachable in any project that already ran `setup` once (DEC-002,
- * SPEC-0012).
+ * make it unreachable in any project that already ran `setup` once.
  */
 export function buildConfigLanguageBlock(): string {
   return [
@@ -62,11 +61,10 @@ export function buildConfigLanguagePointer(): string {
 
 /**
  * Fallback rules for the hooks — a block of its own, for the same reason
- * `buildConfigLanguageBlock` is (DEC-002, SPEC-0012), and deliberately
+ * `buildConfigLanguageBlock` is, and deliberately
  * short: each item names a hook and what to do only when `maestro doctor`
  * says that hook is absent or inert. With the hooks active the block is
- * inert by construction, so it never repeats what a hook already does
- * (SPEC-0023, PR-001).
+ * inert by construction, so it never repeats what a hook already does.
  */
 export function buildHooksFallbackBlock(): string {
   return [

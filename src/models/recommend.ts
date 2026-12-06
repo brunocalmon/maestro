@@ -19,7 +19,7 @@ export interface Recommendation {
   report: string;
 }
 
-/** Deterministic by the order declared in `SUPPORTED_AGENT_BACKENDS` (FR-034). */
+/** Deterministic by the order declared in `SUPPORTED_AGENT_BACKENDS`. */
 function recommendBackend(backends: BackendResult[]): string | null {
   for (const name of SUPPORTED_AGENT_BACKENDS) {
     const entry = backends.find((b) => b.name === name);
@@ -28,7 +28,7 @@ function recommendBackend(backends: BackendResult[]): string | null {
   return null;
 }
 
-/** Why no local model was recommended, when the reason is the context window (`AC-009`). */
+/** Why no local model was recommended, when the reason is the context window. */
 interface WindowShortfall {
   required: number;
   largestAvailable: number | null;
@@ -46,9 +46,9 @@ interface LocalModelChoice {
  * Memory comes first, and not only because `ollama list` already gives size
  * for free: reading a window costs one subprocess per model, so filtering by
  * what's already known keeps the cost proportional to the models that
- * actually compete (`DEC-004`, `AC-012`). A model whose window falls short
+ * actually compete. A model whose window falls short
  * is dropped rather than ranked lower — it isn't a worse choice, it's an
- * unusable one (`DEC-003`).
+ * unusable one.
  */
 function recommendLocalModel(
   ollama: OllamaSnapshot,
@@ -99,7 +99,7 @@ function renderReport(params: {
   if (params.localModel === null) {
     // The window shortfall gets its own sentence: "no local model fit"
     // would send whoever reads it looking at memory, which isn't the
-    // constraint that actually rejected every candidate (`AC-009`).
+    // constraint that actually rejected every candidate.
     if (params.shortfall) {
       const largest = params.shortfall.largestAvailable;
       // "largest available" without naming the constraint reads as "the
@@ -137,10 +137,10 @@ function renderReport(params: {
 
 /**
  * Pure function, no I/O — the caller already resolved `detectBackends`,
- * `listOllamaModels` and `readCapacity` beforehand (`DEC-041`).
+ * `listOllamaModels` and `readCapacity` beforehand.
  *
- * An override is never revalidated against presence or capacity
- * (`DEC-039`, `FR-036`): the human choice replaces the corresponding
+ * An override is never revalidated against presence or capacity:
+ * the human choice replaces the corresponding
  * calculation without further checking.
  */
 export function recommend(
@@ -156,7 +156,7 @@ export function recommend(
   const backend = backendOverridden ? (override.backend as string) : calculatedBackend;
 
   // An override skips the window filter for the same reason it already
-  // skips presence and capacity (`DEC-039`): the human choice replaces the
+  // skips presence and capacity: the human choice replaces the
   // calculation instead of being audited by it.
   const localModelOverridden = override.localModel !== undefined;
   const choice = localModelOverridden

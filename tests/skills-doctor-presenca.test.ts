@@ -15,19 +15,16 @@ function consistentProject(): string {
   return root;
 }
 
-describe("AC-024 — doctor enumerates the sets", () => {
-  // TRACEABILITY: US-021 FR-024 AC-024
+describe("doctor enumerates the sets", () => {
   it("names each set", () => {
     const names = reportSkills(consistentProject()).results.map((r) => r.name).sort();
     expect(names).toEqual([...MATTPOCOCK_SET].sort());
   });
 
-  // TRACEABILITY: US-021 FR-024 AC-024
   it("names each one's source", () => {
     for (const r of reportSkills(consistentProject()).results) expect(r.origin).toBe("mattpocock/skills");
   });
 
-  // TRACEABILITY: US-021 FR-024 AC-024
   it("exits with zero when nothing diverged", () => {
     expect(reportSkills(consistentProject()).exitCode).toBe(0);
   });

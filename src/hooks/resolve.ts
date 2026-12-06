@@ -45,7 +45,7 @@ export function resolveHookCommand(script: string, resolution: DependencyResolut
 /**
  * Same resolution as `resolveHookCommand`, but the result is the runtime
  * shim: the recorded path when it still exists, else the same name on
- * `PATH` (SPEC-0022, FR-008). Used for dispatch hooks; a script hook's
+ * `PATH`. Used for dispatch hooks; a script hook's
  * fragment doesn't start with a binary and passes through unchanged.
  */
 export function resolveDispatchCommand(script: string, resolution: DependencyResolution): string {
@@ -63,8 +63,7 @@ export function resolveDispatchCommand(script: string, resolution: DependencyRes
  * Shell assignments a script fragment can read to find a dependency the
  * setup already located: `MAESTRO_BIN_<name>='<path>'`, with every
  * non-alphanumeric character of the name folded to `_`. Unresolved names
- * produce nothing, so the fragment's own `command -v` fallback applies
- * (SPEC-0023, FR-007).
+ * produce nothing, so the fragment's own `command -v` fallback applies.
  */
 export function binVariables(resolution: DependencyResolution): string[] {
   return Object.entries(resolution)

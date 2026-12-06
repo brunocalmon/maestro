@@ -6,9 +6,9 @@ const shown = (value: string | null): string => value ?? "none detected";
 /**
  * Renders the plan a person decides on.
  *
- * Derived from the same object that gets persisted (`PR-003`): a parallel
+ * Derived from the same object that gets persisted: a parallel
  * description would be free to drift from what is actually approved, which
- * is the failure the `SPEC-0007` gate was built to avoid.
+ * is the failure the setup approval gate was built to avoid.
  */
 export function renderPlan(plan: OrchestrationPlan): string {
   const agents = plan.agents.map(

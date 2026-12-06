@@ -17,10 +17,10 @@ export interface RenderedPlan {
 /**
  * Renders the plan in both forms from the same two lists.
  *
- * Both derive from a single pass, so `AC-069` can't fail from drift
+ * Both derive from a single pass, so the two forms can't drift
  * between implementations that extract the same fields twice. Hooks and
  * dependency commands (skills and Python bridge) coexist side by
- * side without merging into a single structure (`FR-071`) — hooks have no
+ * side without merging into a single structure — hooks have no
  * `bin`/`args`, and this fatia's persistent registry doesn't apply to them.
  */
 export function renderPlan(hooks: readonly PlannedItem[], commands: readonly DependencyCommandItem[] = []): RenderedPlan {

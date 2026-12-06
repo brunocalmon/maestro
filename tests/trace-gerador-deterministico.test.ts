@@ -11,18 +11,15 @@ function traceWith(id: string): string {
   return JSON.parse(readFileSync(join(root, ".maestro", "install.json"), "utf8"))["trace"];
 }
 
-describe("AC-044 — the identifier comes from the given generator", () => {
-  // TRACEABILITY: US-042 FR-043 AC-044
+describe("the identifier comes from the given generator", () => {
   it("the recorded value is exactly the generator's", () => {
     expect(traceWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")).toBe("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
   });
 
-  // TRACEABILITY: US-042 NFR-040 AC-044
   it("a different generator produces a different recorded value", () => {
     expect(traceWith("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")).toBe("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
   });
 
-  // TRACEABILITY: US-042 FR-043 NFR-040 AC-044
   it("injection replaces the real source completely", () => {
     const a = traceWith("cccccccccccccccccccccccccccccccc");
     const b = traceWith("cccccccccccccccccccccccccccccccc");

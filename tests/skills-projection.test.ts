@@ -2,13 +2,12 @@ import { describe, it, expect } from "vitest";
 import { existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project } from "./helpers-spec-0022";
-import { skill, claudeSkill, installRecord } from "./helpers-spec-0024";
+import { claudeEnv, project } from "./helpers-hooks";
+import { skill, claudeSkill, installRecord } from "./helpers-skills";
 
 const opts = { upstream: { contextModeHooksJson: null } };
 
-describe("AC-013 — setup projeta .agents/skills para .claude/skills com registro", () => {
-  // TRACEABILITY: US-003 FR-005 FR-006 NFR-001 AC-013
+describe("setup projeta .agents/skills para .claude/skills com registro", () => {
   it("skill só em .agents aparece em .claude e em projections", () => {
     const root = project();
     skill(root, ".agents/skills", "framework-specialist-x", "---\nname: framework-specialist-x\n---\n# X\n");
@@ -19,8 +18,7 @@ describe("AC-013 — setup projeta .agents/skills para .claude/skills com regist
   });
 });
 
-describe("AC-014 — cópia editada à mão não é sobrescrita e é reportada", () => {
-  // TRACEABILITY: US-003 FR-006 NFR-002 AC-014
+describe("cópia editada à mão não é sobrescrita e é reportada", () => {
   it("edição local em .claude permanece mesmo com fonte atualizada", () => {
     const root = project();
     skill(root, ".agents/skills", "edited", "v1\n");
@@ -34,8 +32,7 @@ describe("AC-014 — cópia editada à mão não é sobrescrita e é reportada",
   });
 });
 
-describe("AC-015 — projeção atualiza cópia íntegra quando a fonte muda", () => {
-  // TRACEABILITY: US-003 FR-006 NFR-001 AC-015
+describe("projeção atualiza cópia íntegra quando a fonte muda", () => {
   it("cópia igual ao registrado recebe o novo conteúdo e o checksum muda", () => {
     const root = project();
     skill(root, ".agents/skills", "fresh", "v1\n");
@@ -48,8 +45,7 @@ describe("AC-015 — projeção atualiza cópia íntegra quando a fonte muda", (
   });
 });
 
-describe("AC-016 — Antigravity não recebe projeção", () => {
-  // TRACEABILITY: US-003 FR-006 NFR-003 AC-016
+describe("Antigravity não recebe projeção", () => {
   it(".claude/ continua inexistente", () => {
     const root = project();
     skill(root, ".agents/skills", "x");

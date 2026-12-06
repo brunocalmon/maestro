@@ -23,13 +23,13 @@ export function realInstructionEnvs(root: string): InstructionEnvs {
 
 export interface InstructionsResult {
   migration: MigrationResult;
-  /** What happened to known third-party sections (SPEC-0024, FR-003/FR-004). */
+  /** What happened to known third-party sections. */
   foreign: RelocationResult;
   /** True when CLAUDE.md already imported AGENTS.md outside our anchors, so no block was added. */
   importAlreadyPresent: boolean;
 }
 
-/** The blocks every target receives in AGENTS.md, under the same names (SPEC-0024, FR-001). */
+/** The blocks every target receives in AGENTS.md, under the same names. */
 const SHARED_BLOCKS: readonly { name: string; content: () => string }[] = [
   { name: "router", content: buildRouterBlock },
   { name: "config-language-rule", content: buildConfigLanguageBlock },
@@ -39,7 +39,7 @@ const SHARED_BLOCKS: readonly { name: string; content: () => string }[] = [
 /**
  * Installs the maestro's instructions in the one direction the target
  * already uses: full content in `AGENTS.md`, a single `@AGENTS.md` import in
- * `CLAUDE.md` (DEC-001). Runs the direction migration first, so a project
+ * `CLAUDE.md`. Runs the direction migration first, so a project
  * installed by an older release ends up in the same layout as a new one.
  *
  * `createExtension` is idempotent by refusal (a registered name is left

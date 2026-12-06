@@ -7,7 +7,7 @@ export type TargetEvent = "PreToolUse" | "PostToolUse" | "Stop" | "SessionStart"
 /** Where the setup writes each hook's script, relative to the project root. */
 export const HOOKS_DIR = ".maestro/hooks";
 
-/** The `command` a settings entry carries for a script hook: a reference, never the script itself (SPEC-0022, FR-002). */
+/** The `command` a settings entry carries for a script hook: a reference, never the script itself. */
 export function scriptReference(name: string): string {
   return `"$CLAUDE_PROJECT_DIR/${HOOKS_DIR}/${name}.sh"`;
 }
@@ -16,7 +16,7 @@ export function scriptReference(name: string): string {
  * Trailing shell comment that gives a dispatch entry an identity of its
  * own. A script entry is recognized by its path; a dispatch entry has no
  * file, and without a marker a second setup couldn't tell its own entry
- * from a third party's and would add it again (NFR-001).
+ * from a third party's and would add it again.
  */
 export function dispatchMarker(name: string): string {
   return `# maestro:hook=${name}`;
@@ -25,13 +25,13 @@ export function dispatchMarker(name: string): string {
 export interface TranslatedHook {
   name: string;
   event: TargetEvent;
-  /** The event as the hook declared it, before translation — what the record keeps (AC-022). */
+  /** The event as the hook declared it, before translation — what the record keeps. */
   canonicalEvent: CanonicalEvent;
   /**
    * Tool-name regex the target matches against. Absent for events that
    * take no matcher (`Stop`, `SessionStart`, ...). Never the hook's name:
    * v0.3.x wrote `matcher: name` and no hook ever fired, because the
-   * target only matches tool names (SPEC-0022, R-001).
+   * target only matches tool names.
    */
   matcher?: string;
   blocking: boolean;
@@ -55,7 +55,7 @@ const EVENT_MAP: Record<CanonicalEvent, TargetEvent> = {
   "on-prompt": "UserPromptSubmit",
 };
 
-/** Default matcher per canonical event; `tools:` in the hook overrides it (FR-001). */
+/** Default matcher per canonical event; `tools:` in the hook overrides it. */
 const MATCHER_MAP: Partial<Record<CanonicalEvent, string>> = {
   "before-shell": "Bash",
   "before-tool": "Bash",
@@ -87,7 +87,7 @@ export function translateForClaudeCode(hook: Hook, bins: DependencyResolution = 
   if (kind === "dispatch") {
     // No wrapper: the binary reads the event JSON from stdin and its exit
     // code is the decision. The preamble consumed stdin before the
-    // fragment ran, so a dispatched hook never saw the event (R-002).
+    // fragment ran, so a dispatched hook never saw the event.
     const command = `${hook.script.trim()} ${dispatchMarker(hook.name)}`;
     return { ...base, command, script: command };
   }
@@ -114,7 +114,7 @@ function wrap(hook: Hook, bins: DependencyResolution = {}): string {
     `HOOK_TARGET_EVENT=${JSON.stringify(EVENT_MAP[hook.event])}`,
     // Known binary locations, resolved once at setup time and handed to
     // the fragment as variables — a fragment that needs a CLI reads
-    // `MAESTRO_BIN_<name>` first and falls back to PATH (SPEC-0023, FR-007).
+    // `MAESTRO_BIN_<name>` first and falls back to PATH.
     ...binVariables(bins),
     "",
     FRAGMENT_START + hook.script + FRAGMENT_END,
@@ -149,13 +149,13 @@ const PREAMBLE = [
   "HOOK_TOOL=$(_hook_str tool_name)",
   "HOOK_SESSION=$(_hook_str session_id)",
   // `UserPromptSubmit` (`on-prompt`) carries the user's message in `prompt`
-  // (SPEC-0026, R-002) — same single-field extraction pattern as the fields
+  // — same single-field extraction pattern as the fields
   // above, so an `on-prompt` hook can inspect the message before deciding.
   "HOOK_PROMPT=$(_hook_str prompt)",
   "HOOK_FILE=$(_hook_str file_path)",
   "[ -n \"$HOOK_FILE\" ] || HOOK_FILE=$(_hook_str path)",
-  // The command reaches a hook in different fields depending on the tool
-  // (SPEC-0023, R-001): `command` (Bash, terminal), `code` + `language`
+  // The command reaches a hook in different fields depending on the tool:
+  // `command` (Bash, terminal), `code` + `language`
   // (ctx_execute — only shell counts), `commands[]` (ctx_batch_execute).
   "HOOK_COMMAND=$(_hook_str command)",
   "if [ -z \"$HOOK_COMMAND\" ]; then",
@@ -177,7 +177,7 @@ const POSTAMBLE = [
   "  ask)  printf '%s\\n' \"$message\" >&2; exit 2 ;;",
   "esac",
   // Additional context is the one thing a hook may put on stdout, and only
-  // as the JSON the target expects (SPEC-0023, R-002). Silence otherwise.
+  // as the JSON the target expects. Silence otherwise.
   "if [ -n \"$context\" ]; then",
   "  _hook_ctx=$(printf '%s' \"$context\" | tr '\\n' ' ' | sed 's/\\\\/\\\\\\\\/g; s/\"/\\\\\"/g')",
   "  printf '{\"hookSpecificOutput\":{\"hookEventName\":\"%s\",\"additionalContext\":\"%s\"}}\\n' \"$HOOK_TARGET_EVENT\" \"$_hook_ctx\"",

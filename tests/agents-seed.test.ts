@@ -25,8 +25,7 @@ function walk(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
-describe("AC-004 — os arquivos de fábrica existem fisicamente", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-004
+describe("os arquivos de fábrica existem fisicamente", () => {
   it("cria description.md e behavior.md do maestro com conteúdo", () => {
     const root = project();
     setup(root);
@@ -39,8 +38,7 @@ describe("AC-004 — os arquivos de fábrica existem fisicamente", () => {
   });
 });
 
-describe("AC-005 — nenhum comportamento padrão vive embutido no código", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-001 AC-005
+describe("nenhum comportamento padrão vive embutido no código", () => {
   it("o comportamento padrão vive em resources/, não como string em src/", () => {
     const resource = resolve(ROOT, "resources", "agents", "maestro", "behavior.md");
     expect(existsSync(resource)).toBe(true);
@@ -53,8 +51,7 @@ describe("AC-005 — nenhum comportamento padrão vive embutido no código", () 
   });
 });
 
-describe("AC-006 — a semeadura não apaga arquivo de comportamento já editado", () => {
-  // TRACEABILITY: US-001 FR-002 NFR-002 AC-006
+describe("a semeadura não apaga arquivo de comportamento já editado", () => {
   it("preserva behavior.md editado à mão numa segunda execução", () => {
     const root = project();
     setup(root);

@@ -10,7 +10,7 @@ const SECTION_COMMENTS: Record<string, string> = {
   git: "Controls what this project ignores in git. \"default\" applies to any group without an explicit \"ignored\".",
 };
 
-/** Renders a fresh document with section comments — used only for the create-when-absent path (FR-001). */
+/** Renders a fresh document with section comments — used only for the create-when-absent path. */
 export function serialize(doc: ConfigDocument): string {
   const document = new Document(doc);
   const contents = document.contents;
@@ -37,7 +37,7 @@ function resolveDefault(defaults: ConfigDocument, segments: string[]): unknown {
   return cursor;
 }
 
-/** Adds only the keys `SCHEMA_KEYS` declares missing — never touches a key already present (FR-008, NFR-001). */
+/** Adds only the keys `SCHEMA_KEYS` declares missing — never touches a key already present. */
 export function mergeMissingKeys(document: Document.Parsed, defaults: ConfigDocument): boolean {
   let changed = false;
   for (const path of SCHEMA_KEYS) {

@@ -11,7 +11,7 @@ import type { AgentTelemetryEntry } from "../telemetry/record.js";
 
 export type DelegationResult = { ok: true; text: string } | { ok: false; reason: string };
 
-/** Hooks de telemetria (`SPEC-0020`) — opcionais, aditivos, sem efeito no texto retornado. */
+/** Hooks de telemetria — opcionais, aditivos, sem efeito no texto retornado. */
 export interface TelemetryHooks {
   now(): string;
   record(entry: AgentTelemetryEntry): void;
@@ -19,17 +19,17 @@ export interface TelemetryHooks {
 
 /**
  * O que `runtime: cli` precisa para de fato rodar — ambiente detectado,
- * canal de decisão do gate novo (`FR-005`) e o próprio spawn. Sem isso, um
+ * canal de decisão do gate novo e o próprio spawn. Sem isso, um
  * agente `cli` é recusado nomeando a ausência, nunca executado às cegas.
  */
 export interface CliRuntimeContext {
   /** Raiz do projeto, onde um `AGENTS.md` temporário seria escrito. */
   root: string;
   detected: readonly BackendResult[];
-  /** Pergunta a decisão de UM spawn específico; chamada uma vez por agente `cli` (`FR-005`). */
+  /** Pergunta a decisão de UM spawn específico; chamada uma vez por agente `cli`. */
   ask(): boolean;
   spawn(command: string, args: readonly string[], options?: SpawnOptions): ReturnType<typeof spawnCliAgent>;
-  /** Grava um registro por tentativa de spawn (`SPEC-0020`). Ausente = nenhuma telemetria gravada. */
+  /** Grava um registro por tentativa de spawn. Ausente = nenhuma telemetria gravada. */
   telemetry?: TelemetryHooks;
 }
 
@@ -89,17 +89,17 @@ function runCliAgent(planned: PlannedAgent, brief: AgentBrief, profile: ReturnTy
  * Roda o gate de delegação sobre um plano já aprovado.
  *
  * `native` e `auto` emitem o briefing — `auto` resolve para nativo enquanto
- * essa for a única via entregue (`AC-011`). `cli` de fato executa via
- * subprocesso quando `cliRuntime` é informado (`SPEC-0019`); sem ele, é
+ * essa for a única via entregue. `cli` de fato executa via
+ * subprocesso quando `cliRuntime` é informado; sem ele, é
  * recusado nomeando a ausência do contexto de execução, nunca rodado às
  * cegas com um ambiente adivinhado.
  *
  * Cada agente `cli` é independente: recusar um (tools, backend ausente,
- * decisão negativa) não impede os demais do mesmo plano (`FR-005`) — por
+ * decisão negativa) não impede os demais do mesmo plano — por
  * isso o relato agrega um bloco por agente em vez de um resultado único
  * de tudo-ou-nada. Só uma falha estrutural (perfil inexistente na
- * configuração) recusa a chamada inteira, mesma regra que `SPEC-0018` já
- * usava para `native`/`auto`.
+ * configuração) recusa a chamada inteira, mesma regra que já
+ * valia para `native`/`auto`.
  */
 export function runDelegation(
   plan: ApprovedPlan,

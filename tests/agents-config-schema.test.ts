@@ -22,7 +22,7 @@ function readConfig(root: string): Record<string, any> {
 /**
  * Toda propriedade configurável da seção, incluindo as aninhadas.
  *
- * `subagents` é lista de perfis e `task_types` (SPEC-0017) é mapa de tipos:
+ * `subagents` é lista de perfis e `task_types` é mapa de tipos:
  * nenhum dos dois é propriedade, mas o que está dentro deles é — e a
  * invariante do formato `{ value, mode }` precisa alcançar lá dentro, senão
  * um grupo novo escaparia da regra só por ser aninhado.
@@ -44,8 +44,7 @@ function properties(profile: Record<string, any>): [string, unknown][] {
   return out;
 }
 
-describe("AC-001 — a seção maestro existe e está completa após o setup", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-001
+describe("a seção maestro existe e está completa após o setup", () => {
   it("declara os cinco grupos e a lista subagents", () => {
     const root = project();
     setup(root);
@@ -59,8 +58,7 @@ describe("AC-001 — a seção maestro existe e está completa após o setup", (
   });
 });
 
-describe("AC-002 — toda propriedade usa o formato uniforme value/mode", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-001 AC-002
+describe("toda propriedade usa o formato uniforme value/mode", () => {
   it("cada propriedade configurável é um objeto com value e mode no domínio", () => {
     const root = project();
     setup(root);
@@ -74,8 +72,7 @@ describe("AC-002 — toda propriedade usa o formato uniforme value/mode", () => 
   });
 });
 
-describe("AC-003 — o setup não sobrescreve configuração já existente", () => {
-  // TRACEABILITY: US-001 FR-001 NFR-002 AC-003
+describe("o setup não sobrescreve configuração já existente", () => {
   it("preserva um subagent declarado pela pessoa numa segunda execução", () => {
     const root = project();
     setup(root);

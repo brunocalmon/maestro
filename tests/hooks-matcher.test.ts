@@ -4,18 +4,17 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runSetup } from "../src/setup/run";
 import { translateForClaudeCode, renderSettings } from "../src/hooks/claude-code";
-import { claudeEnv, project, readSettings, entriesFor, corpusHook, syntheticHook } from "./helpers-spec-0022";
+import { claudeEnv, project, readSettings, entriesFor, corpusHook, syntheticHook } from "./helpers-hooks";
 
 const CANONICAL = ["guard-destructive", "guard-secrets", "protect-authorship", "code-review-graph-update"];
 
-describe("AC-001 — protect-authorship em PreToolUse com matcher Bash bloqueia trailer de IA", () => {
-  // TRACEABILITY: US-001 FR-001 FR-002 NFR-003 AC-001
+describe("protect-authorship em PreToolUse com matcher Bash bloqueia trailer de IA", () => {
   it("instala o guard como referência a .maestro/hooks/ e o script devolve exit 2", () => {
     const root = project();
     runSetup({ env: claudeEnv, root, write: true });
     const entries = entriesFor(readSettings(root), "PreToolUse", "protect-authorship");
     expect(entries).toHaveLength(1);
-    // SPEC-0023 widened the guards' matcher to every shell tool; "Bash" must still match.
+    // The guards' matcher covers every shell tool; "Bash" must still match.
     expect(new RegExp(`^(${entries[0]!.matcher})$`).test("Bash")).toBe(true);
     expect(entries[0]!.hooks[0]!.command).toBe('"$CLAUDE_PROJECT_DIR/.maestro/hooks/protect-authorship.sh"');
     const script = resolve(root, ".maestro", "hooks", "protect-authorship.sh");
@@ -31,8 +30,7 @@ describe("AC-001 — protect-authorship em PreToolUse com matcher Bash bloqueia 
   }, 30_000);
 });
 
-describe("AC-002 — matcher derivado do evento canônico por mapa fixo", () => {
-  // TRACEABILITY: US-001 FR-001 AC-002
+describe("matcher derivado do evento canônico por mapa fixo", () => {
   it("nenhuma entrada usa o nome do hook e cada evento recebe o matcher do mapa", () => {
     const hooks = CANONICAL.map(corpusHook);
     const translated = hooks.map(translateForClaudeCode);
@@ -54,8 +52,7 @@ describe("AC-002 — matcher derivado do evento canônico por mapa fixo", () => 
   });
 });
 
-describe("AC-003 — tools: no frontmatter sobrescreve o mapa fixo", () => {
-  // TRACEABILITY: US-001 FR-001 FR-007 AC-003
+describe("tools: no frontmatter sobrescreve o mapa fixo", () => {
   it("usa tools quando declarado e o mapa fixo quando não", () => {
     const withTools = syntheticHook("kind: hook\nname: wide\nevent: before-tool\ntools: Bash|Read|Grep|WebFetch\nraw_command: echo x");
     const without = syntheticHook("kind: hook\nname: narrow\nevent: before-tool\nraw_command: echo y");

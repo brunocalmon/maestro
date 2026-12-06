@@ -16,7 +16,7 @@ export interface DependencyResult {
   origin: Origin | null;
   version: string | null;
   hint?: string;
-  /** Only for `layer: "agent"`: demonstrated hands-off invocation capability (SPEC-0008). */
+  /** Only for `layer: "agent"`: demonstrated hands-off invocation capability. */
   supported?: boolean;
 }
 
@@ -39,13 +39,13 @@ export interface Report {
   note?: string;
   /** Identifier of the last recorded run, when a root is given. */
   trace?: TraceRead;
-  /** Divergent extension artifact, when a root is given — never repairs, only reports (`PR-082`). */
+  /** Divergent extension artifact, when a root is given — never repairs, only reports. */
   divergentExtensions?: DivergentArtifact[];
-  /** Agent profile divergence, when a root is given — same read-only contract (`SPEC-0015`, `FR-004`). */
+  /** Agent profile divergence, when a root is given — same read-only contract. */
   divergentAgents?: ProfileProblem[];
-  /** Each subsystem's own diagnostic (`context-mode doctor`, `skills list`, `code-review-graph status`), when a root is given (`SPEC-0025`, `FR-005`). */
+  /** Each subsystem's own diagnostic (`context-mode doctor`, `skills list`, `code-review-graph status`), when a root is given. */
   subsystems?: SubsystemResult[];
-  /** What the maestro itself guarantees — hooks, instruction direction, projections, configuration traces (`SPEC-0025`, `FR-006`). `FAIL` items move `exitCode`; `WARN` items never do. */
+  /** What the maestro itself guarantees — hooks, instruction direction, projections, configuration traces. `FAIL` items move `exitCode`; `WARN` items never do. */
   maestro?: MaestroFinding[];
 }
 
@@ -116,8 +116,8 @@ export function inspectDependencies(
     ...(present ? {} : { hint: PYTHON_HINT }),
   });
 
-  // Informative layer: agent backend never installed by this project
-  // (PR-031), so absence never enters `dependenciesOk` (PR-032).
+  // Informative layer: agent backend never installed by this project,
+  // so absence never enters `dependenciesOk`.
   for (const backend of detectBackends(backendEnv)) {
     results.push({
       name: backend.name,
@@ -138,24 +138,24 @@ export function inspectDependencies(
 
   // Extension divergence is maestro' own responsibility, not a
   // third-party dependency's — it enters the exitCode directly, unlike
-  // the `agent` layer (`DEC-084`).
+  // the `agent` layer.
   const divergent = diagnoseExtensionsFn(root);
 
   // Same reasoning as the extensions above: an agent profile pointing at a
   // file that isn't there is this project's own inconsistency, so it enters
-  // the exitCode directly (`SPEC-0015`, `FR-004`).
+  // the exitCode directly.
   const divergentAgents = diagnoseAgentsFn(root);
 
   // Each sub-doctor is its own subsystem's judgment, not this project's —
   // same treatment as the dependency layer above: absence or failure
-  // enters the exit code (`SPEC-0025`, `FR-005`), same as an npm/python
+  // enters the exit code, same as an npm/python
   // dependency that isn't present.
   const subsystems = subsystemsFn(root);
   const subsystemsOk = subsystems.every((s) => s.status === "OK");
 
   // The maestro's own guarantees. Only `FAIL` moves the exit code — `WARN`
   // is a pending conversational step or third-party content, never a
-  // defect the maestro can repair by itself (`SPEC-0025`, `PR-004`).
+  // defect the maestro can repair by itself.
   const maestro = maestroFn(root);
   const maestroOk = maestro.every((f) => f.level !== "FAIL");
 

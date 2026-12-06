@@ -12,18 +12,15 @@ async function connect(): Promise<Client> {
   return client;
 }
 
-describe("AC-001 — the listing returns only setup", () => {
-  // TRACEABILITY: US-001 FR-001 AC-001
+describe("the listing returns only setup", () => {
   it("exactly one tool exists", async () => {
     expect((await (await connect()).listTools()).tools).toHaveLength(1);
   });
 
-  // TRACEABILITY: US-001 FR-001 AC-001
   it("it's called setup", async () => {
     expect((await (await connect()).listTools()).tools[0]?.name).toBe("setup");
   });
 
-  // TRACEABILITY: US-001 NFR-002 AC-001
   it("its schema declares project_root as required", async () => {
     const tool = (await (await connect()).listTools()).tools[0];
     expect(tool?.inputSchema?.properties).toHaveProperty("project_root");
@@ -31,17 +28,15 @@ describe("AC-001 — the listing returns only setup", () => {
   });
 });
 
-describe("AC-010 — no surface from the remaining fatias appears", () => {
-  // TRACEABILITY: US-001 FR-001 AC-010
+describe("no surface from the remaining fatias appears", () => {
   it("there's no approval, agent detection or model selection tool", async () => {
     const names = (await (await connect()).listTools()).tools.map((t) => t.name);
     for (const n of names) expect(n).toBe("setup");
   });
 
-  // TRACEABILITY: US-001 NFR-002 AC-010
   it("the terminal command's surface doesn't gain its own MCP tool", async () => {
     const { COMMANDS } = await import("../src/cli");
-    // The list grows as slices land — `plan` arrived with SPEC-0016. What
+    // The list grows as slices land — `plan` arrived with the orchestration plan. What
     // this guards isn't the size of the CLI, it's that the MCP server keeps
     // exactly one tool while the CLI grows (checked above): every command
     // here must have no counterpart there.
@@ -53,13 +48,11 @@ describe("AC-010 — no surface from the remaining fatias appears", () => {
   });
 });
 
-describe("AC-013 — the server identifies itself to the client", () => {
-  // TRACEABILITY: US-001 FR-001 AC-013
+describe("the server identifies itself to the client", () => {
   it("declares its name", async () => {
     expect((await connect()).getServerVersion()?.name).toBe("maestro");
   });
 
-  // TRACEABILITY: US-001 NFR-002 AC-013
   it("declares the same version the terminal command reports", async () => {
     expect((await connect()).getServerVersion()?.version).toBe(readVersion());
   });

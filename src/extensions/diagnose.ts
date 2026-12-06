@@ -11,9 +11,9 @@ export interface DivergentArtifact {
 }
 
 /**
- * Pure read function — never writes anything (`PR-082`, `NFR-082`).
+ * Pure read function — never writes anything.
  * `presentNames` are extension names found on disk with no matching
- * registry entry (`checksum-missing`, `AC-135`); the real `doctor`
+ * registry entry (`checksum-missing`); the real `doctor`
  * resolves that list by listing `.maestro/extensions/`.
  */
 export function diagnoseExtensions(
@@ -24,16 +24,16 @@ export function diagnoseExtensions(
   const divergent: DivergentArtifact[] = [];
 
   for (const artifact of registry.artifacts) {
-    // A hook script's `target` (SPEC-0022, `.maestro/hooks/<name>.sh`) is
+    // A hook script's `target` (`.maestro/hooks/<name>.sh`) is
     // already the real path — `resolveTargetPath` only knows the router
     // files and its own `.maestro/extensions/` convention, and running a
     // hook's target through it produced a path nothing ever wrote to,
-    // so every hook looked divergent on every `doctor` run (SPEC-0025,
-    // found running this check for real). Everything else keeps going
+    // so every hook looked divergent on every `doctor` run
+    // (found running this check for real). Everything else keeps going
     // through `resolveTargetPath` as before.
     const path = artifact.category === "hook" ? artifact.target : resolveTargetPath(artifact.target);
-    // A hook script (SPEC-0022) is the whole file, not an anchored block.
-    // Foreign content (SPEC-0024) is wrapped in the same maestro anchor as
+    // A hook script is the whole file, not an anchored block.
+    // Foreign content is wrapped in the same maestro anchor as
     // everything else once `relocateForeignSections` has run on it, so the
     // generic `readAnchor` branch below already covers it. The
     // `extractSection`-by-heading fallback only matters for the transient

@@ -153,8 +153,7 @@ const USAGE_TOP =
  *
  * Extracted from `formatReport()` to be exercisable with an injected
  * `Report` — fatia 1d needs to prove the `agent` layer's text without
- * depending on what's installed on the machine running the suite
- * (NFR-032, SPEC-0008).
+ * depending on what's installed on the machine running the suite.
  */
 export function renderReport(report: Report): string {
   const lines = report.results.map((d) => {
@@ -168,7 +167,7 @@ export function renderReport(report: Report): string {
   );
   // A divergência de perfil já entra no exitCode; sem esta linha o relatório
   // sairia silencioso sobre o motivo, e "sair com 1 sem dizer por quê" é
-  // justamente a falha silenciosa que o projeto trata como cara (`AC-010`).
+  // justamente a falha silenciosa que o projeto trata como cara.
   const agents = formatAgentProblems(report.divergentAgents ?? []);
   const subsystems = (report.subsystems ?? []).map((s) => {
     const status = s.status === "OK" ? "ok     " : s.status === "ABSENT" ? "absent " : "fail   ";
@@ -240,7 +239,7 @@ function formatSetup(args: readonly string[] = []): CommandOutcome {
   return { output: [r.report, ...lines].join("\n"), exitCode: r.exitCode };
 }
 
-/** `--backend <name>` and `--local-model <name>` — human override, never revalidated (FR-036, DEC-039). */
+/** `--backend <name>` and `--local-model <name>` — human override, never revalidated. */
 function parseRecommendOverride(args: readonly string[]): RecommendOverride {
   const override: RecommendOverride = {};
   for (let i = 0; i < args.length; i++) {
@@ -262,7 +261,7 @@ function parseRecommendOverride(args: readonly string[]): RecommendOverride {
  *
  * Returns `undefined` when none was given: absence must not turn into an
  * invented requirement, and the recommendation stays exactly what it was
- * before this flag existed (`DEC-006`).
+ * before this flag existed.
  */
 function parseTaskType(args: readonly string[], root: string): ResolvedTaskType | undefined {
   const name = parseFlags(args)["task-type"];
@@ -270,7 +269,7 @@ function parseTaskType(args: readonly string[], root: string): ResolvedTaskType 
   return resolveTaskType(readMaestroSection(root).task_types ?? {}, name);
 }
 
-/** Resolves the three real sources and prints `recommendation.report` (FR-037). */
+/** Resolves the three real sources and prints `recommendation.report`. */
 function formatRecommend(args: readonly string[]): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_RECOMMEND, exitCode: 0 };
 
@@ -288,7 +287,7 @@ function formatRecommend(args: readonly string[]): CommandOutcome {
     parseRecommendOverride(args),
     requirement,
     // Only built when a type was given: without a requirement nothing is
-    // ever asked, so no subprocess is spawned (`AC-011`).
+    // ever asked, so no subprocess is spawned.
     requirement === undefined ? undefined : realContextWindowReader(),
   );
   return { output: r.report, exitCode: r.backend === null ? 1 : 0 };
@@ -300,9 +299,9 @@ const PLAN_FLAGS = new Set(["task", "task-type"]);
 /**
  * Assembles a plan, presents it, and writes it only on an explicit yes.
  *
- * The decision channel is the one `SPEC-0007` already built: interactive
+ * The decision channel is the one the setup gate already built: interactive
  * when a terminal is there, a JSON document on stdin when it isn't, and a
- * refusal in every other case (`DEC-002`).
+ * refusal in every other case.
  */
 function formatPlan(args: readonly string[] = []): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_PLAN, exitCode: 0 };
@@ -403,10 +402,10 @@ function formatRun(args: readonly string[] = []): CommandOutcome {
     ? {
         root,
         detected: detectBackends(realBackendEnvironment()),
-        // Same decision channel as the plan gate (`SPEC-0016`), one call per spawn (`FR-005`).
+        // Same decision channel as the plan gate, one call per spawn.
         ask: () => realDecisionSource(process.stdin.isTTY ? "interactive" : "document").ask([], []),
         spawn: spawnCliAgent,
-        // Records every spawn attempt for `maestro report` (`SPEC-0020`).
+        // Records every spawn attempt for `maestro report`.
         telemetry: { now: () => new Date().toISOString(), record: (entry: AgentTelemetryEntry) => appendTelemetryEntry(root, traceId, entry) },
       }
     : undefined;
@@ -424,8 +423,7 @@ function formatRun(args: readonly string[] = []): CommandOutcome {
  * Reads and presents the telemetry recorded for an execution's `cli` agents.
  *
  * A trace with no telemetry file is refused nomeada — either the trace
- * doesn't exist, or nothing `runtime: cli` was ever processed for it
- * (`SPEC-0020`, `FR-004`).
+ * doesn't exist, or nothing `runtime: cli` was ever processed for it.
  */
 function formatTelemetryReport(args: readonly string[] = []): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_REPORT, exitCode: 0 };
@@ -458,7 +456,7 @@ function parseFlags(args: readonly string[]): Record<string, string> {
   return flags;
 }
 
-/** `maestro extension create` — sole write path for an extension artifact (FR-080, NFR-083). */
+/** `maestro extension create` — sole write path for an extension artifact. */
 function formatExtensionCreate(args: readonly string[]): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_EXTENSION_CREATE, exitCode: 0 };
 
@@ -485,7 +483,7 @@ function formatExtensionCreate(args: readonly string[]): CommandOutcome {
   return { output: `extension "${name}" created at ${resolveTargetPath(target)}`, exitCode: 0 };
 }
 
-/** `maestro extension repair` — quarantines the divergent one and restores the original, never deletes (FR-084, FR-085). */
+/** `maestro extension repair` — quarantines the divergent one and restores the original, never deletes. */
 function formatExtensionRepair(args: readonly string[]): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_EXTENSION_REPAIR, exitCode: 0 };
 

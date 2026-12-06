@@ -18,8 +18,7 @@ const ran = (agent: string): AgentTelemetryEntry => ({
   exitCode: 0,
 });
 
-describe("AC-006 — dois agentes do mesmo plano acumulam sem se sobrescrever", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-001 AC-006
+describe("dois agentes do mesmo plano acumulam sem se sobrescrever", () => {
   it("o arquivo de telemetria daquele trace contém os dois registros", async () => {
     const { appendTelemetryEntry, readTelemetryRecord } = await import("../src/telemetry/store");
     const root = project();
@@ -33,8 +32,7 @@ describe("AC-006 — dois agentes do mesmo plano acumulam sem se sobrescrever", 
   });
 });
 
-describe("AC-012 — duas chamadas para o mesmo trace acumulam, não sobrescrevem", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-001 AC-012
+describe("duas chamadas para o mesmo trace acumulam, não sobrescrevem", () => {
   it("preserva a ordem em que os registros foram gravados", async () => {
     const { appendTelemetryEntry, readTelemetryRecord } = await import("../src/telemetry/store");
     const root = project();
@@ -48,8 +46,7 @@ describe("AC-012 — duas chamadas para o mesmo trace acumulam, não sobrescreve
   });
 });
 
-describe("AC-013 — diretório de telemetria é criado quando ausente", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-001 AC-013
+describe("diretório de telemetria é criado quando ausente", () => {
   it("cria o diretório e o arquivo do trace com o primeiro registro", async () => {
     const { appendTelemetryEntry, TELEMETRY_DIR } = await import("../src/telemetry/store");
     const root = project();

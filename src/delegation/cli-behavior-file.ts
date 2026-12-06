@@ -9,7 +9,7 @@ export type TemporaryFileResult<T> = { ok: true; result: T } | { ok: false; reas
  *
  * Refuses instead of overwriting when a real `AGENTS.md` already exists:
  * that file belongs to the person, and an anonymous temporary one can't
- * erase real content (`SPEC-0019`, erros e casos-limite).
+ * erase real content.
  */
 export function withTemporaryAgentsFile<T>(root: string, content: string, fn: () => T): TemporaryFileResult<T> {
   const path = resolve(root, "AGENTS.md");

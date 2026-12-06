@@ -23,8 +23,7 @@ function realOllamaList(): string[] {
     .map((l) => l.split(/\s{2,}/)[0]);
 }
 
-describe("AC-099 — parity between the real source and the machine", () => {
-  // TRACEABILITY: US-035 NFR-034 AC-099
+describe("parity between the real source and the machine", () => {
   it("memory used matches os.freemem() and os.totalmem()", () => {
     const before = freemem();
     const capacity = readCapacity();
@@ -34,7 +33,6 @@ describe("AC-099 — parity between the real source and the machine", () => {
     expect(capacity.freeBytes).toBeLessThanOrEqual(Math.max(before, after) * 1.1);
   });
 
-  // TRACEABILITY: US-035 NFR-034 AC-099
   it("local models match the real output of 'ollama list'", () => {
     if (!hasOllama()) return;
     const expected = realOllamaList();

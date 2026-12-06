@@ -11,12 +11,12 @@ export interface MaestroFinding {
 /**
  * What the maestro itself guarantees, read straight off `assessConfiguration`
  * — the same function `setup` uses to decide what to install, so this layer
- * can never claim a gap that `setup` doesn't also see (SPEC-0025, FR-007).
+ * can never claim a gap that `setup` doesn't also see.
  *
  * `FAIL`: something `setup` would repair, or a real defect (broken hook,
  * stale direction, orphaned marker). `FAIL` moves `exitCode` to 1.
  * `WARN`: a pending conversational configuration step, or third-party
- * content the maestro doesn't own — never affects `exitCode` (PR-004).
+ * content the maestro doesn't own — never affects `exitCode`.
  */
 export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFinding[] {
   const findings: MaestroFinding[] = [];
@@ -54,7 +54,7 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
   return findings;
 }
 
-/** Read-only entry point: reads the disk once, diagnoses, never writes (PR-001). */
+/** Read-only entry point: reads the disk once, diagnoses, never writes. */
 export function diagnoseMaestroProject(root: string, target: "claude-code" | "antigravity" = "claude-code"): MaestroFinding[] {
   return diagnoseMaestro(assessConfiguration(root, target));
 }

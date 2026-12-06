@@ -3,8 +3,7 @@ import { runSetup } from "../src/setup/run";
 import { detectEnvironment } from "../src/setup/env";
 import { project } from "./aprovacao-fixtures";
 
-describe("AC-115 — refusing writes nothing and runs nothing", () => {
-  // TRACEABILITY: US-071 FR-071 FR-073 AC-115
+describe("refusing writes nothing and runs nothing", () => {
   it("a refused command stays pending on the next run, never silently ends up approved", () => {
     const root = project();
     const throwingExecutor = (): never => {
