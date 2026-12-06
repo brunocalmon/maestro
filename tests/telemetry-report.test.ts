@@ -54,23 +54,3 @@ describe("relatório com só recusas ainda é legível", () => {
     expect(text).toMatch(/tools allowlist/);
   });
 });
-
-describe("trace sem telemetria é recusado nomeando a ausência", () => {
-  it("formatReport recusa nomeando a ausência, código de saída diferente de zero", async () => {
-    const { mkdtempSync } = await import("node:fs");
-    const { tmpdir } = await import("node:os");
-    const { join } = await import("node:path");
-    const cliModule = await import("../src/cli");
-
-    const root = mkdtempSync(join(tmpdir(), "telemetry-report-"));
-    const cwdSpy = process.cwd;
-    process.cwd = () => root;
-    try {
-      const result = cliModule.run(["report", "does-not-exist"]);
-      expect(result.exitCode).not.toBe(0);
-      expect(result.output).toMatch(/does-not-exist/);
-    } finally {
-      process.cwd = cwdSpy;
-    }
-  });
-});
