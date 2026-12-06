@@ -18,7 +18,7 @@ self_check:
 read it (`findings/external/FIND-EXT-002`). The `setup` projects it with
 checksums; this hook runs right after `skills add`, so a specialist
 installed mid-conversation is usable in that same conversation: a plain
-additive copy, in shell, needing no `maestro` binary (SPEC-0024, DEC-005).
+additive copy, in shell, needing no `maestro` binary.
 
 ## Script
 
