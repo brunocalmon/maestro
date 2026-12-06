@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
-import { inspectDependencies, defaultEnvironment } from "../src/doctor";
+import { inspectDependencies } from "../src/doctor";
+import type { Environment } from "../src/doctor";
 import { expectedLayout, assessConfiguration } from "../src/setup/layout";
 import { diagnoseMaestro, diagnoseMaestroProject } from "../src/doctor/maestro";
 import { claudeEnv, project as freshProject } from "./helpers-hooks";
@@ -13,6 +14,13 @@ const allOkSubsystems: SubsystemResult[] = [
   { name: "skills", status: "OK" },
   { name: "code-review-graph", status: "OK" },
 ];
+
+// O teste injeta o próprio ambiente: toda dependência presente, sem depender da máquina.
+const presentEnvironment: Environment = {
+  resolveNpm: () => "1.0.0",
+  resolveLocalPython: () => "1.0.0",
+  resolveOnPath: () => "1.0.0",
+};
 
 function configuredProject(): string {
   const root = freshProject();
@@ -57,7 +65,7 @@ describe("entrada legada e script ausente: FAIL hooks, exit 1", () => {
     expect(findings.some((f) => f.level === "FAIL" && f.area === "hooks")).toBe(true);
 
     const report = inspectDependencies(
-      defaultEnvironment(),
+      presentEnvironment,
       root,
       undefined,
       undefined,
@@ -142,7 +150,7 @@ describe("nível WARN não altera o exit; qualquer FAIL altera", () => {
     const root = configuredProject();
     writeFileSync(resolve(root, "CLAUDE.md"), `${readFileSync(resolve(root, "CLAUDE.md"), "utf8")}\n## Minhas notas\n\nx\n`);
     const warnOnly = inspectDependencies(
-      defaultEnvironment(), root, undefined, undefined, undefined,
+      presentEnvironment, root, undefined, undefined, undefined,
       () => allOkSubsystems,
       () => diagnoseMaestroProject(root),
     );
@@ -150,7 +158,7 @@ describe("nível WARN não altera o exit; qualquer FAIL altera", () => {
 
     rmSync(resolve(root, ".maestro", "hooks", "guard-destructive.sh"));
     const withFail = inspectDependencies(
-      defaultEnvironment(), root, undefined, undefined, undefined,
+      presentEnvironment, root, undefined, undefined, undefined,
       () => allOkSubsystems,
       () => diagnoseMaestroProject(root),
     );
