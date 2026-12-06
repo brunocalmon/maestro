@@ -1,0 +1,60 @@
+---
+ticket: CLAUDE-KIT-001
+mode: full
+status: ANALYSIS
+updated: 2026-12-06
+---
+
+# Questions
+
+Grilling is one question at a time, with a recommended answer. Phase 1 starts only after these are closed.
+
+## Open
+
+_None._
+
+## Closed
+
+### Q6 — Destiny of `plan`/`run`/`report`, cli telemetry and the SPEC-0018 briefing
+
+- **Evidence (executor 001, checked by maestro):** `plan`, `run`, `report` are dispatched (`src/cli.ts:537-539`); telemetry is recorded only in the cli path (`src/delegation/run.ts`); `.maestro/plans/` and `.maestro/telemetry/` do not exist in the repo. The SPEC-0018 briefing (`src/delegation/brief.ts`, `behavior.ts`, `run.ts:88-135`) is a partial base for the 3 agents.
+- **Configured default (`.maestro/config.yaml`):** no key defines this. If nothing changes, the code stays untouched until Phase 1.
+- **Recommended:** remove from scope (`plan`/`run`/`report`, cli runtime, non-Claude backends, multi-agent telemetry); keep and extend the native SPEC-0018 briefing as the base of the 3 agents. Justification: D10 (Claude-only) and lowest maintenance cost; nothing in the repo uses these paths.
+- **Answer (human, 2026-12-06):** "Remover do escopo (Recomendado)".
+- **Consequence:** Phase 1 category I includes these modules and the `task_types` block; they are removed in Phase 1/2 by approved commits, not now. The SPEC-0018 briefing is extended in Phase 4 (return channel, verdict parsing, independence of the antagonist, `tools`/`model` validation). The Phase 1 inventory must list each removed module with its evidence before any deletion, per the batch-deletion rule.
+
+### Q5 — Default models of the agents
+
+- **Recommended:** `maestro: inherit`, `executor: sonnet`, `antagonist: sonnet`, per D17.
+- **Answer (human, 2026-12-06):** option 1 (recommended), with these rules:
+  1. Values come **only** from `.maestro/config.yaml`. Nothing is implied: every default is explicit in the config.
+  2. `executor` and `antagonist` must be registered in the config (they are not yet).
+  3. Maestro plans before any delegation and always states: its recommendation, with the justification (every recommendation needs one); the **configured default** that is used if the human changes nothing; and the model chosen.
+  4. The focus is efficiency with the lowest cost.
+  5. The human can set any default manually; maestro still plans first.
+- **Verified in code (2026-12-06, `.maestro/config.yaml`):** `maestro.subagents: []` (no executor, no antagonist); `maestro.cognition.model: ""` (empty, so `inherit` is not yet written); the `task_types` block still uses the old context-window schema (orchestration from the previous system, a candidate for category I removal). **Consequence:** the registration of the 3 agents is part of Phase 5 (config) and 4.4 (projection), not already done.
+
+### Q4 — Ticket identifier
+
+- **Recommended:** `CLAUDE-KIT-001`.
+- **Answer (human, 2026-12-06):** option 1 (recommended).
+- **Consequence:** the wiki stays at `docs/CLAUDE-KIT-001/`; the branch and logs keep this name.
+
+### Q3 — What happens to the untracked `MULTI_AGENT_ORCHESTRATION_PLAYBOOK.md`?
+
+- **Recommended:** stays outside the repository; not committed, not moved; cited only as history in `REFERENCES.md`.
+- **Answer (human, 2026-12-06):** option 1 (recommended).
+- **Consequence:** no action in the repository. The file stays in the `main` checkout, untouched.
+
+### Q2 — When is the PR opened?
+
+- **Recommended:** draft after the Phase 0 gate, push at each phase gate, ready for review only at the end.
+- **Answer (human, 2026-12-06):** option 1 (recommended). Also, the human's principles for commits: small and direct commits, following SOLID, DRY, YAGNI, KISS and similar principles, applied to the commits and to the code. A large PR is acceptable as long as each commit is well defined, documented, and has no overlap with the others.
+- **Consequence:** PR opened as draft after the Phase 0 gate; each phase is a set of commits with a clear scope; the commit description states what changes and why; no overlap between commits.
+
+### Q1 — Ticket mode (`full` or `local`)
+
+- **Question:** which mode does this ticket use?
+- **Recommended:** `local`.
+- **Answer (human, 2026-12-06):** `full`. Maestro delivers everything. The human does not open PRs or push; maestro opens the PR and notifies the human when it is ready for review on GitHub, where the human does the review. The human's answer overrides the Phase 9 wording "PR and push stay with the human"; this is recorded as an explicit approval for opening the PR and pushing. Gates between phases still apply.
+- **Consequence:** `INDEX.md` → `mode: full`. The `full` flow applies (PR as draft, CI, review). Branch prefix matters now: see FIND-INT-007.

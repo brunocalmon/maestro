@@ -1,0 +1,64 @@
+---
+ticket: CLAUDE-KIT-001
+mode: full
+status: ANALYSIS
+updated: 2026-12-06
+---
+
+# Audit — CLAUDE-KIT-001
+
+Verdicts are written by maestro from the antagonist's return. The antagonist is read-only.
+
+## Plano de orquestração
+
+**Scope:** Phase 0, items 3 (investigation) and 7 (review). Approved by the human on 2026-12-06 ("aprovo").
+
+| Agente | Tarefa | Contexto estipulado | Modelo escolhido | Modelo recomendado | Justificativa |
+|---|---|---|---|---|---|
+| executor | Investigação de código e testes (Fase 0, item 3), somente leitura | Worktree absoluto; perguntas do item 3; caminhos de `src/`, `tests/`, `scripts/`; evidência `arquivo:linha` | haiku | haiku | Leitura e busca com evidência. Mais barato que dá conta. Sobe para sonnet em nova rodada só se o antagonista reprovar por evidência fraca |
+| antagonist | Revisão da Fase 0 (item 7): baseline, Wiki, respostas do grilling | Caminhos absolutos da Wiki; sem `delegations/NNN-executor-*` e sem `AUDIT.md`; matriz de 9 critérios (variante análise/Wiki); verificação só com comandos que não modificam o repositório | sonnet | sonnet | Julgamento adversarial sobre 9 critérios precisa de raciocínio; haiku economizaria pouco e enfraqueceria o controle |
+
+**Default configurado (sem alteração do humano):** `executor` e `antagonist` ainda não estão registrados em `.maestro/config.yaml` (`maestro.subagents: []`). Default proposto (Q5): `sonnet` para ambos. Esta aprovação altera apenas o executor para `haiku` nesta tarefa, e fica registrada aqui.
+
+**Limitação registrada:** sem registro, a chamada usa o agente nativo de propósito geral com o modelo passado explicitamente. Restrição de ferramentas e caráter somente leitura valem só pelo briefing.
+
+**Decisão do humano:** aprovado (2026-12-06).
+
+## Round history
+
+### Round 1 — antagonist 002 (Phase 0 deliverable, analysis/Wiki variant)
+
+- Record: `delegations/002-antagonist-brief.md` and `delegations/002-antagonist-result.md` (unedited).
+- Criteria: 1 WARN · 2 FAIL · 3 FAIL · 4 FAIL · 5 WARN · 6 WARN · 7 WARN · 8 WARN · 9 WARN. Not 9×PASS.
+- Verdict: `ESCALATE_TO_HUMAN`.
+- Maestro's reading: the Wiki has no ADR files for D10-D17, no status transitions, front matter only in `INDEX.md`, no `NNN` or blocked-delegation rules, and stale statements. Stale statements corrected in `METHODOLOGY.md`. `LOGBOOK.md` is append-only, so its stale line is corrected by a new entry, not edited.
+- Needs the human: FIND-INT-006 (red baseline), FIND-INT-007 (branch convention) and the scope of the ADR and status rules before Phase 1.
+- Round count: 1 of 3. A round 2 needs a fix; the escalation goes to the human first.
+
+### Round 2 — antagonist 003 (re-review after the Wiki fixes)
+
+- Record: `delegations/003-antagonist-brief.md` and `delegations/003-antagonist-result.md` (unedited).
+- Criteria: 1 WARN · 2 PASS · 3 WARN · 4 WARN · 5 PASS · 6 WARN · 7 FAIL · 8 WARN · 9 FAIL. Not 9×PASS.
+- Previous findings: 1, 2, 3, 4 resolved; 5 and 6 still open.
+- Verdict: `CHANGES_REQUIRED`.
+- Main items: `OVERVIEW.md:30` stale ("no PR, no push") against mode `full`; Phase 0 items and gate not defined in the Wiki; `METHODOLOGY.md:21` default line conflicts with Q5; ADR and index front matter not aligned with the template; `BLOCKED` exit and `DRAFT → ANALYSIS` owner undefined; FIND-INT-006/007 still in Portuguese.
+- Round count: 2 of 3. The next round is the last one; if it is not `APPROVED`, the verdict is `ESCALATE_TO_HUMAN`.
+
+### Round 3 — antagonist 004 (last round)
+
+- Record: `delegations/004-antagonist-brief.md` and `delegations/004-antagonist-result.md` (unedited). Earlier attempts blocked twice by the context-mode hook, recorded in `delegations/004-antagonist-blocked.md`. The round ran after the human approved the manual call.
+- Criteria: 1 PASS · 2 PASS · 3 WARN · 4 WARN · 5 WARN · 6 WARN · 7 WARN · 8 WARN · 9 WARN. Not 9×PASS.
+- Previous findings: 1 and 2 resolved; 3–6 resolved in substance with residuals.
+- Verdict: `ESCALATE_TO_HUMAN`.
+- Open items raised: task prompt missing from `REFERENCES.md`; blocked-number re-run rule undefined; whether a blocked round counts toward the 3-round limit; `status: DRAFT` on non-index pages with no rule; ambiguous "go" for `DRAFT → ANALYSIS` vs Phase 0 gate; stale LOGBOOK line 30 and METHODOLOGY line 41; Portuguese literals under `en_US`; append-only has no checkable baseline until commit.
+- Round count: 3 of 3 completed. Per METHODOLOGY, the human decides the next step; maestro does not self-review or start a fourth round.
+### Round 4 — antagonist 005 (human-authorized exception beyond the 3-round limit)
+
+- Record: `delegations/005-antagonist-brief.md` and `delegations/005-antagonist-result.md` (unedited). Earlier attempts blocked twice by the context-mode hook, recorded in `delegations/005-antagonist-blocked.md`. The round ran after the human approved the manual call.
+- Criteria: 1 PASS · 2 PASS · 3 WARN · 4 WARN · 5 WARN · 6 WARN · 7 WARN · 8 WARN · 9 PASS. Not 9×PASS.
+- Previous findings: 1–5, 7–10 resolved (6 with a caveat).
+- Verdict: `ESCALATE_TO_HUMAN`.
+- Open items raised: METHODOLOGY line 41 omits 005; no rule authorizes a round beyond 3 or defines how it counts; FIND-INT-007 "before the first PR" conflicts with the Phase 5/6 plan; the index has no `status` despite the mirror rule; FIND-INT-006 overlap with Phases 1 and 8 unstated; garbled LOGBOOK line 195; 005 re-run not yet logged under the same number.
+- Round count: 3 of 3 limit, plus the authorized round 4 completed. Per METHODOLOGY, the human decides the next step; maestro does not self-review or start a fifth round.
+
+- Edits after round 3 (human chose option 1, "fix the points"): the open items above were addressed in the Wiki (METHODOLOGY rules on status, blocked numbers and round counting; REFERENCES task prompt row; FIND-INT-006 phase text; FINDINGS list; OVERVIEW literal; LOGBOOK correction of line 30). These edits were NOT reviewed by an antagonist. A fourth round would exceed the 3-round limit, so it needs a new decision from the human.
