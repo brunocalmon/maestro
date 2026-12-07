@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#E11D48"/>
+    </marker>
+    <style>
+      .t{fill:#0F172A;font-size:15px;font-weight:600}
+      .s{fill:#475569;font-size:12.5px}
+      .h{fill:#64748B;font-size:11.5px;font-weight:700;letter-spacing:1.5px}
+      .l{fill:#334155;font-size:12px}
+      .ln{stroke:#475569;stroke-width:1.6;fill:none}
+      .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;fill:#0F172A}
+    </style>
+  </defs>
+  <rect width="1200" height="860" rx="18" fill="#F8FAFC"/>
+  <text x="40" y="48" style="fill:#0F172A;font-size:22px;font-weight:700">Mini-world — who acts, on what</text>
+  <text x="40" y="72" class="s">A ticket comes in; a human, the Maestro and two subagents turn sources into an approved Wiki, tested code and evidence in production.</text>
+
+  <!-- SOURCES -->
+  <text x="40" y="112" class="h">TICKET SOURCES</text>
+  <g>
+    <rect x="40" y="122" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="149" class="t">Ticket</text>
+    <rect x="40" y="176" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="203" class="t">PRD</text>
+    <rect x="40" y="230" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="257" class="t">Approved RFCs</text>
+    <rect x="40" y="284" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="311" class="t">Related tickets</text>
+    <rect x="40" y="338" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="365" class="t">Existing code</text>
+    <rect x="40" y="392" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="419" class="t">Logs (dev / stg)</text>
+    <rect x="40" y="446" width="220" height="44" rx="10" fill="#F1F5F9" stroke="#64748B"/><text x="56" y="473" class="t">Database (dev / stg)</text>
+  </g>
+  <text x="40" y="516" class="s">ticket type sets the sources:</text>
+  <text x="40" y="534" class="s">new · spillover · bugfix · sequence</text>
+  <path d="M268 404 L338 396" class="ln" marker-end="url(#a)"/>
+  <text x="266" y="358" class="l">Executor</text>
+  <text x="266" y="374" class="l">reads: CLI</text>
+  <text x="266" y="390" class="l">+ how-to/</text>
+
+  <!-- HUMAN -->
+  <rect x="460" y="96" width="290" height="66" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="478" y="124" class="t">Human — engineer</text>
+  <text x="478" y="146" class="s">gates · grilling · approval</text>
+
+  <!-- MAESTRO (highlight) -->
+  <rect x="410" y="198" width="390" height="100" rx="14" fill="#C7D2FE" stroke="#4338CA" stroke-width="2.6"/>
+  <text x="430" y="226" class="t" style="font-size:16px;font-weight:700">Maestro — main agent</text>
+  <text x="430" y="248" class="s" style="font-weight:700;fill:#312E81">sole holder of memory/context · talks to the human</text>
+  <text x="430" y="266" class="s">before delegating: orchestration plan → human approves</text>
+  <text x="430" y="284" class="s">escalation table · cheapest model</text>
+  <path d="M545 164 L525 196" stroke="#E11D48" stroke-width="1.6" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+  <path d="M685 196 L665 164" stroke="#E11D48" stroke-width="1.6" fill="none" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+  <text x="520" y="186" text-anchor="end" style="fill:#E11D48;font-size:11.5px;font-weight:600">answers grilling</text>
+  <text x="690" y="186" style="fill:#E11D48;font-size:11.5px;font-weight:600">only APPROVED goes up</text>
+
+  <!-- SUBAGENTS -->
+  <rect x="340" y="346" width="240" height="80" rx="12" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="358" y="374" class="t">Executor</text>
+  <text x="358" y="394" class="s">implements per the briefing</text>
+  <text x="358" y="412" class="s">new session on every call</text>
+  <rect x="630" y="346" width="240" height="80" rx="12" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="648" y="374" class="t">Antagonist <tspan style="font-size:11px;font-weight:400;fill:#475569">default: mandatory</tspan></text>
+  <text x="648" y="394" class="s">validates · read-only</text>
+  <text x="648" y="412" class="s">new session on every call</text>
+  <path d="M500 300 L470 344" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path d="M710 300 L740 344" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="474" y="322" text-anchor="end" class="l" style="font-size:11px">briefing · result</text>
+  <text x="736" y="322" class="l" style="font-size:11px">briefing · verdict</text>
+
+  <!-- REPO -->
+  <rect x="340" y="480" width="530" height="316" rx="14" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8"/>
+  <text x="360" y="508" class="h" style="fill:#0D9488">REPOSITORY · WORKTREE feat/&lt;ticket-id&gt; (BY DEFAULT)</text>
+  <path d="M460 428 L460 478" class="ln" marker-end="url(#a)"/>
+  <text x="452" y="450" text-anchor="end" class="l" style="font-size:11px">writes only within the</text>
+  <text x="452" y="464" text-anchor="end" class="l" style="font-size:11px">briefing's scope</text>
+  <path d="M605 300 L605 478" class="ln" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="613" y="452" class="l" style="font-size:11px;font-weight:700">writes Wiki · AUDIT · delegations/</text>
+  <path d="M840 478 L840 430" class="ln" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="832" y="470" text-anchor="end" class="l" style="font-size:11px">reads only the briefed artifact</text>
+
+  <rect x="360" y="524" width="240" height="180" rx="10" fill="#CCFBF1" stroke="#0D9488"/>
+  <text x="374" y="548" class="mono" font-weight="700">docs/&lt;ticket-id&gt;/</text>
+  <text x="374" y="570" class="mono">INDEX · OVERVIEW</text>
+  <text x="374" y="588" class="mono">REQUIREMENTS</text>
+  <text x="374" y="606" class="mono">ARCHITECTURE → METHODOLOGY</text>
+  <text x="374" y="624" class="mono">adr/000-index → docs/adr/</text>
+  <text x="374" y="642" class="mono">QUESTIONS · FINDINGS</text>
+  <text x="374" y="660" class="mono">REFERENCES · LOGBOOK</text>
+  <text x="374" y="684" class="mono" font-weight="700" style="fill:#7E22CE">AUDIT · delegations/</text>
+
+  <rect x="616" y="524" width="234" height="66" rx="10" fill="#CCFBF1" stroke="#0D9488"/>
+  <text x="630" y="548" class="mono" font-weight="700">how-to/&lt;env&gt;.md</text>
+  <text x="630" y="570" class="s">runbooks for agent and human</text>
+
+  <rect x="616" y="600" width="234" height="104" rx="10" fill="#CCFBF1" stroke="#0D9488"/>
+  <text x="630" y="620" class="mono" font-weight="700">CLAUDE.md</text>
+  <text x="630" y="638" class="s">governance rules</text>
+  <text x="630" y="656" class="mono" style="font-size:12px">.maestro/config.yaml</text>
+  <text x="630" y="672" class="mono" style="font-size:12px">→ .claude/agents/</text>
+  <text x="630" y="688" class="mono" style="font-size:12px">.claude/skills/</text>
+
+  <rect x="360" y="716" width="490" height="66" rx="10" fill="#ECFEFF" stroke="#0D9488" stroke-dasharray="5 4"/>
+  <text x="374" y="738" class="mono" font-weight="700">src/ + tests/</text>
+  <text x="374" y="758" class="s">RED→GREEN tests with real data · Testcontainers · WireMock · stubs</text>
+  <text x="374" y="774" class="s">never on main · never mocks · never "id-test"</text>
+
+  <!-- EXECUTION -->
+  <text x="940" y="112" class="h">EXECUTION &amp; ENVIRONMENTS</text>
+  <rect x="940" y="122" width="220" height="60" rx="10" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="956" y="148" class="t">Docker local</text><text x="956" y="168" class="s">validation with real data</text>
+  <rect x="940" y="196" width="220" height="60" rx="10" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="956" y="222" class="t">CI/CD + review bot</text><text x="956" y="242" class="s">draft PR</text>
+  <rect x="940" y="270" width="220" height="60" rx="10" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="956" y="296" class="t">DEV</text><text x="956" y="316" class="s">deploy of every PR</text>
+  <rect x="940" y="344" width="220" height="60" rx="10" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="956" y="370" class="t">STG / PROD</text><text x="956" y="390" class="s">only after merge · sentinel</text>
+  <rect x="940" y="418" width="220" height="60" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-dasharray="5 4"/>
+  <text x="956" y="444" class="t">.env / .zshrc</text><text x="956" y="464" class="s">secrets kept out of context</text>
+  <path d="M872 580 L934 300" class="ln" marker-end="url(#a)"/>
+  <text x="878" y="602" class="l">CLI</text>
+  <text x="878" y="618" class="l">${VAR}</text>
+
+  <!-- LEGEND -->
+  <g transform="translate(40,820)">
+    <rect width="14" height="14" rx="3" fill="#FEF3C7" stroke="#D97706"/><text x="22" y="12" class="l">human</text>
+    <rect x="100" width="14" height="14" rx="3" fill="#C7D2FE" stroke="#4338CA" stroke-width="2"/><text x="122" y="12" class="l">Maestro (memory and context)</text>
+    <rect x="324" width="14" height="14" rx="3" fill="#E0E7FF" stroke="#4F46E5"/><text x="346" y="12" class="l">subagents</text>
+    <rect x="428" width="14" height="14" rx="3" fill="#CCFBF1" stroke="#0D9488"/><text x="450" y="12" class="l">versioned artifacts</text>
+    <rect x="604" width="14" height="14" rx="3" fill="#DCFCE7" stroke="#16A34A"/><text x="626" y="12" class="l">runtime</text>
+    <rect x="700" width="14" height="14" rx="3" fill="#F1F5F9" stroke="#64748B"/><text x="722" y="12" class="l">external / source</text>
+    <line x1="840" y1="7" x2="870" y2="7" stroke="#E11D48" stroke-width="1.6" stroke-dasharray="5 4"/><text x="878" y="12" class="l">human interaction (grilling / gate)</text>
+  </g>
+</svg>

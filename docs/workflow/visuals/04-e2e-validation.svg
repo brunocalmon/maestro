@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .t{fill:#0F172A;font-size:14px;font-weight:700}
+      .d{fill:#475569;font-size:12px}
+      .s{fill:#475569;font-size:12.5px}
+      .h{fill:#64748B;font-size:11.5px;font-weight:700;letter-spacing:1.4px}
+      .ln{stroke:#475569;stroke-width:1.6;fill:none}
+    </style>
+  </defs>
+  <rect width="1200" height="540" rx="18" fill="#F8FAFC"/>
+  <text x="40" y="48" style="fill:#0F172A;font-size:22px;font-weight:700">Babysitting &amp; 3-layer E2E validation</text>
+  <text x="40" y="72" class="s">First: is the deploy healthy? Only then: does the change do what the ADR says — in the response, the logs and what was persisted?</text>
+
+  <!-- step 1 -->
+  <text x="40" y="110" class="h">1 · DEPLOY HEALTH</text>
+  <g>
+    <rect x="40" y="122" width="250" height="58" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="56" y="146" class="t">CI/CD + review bot</text><text x="56" y="166" class="d">until green; comments handled</text>
+    <rect x="330" y="122" width="250" height="58" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="346" y="146" class="t">Deploy confirmed</text><text x="346" y="166" class="d">instances running the PR version</text>
+    <rect x="620" y="122" width="250" height="58" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="636" y="146" class="t">Logs since the deploy</text><text x="636" y="166" class="d">no new error · no regression</text>
+    <rect x="910" y="122" width="250" height="58" rx="10" fill="#FEF3C7" stroke="#D97706"/>
+    <text x="926" y="146" class="t">Unrelated errors</text><text x="926" y="166" class="d">→ FINDINGS, own section</text>
+    <path d="M292 151 H326" class="ln" marker-end="url(#a)"/>
+    <path d="M582 151 H616" class="ln" marker-end="url(#a)"/>
+    <path d="M872 151 H906" stroke="#D97706" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  </g>
+
+  <!-- step 2 -->
+  <text x="40" y="226" class="h">2 · TARGETED TEST OF THE CHANGE</text>
+  <rect x="40" y="300" width="190" height="80" rx="12" fill="#F1F5F9" stroke="#64748B"/>
+  <text x="56" y="328" class="t">Real input</text><text x="56" y="348" class="d">REST request / event</text><text x="56" y="366" class="d">curl · CLI · ${VAR}</text>
+
+  <rect x="280" y="290" width="200" height="100" rx="12" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="296" y="320" class="t">Service</text><text x="296" y="342" class="d">FULL: deploy to DEV</text><text x="296" y="362" class="d">LOCAL: local container</text>
+  <path d="M232 340 H276" class="ln" marker-end="url(#a)"/>
+
+  <rect x="540" y="240" width="250" height="62" rx="10" fill="#E0E7FF" stroke="#4F46E5"/>
+  <text x="556" y="265" class="t">① Response</text><text x="556" y="285" class="d">status · headers · full body</text>
+  <rect x="540" y="310" width="250" height="62" rx="10" fill="#E0E7FF" stroke="#4F46E5"/>
+  <text x="556" y="335" class="t">② Structured logs</text><text x="556" y="355" class="d">path taken · no errors</text>
+  <rect x="540" y="380" width="250" height="62" rx="10" fill="#E0E7FF" stroke="#4F46E5"/>
+  <text x="556" y="405" class="t">③ Persisted state</text><text x="556" y="425" class="d">exact record in the database</text>
+  <path d="M482 320 L536 271" class="ln" marker-end="url(#a)"/>
+  <path d="M482 340 H536" class="ln" marker-end="url(#a)"/>
+  <path d="M482 360 L536 411" class="ln" marker-end="url(#a)"/>
+
+  <rect x="840" y="240" width="130" height="202" rx="12" fill="#CCFBF1" stroke="#0D9488"/>
+  <text x="856" y="300" class="t">= expected</text><text x="856" y="322" class="d">contract and</text><text x="856" y="340" class="d">payloads of</text><text x="856" y="358" class="d">the ADR</text>
+  <path d="M792 271 H836" class="ln" marker-end="url(#a)"/>
+  <path d="M792 341 H836" class="ln" marker-end="url(#a)"/>
+  <path d="M792 411 H836" class="ln" marker-end="url(#a)"/>
+
+  <rect x="1010" y="240" width="150" height="94" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="1026" y="266" class="t" style="fill:#15803D">✔ 3 of 3</text><text x="1026" y="288" class="d">full evidence</text><text x="1026" y="306" class="d">in Wiki → leaves</text><text x="1026" y="324" class="d">draft</text>
+  <rect x="1010" y="348" width="150" height="94" rx="12" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.6"/>
+  <text x="1026" y="374" class="t" style="fill:#BE123C">✘ any failure</text><text x="1026" y="396" class="d">finding · stop or</text><text x="1026" y="414" class="d">back to RED</text>
+  <path d="M972 320 L1006 288" class="ln" marker-end="url(#a)"/>
+  <path d="M972 362 L1006 394" class="ln" marker-end="url(#a)"/>
+
+  <rect x="40" y="470" width="1120" height="46" rx="10" fill="#0F172A"/>
+  <text x="60" y="498" style="fill:#F1F5F9;font-size:13px">After the merge (FULL): a sentinel every 15 min in STG/PROD looks for any anomaly tied to the merge that DEV did not reveal.</text>
+</svg>
