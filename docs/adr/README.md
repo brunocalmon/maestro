@@ -1,0 +1,75 @@
+# Architecture decision records
+
+The ADRs of this project. The rules below are decided in
+[ADR 0020](0020-adr-location-and-format.md) and described in the
+[workflow spec](../workflow/spec.md), §5.3.
+
+## Index
+
+| ID | Title | Status | Scope/Component | Link |
+| --- | --- | --- | --- | --- |
+| 0010 | Claude-only | PROPOSED | Product scope | [0010-claude-only.md](0010-claude-only.md) |
+| 0011 | Three agents with a clean session per delegation | PROPOSED | Agent model | [0011-three-agents-clean-sessions.md](0011-three-agents-clean-sessions.md) |
+| 0012 | `AUDIT.md` and delegation records, written by the Maestro | PROPOSED | Ticket Wiki | [0012-audit-and-delegation-records.md](0012-audit-and-delegation-records.md) |
+| 0013 | Task status in the front matter of `INDEX.md` | PROPOSED | Ticket Wiki | [0013-index-front-matter.md](0013-index-front-matter.md) |
+| 0014 | Post-merge Sentinel without a daemon | PROPOSED | Post-merge verification | [0014-sentinel-without-daemon.md](0014-sentinel-without-daemon.md) |
+| 0015 | Agent registry projected from `config.yaml` to `.claude/agents/` | PROPOSED | Agent registry, `setup` | [0015-registry-from-config.md](0015-registry-from-config.md) |
+| 0016 | Maestro as the main agent, by explicit flag | PROPOSED | Session start | [0016-maestro-main-agent-flag.md](0016-maestro-main-agent-flag.md) |
+| 0017 | Cheapest model per subagent, with an approved plan | PROPOSED | Delegation cost | [0017-cheapest-model-approved-plan.md](0017-cheapest-model-approved-plan.md) |
+| 0018 | Working agreement: maestro + executor pair, one PR per phase | PROPOSED | This repository's process | [0018-working-agreement-pair-and-phase-gate.md](0018-working-agreement-pair-and-phase-gate.md) |
+| 0019 | Antagonist mandatory by default, optional by configuration | PROPOSED | Review gate | [0019-antagonist-mandatory-by-default.md](0019-antagonist-mandatory-by-default.md) |
+| 0020 | ADR location and format | PROPOSED | Documentation | [0020-adr-location-and-format.md](0020-adr-location-and-format.md) |
+
+An ADR's status is written in its front matter, in its `## Status` section, in
+this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
+all of them in the same step.
+
+## Numbering
+
+- One sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file
+  per decision.
+- ADRs 0010–0018 keep the numbers they had before they moved here. The next ADR
+  is `0021`.
+
+## Format
+
+Title: `# ADR NNNN — <title>`. A `## Status` section, then the six fields:
+
+| Section | Content |
+| --- | --- |
+| `## Context` | The specific problem of this decision |
+| `## Options evaluated` | Real alternatives with pros and cons |
+| `## Decision` | One precise and verifiable sentence |
+| `## Consequences / trade-offs` | What is gained, what is paid |
+| `## Validation criteria` | How to prove the decision was implemented |
+| `## Contracts and payloads` | Complete and real request, response, events and persisted state; or `Not applicable`, with the reason |
+
+This format prevails over the one in the installed `domain-modeling` skill.
+
+## Status values
+
+| Status | Meaning (spec §5.3) |
+| --- | --- |
+| `PROPOSED` | Drafted, not yet accepted |
+| `ACCEPTED` | Approved by the Maestro (9 × `PASS`) and the human; with a skipped Antagonist, by the human (spec §5.4) |
+| `REJECTED` | Rejected by the human |
+| `SUPERSEDED` | Replaced by a newer ADR |
+
+## Decision identifiers
+
+The spec numbers its decisions `D1…D17` (§9). The design used its own `D-N`
+numbers. D10–D17 have one ADR each. D1–D9 have no ADR file; they are recorded in
+spec §9, and ADR 0020 amends the location set by D9.
+
+| Design | Spec | ADR |
+| --- | --- | --- |
+| D-10 | D10 | [0010](0010-claude-only.md) |
+| D-6, D-7 | D11 | [0011](0011-three-agents-clean-sessions.md) |
+| D-3, D-8 | D12 | [0012](0012-audit-and-delegation-records.md) |
+| D-4 | D13 | [0013](0013-index-front-matter.md) |
+| D-5 | D14 | [0014](0014-sentinel-without-daemon.md) |
+| D-9 | D15 | [0015](0015-registry-from-config.md) |
+| D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
+| D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
+
+ADRs 0018–0020 have no spec or design number.

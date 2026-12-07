@@ -120,3 +120,90 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 **Commits:** the executor leaves changes in the working tree; the maestro reviews, commits and pushes, as in Phase 1.
 
 **Limitation:** `maestro.subagents: []`, so the call uses the general-purpose agent with the model passed explicitly; constraints hold only through the brief.
+
+## Orchestration plan — Phase 3
+
+**Status:** approved by the human on 2026-12-07 ("Tudo aprovado, me avise quando estiver pronto para review"): scope and delegations 022–024.
+
+**Scope**
+
+1. `docs/workflow/spec.md`: the source spec in English, with Q7 and Q9–Q13 applied; the six Mermaid blocks kept. The other links to files that are not copied (§10 to the gap analysis, the header to `appendix/`) are repointed to the matrix or removed.
+2. `docs/workflow/visuals/`: the four SVGs in English, consistent with the same decisions.
+3. `docs/workflow/enforcement-matrix.md` (Q12).
+4. `docs/adr/`: 0010–0018 moved there; 0010–0018 in the six-field format; ADR 0019 (antagonist mandatory by default, optional by config) and ADR 0020 (ADR location and format); `README.md` with the numbering rule and the D mapping; the ticket's `adr/000-index.md` becomes links. All stay `PROPOSED`.
+5. Wiki and pointers: `REQUIREMENTS.md` (links the spec for RF/RNF, transcribes the acceptance criteria of phases 1–9), `ARCHITECTURE.md`, `REFERENCES.md`, `INDEX.md`, `OVERVIEW.md`, `docs/README.md`.
+6. FIND-INT-009 and FIND-INT-007 closed and archived; the comment in `src/extensions/router.ts` that cites a nonexistent "ADR 001" is corrected.
+
+Out of scope: config keys, templates, skills, agents, hooks, `ticket` commands (Phases 4–7), FIND-INT-019 (numbered 017 when the plan was approved).
+
+**Acceptance criteria**
+
+- AC1: the spec has RF-01…RF-28, RNF-01…RNF-15, D1–D17 and six Mermaid blocks; every difference in meaning from the source traces to Q7–Q13.
+- AC2: no Portuguese text and no mention of another IDE, external agent or local model in `docs/workflow/` and `docs/adr/`.
+- AC3: every relative link in the changed documents resolves.
+- AC4: the four SVGs are well-formed XML. No renderer is installed in the container, so the human checks the layout on the PR.
+- AC5: each ADR has the six fields, status `PROPOSED` in all three places, and no claim without a source in the spec, a question or the code.
+- AC6: the matrix has one row per RF and RNF; every "enforced today" entry cites a file in the repository.
+- AC7: `npm run verify` exits 0 and CI is green.
+
+| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+| --- | --- | --- | --- | --- | --- |
+| executor (022) | Scope 1 and 2 | source spec, SVGs, Q7–Q13 | sonnet | sonnet | translation with listed changes |
+| executor (023) | Scope 3–6 | the new spec, ticket ADRs, `src/`, `resources/`, findings | sonnet | sonnet | bounded writing; code checks by search |
+| antagonist (024) | Validate 022 and 023 against AC1–AC6 | source spec, delivered files, Q7–Q13; no executor records | sonnet | sonnet | read-only audit |
+| maestro | Briefs, review of each diff, records | this wiki | inherit | inherit | decisions are not delegated |
+
+**Antagonist:** invoked (rule 8). Reason: the deliverable is normative text that later phases implement; a translation can change a requirement silently; the matrix makes claims about the code; no test checks any of this. The reason ADR 0018 gives for skipping does not apply. Criteria that do not apply to documents are reported `PASS` with the reason stated. Rule 5 limit: 3 rounds.
+
+| Escalation | Trigger | Action |
+| --- | --- | --- |
+| Model | the same executor task fails maestro review twice | ask the human before using a larger model |
+| Conflict | a new conflict between source and decisions | stop that point and ask the human |
+| Rounds | no `APPROVED` after round 3 | `ESCALATE_TO_HUMAN` |
+
+**Commits:** small and separate (spec; visuals; ADR move; ADR content; matrix; wiki and findings).
+
+**Limitation:** `maestro.subagents` is empty, so the agents run as general-purpose agents and their constraints, including read-only for the antagonist, hold only through the brief.
+
+**Amendments after approval (2026-12-07)**
+
+- Scope 6: only FIND-INT-007 is closed. The comment in `src/extensions/router.ts` moves to Phase 4 and FIND-INT-009 stays open for it (`QUESTIONS.md`, Q15). `src/` is not changed in this phase.
+- AC1: differences in meaning trace to Q7–Q14. Q14 (gates when an optional antagonist is skipped) was answered after the plan was approved.
+- AC5: the ADR status is in four places, counting the table in `docs/adr/README.md`.
+- AC1: Q16 (when an optional antagonist runs), answered after round 1, also counts.
+
+## Phase 3 — antagonist round 1 (delegation 024)
+
+Invoked on `29ec721`, `sonnet`. Reason: as stated in the Phase 3 plan (normative text with no test behind it).
+
+VERDICT: CHANGES_REQUIRED
+
+Criteria: 3, 4, 7, 9 `PASS`; 5, 6 `WARN`; 1, 2, 8 `FAIL`. Report: `delegations/024-antagonist-result.md`.
+
+Maestro assessment: all five findings hold. Finding 1 is a maestro error: the trigger rule for an optional antagonist came from brief 022, not from a human decision; it goes to the human (Q16). Findings 2–5 go to executor 025 (`sonnet`), a correction round inside the approved 3-round limit.
+
+## Phase 3 — antagonist round 2 (delegation 026)
+
+Invoked after the corrections of delegation 025 and the answer to Q16, `sonnet`, clean session.
+
+VERDICT: CHANGES_REQUIRED
+
+Criteria: 7, 9 `PASS`; 1, 2, 3, 4, 5, 6, 8 `WARN`; no `FAIL`. Report: `delegations/026-antagonist-result.md`.
+
+Maestro assessment:
+
+| Finding | Handling |
+| --- | --- |
+| 1, 2, 8 (matrix legend, `protect-authorship` limits, L4 and L5) | executor 027 |
+| 3, 5 (format of a skip record, ADR number collisions) | executor 027 records them as open limitations in spec §10; neither is designed in this phase |
+| 4 (several decisions in ADRs 0018–0020) | left to the human at ADR acceptance |
+| 6 (skip after a negative verdict) | design decision, to the human (Q17) |
+| 7 (`OVERVIEW.md` decision range) | corrected by maestro |
+
+Round 3 is the last one allowed and waits for Q17.
+
+Q17 answered ("B"). It also counts for AC1. Executor 028 applies it before round 3.
+
+## Phase 3 — antagonist round 3 waived by the human
+
+The last verdict is `CHANGES_REQUIRED` (round 2) and it is overridden: no `APPROVED` exists for Phase 3. Reason, in the human's words: "dispenso sim, n tenho quota sobrando, 95% já." The corrections of delegations 027 and 028 are reviewed by maestro only.

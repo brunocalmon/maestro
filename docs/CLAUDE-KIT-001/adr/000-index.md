@@ -1,27 +1,28 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # ADR index — CLAUDE-KIT-001
 
+The ADRs of this ticket live in [`docs/adr/`](../../adr/README.md); this folder
+holds only this index. Numbering and format: that page.
+
 Status values for an ADR: `PROPOSED | ACCEPTED | SUPERSEDED | REJECTED`. Every ADR starts as `PROPOSED`; only the human moves it to `ACCEPTED`, at the phase gate.
 
-One decision per file. The file name is `NNNN-<slug>.md`; `NNNN` is the spec decision number padded to four digits.
+| ID | Title | Status | Scope/Component | Link |
+| --- | --- | --- | --- | --- |
+| 0010 | Claude-only | PROPOSED | Product scope | [0010-claude-only.md](../../adr/0010-claude-only.md) |
+| 0011 | Three agents with a clean session per delegation | PROPOSED | Agent model | [0011-three-agents-clean-sessions.md](../../adr/0011-three-agents-clean-sessions.md) |
+| 0012 | `AUDIT.md` and delegation records, written by the Maestro | PROPOSED | Ticket Wiki | [0012-audit-and-delegation-records.md](../../adr/0012-audit-and-delegation-records.md) |
+| 0013 | Task status in the front matter of `INDEX.md` | PROPOSED | Ticket Wiki | [0013-index-front-matter.md](../../adr/0013-index-front-matter.md) |
+| 0014 | Post-merge Sentinel without a daemon | PROPOSED | Post-merge verification | [0014-sentinel-without-daemon.md](../../adr/0014-sentinel-without-daemon.md) |
+| 0015 | Agent registry projected from `config.yaml` to `.claude/agents/` | PROPOSED | Agent registry, `setup` | [0015-registry-from-config.md](../../adr/0015-registry-from-config.md) |
+| 0016 | Maestro as the main agent, by explicit flag | PROPOSED | Session start | [0016-maestro-main-agent-flag.md](../../adr/0016-maestro-main-agent-flag.md) |
+| 0017 | Cheapest model per subagent, with an approved plan | PROPOSED | Delegation cost | [0017-cheapest-model-approved-plan.md](../../adr/0017-cheapest-model-approved-plan.md) |
+| 0018 | Working agreement: maestro + executor pair, one PR per phase | PROPOSED | This repository's process | [0018-working-agreement-pair-and-phase-gate.md](../../adr/0018-working-agreement-pair-and-phase-gate.md) |
+| 0019 | Antagonist mandatory by default, optional by configuration | PROPOSED | Review gate | [0019-antagonist-mandatory-by-default.md](../../adr/0019-antagonist-mandatory-by-default.md) |
+| 0020 | ADR location and format | PROPOSED | Documentation | [0020-adr-location-and-format.md](../../adr/0020-adr-location-and-format.md) |
 
-| ADR file | Decision | Spec | Status |
-| --- | --- | --- | --- |
-| [0010-claude-only.md](0010-claude-only.md) | Claude-only | D10 | PROPOSED |
-| [0011-three-agents-clean-sessions.md](0011-three-agents-clean-sessions.md) | Three agents with clean sessions | D11 | PROPOSED |
-| [0012-audit-and-delegation-records.md](0012-audit-and-delegation-records.md) | AUDIT and delegation records | D12 | PROPOSED |
-| [0013-index-front-matter.md](0013-index-front-matter.md) | Wiki front matter | D13 | PROPOSED |
-| [0014-sentinel-without-daemon.md](0014-sentinel-without-daemon.md) | Sentinel without a daemon | D14 | PROPOSED |
-| [0015-registry-from-config.md](0015-registry-from-config.md) | Registry from config to `.claude/agents/` | D15 | PROPOSED |
-| [0016-maestro-main-agent-flag.md](0016-maestro-main-agent-flag.md) | maestro as main agent, by explicit flag | D16 | PROPOSED |
-| [0017-cheapest-model-approved-plan.md](0017-cheapest-model-approved-plan.md) | Cheapest model, with an approved plan | D17 | PROPOSED |
-| [0018-working-agreement-pair-and-phase-gate.md](0018-working-agreement-pair-and-phase-gate.md) | Working agreement: maestro + executor pair, one PR per phase | process (not a spec D-number) | PROPOSED |
-
-Sync rule: an ADR status is written in three places: the front matter of the ADR file, its `## Status` section, and the table above. Maestro changes all three in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.
-
-The mapping above is one-to-one with spec D10–D17. The spec text is not in the repository; the full mapping is copied to `docs/adr/README.md` in Phase 3.
+Sync rule: an ADR status is written in four places: the front matter of the ADR file, its `## Status` section, the table above, and the table in `docs/adr/README.md`. Maestro changes all of them in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.

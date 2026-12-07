@@ -15,6 +15,85 @@ _None._
 
 ## Closed
 
+### Q17 — After an optional antagonist ran and did not approve, can it still be skipped?
+
+- **Gap:** `docs/workflow/spec.md` §5.4 says human approval alone closes the gate when an optional antagonist is skipped. It does not say what happens once it has run and returned `CHANGES_REQUIRED` or `ESCALATE_TO_HUMAN`. Found by the antagonist (delegation 026).
+- **Recommended:** no. Once it runs, its verdict counts: the gate needs `APPROVED`, or goes through the existing escalation to the human. Justification: otherwise a negative verdict can be relabelled as a skip.
+- **Alternative:** yes; the human may close the gate at any time, and `AUDIT.md` records that the verdict was overridden, with the reason.
+- **Answer (human, 2026-12-07):** "B".
+- **Consequence:** with an optional antagonist, the human may close the gate at any time, whatever verdict it returned; `AUDIT.md` records that the verdict was overridden, with the reason. A mandatory antagonist is not affected.
+
+### Q16 — When an optional antagonist is not mandatory, what makes it run?
+
+- **Conflict:** `docs/workflow/spec.md` §5.4 and ADR 0019 say it runs "on risk, ambiguity or the human's request". No source or answer states this for the kit's workflow: maestro copied it from this repository's working agreement (`METHODOLOGY.md` rule 8) into brief 022. Found by the antagonist (delegation 024).
+- **Recommended:** keep the rule and record it as your decision. Justification: without a trigger, "optional" leaves the Maestro with no criterion for running it, and `AUDIT.md` already records the reason of each skip.
+- **Alternative:** remove the sentence; the spec then says only that it is optional, and when to run it is left to the project's configuration (Phase 5).
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** an optional antagonist runs on risk, ambiguity or the human's request. `docs/workflow/spec.md` §5.4 already says so; ADR 0019 records it as part of the decision.
+
+### Q15 — Is the comment in `src/extensions/router.ts` fixed in this phase?
+
+- **Conflict:** the approved plan includes it; any change under `src/` fails the version checksum gate without a bump in `package.json`, and a new version on `main` produces a release.
+- **Recommended:** leave it to Phase 4, which changes shipped files anyway.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** `src/` is not changed in Phase 3. FIND-INT-009 stays open for this one item.
+
+### Q14 — With the antagonist optional and skipped, what closes the gates that require `APPROVED`?
+
+- **Gap:** Q7 lets a project make the antagonist optional. RF-11, the ADR state diagram (§5.3), the `ticket-analyze` exit (§5.7), the Phase 2 gate (§6), the loop (§7.3) and `visuals/02-pipeline.svg` still require its `APPROVED` (9×`PASS`). A skip has no stated place of record.
+- **Recommended:** when it is skipped, the human approval alone closes the gate, and the skip is recorded in `AUDIT.md` with its reason.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** spec §5.4 states the rule and RF-11, §5.2, §5.3, §5.7, §6, §7.3 and `visuals/02-pipeline.svg` point to it. ADR 0019 records it. The Phase 7 AUDIT verification accepts a recorded skip.
+
+### Q13 — What replaces the link to the gap analysis in spec §8?
+
+- **Conflict:** spec §8 links `maestro-gap-analysis.md`, which the task prompt says not to copy; it also describes code removed since.
+- **Recommended:** §8 keeps its number and points to `enforcement-matrix.md` instead.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** spec §8 points to `enforcement-matrix.md`.
+
+### Q12 — Is `docs/workflow/enforcement-matrix.md` part of Phase 3?
+
+- **Conflict:** the task prompt puts it in Phase 3; the phase line in `OVERVIEW.md` and the human's scope line do not name it.
+- **Recommended:** include it, with separate columns for what is enforced today (checked against the code) and what is planned, with its phase. Phases 6 and 9 update it.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** the matrix is part of Phase 3, with "enforced today" and "planned" kept apart.
+
+### Q11 — How many branches and PRs does a ticket have in the spec?
+
+- **Conflict:** RF-01 gives a ticket one worktree and branch, `feat/<ticket-id>`. Rule 9 and ADR 0018 give each phase of this ticket its own worktree and PR.
+- **Recommended:** the spec keeps one branch and PR per ticket by default, with prefix `feat/`; `config.yaml` can change the prefix and allow a ticket to be split into several sequential PRs. Rule 9 stays as this repository's practice. Accepting this also chooses the prefix that FIND-INT-007 leaves open.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** the spec keeps one branch and PR per ticket, prefix `feat/`, with both changeable in `config.yaml` (Phase 5). FIND-INT-007: the prefix is chosen.
+
+### Q10 — Which format and status values does an ADR use?
+
+- **Conflict:** spec §5.3 requires six fields, including real contracts and payloads, with `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. The `domain-modeling` skill's `ADR-FORMAT.md`, which the task prompt names for D10–D17, asks for one paragraph, with optional `proposed | accepted | deprecated | superseded`.
+- **Recommended:** the spec's six fields and the wiki's upper-case status values; "Contracts and payloads" may say `Not applicable`, with the reason. The installed skill is not edited.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** D10–D17 and ADR 0019 are written with the six fields. The spec, and in Phase 4 the kit skills, state that this format prevails over the installed `domain-modeling` skill.
+
+### Q9 — Where do ADRs live in the workflow the spec describes?
+
+- **Conflict:** spec §5.2 puts ADRs in `docs/<ticket>/adr/`. This repository decided one sequential series in `docs/adr/` (FIND-INT-009), and `docs/agents/domain.md` and the `domain-modeling` skill read `docs/adr/`.
+- **Recommended:** the spec follows `docs/adr/` by default, the ticket's `adr/000-index.md` links to the ADRs of that ticket, and `config.yaml` can change the location. In this repository 0010–0018 are moved, not copied.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** the spec places ADRs in `docs/adr/` by default; a ticket's `adr/000-index.md` links to its ADRs. The location key in `config.yaml` is a Phase 5 item, and the Phase 7 ADR verification follows it. ADRs 0010–0018 are moved in this phase.
+
+### Q8 — In which language does the spec enter the repository?
+
+- **Conflict:** the spec `README.md` and the labels of its four SVGs are in Portuguese; `.maestro/config.yaml` has `language.default: en_US` with no exceptions.
+- **Recommended:** translate both the text and the SVG labels into English. The Portuguese original stays outside the repository, unchanged.
+- **Answer (human, 2026-12-07):** "A. E n, n precisa preservar nada em ptbr, a config do project é english então english, o portuguese foi uma limitação de uma tool (specsfy) que já foi removido."
+- **Consequence:** the spec text and SVG labels are translated into English, and no Portuguese version is kept in the repository. This includes names the spec fixes, such as the `## Plano de orquestração` heading. The external original is outside the repository and is not touched. Portuguese text elsewhere in the repository is filed as FIND-INT-019.
+
+### Q7 — Is the antagonist mandatory in the workflow that `docs/workflow/spec.md` describes?
+
+- **Conflict:** the source spec requires the antagonist (RF-10, RF-11, §5.3 "9×PASS + human", `visuals/01` and `02`). `METHODOLOGY.md` rules 7–8 and ADR 0018 make it optional.
+- **Recommended:** keep it mandatory in the spec (the product the kit delivers), and state there that ADR 0018 covers only how this repository builds the kit. Justification: the context of ADR 0018 limits its reasoning to the current deliverables (removals and documentation checked by the test suite). Cost: this ticket's own wiki would not satisfy the planned `ticket check` verification 6 where the antagonist was skipped.
+- **Answer (human, 2026-12-07):** "A. but since all config and decisions are config.yml -able, the user must be able to change it in the config and make it optional, but the default yes mandatory."
+- **Consequence:** the spec makes the antagonist mandatory by default and states that `config.yaml` can make it optional. The key does not exist yet; it belongs to the Phase 5 `workflow` block, and the Phase 7 `ticket check` verification 6 must honour it. To be recorded as an ADR (`0019`).
+
 ### Q6 — Destiny of `plan`/`run`/`report`, cli telemetry and the SPEC-0018 briefing
 
 - **Evidence (executor 001, checked by maestro):** `plan`, `run`, `report` are dispatched (`src/cli.ts:537-539`); telemetry is recorded only in the cli path (`src/delegation/run.ts`); `.maestro/plans/` and `.maestro/telemetry/` do not exist in the repo. The SPEC-0018 briefing (`src/delegation/brief.ts`, `behavior.ts`, `run.ts:88-135`) is a partial base for the 3 agents.

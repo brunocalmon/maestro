@@ -21,8 +21,8 @@ technically possible, and documented as behavioral elsewhere.
 0. Baseline and preparation (grilling, wiki, delegation review). Items below.
 1. Claude-only cleanup (inventory first, approval gate, then removal).
 2. Reconcile the docs and findings with what Phase 1 removed (see "Phase 2" below). Redefined 2026-12-07: the original item, "Migrate `specs/` to `docs/` (archive, no content rewrite)", is superseded, because `specs/` was removed in `0367690`.
-3. Workflow spec inside the repo (`docs/workflow/`), ADRs D10–D17.
-4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4).
+3. Workflow spec inside the repo (`docs/workflow/`), ADRs in `docs/adr/` (D10–D17 and 0018–0020).
+4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4). Also: the rules block must carry the phase-transition mechanics as a standing rule (see FINDINGS.md, FIND-INT-016).
 5. `workflow` and `agents` config blocks.
 6. Enforcement hooks.
 7. `maestro ticket init|status|check`.
@@ -78,6 +78,18 @@ Docs only; no change in `src/` or `resources/`. Source: FIND-INT-013.
 
 Not touched: archived findings and past delegation records.
 
+## Phase 3 — scope (approved by the human, 2026-12-07)
+
+The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q17; the comment in `src/extensions/router.ts` is left to Phase 4 (Q15).
+
+## Phase 4 — delegation cost (human instruction, 2026-12-07)
+
+The Phase 4 orchestration plan applies these; it still needs approval before the first delegation.
+
+1. The model is chosen per task. Mechanical tasks (search, inventory, counts, link checks, edits where the file and the text are already defined) use `haiku`. Writing specs or ADRs, translating requirements and stating what the code does use `sonnet`, as does the antagonist.
+2. The antagonist is called only where tests do not cover the deliverable and an error is costly (`METHODOLOGY.md` rule 8 still applies: each call and each skip is recorded).
+3. All corrections of one round go in a single short brief that names the passages to read. Each delegation is still a new session.
+
 ## Declared scope
 
 - In scope: files maintained by the Maestro (`src/`, `resources/`, `docs/`, `scripts/`, `tests/`, root).
@@ -86,5 +98,5 @@ Not touched: archived findings and past delegation records.
 
 ## Working branch
 
-One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 2: `feat/claude-kit-phase2` in worktree `/home/bcalmon/Projects/maestro-wt-phase2`.
+One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 3: `feat/claude-kit-phase3` in worktree `/home/bcalmon/Projects/maestro-wt-phase3`.
 `main` is never changed.

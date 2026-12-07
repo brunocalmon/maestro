@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <style>
+      .hd{fill:#FFFFFF;font-size:14px;font-weight:700}
+      .num{fill:#C7D2FE;font-size:11px;font-weight:700;letter-spacing:1.2px}
+      .b{fill:#1E293B;font-size:12px}
+      .out{fill:#0F766E;font-size:12px;font-weight:600}
+      .g{fill:#BE123C;font-size:11.5px;font-weight:700}
+      .s{fill:#475569;font-size:12.5px}
+      .lab{fill:#0F172A;font-size:12.5px;font-weight:700}
+    </style>
+  </defs>
+  <rect width="1200" height="740" rx="18" fill="#F8FAFC"/>
+  <text x="40" y="48" style="fill:#0F172A;font-size:22px;font-weight:700">Pipeline — from ticket to closed ticket</text>
+  <text x="40" y="72" class="s">Phases 1 to 6 each advance only through the gate below. Phase 3 (governance) is not a step: it applies all the time.</text>
+  <text x="40" y="92" class="s">The Antagonist is mandatory by default; a project can make it optional; if skipped, the human gate alone applies.</text>
+
+  <!-- column template: x, header 104-148, body 148-318, output 288-314 -->
+  <g id="c0">
+    <rect x="40" y="104" width="175" height="214" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M40 116 a12 12 0 0 1 12 -12 h151 a12 12 0 0 1 12 12 v34 h-175z" fill="#334155"/>
+    <text x="54" y="122" class="num">PHASE 0</text><text x="54" y="142" class="hd">Isolation</text>
+    <text x="54" y="176" class="b">• git worktree + branch</text>
+    <text x="54" y="198" class="b">• secrets only in .env</text>
+    <text x="54" y="220" class="b">• how-to/ per env</text>
+    <text x="54" y="242" class="b">• cold start (if exists)</text>
+    <text x="54" y="264" class="b">• feat/&lt;id&gt; by default</text>
+    <rect x="50" y="282" width="155" height="26" rx="13" fill="#CCFBF1"/><text x="62" y="300" class="out">→ worktree ready</text>
+  </g>
+  <g>
+    <rect x="229" y="104" width="175" height="214" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M229 116 a12 12 0 0 1 12 -12 h151 a12 12 0 0 1 12 12 v34 h-175z" fill="#4338CA"/>
+    <text x="243" y="122" class="num">PHASE 1</text><text x="243" y="142" class="hd">Discovery</text>
+    <text x="243" y="176" class="b">• cross PRD/RFC/tickets</text>
+    <text x="243" y="198" class="b">• read code · logs · DB</text>
+    <text x="243" y="220" class="b">• map overlaps</text>
+    <text x="243" y="242" class="b">• grill to zero doubts</text>
+    <rect x="239" y="282" width="155" height="26" rx="13" fill="#CCFBF1"/><text x="251" y="300" class="out">→ Wayfinder block</text>
+  </g>
+  <g>
+    <rect x="418" y="104" width="175" height="214" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M418 116 a12 12 0 0 1 12 -12 h151 a12 12 0 0 1 12 12 v34 h-175z" fill="#4F46E5"/>
+    <text x="432" y="122" class="num">PHASE 2</text><text x="432" y="142" class="hd">Adversarial Wiki</text>
+    <text x="432" y="176" class="b" style="font-size:12px">• briefing to Executor</text>
+    <text x="432" y="198" class="b" style="font-size:12px">• 1 ADR per decision</text>
+    <text x="432" y="220" class="b" style="font-size:12px">• Antagonist: 9-matrix</text>
+    <text x="432" y="242" class="b" style="font-size:12px">• Maestro decides</text>
+    <text x="432" y="264" class="b" style="font-size:12px">• max. 3 rounds</text>
+    <rect x="428" y="282" width="155" height="26" rx="13" fill="#CCFBF1"/><text x="440" y="300" class="out">→ Wiki APPROVED</text>
+  </g>
+  <g>
+    <rect x="607" y="104" width="175" height="214" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M607 116 a12 12 0 0 1 12 -12 h151 a12 12 0 0 1 12 12 v34 h-175z" fill="#6D28D9"/>
+    <text x="621" y="122" class="num">PHASE 4</text><text x="621" y="142" class="hd">Zero-mock TDD</text>
+    <text x="621" y="176" class="b">• Executor: RED → GREEN</text>
+    <text x="621" y="198" class="b">• expected failure</text>
+    <text x="621" y="220" class="b">• local container</text>
+    <text x="621" y="242" class="b">• Antagonist validates</text>
+    <text x="621" y="264" class="b">• 9-criteria verdict</text>
+    <rect x="617" y="282" width="155" height="26" rx="13" fill="#CCFBF1"/><text x="629" y="300" class="out">→ LOGBOOK evidence</text>
+  </g>
+  <g>
+    <rect x="796" y="104" width="175" height="214" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M796 116 a12 12 0 0 1 12 -12 h151 a12 12 0 0 1 12 12 v34 h-175z" fill="#7E22CE"/>
+    <text x="810" y="122" class="num">PHASE 5</text><text x="810" y="142" class="hd">PR &amp; Babysitting</text>
+    <text x="810" y="176" class="b">• draft PR</text>
+    <text x="810" y="198" class="b">• CI + bot until green</text>
+    <text x="810" y="220" class="b">• healthy DEV deploy</text>
+    <text x="810" y="242" class="b">• E2E: resp · logs · DB</text>
+    <text x="810" y="264" class="b">• Antagonist validates</text>
+    <rect x="806" y="282" width="155" height="26" rx="13" fill="#CCFBF1"/><text x="818" y="300" class="out">→ Ready for review</text>
+  </g>
+  <g>
+    <rect x="985" y="104" width="175" height="214" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M985 116 a12 12 0 0 1 12 -12 h151 a12 12 0 0 1 12 12 v34 h-175z" fill="#A21CAF"/>
+    <text x="999" y="122" class="num">PHASE 6</text><text x="999" y="142" class="hd">Review &amp; Sentinel</text>
+    <text x="999" y="176" class="b">• comments → Wiki</text>
+    <text x="999" y="198" class="b">• merge</text>
+    <text x="999" y="220" class="b">• sentinel 15 min</text>
+    <text x="999" y="242" class="b">• ticket comment</text>
+    <rect x="995" y="282" width="155" height="26" rx="13" fill="#CCFBF1"/><text x="1007" y="300" class="out">→ ticket closed</text>
+  </g>
+
+  <!-- connectors -->
+  <g fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4">
+    <circle cx="222" cy="211" r="11"/><circle cx="411" cy="211" r="11"/><circle cx="600" cy="211" r="11"/><circle cx="789" cy="211" r="11"/><circle cx="978" cy="211" r="11"/>
+  </g>
+  <g fill="#475569" font-size="15" font-weight="700" text-anchor="middle">
+    <text x="222" y="216">›</text><text x="411" y="216">›</text><text x="600" y="216">›</text><text x="789" y="216">›</text><text x="978" y="216">›</text>
+  </g>
+
+  <!-- gates -->
+  <g>
+    <rect x="229" y="334" width="175" height="44" rx="10" fill="#FFE4E6" stroke="#E11D48"/>
+    <text x="243" y="352" class="g">GATE</text><text x="243" y="369" class="b">no open doubts</text>
+    <rect x="418" y="334" width="175" height="44" rx="10" fill="#FFE4E6" stroke="#E11D48"/>
+    <text x="432" y="352" class="g">DOUBLE GATE</text><text x="432" y="369" class="b">APPROVED → human</text>
+    <rect x="607" y="334" width="175" height="44" rx="10" fill="#FFE4E6" stroke="#E11D48"/>
+    <text x="621" y="352" class="g">GATE</text><text x="621" y="369" class="b">green tests + local</text>
+    <rect x="796" y="334" width="175" height="44" rx="10" fill="#FFE4E6" stroke="#E11D48"/>
+    <text x="810" y="352" class="g">GATE</text><text x="810" y="369" class="b">100% E2E conformance</text>
+    <rect x="985" y="334" width="175" height="44" rx="10" fill="#FFE4E6" stroke="#E11D48"/>
+    <text x="999" y="352" class="g">GATE</text><text x="999" y="369" class="b">peer approval</text>
+  </g>
+
+  <!-- modes -->
+  <text x="40" y="420" class="lab">EXECUTION MODES</text>
+  <rect x="40" y="432" width="1120" height="36" rx="10" fill="#E0E7FF"/>
+  <text x="56" y="455" class="lab">MODE=FULL</text>
+  <text x="160" y="455" class="s">all phases, with remote CI/CD, DEV deploy, human review and post-merge sentinel</text>
+
+  <rect x="40" y="478" width="540" height="36" rx="10" fill="#FEF3C7"/>
+  <text x="56" y="501" class="lab">MODE=LOCAL</text>
+  <text x="190" y="501" class="s">same rigor in phases 0 · 1 · 2 · 4</text>
+  <rect x="596" y="478" width="564" height="36" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-dasharray="6 4"/>
+  <text x="610" y="501" class="b">phase 5 → checklist + local demo · phase 6 not applicable</text>
+
+  <!-- cross-cutting -->
+  <rect x="40" y="534" width="1120" height="68" rx="12" fill="#FFE4E6" stroke="#E11D48"/>
+  <text x="58" y="559" style="fill:#BE123C;font-size:11.5px;font-weight:700;letter-spacing:1.4px">BEFORE ANY DELEGATION (PHASES 2, 4 AND 5) · HUMAN GATE</text>
+  <text x="58" y="583" style="fill:#0F172A;font-size:13.5px">Maestro presents the orchestration plan (escalation table, cheapest model) → human approves → only then delegates</text>
+
+  <rect x="40" y="616" width="1120" height="70" rx="12" fill="#0F172A"/>
+  <text x="58" y="643" style="fill:#FDA4AF;font-size:11.5px;font-weight:700;letter-spacing:1.4px">PHASE 3 · GOVERNANCE (CROSS-CUTTING)</text>
+  <text x="58" y="668" style="fill:#F1F5F9;font-size:14px">Non-proactivity: blocker → stop and document · out-of-scope bug → FINDINGS, do not fix · step without updated Wiki = not done</text>
+
+  <text x="40" y="718" class="s">Every new Maestro session starts with the Cold Start (INDEX → LOGBOOK → adr/ → FINDINGS → AUDIT → delegations/) — see 03-wiki.svg.</text>
+</svg>

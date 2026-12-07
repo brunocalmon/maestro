@@ -477,3 +477,144 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - FIND-INT-011: an ABSENT subsystem keeps failing `doctor`; no code change. Archived.
 - PR #4 is merged by the maestro on the human's request, once CI passes on this commit. This is a one-time exception to rule 11, where the human merges.
 - Next: Phase 3 in a new worktree and a fresh session, starting with the rule 10 check on the merged `main`.
+
+## 2026-12-07 — Requirement captured for Phase 4: phase-transition mechanics as a shipped rule (FIND-INT-016)
+
+- The human raised this with the maestro outside this session (mentor-style discussion). METHODOLOGY.md rule 9 already says one PR per phase, worktree per phase; what was missing is explicit: the teardown of the merged worktree, the creation of the next one, and the standard start command are mechanical consequences of rule 9, not a decision re-asked each time. Added as rule 13.
+- The human's real concern is forward-looking: when the kit is used on a real project, this convention must not depend on a chat remembering it. It has to be a rule the registered `maestro` agent always carries, shipped by Phase 4's `setup` rules block, not something hand-written only in this ticket's `METHODOLOGY.md`.
+- Filed as FIND-INT-016 (FOLLOW-UP, Phase 4). Rule 13 applies now, in this ticket; the Phase 4 item is to make the same rule durable across projects.
+
+## 2026-12-07 — Phase 3 session start: rule 13 diff committed, two gaps closed
+
+- Reviewed the uncommitted diff (rule 13, FIND-INT-016) against the wiki. It agrees with rules 9–12 and the phase list. Committed unchanged as `7e6fe1f`.
+- Gap 1: FIND-INT-016 had a row in `FINDINGS.md` but no file in `findings/internal/`. File added.
+- Gap 2: ADR 0018 says it is updated when the working agreement changes; rule 13 was not in it. Added as decision point 5. The ADR stays `PROPOSED`.
+
+## 2026-12-07 — Phase 3 start: regression check on merged main (rule 10)
+
+- `origin/main` is `b426009` (merge of PR #4). CI run 47882871723 on `main`: success.
+- Worktree detached at `b426009`, then `npm ci` and `npm run verify`: exit 0; 156 test files and 469 tests pass, the same counts as in Phase 2. The worktree was then returned to `feat/claude-kit-phase3`. `npm ci` ran the repository's `install-git-hooks.mjs`, which installed the `pre-push` git hook.
+- Phase 2, five items: complete. (1) `OVERVIEW.md` marks the original item superseded and the "Wiki not committed" statement is gone; (2) `README.md` "Status" describes the transition; (3) FIND-INT-005 and FIND-EXT-001 are in `findings/archived/`; (4) FIND-INT-009 has updated evidence, FIND-INT-011 is archived, and "spec do maestro" is no longer in `findings/README.md`; (5) `.gitignore` has no `specs` entry.
+- Result: no blocking problem, and nothing new to queue. `OVERVIEW.md` "Working branch" still names the Phase 2 worktree; it is updated with this phase's scope. FIND-INT-014 and FIND-INT-015 stay open at low priority.
+
+## 2026-12-07 — Phase 3, step 2: source spec compared with the repository
+
+- Read: the spec `README.md` (v2.2), `maestro-gap-analysis.md`, the task prompt `prompts/maestro-claude-workflow-kit.md`, the text of the four SVGs, ADRs 0010–0018, `ADR-FORMAT.md`. Not read: `appendix/A-prompt-kit-v3.md` (historical) and the spec's own `delegations/`.
+- Conflicts, none resolved: (1) antagonist mandatory in the spec, optional under ADR 0018 (Q7); (2) spec and SVG labels in Portuguese, repository documents in `en_US`; (3) ADRs 0010–0018 are in the ticket folder, the task prompt wants them in `docs/adr/`; (4) three ADR formats and two status vocabularies (spec §5.3, `ADR-FORMAT.md`, wiki); (5) RF-01 has one branch per ticket, rule 9 one per phase; (6) the task prompt includes `visuals/` and `enforcement-matrix.md` in Phase 3, the phase one-liner does not name them; (7) spec §8 links the gap analysis, which is not to be copied.
+- Also found: the title of ADR 0014 says "Enforcement sentinel"; spec D14 is the post-merge Sentinel, unrelated to enforcement. A transcription error, to be corrected when the ADR is written.
+- A grep of the spec `README.md` and SVGs for other IDEs, external agents, local models and `recommend` returned nothing.
+
+## 2026-12-07 — Two more Phase 4 requirements captured (FIND-INT-017, FIND-INT-018)
+
+- The human raised both outside this session (mentor-style discussion), after noticing that worktree creation for Phase 3 happened to fetch and fast-forward `main` first, but nothing in the kit enforces that.
+- FIND-INT-017: worktree creation for a new phase must verify local `main` == `origin/main` (0 ahead/behind), fast-forwarding first if not. A stale `main` can silently base a new worktree on an outdated merge, which is hard to notice after the fact.
+- FIND-INT-018: the Wayfinder status and the next-session kickoff prompt must be something the tool itself always emits, not something that depends on an external orchestrating chat remembering to produce them.
+- Both filed as FOLLOW-UP, Phase 4. Not implemented; not a standing rule yet.
+
+## 2026-12-07 — Q7 answered: antagonist mandatory by default, optional by config
+
+- The human chose A and added that the user of the kit must be able to make the antagonist optional in `config.yaml`. Recorded in `QUESTIONS.md`, Q7. ADR 0018 is unchanged: it still governs how this repository builds the kit.
+- Q8 (language of the spec in the repository) opened.
+
+## 2026-12-07 — Q8 answered: the spec enters the repository in English
+
+- The human chose A and said nothing has to be kept in Portuguese (`QUESTIONS.md`, Q8).
+- Portuguese text found elsewhere in the repository is outside this phase's scope: filed as FIND-INT-017, priority low.
+- Q9 (location of ADRs) opened.
+
+## 2026-12-07 — Q9 answered: ADRs live in `docs/adr/`
+
+- The human chose A (`QUESTIONS.md`, Q9). Q10 (ADR format and status values) opened.
+
+## 2026-12-07 — Q10 answered: ADRs use the spec's six fields
+
+- The human chose A (`QUESTIONS.md`, Q10). Q11 (branches and PRs per ticket) opened.
+
+## 2026-12-07 — Q11 answered: one branch and PR per ticket, prefix `feat/`
+
+- The human chose A (`QUESTIONS.md`, Q11). FIND-INT-007 updated with the prefix; it stays open until the convention is documented.
+- Q12 (enforcement matrix in this phase) opened.
+
+## 2026-12-07 — Q12 answered: the enforcement matrix is in Phase 3
+
+- The human chose A (`QUESTIONS.md`, Q12). Q13 (the link in spec §8) opened.
+
+## 2026-12-07 — Q13 answered; Phase 3 plan presented
+
+- The human chose A (`QUESTIONS.md`, Q13). No question is open.
+- Plan recorded in `AUDIT.md`, "Orchestration plan — Phase 3". No renderer for SVG or Mermaid is installed in the container; nothing was installed.
+- Next: scope confirmation, then push and draft PR; approval before delegation 022.
+
+## 2026-12-07 — Phase 3 plan approved
+
+- The human approved the scope and delegations 022–024 and asks to be told when the PR is ready for review. Next: push, draft PR, delegation 022.
+
+## 2026-12-07 — Delegation 022 reviewed and committed; duplicate finding ID corrected
+
+- Executor 022 delivered `docs/workflow/spec.md` and the four diagrams. Maestro review: read the spec; compared the SVG labels and shapes with the source (shapes identical); reran the counts (28 RF, 15 RNF, 6 Mermaid) and the grep for Portuguese and other tools (no match). Layout is not checked visually: no renderer.
+- Open gap raised by the executor, to be asked to the human: the gates that require `APPROVED` are undefined for a project that makes the antagonist optional.
+- Correction to the entry "Q8 answered": its FIND-INT-017 is now FIND-INT-019. The number 017 was already taken by the entry "Two more Phase 4 requirements captured". Those rows were in the working tree and were committed by maestro in `a0d785d` unnoticed.
+- Finding files added for FIND-INT-017 and FIND-INT-018, which had only table rows.
+
+## 2026-12-07 — ADRs moved; delegation 023 sent; Q14 opened
+
+- ADRs 0010–0018 moved to `docs/adr/` (`d3cd0e2`).
+- Executor 023 (`sonnet`): ADR content, ADR index, enforcement matrix, wiki pages, findings 007 and 009.
+- Change to the approved plan: the comment in `src/extensions/router.ts` is left out of 023. Any change under `src/` fails the version checksum gate without a bump in `package.json`, and a bump on `main` produces a release. It goes to the human; FIND-INT-009 stays open for it.
+- Q14 (gates when the antagonist is skipped) opened.
+
+## 2026-12-07 — Q14 answered: a skipped antagonist leaves the human gate
+
+- The human chose A (`QUESTIONS.md`, Q14). Maestro applied it to `docs/workflow/spec.md` and `visuals/02-pipeline.svg`, as consolidation of a human answer. ADR 0019 is updated after delegation 023 returns.
+
+## 2026-12-07 — Q15 answered: the router comment moves to Phase 4
+
+- The human chose A (`QUESTIONS.md`, Q15). No question is open.
+
+## 2026-12-07 — Delegation 023 reviewed
+
+- Executor 023 delivered the ADRs, `docs/adr/README.md`, the enforcement matrix, the wiki pages and the updates to FIND-INT-007 and FIND-INT-009.
+- Maestro review: read the matrix, ADRs 0010, 0014, 0018, 0019 and 0020, the ADR index and the wiki diff. ADRs 0011–0013 and 0015–0017 are left to the antagonist's review.
+- Maestro consolidation: Q14 added to ADR 0019; the ADR status rule in `METHODOLOGY.md` now names four places; amendments added to the Phase 3 plan in `AUDIT.md`.
+- The executor's candidate findings were checked against the code and filed as FIND-INT-020 to FIND-INT-023.
+
+## 2026-12-07 — Antagonist round 1: CHANGES_REQUIRED
+
+- Delegation 024 returned `CHANGES_REQUIRED` with five findings. Maestro checked them: the `guard-secrets` script allows several ways to print a secret (FIND-INT-024); no code in `src/` was found loading `behavior.md` into a session.
+- Finding 1 is a maestro error (an undecided rule written into brief 022). Q16 opened.
+- Findings 2–5 sent to executor 025.
+
+## 2026-12-07 — Q16 answered: triggers of an optional antagonist
+
+- The human chose A (`QUESTIONS.md`, Q16): the rule stays and is now a recorded decision. ADR 0019 updated. No question is open.
+
+## 2026-12-07 — Delegation 025 reviewed; antagonist round 2 sent
+
+- Executor 025 corrected the matrix (`guard-secrets` coverage, rows citing `behavior.md`, `guard-pr-draft`) and spec §4 principles 2 and 4. Maestro reviewed the diff and checked that the cited skill files are tracked.
+- Maestro decision: other places that show only the path with the antagonist (pillar table, D3, `visuals/01`) describe the default and stay as they are; §5.4 holds the rule for a skip.
+- One of maestro's own commands was blocked by `guard-secrets` because the text being written contained sample command strings; the file was written with the editor tool.
+
+## 2026-12-07 — Delegation cost rules for the Phase 4 plan
+
+- The human asked to include in the Phase 4 plan the measures maestro proposed to reduce token use, with `haiku` on mechanical tasks. Recorded in `OVERVIEW.md`, "Phase 4 — delegation cost". Nothing changes in the running Phase 3 delegations.
+
+## 2026-12-07 — Antagonist round 2: CHANGES_REQUIRED
+
+- No `FAIL`; seven criteria `WARN`. Handling per finding in `AUDIT.md`. Q17 opened; executor 027 takes the factual corrections.
+
+## 2026-12-07 — Delegation 027 reviewed
+
+- Executor 027 corrected the matrix (Planned column in four rows and the legend, `protect-authorship` limits) and spec §10 (L4, L5, new L13 and L14). Maestro reviewed the diff. The false positives it found are added to FIND-INT-021. Round 3 waits for Q17.
+
+## 2026-12-07 — Q17 answered
+
+- The human chose B: with an optional antagonist, the human may close the gate over a negative verdict, recorded in `AUDIT.md` with the reason. Maestro had recommended A. Executor 028 applies it.
+
+## 2026-12-07 — Round 3 waived
+
+- The human waived antagonist round 3 for lack of quota (`AUDIT.md`). No further antagonist or new delegation in Phase 3.
+
+## 2026-12-07 — Phase 3 ready for human review
+
+- Delegation 028 (Q17) reviewed by maestro. `npm run verify` exit 0 (156 test files, 469 tests); CI `test` passed on `a2637fc` (run 47896747720). PR #5 marked ready; the human reviews and merges. ADRs 0010–0020 stay `PROPOSED`.
+- `npm audit`, as printed during `npm run verify`, reports dependency vulnerabilities (16 at the previous run); not analysed in this phase.
