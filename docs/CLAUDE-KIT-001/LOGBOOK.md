@@ -538,3 +538,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q12 answered: the enforcement matrix is in Phase 3
 
 - The human chose A (`QUESTIONS.md`, Q12). Q13 (the link in spec §8) opened.
+
+## 2026-12-07 — Q13 answered; Phase 3 plan presented
+
+- The human chose A (`QUESTIONS.md`, Q13). No question is open.
+- Plan recorded in `AUDIT.md`, "Orchestration plan — Phase 3". No renderer for SVG or Mermaid is installed in the container; nothing was installed.
+- Next: scope confirmation, then push and draft PR; approval before delegation 022.

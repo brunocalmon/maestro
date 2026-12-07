@@ -11,13 +11,16 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+_None._
+
+## Closed
+
 ### Q13 — What replaces the link to the gap analysis in spec §8?
 
 - **Conflict:** spec §8 links `maestro-gap-analysis.md`, which the task prompt says not to copy; it also describes code removed since.
 - **Recommended:** §8 keeps its number and points to `enforcement-matrix.md` instead.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** spec §8 points to `enforcement-matrix.md`.
 
 ### Q12 — Is `docs/workflow/enforcement-matrix.md` part of Phase 3?
 
