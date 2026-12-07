@@ -201,3 +201,5 @@ Maestro assessment:
 | 7 (`OVERVIEW.md` decision range) | corrected by maestro |
 
 Round 3 is the last one allowed and waits for Q17.
+
+Q17 answered ("B"). It also counts for AC1. Executor 028 applies it before round 3.

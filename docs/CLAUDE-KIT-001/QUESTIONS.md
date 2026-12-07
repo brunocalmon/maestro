@@ -11,13 +11,17 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+_None._
+
+## Closed
+
 ### Q17 — After an optional antagonist ran and did not approve, can it still be skipped?
 
 - **Gap:** `docs/workflow/spec.md` §5.4 says human approval alone closes the gate when an optional antagonist is skipped. It does not say what happens once it has run and returned `CHANGES_REQUIRED` or `ESCALATE_TO_HUMAN`. Found by the antagonist (delegation 026).
 - **Recommended:** no. Once it runs, its verdict counts: the gate needs `APPROVED`, or goes through the existing escalation to the human. Justification: otherwise a negative verdict can be relabelled as a skip.
 - **Alternative:** yes; the human may close the gate at any time, and `AUDIT.md` records that the verdict was overridden, with the reason.
-
-## Closed
+- **Answer (human, 2026-12-07):** "B".
+- **Consequence:** with an optional antagonist, the human may close the gate at any time, whatever verdict it returned; `AUDIT.md` records that the verdict was overridden, with the reason. A mandatory antagonist is not affected.
 
 ### Q16 — When an optional antagonist is not mandatory, what makes it run?
 

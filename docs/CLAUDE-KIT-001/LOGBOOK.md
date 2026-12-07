@@ -605,3 +605,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Delegation 027 reviewed
 
 - Executor 027 corrected the matrix (Planned column in four rows and the legend, `protect-authorship` limits) and spec §10 (L4, L5, new L13 and L14). Maestro reviewed the diff. The false positives it found are added to FIND-INT-021. Round 3 waits for Q17.
+
+## 2026-12-07 — Q17 answered
+
+- The human chose B: with an optional antagonist, the human may close the gate over a negative verdict, recorded in `AUDIT.md` with the reason. Maestro had recommended A. Executor 028 applies it.
