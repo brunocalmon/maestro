@@ -248,3 +248,7 @@ Done when: the Phase 4 criteria of the task prompt hold in an empty temporary pr
 - **Maestro decision:** fix all 7 in one brief (038). The 2-round budget is used. The 038 fixes are checked by tests and by maestro only; a third round needs the human's agreement. The rule 14c bar is not shown to be met by an independent review.
 - **Cost:** about 102k tokens, above the 60k to 90k estimate.
 - **After 038:** maestro checked the two `FAIL` items in the diff: no angle-bracket placeholder is left in the runbook header notes, and push after evidence and after each review round is written in the workflow rules and `ticket-verify`.
+
+### Phase 4 — antagonist round 3 not run (2026-12-07)
+
+- The human approved the phase and ordered the merge after being told that the fixes of round 2 had no independent review. Rounds 1 and 2 ended in `CHANGES_REQUIRED`; the fixes of round 2, 040 and 041 are checked by tests and maestro only.

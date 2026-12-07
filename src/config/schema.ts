@@ -238,7 +238,7 @@ function defaultAgentDeclarations(): Record<AgentName, AgentDeclaration> {
     maestro: {
       description: "Orchestrates the workflow, talks to the human, delegates and decides",
       model: "inherit",
-      tools: ["Agent(executor, antagonist)", "AskUserQuestion", "Read", "Edit", "Write", "Bash", "Grep", "Glob"],
+      tools: ["Agent(executor, antagonist)", "AskUserQuestion", "Read", "Edit", "Write", "Bash", "Grep", "Glob", "Skill"],
       enabled: true,
     },
     executor: {

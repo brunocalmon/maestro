@@ -691,3 +691,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q23 answered
 
 - The human confirmed the commit, push, worktree cleanup and records-branch rules. Spec RF-01 amended.
+
+## 2026-12-07 — Live check 041, Phase 4 approved
+
+- The human approved the phase: merge PR #6, update `main`, remove the worktree.
+- Live check confirmed FIND-INT-028; fixed in 2.1.60 and confirmed live.
+- `/tmp` filled with test fixtures of this session's runs; maestro deleted `/tmp/crs-ap-*` with no test running (FIND-INT-030).

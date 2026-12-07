@@ -400,7 +400,7 @@ agents:
   maestro:
     description: Orchestrates the workflow, talks to the human, delegates and decides
     model: inherit
-    tools: [Agent(executor, antagonist), AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob]   # to be verified (L11)
+    tools: [Agent(executor, antagonist), AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob, Skill]   # to be verified (L11)
     enabled: true
   executor:
     description: Implements the task of a briefing, only within the declared scope

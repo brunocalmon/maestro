@@ -49,7 +49,7 @@ const quarantine = (root: string, name: string) => {
   return existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(`agent-${name}-`)) : [];
 };
 
-const MAESTRO_TOOLS = ["Agent(executor, antagonist)", "AskUserQuestion", "Read", "Edit", "Write", "Bash", "Grep", "Glob"];
+const MAESTRO_TOOLS = ["Agent(executor, antagonist)", "AskUserQuestion", "Read", "Edit", "Write", "Bash", "Grep", "Glob", "Skill"];
 const EXECUTOR_TOOLS = ["Read", "Edit", "Write", "Bash", "Grep", "Glob"];
 const ANTAGONIST_TOOLS = ["Read", "Grep", "Glob", "Bash"];
 
