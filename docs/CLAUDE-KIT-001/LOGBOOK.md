@@ -371,3 +371,11 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Verification: grep for the removed symbols in `src`, `tests`, `scripts` is empty; `npm run verify` exit 0; 185 files and 519 tests (from 187 and 524; 5 tests and 2 files removed, as the two test files).
 - Commit `39c54eb`. CI: `test` success.
 - Note: the comment in `src/telemetry/store.ts` that mentioned `readApprovedPlan` (open in category A) was removed with the file.
+
+## 2026-12-07 — Phase 1 order change: D before C (delegation 017)
+
+- Decision (maestro): category D (local models and `recommend`) runs before category C (backends and targets), instead of the approved order A, F, B, C, D, E.
+- Why: `src/models/recommend.ts` imports `src/backends/detect.ts` and `src/backends/known.ts`. Removing C first would break `npm run verify` on that commit, so each step could not be committed green. Removing D first removes the only importer of the backends registry in `src/cli.ts` (its `recommend` path), so C can then go in one step.
+- Scope and order otherwise unchanged: A, F, B, D, C, E. Category E (`task_types` config) still follows C; `src/models/task-type.ts` moves with D.
+- Cost: one extra review cycle is not needed; the change is only the order of two removals.
+- Briefing `delegations/017-executor-brief.md`. Executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
