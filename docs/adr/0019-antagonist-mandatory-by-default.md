@@ -41,6 +41,9 @@ several gates require `APPROVED`
 The Antagonist is mandatory by default, and a project can make it optional in
 `.maestro/config.yaml`.
 
+An optional Antagonist runs on risk, ambiguity or the human's request
+([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q16).
+
 When an optional Antagonist is skipped, the human approval alone closes any gate
 that requires `APPROVED`, and the Maestro records the skip and its reason in
 `AUDIT.md` (Q14).
@@ -48,8 +51,8 @@ that requires `APPROVED`, and the Maestro records the skip and its reason in
 ## Consequences / trade-offs
 
 - A new project gets the adversarial review without configuring anything.
-- A project that makes it optional runs it on risk, ambiguity or the human's
-  request ([spec](../workflow/spec.md), §5.4).
+- A project that makes it optional runs it only when one of those triggers
+  applies ([spec](../workflow/spec.md), §5.4).
 - The setting does not exist yet; it belongs to Phase 5 of building the kit, and
   the Phase 7 `ticket check` verification of `AUDIT.md` must honour it (Q7).
 - Where the Antagonist is skipped, no independent review stands behind the gate:

@@ -170,6 +170,7 @@ Out of scope: config keys, templates, skills, agents, hooks, `ticket` commands (
 - Scope 6: only FIND-INT-007 is closed. The comment in `src/extensions/router.ts` moves to Phase 4 and FIND-INT-009 stays open for it (`QUESTIONS.md`, Q15). `src/` is not changed in this phase.
 - AC1: differences in meaning trace to Q7–Q14. Q14 (gates when an optional antagonist is skipped) was answered after the plan was approved.
 - AC5: the ADR status is in four places, counting the table in `docs/adr/README.md`.
+- AC1: Q16 (when an optional antagonist runs), answered after round 1, also counts.
 
 ## Phase 3 — antagonist round 1 (delegation 024)
 

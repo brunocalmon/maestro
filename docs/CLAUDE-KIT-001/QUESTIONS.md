@@ -11,13 +11,17 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+_None._
+
+## Closed
+
 ### Q16 — When an optional antagonist is not mandatory, what makes it run?
 
 - **Conflict:** `docs/workflow/spec.md` §5.4 and ADR 0019 say it runs "on risk, ambiguity or the human's request". No source or answer states this for the kit's workflow: maestro copied it from this repository's working agreement (`METHODOLOGY.md` rule 8) into brief 022. Found by the antagonist (delegation 024).
 - **Recommended:** keep the rule and record it as your decision. Justification: without a trigger, "optional" leaves the Maestro with no criterion for running it, and `AUDIT.md` already records the reason of each skip.
 - **Alternative:** remove the sentence; the spec then says only that it is optional, and when to run it is left to the project's configuration (Phase 5).
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** an optional antagonist runs on risk, ambiguity or the human's request. `docs/workflow/spec.md` §5.4 already says so; ADR 0019 records it as part of the decision.
 
 ### Q15 — Is the comment in `src/extensions/router.ts` fixed in this phase?
 

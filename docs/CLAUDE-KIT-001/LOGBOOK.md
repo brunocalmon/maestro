@@ -583,3 +583,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Delegation 024 returned `CHANGES_REQUIRED` with five findings. Maestro checked them: the `guard-secrets` script allows several ways to print a secret (FIND-INT-024); no code in `src/` was found loading `behavior.md` into a session.
 - Finding 1 is a maestro error (an undecided rule written into brief 022). Q16 opened.
 - Findings 2–5 sent to executor 025.
+
+## 2026-12-07 — Q16 answered: triggers of an optional antagonist
+
+- The human chose A (`QUESTIONS.md`, Q16): the rule stays and is now a recorded decision. ADR 0019 updated. No question is open.
