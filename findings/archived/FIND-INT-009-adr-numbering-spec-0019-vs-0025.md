@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-009 |
-| Status | open: the numbering rule is applied (2026-12-07, `docs/adr/README.md`); only the comment in `src/extensions/router.ts` remains, left to Phase 4 (`QUESTIONS.md`, Q15) |
+| Status | fixed 2026-12-07: the comment in `src/extensions/router.ts` was corrected (delegation 029) |
 | Target | `src/extensions/router.ts:2` |
 | Evidence | Checked 2026-12-07. `docs/adr/` exists, with ADRs `0010` to `0020` and the numbering rule in `docs/adr/README.md`; `docs/CLAUDE-KIT-001/adr/000-index.md` only links to them. `src/extensions/router.ts:2` still cites an "ADR 001" for which no file is tracked. |
 | Local mitigation | None. |

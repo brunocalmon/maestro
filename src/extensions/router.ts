@@ -1,5 +1,5 @@
 /**
- * Minimalist router — a "proxy one-liner" (ADR 001, Epic 2.2): teaches the
+ * Minimalist router — a "proxy one-liner": teaches the
  * agent to trigger the facade skill declaratively, instead of reading the
  * whole extension artifacts. Kept small on purpose — the context-saving
  * gain only holds if the router itself doesn't grow.

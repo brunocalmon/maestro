@@ -634,3 +634,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human asked for this now, not deferred to Phase 6, specifically to cut cost once the quota renews: Phase 0 took 4 antagonist rounds and never reached APPROVED (9x PASS); Phase 3 took 2 rounds plus a quota-forced waiver of round 3, also never 9x PASS.
 - Added `METHODOLOGY.md` rule 14: (a) maestro self-checks against the 9 criteria before round 1, catching avoidable gaps (like Phase 3's finding 1, a maestro-caused error) without spending a round; (b) a rough cost estimate is noted in `AUDIT.md` before any antagonist round, so a quota shortfall is visible ahead of time; (c) the practical success bar is "no FAIL, every WARN fixed or accepted by the human with a reason" — not 9x PASS. This formalizes what the Q17 override already did in practice.
 - Effective immediately, including delegation 029 onward in this phase.
+
+## 2026-12-07 — Delegation 029 reviewed
+
+- Executor 029 (`haiku`) removed the stale ADR citation in `router.ts` and bumped to 2.1.49. Maestro reviewed the diff. FIND-INT-009 closed. Antagonist skipped (marker in `FINDINGS.md`).
+- Correction to the plan: the version gate asks for a new patch bump on each later change under `src/` or `resources/`, so the phase has one bump per delegation that touches them, not one in total. The merge publishes only the final version.

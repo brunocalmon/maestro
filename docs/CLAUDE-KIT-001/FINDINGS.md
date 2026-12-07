@@ -15,7 +15,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-006 | Baseline `npm run verify` fails on 2 AC-007 tests of the README homepage | fixed 2026-12-06 by removal (commit `7e8d821`): generator and tests deleted; archived in `findings/archived/` | Phase 0 baseline |
 | FIND-INT-007 | No documented branch naming convention in the repository | fixed (2026-12-07): convention `feat/<ticket-id>` documented in `docs/workflow/spec.md` §5.1 (Q11) | Phase 0 item 1 |
 | FIND-INT-008 | `PROJECT.md` counts 5 commands and 7 hooks; the code has 8 commands and 8 hook files | fixed by removal 2026-12-06 (`PROJECT.md` deleted, commit `7e8d821`); archived. Counts recheck in Phases 1 and 8 | Phase 0 item 3 |
-| FIND-INT-009 | No single ADR numbering rule yet | open: numbering rule applied in `docs/adr/` (2026-12-07); only the comment in `src/extensions/router.ts` remains (Phase 4, Q15) | Phase 0 item 3 |
+| FIND-INT-009 | No single ADR numbering rule yet | fixed 2026-12-07 (delegation 029, version 2.1.49); archived | Phase 0 item 3 |
 | FIND-INT-010 | `.maestro/install.json` records 2.1.34; `package.json` is 2.1.36 | open, filed; not fixed. Handled in Phase 4.4 | Phase 0 item 3 |
 | FIND-INT-011 | Question: why `doctor` exits non-zero for an ABSENT subsystem | closed 2026-12-07: the human keeps the current behaviour; archived | Phase 0 item 3 |
 | FIND-INT-012 | The briefing code that Q6 meant to keep was removed in category F | closed 2026-12-07: removal accepted, Q6 corrected; archived | Phase 2 start |
@@ -50,6 +50,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 1 category C2 (delegation 019) | `33858f1` | antigravity target, setup/doctor/mcp antigravity code and tests | executor 019; maestro review (one Claude assertion restored); `npm run verify`; CI |
 | Phase 1 category E (delegation 020) | `b9fe1e3` | `task_types` config in schema, `read.ts`, `.maestro/config.yaml`, its test | executor 020; maestro review; `npm run verify`; CI |
 | Phase 2 docs reconciliation (delegation 021) | `98d33f1` | `README.md`, `findings/`, `.gitignore` | executor 021; maestro review of the diff and cited references; `npm run verify` |
+| Phase 4 router comment and version bump (delegation 029) | this commit | `src/extensions/router.ts`, version files | executor 029; maestro review of the diff; `npm run verify` |
 
 ## Out-of-Scope Bug Findings
 
