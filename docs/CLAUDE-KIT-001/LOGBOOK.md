@@ -503,3 +503,15 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Conflicts, none resolved: (1) antagonist mandatory in the spec, optional under ADR 0018 (Q7); (2) spec and SVG labels in Portuguese, repository documents in `en_US`; (3) ADRs 0010–0018 are in the ticket folder, the task prompt wants them in `docs/adr/`; (4) three ADR formats and two status vocabularies (spec §5.3, `ADR-FORMAT.md`, wiki); (5) RF-01 has one branch per ticket, rule 9 one per phase; (6) the task prompt includes `visuals/` and `enforcement-matrix.md` in Phase 3, the phase one-liner does not name them; (7) spec §8 links the gap analysis, which is not to be copied.
 - Also found: the title of ADR 0014 says "Enforcement sentinel"; spec D14 is the post-merge Sentinel, unrelated to enforcement. A transcription error, to be corrected when the ADR is written.
 - A grep of the spec `README.md` and SVGs for other IDEs, external agents, local models and `recommend` returned nothing.
+
+## 2026-12-07 — Two more Phase 4 requirements captured (FIND-INT-017, FIND-INT-018)
+
+- The human raised both outside this session (mentor-style discussion), after noticing that worktree creation for Phase 3 happened to fetch and fast-forward `main` first, but nothing in the kit enforces that.
+- FIND-INT-017: worktree creation for a new phase must verify local `main` == `origin/main` (0 ahead/behind), fast-forwarding first if not. A stale `main` can silently base a new worktree on an outdated merge, which is hard to notice after the fact.
+- FIND-INT-018: the Wayfinder status and the next-session kickoff prompt must be something the tool itself always emits, not something that depends on an external orchestrating chat remembering to produce them.
+- Both filed as FOLLOW-UP, Phase 4. Not implemented; not a standing rule yet.
+
+## 2026-12-07 — Q7 answered: antagonist mandatory by default, optional by config
+
+- The human chose A and added that the user of the kit must be able to make the antagonist optional in `config.yaml`. Recorded in `QUESTIONS.md`, Q7. ADR 0018 is unchanged: it still governs how this repository builds the kit.
+- Q8 (language of the spec in the repository) opened.

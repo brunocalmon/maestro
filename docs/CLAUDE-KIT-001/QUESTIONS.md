@@ -11,13 +11,20 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+### Q8 — In which language does the spec enter the repository?
+
+- **Conflict:** the spec `README.md` and the labels of its four SVGs are in Portuguese; `.maestro/config.yaml` has `language.default: en_US` with no exceptions.
+- **Recommended:** translate both the text and the SVG labels into English. The Portuguese original stays outside the repository, unchanged.
+- **Answer:** pending.
+
+## Closed
+
 ### Q7 — Is the antagonist mandatory in the workflow that `docs/workflow/spec.md` describes?
 
 - **Conflict:** the source spec requires the antagonist (RF-10, RF-11, §5.3 "9×PASS + human", `visuals/01` and `02`). `METHODOLOGY.md` rules 7–8 and ADR 0018 make it optional.
 - **Recommended:** keep it mandatory in the spec (the product the kit delivers), and state there that ADR 0018 covers only how this repository builds the kit. Justification: the context of ADR 0018 limits its reasoning to the current deliverables (removals and documentation checked by the test suite). Cost: this ticket's own wiki would not satisfy the planned `ticket check` verification 6 where the antagonist was skipped.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A. but since all config and decisions are config.yml -able, the user must be able to change it in the config and make it optional, but the default yes mandatory."
+- **Consequence:** the spec makes the antagonist mandatory by default and states that `config.yaml` can make it optional. The key does not exist yet; it belongs to the Phase 5 `workflow` block, and the Phase 7 `ticket check` verification 6 must honour it. To be recorded as an ADR (`0019`).
 
 ### Q6 — Destiny of `plan`/`run`/`report`, cli telemetry and the SPEC-0018 briefing
 
