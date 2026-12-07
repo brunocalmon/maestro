@@ -32,13 +32,14 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | closed 2026-12-07: the file stays tracked (Q18); archived | Phase 3, delegation 023 |
 | FIND-INT-024 | `guard-secrets` allows common ways to print a secret | open, Phase 6 | Phase 3, delegation 024 |
 | FIND-INT-025 | A repeated `setup` drops fields from `.maestro/install.json` | fixed 2026-12-07 (delegation 031); archived | Phase 4, delegation 030 |
-| FIND-INT-026 | The config backfill throws on an empty or scalar block | **priority low**, not blocking | Phase 4, delegation 031 |
+| FIND-INT-026 | The config backfill throws on an empty or scalar block | fixed 2026-12-07 (delegation 043, 2.1.61); archived | Phase 4, delegation 031 |
 | FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
 | FIND-INT-028 | The maestro agent lists no `Skill` tool | closed, fixed in 2.1.60 (`findings/archived/`) | Phase 4, delegations 035, 036, 041 |
 | FIND-INT-029 | `setup` rewrites `install.json` on every run | **priority low**, not blocking | Phase 4, delegation 039 |
 | FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | fixed 2026-12-07 (delegation 042); archived | Phase 4, delegation 041 |
 | FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
+| FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | **priority low**, not blocking | Phase 5, delegation 043 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
@@ -68,6 +69,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | `doctor` writes nothing (delegation 040) | this commit | `src/doctor/subsystems.ts` and its test | executor 040, test-first; maestro review; `npm run verify` |
 | `Skill` tool for the maestro (delegation 041) | this commit | `src/config/schema.ts`, its test, spec | executor 041; live session check; `npm run verify` |
 | Per-run temporary directory (delegation 042) | this commit | `tests/global-setup.ts`, `vitest.config.ts` | executor 042; maestro review of the diff; `npm run verify`; no new `/tmp` entry |
+| Invalid config blocks (delegation 043) | this commit | `src/config/`, `src/setup/run.ts`, `src/doctor/maestro.ts`, `src/agents/read.ts` | executor 043, test-first; maestro review of the source diff; `npm run verify` |
 
 ## Out-of-Scope Bug Findings
 

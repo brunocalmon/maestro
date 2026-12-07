@@ -98,5 +98,5 @@ The Phase 4 orchestration plan applies these; it still needs approval before the
 
 ## Working branch
 
-One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 4: `feat/claude-kit-phase4` in worktree `/home/bcalmon/Projects/maestro-wt-phase4`.
+One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 5: `feat/claude-kit-phase5` in worktree `/home/bcalmon/Projects/maestro-wt-phase5`.
 `main` is never changed.

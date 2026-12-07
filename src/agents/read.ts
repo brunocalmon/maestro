@@ -42,6 +42,9 @@ export function collectProblems(root: string, env: AgentEnvironment = realAgentE
   if (maestro === undefined) {
     return [{ profile: "<config>", property: "maestro", reason: "seção ausente" }];
   }
+  if (maestro === null) {
+    return [{ profile: "<config>", property: "maestro", reason: "has no value" }];
+  }
 
   const subagents = Array.isArray(maestro.subagents) ? maestro.subagents : [];
   const profiles = [maestro, ...subagents];

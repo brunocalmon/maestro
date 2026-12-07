@@ -716,3 +716,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Delegation 042 reviewed
 
 - Each test run now has its own temporary directory. Maestro reviewed the diff and ran `npm run verify`: exit 0, 510 tests, no new entry in `/tmp`. Code graph: 0 changed functions reported, risk 0.00. FIND-INT-030 fixed. Accepted: the dependency on Vitest's internal `_tmpDir`, because it fails loudly.
+
+## 2026-12-07 — Delegation 043 reviewed
+
+- An invalid config block is now left as written and reported by `setup` and `doctor` (2.1.61). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 161 files, 668 tests. Code graph: 14 changed functions, 0 affected flows, risk 0.40; the 11 reported test gaps are helpers that the new tests reach through `setup` and `doctor`. FIND-INT-026 fixed; FIND-INT-033 filed.
+- `OVERVIEW.md` "Working branch" now names the Phase 5 worktree.
