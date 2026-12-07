@@ -13,9 +13,9 @@ recorded as a file in `findings/internal/`, following its format.
 | ID | Title | Status | Found in |
 | --- | --- | --- | --- |
 | FIND-INT-006 | Baseline `npm run verify` fails on 2 AC-007 tests of the README homepage | fixed 2026-12-06 by removal (commit `7e8d821`): generator and tests deleted; archived in `findings/archived/` | Phase 0 baseline |
-| FIND-INT-007 | No documented branch naming convention in the repository | open. Human decision 2026-12-06: keep the branch and document the convention. Prefix `feat/` chosen 2026-12-07 (Q11); documented in Phase 3 (`ticket.branch_prefix` in Phase 5, `guard-ticket-branch` in Phase 6) | Phase 0 item 1 |
+| FIND-INT-007 | No documented branch naming convention in the repository | fixed (2026-12-07): convention `feat/<ticket-id>` documented in `docs/workflow/spec.md` §5.1 (Q11) | Phase 0 item 1 |
 | FIND-INT-008 | `PROJECT.md` counts 5 commands and 7 hooks; the code has 8 commands and 8 hook files | fixed by removal 2026-12-06 (`PROJECT.md` deleted, commit `7e8d821`); archived. Counts recheck in Phases 1 and 8 | Phase 0 item 3 |
-| FIND-INT-009 | No single ADR numbering rule yet | open; decided 2026-12-07 (sequential `NNNN`, next is `0019`), applied in Phase 3 | Phase 0 item 3 |
+| FIND-INT-009 | No single ADR numbering rule yet | open: numbering rule applied in `docs/adr/` (2026-12-07); only the comment in `src/extensions/router.ts` remains (Phase 4, Q15) | Phase 0 item 3 |
 | FIND-INT-010 | `.maestro/install.json` records 2.1.34; `package.json` is 2.1.36 | open, filed; not fixed. Handled in Phase 4.4 | Phase 0 item 3 |
 | FIND-INT-011 | Question: why `doctor` exits non-zero for an ABSENT subsystem | closed 2026-12-07: the human keeps the current behaviour; archived | Phase 0 item 3 |
 | FIND-INT-012 | The briefing code that Q6 meant to keep was removed in category F | closed 2026-12-07: removal accepted, Q6 corrected; archived | Phase 2 start |
@@ -26,6 +26,10 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-017 | Worktree creation for a new phase must verify local `main` matches `origin/main` exactly (0 ahead/behind) first, fast-forwarding if not; a stale `main` can silently base a new worktree on an outdated merge | FOLLOW-UP, Phase 4 (and Phase 7, `ticket` commands). Captured 2026-12-07: the human flagged this as a real risk after an outside-session worktree creation happened to fetch first, but nothing enforced that it must | Phase 3 start, mentor discussion outside this session |
 | FIND-INT-018 | The Wayfinder status block and the next-session kickoff prompt must be something the tool itself always surfaces (e.g. a `wayfinder`/`ticket status` output), not something that depends on an external orchestrating chat to remember to produce | FOLLOW-UP, Phase 4 (wayfinder format already in the external spec, Core principle). Captured 2026-12-07 per the human's explicit request | Phase 3 start, mentor discussion outside this session |
 | FIND-INT-019 | Portuguese text left in a repository configured as `en_US` | **priority low**, not blocking | Phase 3, Q8 |
+| FIND-INT-020 | Shipped agent behavior still offers an external CLI route and ad-hoc agents | open, Phase 4 | Phase 3, delegation 023 |
+| FIND-INT-021 | `protect-authorship` cites a `commit-msg` git hook that does not exist | open; the human decides: correct the text or ship the hook | Phase 3, delegation 023 |
+| FIND-INT-022 | The Phase 1 inventory file required by its acceptance criteria was never committed | **priority low**, not blocking. Carried over from phase verification | Phase 3, delegation 023 |
+| FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | **priority low**, not blocking | Phase 3, delegation 023 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

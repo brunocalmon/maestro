@@ -72,7 +72,7 @@ updated: YYYY-MM-DD
   - Maestro moves the other states, each at a phase gate, and records the move in `LOGBOOK.md`.
   - `BLOCKED` is left only by a human decision, recorded in `QUESTIONS.md` or `LOGBOOK.md`. The ticket returns to the state it held before `BLOCKED`.
 - `updated`: the date of the last change to the page, `YYYY-MM-DD`. Maestro updates it on every change.
-- ADR pages carry `mode` and `status: PROPOSED | ACCEPTED | SUPERSEDED | REJECTED` (ADR status, see `adr/000-index.md`), not the ticket status. The ADR status is written in three places (front matter, `## Status` section, index table). Maestro changes all three in the same step and records it in `LOGBOOK.md`.
+- ADR pages carry `mode` and `status: PROPOSED | ACCEPTED | SUPERSEDED | REJECTED` (ADR status, see `adr/000-index.md`), not the ticket status. The ADR status is written in four places (front matter, `## Status` section, ticket index table, `docs/adr/README.md` table). Maestro changes all of them in the same step and records it in `LOGBOOK.md`.
 
 ## Records and numbering
 

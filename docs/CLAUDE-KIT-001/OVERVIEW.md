@@ -21,7 +21,7 @@ technically possible, and documented as behavioral elsewhere.
 0. Baseline and preparation (grilling, wiki, delegation review). Items below.
 1. Claude-only cleanup (inventory first, approval gate, then removal).
 2. Reconcile the docs and findings with what Phase 1 removed (see "Phase 2" below). Redefined 2026-12-07: the original item, "Migrate `specs/` to `docs/` (archive, no content rewrite)", is superseded, because `specs/` was removed in `0367690`.
-3. Workflow spec inside the repo (`docs/workflow/`), ADRs D10–D17.
+3. Workflow spec inside the repo (`docs/workflow/`), ADRs in `docs/adr/` (D10–D17 and 0018–0020).
 4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4). Also: the rules block must carry the phase-transition mechanics as a standing rule (see FINDINGS.md, FIND-INT-016).
 5. `workflow` and `agents` config blocks.
 6. Enforcement hooks.
@@ -80,7 +80,7 @@ Not touched: archived findings and past delegation records.
 
 ## Phase 3 — scope (approved by the human, 2026-12-07)
 
-The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q13.
+The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q15; the comment in `src/extensions/router.ts` is left to Phase 4 (Q15).
 
 ## Declared scope
 

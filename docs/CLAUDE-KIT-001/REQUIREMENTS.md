@@ -2,19 +2,127 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Requirements
 
-The requirement IDs come from the workflow spec (`docs/workflow/spec.md`, to be
-copied in Phase 3). Until then, this page only lists the source.
+## Functional and non-functional requirements
 
-| Item | Source | Status |
-| --- | --- | --- |
-| RF-01 … RF-28 (functional) | spec `README.md` | to be transcribed in Phase 3 |
-| RNF-01 … RNF-15 (non-functional) | spec `README.md` | to be transcribed in Phase 3 |
-| Phase 0 acceptance criteria | this Wiki | `OVERVIEW.md`, section "Phase 0 — items, deliverables and gate" |
-| Acceptance criteria of phases 1–9 | task prompt (external, see `REFERENCES.md`) | to be transcribed in Phase 3 |
+They are defined once, in the [workflow spec](../workflow/spec.md):
+RF-01 … RF-28 in §3.1 and RNF-01 … RNF-15 in §3.2. What enforces each one is in
+the [enforcement matrix](../workflow/enforcement-matrix.md).
 
-Acceptance criteria are checked at each phase gate; see METHODOLOGY.md.
+## Acceptance criteria per phase
+
+Translated from the task prompt (external, see [`REFERENCES.md`](REFERENCES.md)).
+Phase 0 criteria are in [`OVERVIEW.md`](OVERVIEW.md), "Phase 0 — items,
+deliverables and gate". Every phase ends at a human gate. The prompt also puts an
+antagonist review before each gate; in this repository
+[ADR 0018](../adr/0018-working-agreement-pair-and-phase-gate.md) governs when the
+antagonist runs. Later decisions that change a criterion are noted under it.
+
+`$MAESTRO` below means the CLI built from the working tree
+(`node <worktree>/dist/cli.js` after `npm run build`), not the `maestro` on the
+PATH.
+
+### Phase 1 — Claude-only cleanup
+
+1. `npm run verify` is green, or equal to the baseline with the difference explained.
+2. This search returns no unjustified occurrence, and the command and its output are in `LOGBOOK.md`. False positives (pagination `cursor`, "models" meaning Claude models, `pi` inside words) are listed there, not "fixed". `skills-lock.json` is untracked, so it is read from the `main` checkout.
+
+   ```bash
+   LOCK=/home/bcalmon/Projects/maestro/skills-lock.json
+   [ -f "$LOCK" ] || { echo "ERROR: $LOCK missing; use a literal list of .claude/skills/<name> exclusions" >&2; exit 1; }
+   EXCL=$(jq -r '.skills | keys[] | ":(exclude).claude/skills/" + .' "$LOCK") || exit 1
+   git grep -n -i -E 'antigravity|\bagy\b|windsurf|copilot|gemini|codex|goose|openai|ollama|recommend|\bpi\b|cursor|maestro models|src/models' -- . \
+     ':(exclude)docs/CLAUDE-KIT-001/' ':(exclude)docs/adr/*-claude-only.md' ':(exclude)findings/' \
+     ':(exclude).claude/worktrees/' ':(exclude)docs/archive/' ':(exclude)node_modules' ':(exclude)dist' \
+     ':(exclude)package-lock.json' $EXCL
+   ```
+
+3. `docs/CLAUDE-KIT-001/inventory-claude-only.md` is complete: what was removed, what was kept and why, including the destiny of `plan`, `run`, `report`, telemetry and the briefing of the previous product.
+
+### Phase 2 — Migrate `specs/`
+
+Superseded on 2026-12-07: the scope was redefined ([`OVERVIEW.md`](OVERVIEW.md),
+"Phase 2 — redefined scope"). Original criteria:
+
+1. `specs/` no longer exists in the worktree.
+2. `docs/archive/specs/README.md` replaces the index.
+3. No tracked file references `specs.md` (removing the ignored copy in `main` needs approval, otherwise it is reported).
+4. No broken reference (the search is empty outside `docs/archive/`).
+5. `npm run verify` is green and `LOGBOOK.md` is updated.
+
+### Phase 3 — Workflow spec in the repository
+
+1. `docs/workflow/` has the adapted spec, the updated diagrams and the enforcement matrix.
+2. `docs/adr/` has the ADRs for D10–D17 and the correspondence table.
+3. No mention of another IDE, external agent or local model.
+
+The criteria approved for this phase are in `AUDIT.md`, "Orchestration plan — Phase 3".
+
+### Phase 4 — Kit content delivered by `setup`
+
+1. In an empty temporary project, `$MAESTRO setup` creates `docs/_template/` (with `delegations/`), `how-to/`, the five skills and the three agents in `.claude/agents/`, projected from `config.yaml`.
+2. Running it again neither duplicates nor overwrites.
+3. An edited template or agent keeps the edit on the next run; the new agent projection goes to quarantine and `doctor` warns.
+4. `doctor` reports divergence without writing.
+5. Tests cover all of the above and `npm run verify` is green.
+6. This Wiki is compared with the delivered templates and adjusted where it differs.
+
+### Phase 5 — `workflow` and `agents` config blocks
+
+1. Tests cover the schema, reading an old config (including removed fields and the old profile schema), completeness and `doctor`.
+2. `npm run verify` is green.
+
+### Phase 6 — Enforcement hooks
+
+1. `setup` installs the four hooks in a temporary project (five if `guard-fresh-session` is feasible as a hook).
+2. Tests and `npm run verify` are green.
+3. The enforcement matrix is updated with what is really guaranteed, including the result of the `guard-fresh-session` verification.
+
+### Phase 7 — `maestro ticket init|status|check`
+
+1. Unit and integration tests, in an isolated root, for each verification, with passing and failing cases.
+2. End to end in a temporary project with `$MAESTRO`: `setup`, `ticket init`, `ticket check` green, corrupt a file, `ticket check` fails with a clear message.
+3. `npm run verify` is green.
+
+The `AUDIT.md` verification accepts a recorded skip of an optional antagonist and
+the ADR verification follows the configured location (`QUESTIONS.md`, Q7, Q9,
+Q14).
+
+### Phase 8 — Operating guide and docs
+
+1. The guide is complete and verified by running it.
+2. The documentation agrees with the code.
+3. The Phase 1 search still has no unjustified occurrence.
+4. The section "How the Maestro delegates" is present.
+
+### Phase 9 — Final verification and delivery
+
+1. `npm run verify` is green, or equal to the baseline with the difference explained.
+2. Both end-to-end runs (empty and existing project) are executed and logged.
+3. The enforcement matrix is final.
+4. The Phase 1 search has no unjustified occurrence.
+5. The PR description is prepared and the PR is not opened. Overridden by `QUESTIONS.md`, Q1 and Q2: the maestro opens the PR.
+6. The final report is delivered; the gate includes the antagonist verdict and `AUDIT.md` of all phases.
+
+## Global acceptance criteria
+
+1. No mention of another IDE or agent runtime, external agent, local model or `recommend` in files maintained by Maestro (except `docs/archive/**`); the Phase 1 search also covers `recommend`.
+2. `specs/` is removed; `specs.md` is not referenced (removing it from `main` needs approval); history is kept in `docs/archive/specs/`; no broken reference. See the note under Phase 2.
+3. `maestro setup` delivers the templates (including `delegations/` and the briefing template), runbooks, the five skills (`ticket-init`, `ticket-analyze`, `ticket-tdd`, `ticket-verify`, `delegate`), the `workflow` instruction block and the hooks, idempotently and without overwriting edits.
+4. An orchestration plan is approved and recorded in `AUDIT.md` before each delegation; defaults `executor: sonnet`, `antagonist: sonnet`, `maestro: inherit`.
+5. The three agents are registered in `config.yaml` and projected to `.claude/agents/` (checksum, quarantine, `doctor` detects divergence); the antagonist is read-only.
+6. A clean session is enforced by a hook (`guard-fresh-session`) or, if that is not feasible, by a check, with the limitation documented honestly.
+7. Briefings and results are recorded in `docs/CLAUDE-KIT-001/delegations/` and verdicts in `AUDIT.md`; the task Wiki is maintained (every page listed in `INDEX.md`, `LOGBOOK.md` up to date).
+8. `config.yaml` is always complete, with the `workflow` and `agents` blocks; old configs (including the old profile schema) stay valid.
+9. `maestro ticket init|status|check` work, with tests (14 verifications, including the approved orchestration plan); `doctor` runs the check of the active ticket, validates `.claude/agents/` against `config.yaml`, and fails without an approved plan or with a model above the default without approval.
+10. Hooks are inactive by default and proven to do nothing outside an active ticket.
+11. The operating guide (empty and existing project) uses commands that were really run.
+12. The enforcement matrix is honest about what is `hook`, `check`, `skill` and `not covered`.
+13. `npm run verify` is green (or equal to the baseline with the difference explained); no test writes into the real repository.
+14. Every non-trivial decision is recorded in `docs/adr/`; every out-of-scope finding in `findings/internal/`.
+
+Acceptance criteria are checked at each phase gate; see `METHODOLOGY.md`.

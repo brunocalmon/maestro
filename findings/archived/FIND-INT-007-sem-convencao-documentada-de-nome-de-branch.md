@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-007 |
-| Status | open: prefix `feat/` chosen by the human on 2026-12-07 (QUESTIONS.md, Q11); documented in the Phase 3 spec, configurable in Phase 5, guarded in Phase 6 |
+| Status | fixed (2026-12-07): the convention is documented in `docs/workflow/spec.md`, §5.1 (`feat/<ticket-id>`, one branch and PR per ticket; `QUESTIONS.md`, Q11). The config setting (Phase 5) and the guard (Phase 6) are kit work, not part of this finding |
 | Target | `.github/workflows/ci.yml`, `docs/`, `AGENTS.md`, local branches |
 | Evidence | `.github/` contains only `workflows/ci.yml`; no document defines a branch prefix. Existing branches: `main`, `claude/interesting-chaum-d1c30d`, `claude/repository-analysis-625bb6`, `feat/claude-only-workflow-kit` (this one). Recent commits use conventional commit prefixes (`feat:`, `fix:`, `docs:`), not branch prefixes. |
 | Local mitigation | None. Branch `feat/claude-only-workflow-kit` is kept, as Phase 0 asks (no rename). |
