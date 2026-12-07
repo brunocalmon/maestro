@@ -181,3 +181,7 @@ VERDICT: CHANGES_REQUIRED
 Criteria: 3, 4, 7, 9 `PASS`; 5, 6 `WARN`; 1, 2, 8 `FAIL`. Report: `delegations/024-antagonist-result.md`.
 
 Maestro assessment: all five findings hold. Finding 1 is a maestro error: the trigger rule for an optional antagonist came from brief 022, not from a human decision; it goes to the human (Q16). Findings 2–5 go to executor 025 (`sonnet`), a correction round inside the approved 3-round limit.
+
+## Phase 3 — antagonist round 2 (delegation 026)
+
+Invoked after the corrections of delegation 025 and the answer to Q16, `sonnet`, clean session.
