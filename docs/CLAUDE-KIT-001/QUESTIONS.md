@@ -11,13 +11,20 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+### Q11 — How many branches and PRs does a ticket have in the spec?
+
+- **Conflict:** RF-01 gives a ticket one worktree and branch, `feat/<ticket-id>`. Rule 9 and ADR 0018 give each phase of this ticket its own worktree and PR.
+- **Recommended:** the spec keeps one branch and PR per ticket by default, with prefix `feat/`; `config.yaml` can change the prefix and allow a ticket to be split into several sequential PRs. Rule 9 stays as this repository's practice. Accepting this also chooses the prefix that FIND-INT-007 leaves open.
+- **Answer:** pending.
+
+## Closed
+
 ### Q10 — Which format and status values does an ADR use?
 
 - **Conflict:** spec §5.3 requires six fields, including real contracts and payloads, with `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. The `domain-modeling` skill's `ADR-FORMAT.md`, which the task prompt names for D10–D17, asks for one paragraph, with optional `proposed | accepted | deprecated | superseded`.
 - **Recommended:** the spec's six fields and the wiki's upper-case status values; "Contracts and payloads" may say `Not applicable`, with the reason. The installed skill is not edited.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** D10–D17 and ADR 0019 are written with the six fields. The spec, and in Phase 4 the kit skills, state that this format prevails over the installed `domain-modeling` skill.
 
 ### Q9 — Where do ADRs live in the workflow the spec describes?
 

@@ -525,3 +525,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q9 answered: ADRs live in `docs/adr/`
 
 - The human chose A (`QUESTIONS.md`, Q9). Q10 (ADR format and status values) opened.
+
+## 2026-12-07 — Q10 answered: ADRs use the spec's six fields
+
+- The human chose A (`QUESTIONS.md`, Q10). Q11 (branches and PRs per ticket) opened.
