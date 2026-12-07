@@ -35,7 +35,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-026 | The config backfill throws on an empty or scalar block | **priority low**, not blocking | Phase 4, delegation 031 |
 | FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
 | FIND-INT-028 | The maestro agent lists no `Skill` tool | open, not verified live | Phase 4, delegations 035, 036 |
-| [FIND-INT-029](../../findings/internal/FIND-INT-029-setup-rewrites-install-record-on-every-run.md) | `setup` rewrites `install.json` on every run | open, low |
+| FIND-INT-029 | `setup` rewrites `install.json` on every run | **priority low**, not blocking | Phase 4, delegation 039 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
