@@ -13,7 +13,7 @@
   <rect width="1200" height="740" rx="18" fill="#F8FAFC"/>
   <text x="40" y="48" style="fill:#0F172A;font-size:22px;font-weight:700">Pipeline — from ticket to closed ticket</text>
   <text x="40" y="72" class="s">Phases 1 to 6 each advance only through the gate below. Phase 3 (governance) is not a step: it applies all the time.</text>
-  <text x="40" y="92" class="s">The Antagonist is mandatory by default; a project can make it optional.</text>
+  <text x="40" y="92" class="s">The Antagonist is mandatory by default; a project can make it optional; if skipped, the human gate alone applies.</text>
 
   <!-- column template: x, header 104-148, body 148-318, output 288-314 -->
   <g id="c0">

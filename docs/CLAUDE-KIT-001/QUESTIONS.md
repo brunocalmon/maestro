@@ -11,13 +11,16 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+_None._
+
+## Closed
+
 ### Q14 — With the antagonist optional and skipped, what closes the gates that require `APPROVED`?
 
 - **Gap:** Q7 lets a project make the antagonist optional. RF-11, the ADR state diagram (§5.3), the `ticket-analyze` exit (§5.7), the Phase 2 gate (§6), the loop (§7.3) and `visuals/02-pipeline.svg` still require its `APPROVED` (9×`PASS`). A skip has no stated place of record.
 - **Recommended:** when it is skipped, the human approval alone closes the gate, and the skip is recorded in `AUDIT.md` with its reason.
-
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** spec §5.4 states the rule and RF-11, §5.2, §5.3, §5.7, §6, §7.3 and `visuals/02-pipeline.svg` point to it. ADR 0019 records it. The Phase 7 AUDIT verification accepts a recorded skip.
 
 ### Q13 — What replaces the link to the gap analysis in spec §8?
 

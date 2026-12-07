@@ -562,3 +562,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Executor 023 (`sonnet`): ADR content, ADR index, enforcement matrix, wiki pages, findings 007 and 009.
 - Change to the approved plan: the comment in `src/extensions/router.ts` is left out of 023. Any change under `src/` fails the version checksum gate without a bump in `package.json`, and a bump on `main` produces a release. It goes to the human; FIND-INT-009 stays open for it.
 - Q14 (gates when the antagonist is skipped) opened.
+
+## 2026-12-07 — Q14 answered: a skipped antagonist leaves the human gate
+
+- The human chose A (`QUESTIONS.md`, Q14). Maestro applied it to `docs/workflow/spec.md` and `visuals/02-pipeline.svg`, as consolidation of a human answer. ADR 0019 is updated after delegation 023 returns.

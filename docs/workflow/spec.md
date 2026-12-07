@@ -110,7 +110,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | RF-08 | Each distinct technical decision produces its own ADR, with status and complete real payloads (or `Not applicable` with the reason, §5.3). | 2 |
 | RF-09 | `METHODOLOGY.md` records all methodologies and patterns used in the task and comes right below `ARCHITECTURE.md`. | 2 |
 | RF-10 | The Antagonist, mandatory by default (§5.4), audits with the 9-criteria matrix and returns a verdict to the Maestro (verdict and approval rule in §5.4). The Maestro decides: it approves or delegates a new round to the Executor; at most 3 rounds, then it escalates to the human. | 2 |
-| RF-11 | Code starts only after `APPROVED` **and** human approval. | 2 |
+| RF-11 | Code starts only after `APPROVED` **and** human approval; if an optional Antagonist was skipped, after human approval alone (§5.4). | 2 |
 | RF-12 | Findings follow the decision tree (§7.4): a blocker stops everything; out-of-scope bugs are only documented and classified. | 3 |
 | RF-13 | A step without the Wiki updated is considered **not done**. | 3 |
 | RF-14 | Tests are written first (RED), with data following the source hierarchy (§7.5), and must fail for the right reason. | 4 |
@@ -216,7 +216,7 @@ Each rule exists to neutralize a known failure mode of AI agents.
 | 8 | `FINDINGS.md` | Findings, `## Out-of-Scope Bug Findings`, follow-ups, unrelated errors |
 | 9 | `REFERENCES.md` | PRDs, RFCs, related tickets, runbooks |
 | 10 | `LOGBOOK.md` | Immutable diary: actions, commands, results, errors, decisions |
-| 11 | `AUDIT.md` | The Antagonist's verdicts, recorded by the Maestro: one `## Round N` section per round, table of the 9 criteria, a `VERDICT: …` line; and the `## Orchestration plan` section (approved plan, date and decision; §5.10) |
+| 11 | `AUDIT.md` | The Antagonist's verdicts, recorded by the Maestro: one `## Round N` section per round, table of the 9 criteria, a `VERDICT: …` line; each skip of an optional Antagonist, with its reason (§5.4); and the `## Orchestration plan` section (approved plan, date and decision; §5.10) |
 | 12 | `delegations/` | Briefings and results of each delegation: `NNN-<role>-brief.md` and `NNN-<role>-result.md` (`NNN` sequential per ticket; `role` = `executor` or `antagonist`) |
 
 **Authorship (single rule).** The **records** (`delegations/`, `AUDIT.md`, `LOGBOOK.md` and the `status` of `INDEX.md`) **always belong to the Maestro**. The **content pages** (`OVERVIEW`, `REQUIREMENTS`, `ARCHITECTURE`, `METHODOLOGY`, `adr/` and the others) are written by the **Executor**, under briefing, or by the **Maestro**, when consolidating the human's answers.
@@ -264,7 +264,7 @@ updated: 2026-12-06
 stateDiagram-v2
     [*] --> PROPOSED: Executor drafts
     PROPOSED --> PROPOSED: Antagonist FAIL/WARN
-    PROPOSED --> ACCEPTED: Maestro approves (9×PASS) + human
+    PROPOSED --> ACCEPTED: Maestro approves (9×PASS) + human; if skipped, human (§5.4)
     PROPOSED --> REJECTED: human rejects
     ACCEPTED --> SUPERSEDED: new ADR replaces it
     REJECTED --> [*]
@@ -273,7 +273,7 @@ stateDiagram-v2
 
 ### 5.4 Antagonist contract — 9-criteria matrix
 
-**When it runs.** The Antagonist is **mandatory by default**. A project can make it optional in `.maestro/config.yaml` (this setting does not exist yet; it is planned for Phase 5 of building the kit, which is not the workflow's Phase 5). When optional, it runs on risk, ambiguity or the human's request, and each skip is recorded. `docs/adr/0018-working-agreement-pair-and-phase-gate.md` governs only how this repository builds the kit, not the workflow this spec describes.
+**When it runs.** The Antagonist is **mandatory by default**. A project can make it optional in `.maestro/config.yaml` (this setting does not exist yet; it is planned for Phase 5 of building the kit, which is not the workflow's Phase 5). When optional, it runs on risk, ambiguity or the human's request. **When it is skipped**, the human approval alone closes any gate that would require its `APPROVED` (9 × `PASS`), and the Maestro records the skip in `AUDIT.md` with its reason. `docs/adr/0018-working-agreement-pair-and-phase-gate.md` governs only how this repository builds the kit, not the workflow this spec describes.
 
 The Antagonist is **read-only**: it writes nothing to disk. It **returns** the verdict to the Maestro, and it is the **Maestro** that records it in `AUDIT.md` (and the result in `delegations/`). **Reading rule (single, complete here):** it reads **only the artifact and the criteria** of the briefing; it does not read `delegations/NNN-executor-*` or `AUDIT.md`.
 
@@ -324,7 +324,7 @@ Each skill is conducted by the **Maestro**, which delegates to the Executor and 
 | Skill | Input | Does (conducted by the Maestro) | Exits when |
 |---|---|---|---|
 | `ticket-init` | ticket-id, MODE | Maestro grills the human; Executor creates the worktree, copies `_template/` and gathers the context | Wayfinder without blocking gaps |
-| `ticket-analyze` | Initial Wiki | Loop §7.3: Executor fills in Wiki + ADRs, Antagonist audits with the 9-criteria matrix, Maestro records in `AUDIT.md` and decides | `APPROVED` + human approval |
+| `ticket-analyze` | Initial Wiki | Loop §7.3: Executor fills in Wiki + ADRs, Antagonist audits with the 9-criteria matrix, Maestro records in `AUDIT.md` and decides | `APPROVED` + human approval (skipped Antagonist: §5.4) |
 | `ticket-tdd` | Accepted ADRs | Executor: RED with real data → minimal GREEN → local container → evidence; Antagonist validates RED/GREEN; Maestro records in the LOGBOOK | Green tests + evidence |
 | `ticket-verify` | Green build | FULL: Executor opens a draft PR and validates CI, DEV and 3-layer E2E. LOCAL: checklist + local demo. Antagonist validates the evidence | 100% conformance recorded |
 | `delegate` | Delivery type, scope, criteria | Maestro, with the orchestration plan approved (§5.10), builds the briefing, writes `NNN-<role>-brief.md`, opens a clean session of the Executor or the Antagonist and writes `NNN-<role>-result.md`. It is the mechanism used by the other skills | Result recorded in `delegations/` |
@@ -426,7 +426,7 @@ agents:
 |---|---|---|---|---|
 | **0 · Isolation** | Ticket | Worktree and branch; `.env`; runbooks; Cold Start | Isolated environment | — |
 | **1 · Discovery** | Ticket, PRD, RFC, related tickets | Cross-checking of sources; reading code, logs and DB; grilling | Wayfinder | No doubts left |
-| **2 · Wiki + Executor × Antagonist** | Discovery findings | Maestro delegates: Executor writes the Wiki and the ADRs; Antagonist (mandatory by default, §5.4) audits; Maestro records in `AUDIT.md` and decides | Approved Wiki | `APPROVED` **and** human |
+| **2 · Wiki + Executor × Antagonist** | Discovery findings | Maestro delegates: Executor writes the Wiki and the ADRs; Antagonist (mandatory by default, §5.4) audits; Maestro records in `AUDIT.md` and decides | Approved Wiki | `APPROVED` **and** human (skipped Antagonist: §5.4) |
 | **3 · Governance** *(cross-cutting)* | Any anomaly | Findings decision tree | Classified finding | Blocker → human |
 | **4 · Zero-mock TDD** | Accepted ADRs | RED → GREEN → local container | Code + evidence | Green tests |
 | **5 · PR & Babysitting** | Green branch | Draft, CI/bot, DEV deploy, health, 3-layer E2E | PR ready for review | 100% conformance |
@@ -494,7 +494,7 @@ sequenceDiagram
     H->>M: approves the plan and the models
     M->>W: records the plan in AUDIT.md (## Orchestration plan)
     Note over E,X: never talk to each other, everything goes through the Maestro
-    Note over M,X: Antagonist mandatory by default (§5.4)
+    Note over M,X: Antagonist mandatory by default, if optional and skipped the human approval closes the gate (§5.4)
     loop until APPROVED (max. 3 rounds)
         M->>W: writes delegations/NNN-executor-brief.md
         M->>E: NEW session + briefing
