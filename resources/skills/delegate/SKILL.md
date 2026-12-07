@@ -29,9 +29,10 @@ Any work of a ticket goes to the `executor` or the `antagonist`.
    Choose the cheapest model that can handle the task (usually `haiku` or `sonnet`); a larger one only when the human explicitly asks. Record the approved table in `AUDIT.md` with date and decision. One approval per task; ask again only if model or cost changes.
 3. Copy `docs/_template/delegations/briefing.md` to `docs/<ticket-id>/delegations/NNN-<role>-brief.md` (`NNN` sequential per ticket) and fill its 7 sections in order: Role, Task, Acceptance criteria, Context, Constraints, Verification, Expected output.
    - The briefing is all the agent knows: include the applicable workflow rules (scope, secrets, ADR format, documentation conventions).
+   - `Constraints` states which outward actions are allowed (push, PR, merge, deploy, shared data, tracker); none unless listed.
    - Antagonist: `Context` points only to the artifact; `Acceptance criteria` holds the 9 criteria; `Verification` only has commands that do not modify the repository.
 4. Open a new session of that agent with the approved model and give it the briefing.
-5. Write what it returned to `NNN-<role>-result.md`. For a verdict, also add `## Round N` to `AUDIT.md`, naming the delivery (analysis, implementation or verification): numbers run on across the ticket, and the 3-round limit counts per delivery.
+5. Write what it returned to `NNN-<role>-result.md`. For a verdict, also add `## Round N — <delivery>` to `AUDIT.md` (analysis, implementation or verification): numbers run on across the ticket, and the 3-round limit counts per delivery.
 6. Record the delegation in `LOGBOOK.md`; record what it reported out of scope in `FINDINGS.md`.
 
 ## Exit criterion

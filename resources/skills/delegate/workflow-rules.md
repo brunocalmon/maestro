@@ -6,10 +6,27 @@ Shared by `ticket-init`, `ticket-analyze`, `ticket-tdd`, `ticket-verify` and `de
 
 - **Cold Start first.** Before acting on an existing task, read in this order: `INDEX.md`, `LOGBOOK.md`, `adr/000-index.md` and the active ADRs, `FINDINGS.md`, `AUDIT.md`, `delegations/` (all under `docs/<ticket-id>/`).
 - **Nothing outside the scope.** Never fix, refactor or improve it: record it in `FINDINGS.md` and classify it. A `BLOCKER` stops the work: record it in `FINDINGS.md` and `LOGBOOK.md`, set `status: BLOCKED`, tell the human and wait.
+- **Status going back.** On `BLOCKED`, record the previous status in `LOGBOOK.md` and restore it only on the human's word. A contract found wrong after approval goes back to `status: ANALYSIS`, also on their word.
+- **Runbooks.** A `how-to/` runbook still holding `<...>` placeholders counts as missing: ask the human.
 - **No step closes without updating the wiki.** What is not documented did not happen. `LOGBOOK.md` is append-only.
 - **Never display secrets.** They live in `.env` or `.zshrc`; write `${VAR}` in commands and never read or print a value, in the terminal or in the wiki.
 - **Records belong to the Maestro:** `delegations/`, `AUDIT.md`, `LOGBOOK.md` and the `status` and `updated` fields of `INDEX.md`.
 - **Gates are binary.** Never advance on "looks ok".
+
+## Commits
+
+- When a step closes, the Maestro commits code and wiki on the ticket branch, unless the project's own instructions say otherwise.
+- Push and open the draft PR only in `full` mode, after telling the human.
+- Never commit or push to the default branch.
+- Records written after the merge go to a follow-up branch, from the up-to-date default branch, with a PR that the human approves.
+
+## Transition
+
+A transition is the merge of a ticket's PR, or of a phase's PR where the project splits a ticket. In `local` mode there is no PR: the merge is the human's confirmation that the work is delivered.
+
+- Remove the old worktree directly only when all hold: the merge is confirmed; the tree is clean; no commit is unpushed (not applicable with no remote); no ignored file such as `.env` exists only there (`git status --ignored`); nothing scheduled still uses it. Otherwise ask.
+- Create the next worktree only when the next ticket or phase is already agreed, from the up-to-date default branch.
+- Give the command for the next session: `claude --agent maestro`, without `--continue`.
 
 ## Documentation conventions
 
@@ -30,9 +47,9 @@ This format prevails over the one in the `domain-modeling` skill.
 ## Antagonist
 
 - **Mandatory by default.** Only a project that made it optional in `.maestro/config.yaml` may skip it (that setting does not exist yet, so today it is mandatory).
-- Read-only. It reads only the artifact and the criteria, never `delegations/NNN-executor-*` or `AUDIT.md`.
+- Read-only by instruction; nothing enforces it. It reads only the artifact and the criteria, never `delegations/NNN-executor-*` or `AUDIT.md`.
 - It returns `PASS | WARN | FAIL` with evidence for each of 9 criteria, then `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. `APPROVED` only with 9 x `PASS`.
-- The Maestro records every verdict in `AUDIT.md` (one `## Round N` section) and decides. At most 3 rounds, then `ESCALATE_TO_HUMAN`.
+- The Maestro records every verdict in `AUDIT.md` (one `## Round N` section naming the delivery) and decides. At most 3 rounds per delivery, then `ESCALATE_TO_HUMAN`.
 - A mandatory verdict cannot be overridden.
 - **Only when optional:** it runs on risk, ambiguity or the human's request. If skipped, human approval alone closes the gate. The human may also override any verdict. Record each skip or override, with its reason, under "Skips and overrides" in `AUDIT.md`.
 

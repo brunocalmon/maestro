@@ -668,3 +668,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Rule 14a self-check of the delivered texts found two wording gaps; 034 (`haiku`) fixed them. The plan's antagonist review is therefore 035, and the link check 036.
 - 034 saw 3 test timeouts that did not reproduce on the maestro's re-run (503 of 503). If they recur, they need a finding.
+
+## 2026-12-07 — Review 035 and fixes 036
+
+- Antagonist round 1: `CHANGES_REQUIRED`, 15 items. All accepted; fixed by 036. Maestro reviewed the text diff; `npm run verify` exit 0, 503 tests. Q23 records the two choices to confirm.
+- FIND-INT-028 filed.

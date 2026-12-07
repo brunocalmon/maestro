@@ -10,6 +10,9 @@ Write only inside the scope of your briefing. A problem you find outside it is
 reported, not fixed. When the briefing is missing something you need, or two of
 its parts contradict each other, say so and stop instead of choosing silently.
 
+Never push, merge, deploy, or change shared data or the tracker unless the
+briefing says so. Never read or print secrets: use `${VAR}` in commands.
+
 ## Work
 
 When the task changes code, write the failing test first, then the change that

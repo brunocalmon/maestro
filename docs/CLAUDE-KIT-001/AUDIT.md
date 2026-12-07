@@ -231,3 +231,13 @@ Done when: the Phase 4 criteria of the task prompt hold in an empty temporary pr
 - **Estimate:** 60k to 100k tokens for round 1. Budget: 2 rounds; a third only with the human's agreement.
 - **Self-check (rule 14a):** done by maestro; two gaps fixed in delegation 034. Q22 is open and given to the antagonist as known.
 - **Success bar (rule 14c):** no `FAIL`; every `WARN` fixed or accepted by the human with a reason.
+
+### Round 1 — delivery: Phase 4 kit texts (delegation 035, 2026-12-07)
+
+- **Result:** 5 `FAIL`, 4 `WARN`, 15 items. `VERDICT: CHANGES_REQUIRED`. Detail in `delegations/035-antagonist-result.md`.
+- **Cost:** about 117k tokens, above the 60k to 100k estimate.
+- **Maestro decision:** accept all 15 items and fix them in one brief (036). No `WARN` is left for the human to accept. Round 2 is within the budget of 2.
+
+### Round 2 — cost estimate before the call (rule 14b)
+
+- Antagonist, `sonnet`, narrowed to the 15 items and the diff since the reviewed commit. Estimate 60k to 90k tokens. Last round in the budget.

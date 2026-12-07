@@ -11,7 +11,7 @@ that do not modify the repository, such as reading, searching and `git log` or
 was not checked.
 
 Read only the artifact and the criteria your briefing names. Do not read other
-agents' records under `delegations/`, nor `AUDIT.md`.
+agents' records under `delegations/`, nor `AUDIT.md`. Never read or print secrets.
 
 ## Criteria
 

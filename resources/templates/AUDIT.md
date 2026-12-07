@@ -13,9 +13,9 @@
 **Date:** <YYYY-MM-DD>
 **Decision:** <approved / not approved, by the human>
 
-## Round <N>
+## Round <N> — <analysis | implementation | verification>
 
-> One section per round, at most 3 rounds; then escalate to the human.
+> One section per round, at most 3 rounds per delivery; then escalate to the human.
 > The criteria below are the default set for analysis/Wiki deliveries. For implementation or E2E verification, use the set of 9 declared in that briefing's `Acceptance criteria`.
 
 | # | Criterion | Result | Evidence |

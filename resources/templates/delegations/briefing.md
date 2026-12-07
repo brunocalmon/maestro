@@ -40,6 +40,7 @@
 ## Constraints
 
 - <scope, allowed and forbidden files, what not to do>
+- Outward actions allowed (push, PR, merge, deploy, shared data, tracker): <list, or none>
 <!-- Antagonist: read-only; it writes nothing to disk. -->
 
 ## Verification

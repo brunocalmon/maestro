@@ -17,6 +17,12 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 - **Recommended:** the Maestro. No orchestration plan exists yet at that step, and the step is mechanics. The spec row is then amended.
 - **Status:** to be asked before PR #6 is marked ready.
 
+### Q23 — Worktree cleanup and commits in the delivered kit
+
+- **Question:** review 035 found that the kit removes a worktree "directly" without checks and never says who commits or pushes. The spec is silent on commits.
+- **Applied by maestro, to be confirmed:** cleanup after merge runs directly only when the merge is confirmed, the tree is clean, nothing is unpushed and no file exists only there; otherwise it asks. The Maestro commits on the ticket branch at each closed step; push and draft PR only in `full` mode; never on `main`.
+- **Status:** to be asked before PR #6 is marked ready.
+
 ## Closed
 
 ### Q21 — Does `PROGRESS.yaml` stay in Phase 4?

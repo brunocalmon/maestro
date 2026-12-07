@@ -15,10 +15,13 @@ const missing = (root: string) => diagnoseMaestroProject(root).filter((f) => f.m
 describe("workflow block", () => {
   it("states the fallback rules and points at the skills, without ids of this repository", () => {
     const text = build();
-    expect(text).toMatch(/`main` must equal `origin\/main`/);
-    expect(text).toMatch(/remove the merged worktree/);
+    expect(text).toMatch(/default branch must equal its remote counterpart.*no remote/);
+    expect(text).not.toMatch(/\bmain\b/);
+    expect(text).toMatch(/transition is the merge of a ticket's PR.*phase's PR.*no PR.*confirmation/);
+    expect(text).toMatch(/Remove the old worktree directly only when.*merge is confirmed.*clean.*unpushed.*`\.env`.*scheduled.*Otherwise ask/);
+    expect(text).toMatch(/next worktree only when.*agreed.*up-to-date default branch/);
     expect(text).toMatch(/real findings/);
-    expect(text).toMatch(/Wayfinder block[\s\S]*next-session prompt/);
+    expect(text).toMatch(/Wayfinder block \(not the `wayfinder` skill\)[\s\S]*next-session prompt/);
     expect(text).toContain(".claude/skills/delegate/workflow-rules.md");
     expect(text).not.toMatch(/CLAUDE-KIT|\bD\d+\b|\bRN?F-\d+|ADR[- ]?\d+/);
   });

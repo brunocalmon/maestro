@@ -31,5 +31,5 @@ updated: <YYYY-MM-DD>
 
 ## Status
 
-`DRAFT → ANALYSIS → APPROVED → IMPLEMENTING → VERIFYING → DONE`, plus `BLOCKED` (reachable from any state).
+`DRAFT → ANALYSIS → APPROVED → IMPLEMENTING → VERIFYING → DONE`, plus `BLOCKED` (reachable from any state; the previous status goes to `LOGBOOK.md` and is restored only on the human's word).
 **Only the human** moves `ANALYSIS → APPROVED`. The `status` field belongs to the Maestro.
