@@ -63,7 +63,7 @@ This format prevails over the one in the `domain-modeling` skill.
 ## Antagonist
 
 - **Mandatory by default.** It is optional only when `workflow.antagonist.mandatory` is `false`. Mandatory but no antagonist subagent available: stop and tell the human.
-- Read-only by instruction; nothing enforces it. It reads only the artifact and the criteria, never `delegations/NNN-executor-*` or `AUDIT.md`.
+- Read-only. Enforced only this far: editing tools are refused when the agent files are generated; `Bash` can still write; MCP tool names are not checked; a hand-edited agent file is kept. It reads only the artifact and the criteria, never `delegations/NNN-executor-*` or `AUDIT.md`.
 - It returns `PASS | WARN | FAIL` with evidence for each of 9 criteria, then `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. `APPROVED` only with 9 x `PASS`.
 - The Maestro records every verdict in `AUDIT.md` (one `## Round N` section naming the delivery) and decides. At most 3 rounds per delivery, then `ESCALATE_TO_HUMAN`.
 - A mandatory verdict cannot be overridden.

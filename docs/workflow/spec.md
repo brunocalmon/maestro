@@ -392,7 +392,7 @@ Isolation fields (all **to be verified, L11/L12**): every subagent carries `omit
 | `name` | Agent identifier: the key under `agents` (`maestro`, `executor`, `antagonist`) |
 | `description` / `task` | What it is for; guides delegation |
 | `model` | Claude Code alias. Proposed defaults (to be verified against the installed Claude Code, L11): `maestro: inherit`, `executor: sonnet`, `antagonist: sonnet`. Every subagent uses the cheapest model that can handle the task; a larger model only at the human's explicit request and through the approved plan (§5.10, D17) |
-| `tools` | Allowed tools (names to be verified, L11/L12). The Antagonist is born **read-only**; `Bash` only for commands that do not modify the repository (mechanism to be verified, L11). The Maestro, being the main agent, can restrict whom it delegates to (`Agent(executor, antagonist)`; only applies to the main agent; to be verified, L11/L12) and uses `AskUserQuestion` to talk to the human (to be verified, L11) |
+| `tools` | Allowed tools (names to be verified, L11/L12). The Antagonist is meant to be **read-only**; what is enforced is under **Read-only antagonist** below. The Maestro, being the main agent, can restrict whom it delegates to (`Agent(executor, antagonist)`; only applies to the main agent; to be verified, L11/L12) and uses `AskUserQuestion` to talk to the human (to be verified, L11) |
 | `enabled` | `true`/`false` |
 
 ```yaml
@@ -410,11 +410,17 @@ agents:
   antagonist:
     description: Validates the artifact against the briefing's criteria and returns the verdict
     model: sonnet
-    tools: [Read, Grep, Glob, Bash]   # Bash: only commands that do not modify the repository; mechanism to be verified (L11)
+    tools: [Read, Grep, Glob, Bash]   # Bash can write: nothing restricts it
     enabled: true
 ```
 
-**Projection rule.** `setup` generates `.claude/agents/<name>.md` (including `maestro`) from the declaration and records the checksum in `install.json`. A manual edit of a projected file in `.claude/agents/` (including the bootstrap `maestro.md`) is **preserved**; the **new projection** goes to quarantine and `doctor` emits a WARN. `doctor` also detects divergence between config, checksum and file. A disabled agent is neither written nor deleted; an invalid `agents.<name>` declaration skips that agent, with the reason. The file of a name no longer declared is kept, and `doctor` warns.
+**Projection rule.** `setup` generates `.claude/agents/<name>.md` (including `maestro`) from the declaration and records the checksum in `install.json`. A manual edit of a projected file in `.claude/agents/` (including the bootstrap `maestro.md`) is **preserved**; the **new projection** goes to quarantine and `doctor` emits a WARN. `doctor` also detects divergence between config, checksum and file. A disabled agent is neither written nor deleted; an invalid `agents.<name>` declaration skips that agent: `setup` says why and `doctor` warns. The file of a name no longer declared is kept, and `doctor` warns.
+
+**Instruction files.** A file whose text goes into an agent definition (description, behavior, additional behavior, for the maestro and every subagent) must resolve, symlinks included, inside the project, and must not be `.env` or `.env.*`. Otherwise it is refused like a missing file, with the reason; its content is never printed.
+
+**Read-only antagonist.** What is enforced: when the agent files are generated, an antagonist declaration that lists `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Agent`, `Task` or `*` is refused, both in `agents.antagonist.tools` (that agent is not written) and in a `maestro.subagents` entry (the list is refused). A file written earlier stays. What is not enforced: `Bash` can still write; MCP tool names are not checked; a hand-edited agent file is kept, with whatever tools it lists.
+
+**No antagonist, no list.** With an empty `maestro.subagents`, `agents.antagonist.enabled: false` and `workflow.antagonist.mandatory: false`, the maestro's `Agent(...)` tool does not allow `antagonist`, and its definition ends with a `## Subagents` section saying that there is none, that the human's approval closes the gate and that the skip is recorded.
 
 **`maestro.subagents`.** A list, empty by default. Empty, absent or null means the defaults above. A non-empty list means **only** the listed subagents, with no merge: `agents.executor` and `agents.antagonist` are ignored (D15, [ADR 0021](../adr/0021-subagent-list-replaces-defaults.md)).
 
@@ -434,19 +440,21 @@ maestro:
 | Key of an entry | Rule |
 |---|---|
 | `role` | Required, plain text: `executor` or `antagonist` |
-| `identity.name` | Required; matches `^[a-z0-9][a-z0-9-]*$`, unique in the list, not `maestro` |
+| `identity.name` | Required; matches `^[a-z0-9][a-z0-9-]*$`, at most 64 characters, unique in the list, not `maestro`; `executor` only for the executor role and `antagonist` only for the antagonist role |
 | `identity.description` | Path to a file; default: the description of the role's default agent |
 | `cognition.model` | Default, also when empty: the model of the role's default agent (`sonnet`) |
 | `instruction.behavior` | Path to a file; default `.maestro/subagents/<role>/behavior.md` |
 | `instruction.additional_behavior` | Path to a file, appended after the behavior |
 | `capability.tools` | List of tool names; default: the tools of the role's default agent. An antagonist cannot list `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Agent`, `Task` or `*` |
-| `cognition.context_budget`, `cognition.reasoning_effort`, `capability.skills`, `capability.mcp_servers` | Accepted, not written to the agent file; each path in `skills` must exist |
+| `cognition.context_budget`, `cognition.reasoning_effort`, `capability.skills`, `capability.mcp_servers` | Accepted, not written to the agent file; each item in `skills` must be a text, the path of something that exists |
 
-Every property but `role` is written as `{ value, mode }`, with `mode` `suggested` or `required`. A referenced file must exist and not be empty. The list needs at least one executor, and at least one antagonist unless `workflow.antagonist.mandatory` is `false`.
+Every property but `role` is written as `{ value, mode }`, with `mode` `suggested` or `required`. A referenced file must exist, not be empty and obey **Instruction files** above. The list needs at least one executor, and at least one antagonist unless `workflow.antagonist.mandatory` is `false`.
 
 With a valid list, the maestro's `Agent(...)` tool is narrowed to the listed names and its definition ends with a `## Subagents` section that maps each role to its names; with no antagonist, the section says that the human's approval closes the gate and that the skip is recorded (§5.4).
 
 **Invalid input.** The list is all or nothing: if it is not a list, or any entry breaks a rule, **no agent file is written or changed**. `setup` prints `maestro.subagents refused, no agent file written: <reason>` and still exits 0; `doctor` reports the reasons in the agent profile diagnosis.
+
+**Unreadable file.** A `config.yaml` with a YAML syntax error, a duplicate key, a scalar or a list as the whole file, an alias to a missing anchor or no content is not read. `setup` and `doctor` report `.maestro/config.yaml: not read: <reason>`; `setup` leaves the file as it is, writes no agent file from it, does its other steps and exits as for an invalid block; `doctor` writes nothing.
 
 ### 5.12 Workflow settings contract
 
@@ -475,10 +483,10 @@ workflow:
 | `enabled` | `true` or `false` | Whether the project uses the workflow | Nothing |
 | `mode` | `full` or `local` | Default mode offered for a ticket (RF-23) | The skills' text |
 | `ticket.pattern` | A regular expression that compiles | Shape of a ticket id | The skills' text |
-| `ticket.branch_prefix` | A text, may be empty | Prefix of the ticket branch (RF-01) | The skills' text |
+| `ticket.branch_prefix` | Letters, digits, `.`, `_`, `/` and `-`; no `..`; not starting with `-` or `/`; may be empty | Prefix of the ticket branch (RF-01) | The skills' text |
 | `ticket.split_prs` | `true` or `false` | Several sequential PRs per ticket (§5.1) | The skills' text |
-| `docs.root` | A non-empty text | Folder of the ticket Wikis | The skills' text |
-| `docs.adr` | A non-empty text | Folder of the ADRs (§5.3) | The skills' text |
+| `docs.root` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` segment; not starting with `-`; not empty | Folder of the ticket Wikis | The skills' text |
+| `docs.adr` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` segment; not starting with `-`; not empty | Folder of the ADRs (§5.3) | The skills' text |
 | `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the skills' text |
 | `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | Nothing |
 | `test_lint.paths` | A list of globs | Where those patterns are forbidden | Nothing |

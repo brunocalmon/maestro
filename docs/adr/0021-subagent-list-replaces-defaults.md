@@ -33,15 +33,8 @@ A non-empty `maestro.subagents` list means only the listed subagents, each in th
 role `executor` or `antagonist`, with no merge with `agents.executor` and
 `agents.antagonist`; an empty list means the defaults.
 
-It depends on these `workflow` settings:
-
-- `workflow.antagonist.mandatory`, default `true`: the list needs at least one
-  antagonist unless it is `false`. It needs at least one executor in any case.
-- `workflow.enabled`, default `false`: the list does not depend on it today; no
-  code reads it.
-
-No compatibility with older config shapes is kept: removed fields are not read
-and not warned about.
+A list needs at least one executor, and at least one antagonist unless
+`workflow.antagonist.mandatory` (default `true`) is `false`.
 
 ## Consequences / trade-offs
 
@@ -51,6 +44,8 @@ and not warned about.
   gate and the skip is recorded in `AUDIT.md`.
 - The list is all or nothing: with one invalid entry, no agent file is written.
 - Files already projected for names that left the set are kept; `doctor` warns.
+- No compatibility with older config shapes is kept: removed fields are not read
+  and not warned about.
 - Of the `workflow` settings, only `antagonist.mandatory` changes what the code
   does; the others are applied by the skills' text or by nothing yet
   ([spec](../workflow/spec.md), §5.12).
@@ -61,6 +56,14 @@ and not warned about.
   (`tests/setup-subagents.test.ts`).
 - With no antagonist listed and `mandatory: false`, the maestro's definition says
   there is none; with `mandatory: true`, the list is refused (same file).
+- A list is refused, and no agent file written, for a name longer than 64
+  characters, `executor` or `antagonist` used for the other role, a `skills` item
+  that is not a text, an antagonist with a forbidden tool, or a referenced file
+  that is an environment file or resolves outside the project
+  (`tests/config-hardening.test.ts`, `tests/setup-subagents.test.ts`).
+- With an empty list, a disabled antagonist and `mandatory: false`, the maestro's
+  `Agent(...)` tool does not allow `antagonist` and its definition says there is
+  none (`tests/config-hardening.test.ts`).
 - The `workflow` block takes its defaults and reports invalid values
   (`tests/config-workflow.test.ts`).
 

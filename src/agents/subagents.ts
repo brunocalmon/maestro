@@ -3,11 +3,20 @@ import { AGENTS_DIR, defaultAgentDeclarations, SUBAGENT_ROLES, type SubagentRole
 import { readWorkflow } from "../config/workflow.js";
 import { validateProfileShape, type ProfileProblem } from "./profile.js";
 import type { AgentEnvironment } from "./read.js";
+import { readSource } from "./source.js";
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
+const MAX_NAME = 64;
 
 /** What an antagonist can't list: it validates, so it neither edits nor delegates. */
 const NOT_FOR_ANTAGONIST = ["Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task", "*"];
+
+/** The tools in this list that an antagonist can't have. */
+export function forbiddenForAntagonist(tools: readonly string[]): string[] {
+  // One item may carry several names ("Read, Edit") or a restriction ("Agent(x)").
+  const used = tools.flatMap((t) => t.split(/[\s,]+/)).map((t) => t.split("(")[0]!);
+  return NOT_FOR_ANTAGONIST.filter((t) => used.includes(t));
+}
 
 /** One `maestro.subagents` entry with every default applied. */
 export interface ResolvedSubagent {
@@ -54,6 +63,8 @@ export function resolveSubagents(
     if (!role) fail("role", "must be executor or antagonist");
     if (typeof name !== "string" || !NAME.test(name)) fail("identity.name", `is required and must match ${NAME.source}`);
     else if (name === "maestro") fail("identity.name", "maestro is reserved");
+    else if (name.length > MAX_NAME) fail("identity.name", `is longer than ${MAX_NAME} characters`);
+    else if (role && name !== role && SUBAGENT_ROLES.some((r) => r === name)) fail("identity.name", `is only for the ${name} role`);
     else if (seen.has(name)) fail("identity.name", "is repeated in the list");
     seen.add(String(name));
 
@@ -65,15 +76,9 @@ export function resolveSubagents(
       const target = path === undefined || path === "" ? fallback : path;
       if (target === undefined) return undefined;
       if (typeof target !== "string") return void fail(property, "must be a path to a file");
-      try {
-        if (env.exists(join(root, target))) {
-          const text = env.read(join(root, target)).trim();
-          return text || void fail(property, `file is empty: ${target}`);
-        }
-      } catch {
-        // A directory or an unreadable file is reported the same way as a missing one.
-      }
-      return void fail(property, `file not found: ${target}`);
+      const source = readSource(root, target, env);
+      if ("reason" in source) return void fail(property, source.reason);
+      return source.text || void fail(property, `file is empty: ${target}`);
     };
 
     const description = textOf("identity.description", entry.identity?.description?.value);
@@ -89,15 +94,14 @@ export function resolveSubagents(
     if (tools !== undefined && (!Array.isArray(tools) || !tools.every((t) => typeof t === "string"))) {
       fail("capability.tools", "must be a list of tool names");
     } else if (role === "antagonist") {
-      // One item may carry several names ("Read, Edit") or a restriction ("Agent(x)").
-      const used = (tools as string[]).flatMap((t) => t.split(/[\s,]+/)).map((t) => t.split("(")[0]!);
-      const forbidden = NOT_FOR_ANTAGONIST.filter((t) => used.includes(t));
+      const forbidden = forbiddenForAntagonist(tools as string[]);
       if (forbidden.length > 0) fail("capability.tools", `an antagonist cannot use ${forbidden.join(", ")}`);
     }
 
     const skills: unknown = entry.capability?.skills?.value;
-    for (const skill of Array.isArray(skills) ? (skills as string[]) : []) {
-      if (!env.exists(join(root, skill))) fail("capability.skills", `path not found: ${skill}`);
+    for (const skill of Array.isArray(skills) ? (skills as unknown[]) : []) {
+      if (typeof skill !== "string") fail("capability.skills", "must be a list of paths");
+      else if (!env.exists(join(root, skill))) fail("capability.skills", `path not found: ${skill}`);
     }
 
     if (role) {

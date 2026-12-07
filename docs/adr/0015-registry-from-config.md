@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: PROPOSED
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # ADR 0015 — Agent registry projected from `.maestro/config.yaml` to `.claude/agents/`

@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: PROPOSED
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # ADR 0011 — Three agents with a clean session per delegation

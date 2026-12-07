@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_PATH } from "../config/write.js";
-import { parse } from "../config/yaml.js";
+import { loadConfig, parse } from "../config/yaml.js";
 import type { AgentProfile, MaestroSection, SubagentEntry } from "../config/schema.js";
 import { describeProblem, validateProfileShape, type ProfileProblem } from "./profile.js";
+import { refusedSource } from "./source.js";
 import { resolveSubagents } from "./subagents.js";
 
 /** Propriedades cujo `value` é um caminho que precisa existir em disco. */
@@ -20,10 +21,12 @@ const PATH_PROPERTIES = [
 export interface AgentEnvironment {
   exists(path: string): boolean;
   read(path: string): string;
+  /** The path with symlinks resolved; absent, the path is taken as written. */
+  realPath?(path: string): string;
 }
 
 export function realAgentEnvironment(): AgentEnvironment {
-  return { exists: (p) => existsSync(p), read: (p) => readFileSync(p, "utf8") };
+  return { exists: (p) => existsSync(p), read: (p) => readFileSync(p, "utf8"), realPath: (p) => realpathSync(p) };
 }
 
 export interface AgentConfig {
@@ -38,8 +41,9 @@ export function collectProblems(root: string, env: AgentEnvironment = realAgentE
     return [{ profile: "<config>", property: CONFIG_PATH, reason: "arquivo de configuração ausente" }];
   }
 
-  const document = parse(env.read(configPath)).toJSON() as { maestro?: MaestroSection };
-  const maestro = document.maestro;
+  const loaded = loadConfig(env.read(configPath));
+  if ("reason" in loaded) return [{ profile: "<config>", property: CONFIG_PATH, reason: `not read: ${loaded.reason}` }];
+  const maestro = (loaded.data as { maestro?: MaestroSection }).maestro;
   if (maestro === undefined) {
     return [{ profile: "<config>", property: "maestro", reason: "seção ausente" }];
   }
@@ -60,9 +64,8 @@ export function collectProblems(root: string, env: AgentEnvironment = realAgentE
   for (const [group, key] of PATH_PROPERTIES) {
     const declared = groups[group]?.[key]?.value;
     if (typeof declared !== "string" || declared === "") continue;
-    if (!env.exists(join(root, declared))) {
-      problems.push({ profile: name, property: `${group}.${key}`, reason: `arquivo não encontrado: ${declared}` });
-    }
+    const refused = env.exists(join(root, declared)) ? refusedSource(root, declared, env) : `arquivo não encontrado: ${declared}`;
+    if (refused) problems.push({ profile: name, property: `${group}.${key}`, reason: refused });
   }
 
   const skills = groups.capability?.skills?.value;

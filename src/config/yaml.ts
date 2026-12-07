@@ -31,6 +31,24 @@ export function parse(text: string): Document.Parsed {
   return parseDocument(text);
 }
 
+/** The config file as data, or why it cannot be read. Never throws. */
+export function loadConfig(text: string): { data: Record<string, any> } | { reason: string } {
+  try {
+    const document = parseDocument(text);
+    // The first line only: the rest of the message quotes the file.
+    const error = document.errors[0]?.message.split("\n")[0]!.replace(/:$/, "");
+    if (error !== undefined) return { reason: `invalid YAML: ${error}` };
+    const { contents } = document;
+    if (contents === null || (isScalar(contents) && contents.value === null)) return { reason: "has no content" };
+    // An alias to a missing anchor only fails here.
+    const data: unknown = document.toJS();
+    if (!isMap(contents)) return { reason: reasonFor(contents) };
+    return { data: data as Record<string, any> };
+  } catch (error) {
+    return { reason: `invalid YAML: ${(error as Error).message}` };
+  }
+}
+
 function resolveDefault(defaults: ConfigDocument, segments: string[]): unknown {
   let cursor: unknown = defaults;
   for (const segment of segments) {

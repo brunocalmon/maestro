@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import { stringify } from "yaml";
 import { AGENT_NAMES, AGENTS_DIR, SUBAGENT_ROLES, type AgentName } from "../config/schema.js";
 import { CONFIG_PATH } from "../config/write.js";
-import { parse } from "../config/yaml.js";
+import { readWorkflow } from "../config/workflow.js";
+import { loadConfig } from "../config/yaml.js";
 import { computeChecksum } from "../extensions/anchor.js";
 import { QUARANTINE_DIR } from "../extensions/repair.js";
 import { RECORD_PATH, type AgentRecordEntry } from "../setup/record.js";
@@ -11,7 +12,8 @@ import { readRecordFile } from "../setup/write.js";
 import { claudeCodeAdapter } from "../targets/claude-code.js";
 import { describeProblem } from "./profile.js";
 import { realAgentEnvironment } from "./read.js";
-import { resolveSubagents, type ResolvedSubagent } from "./subagents.js";
+import { readSource } from "./source.js";
+import { forbiddenForAntagonist, resolveSubagents, type ResolvedSubagent } from "./subagents.js";
 
 /** What the config asks for one agent: a definition to write, nothing (disabled), or a reason it can't be built. */
 type Rendered =
@@ -30,9 +32,8 @@ type ConfigData = {
 function readConfig(root: string): ConfigData | null {
   const path = join(root, CONFIG_PATH);
   if (!existsSync(path)) return null;
-  const document = parse(readFileSync(path, "utf8"));
-  if (document.errors.length > 0) return null;
-  return (document.toJS() as ConfigData | null) ?? null;
+  const loaded = loadConfig(readFileSync(path, "utf8"));
+  return "reason" in loaded ? null : (loaded.data as ConfigData);
 }
 
 /**
@@ -64,6 +65,9 @@ function definition(name: string, description: string, tools: readonly string[],
   return `---\n${frontmatter}---\n\n${bodies.join("\n\n")}\n`;
 }
 
+const NO_ANTAGONIST =
+  "There is no antagonist: delegate none. Where these instructions call for one, the human's approval alone closes the gate; record the skip, with its reason, under \"Skips and overrides\" in `AUDIT.md`.";
+
 /** Closes the maestro's definition when a `maestro.subagents` list replaces the two default subagents. */
 function subagentSection(subagents: readonly ResolvedSubagent[]): string {
   const roles = SUBAGENT_ROLES.filter((role) => subagents.some((s) => s.role === role)).map(
@@ -76,17 +80,43 @@ function subagentSection(subagents: readonly ResolvedSubagent[]): string {
     `The subagents below replace \`executor\` and \`antagonist\`: where these instructions name ${audited ? "one of those" : "the executor"}, delegate to one listed for that role.`,
     "",
     ...roles,
-    ...(audited
-      ? []
-      : [
-          "",
-          "There is no antagonist: delegate none. Where these instructions call for one, the human's approval alone closes the gate; record the skip, with its reason, under \"Skips and overrides\" in `AUDIT.md`.",
-        ]),
+    ...(audited ? [] : ["", NO_ANTAGONIST]),
   ].join("\n");
 }
 
-/** One `agents.<name>` declaration. `subagents` is the list that replaces the others, given only for the maestro. */
-function render(root: string, config: ConfigData, name: AgentName, subagents: readonly ResolvedSubagent[] = []): Rendered {
+/** What the maestro's definition changes when it does not delegate to the two default subagents. */
+interface Delegation {
+  tools(declared: readonly string[]): string[];
+  section: string;
+}
+
+/** For a `maestro.subagents` list: `Agent` is narrowed to the listed names. */
+function toListed(subagents: readonly ResolvedSubagent[]): Delegation {
+  const allowed = `Agent(${subagents.map((s) => s.name).join(", ")})`;
+  return {
+    tools: (declared) => declared.map((t) => (/^Agent(\(.*\))?$/.test(t) ? allowed : t)),
+    section: subagentSection(subagents),
+  };
+}
+
+/** For a disabled, optional antagonist with no list: `Agent` no longer allows it. */
+const WITHOUT_ANTAGONIST: Delegation = {
+  tools: (declared) =>
+    declared
+      // One item may carry several names; a comma inside parentheses separates agents, not tools.
+      .flatMap((item) => item.split(/,(?![^(]*\))/))
+      .flatMap((item) => {
+        const tool = item.trim();
+        const agent = /^Agent(?:\((.*)\))?$/.exec(tool);
+        if (!agent) return tool ? [tool] : [];
+        const names = (agent[1] ?? "executor").split(",").map((n) => n.trim()).filter((n) => n && n !== "antagonist");
+        return names.length > 0 ? [`Agent(${names.join(", ")})`] : [];
+      }),
+  section: `## Subagents\n\n${NO_ANTAGONIST}`,
+};
+
+/** One `agents.<name>` declaration. `delegation` is given only for the maestro. */
+function render(root: string, config: ConfigData, name: AgentName, delegation?: Delegation): Rendered {
   const declared = config.agents?.[name] ?? {};
   const { description, model, tools, enabled } = declared;
   if (typeof enabled !== "boolean") return { name, problem: `agents.${name}.enabled must be true or false` };
@@ -96,27 +126,32 @@ function render(root: string, config: ConfigData, name: AgentName, subagents: re
   if (!Array.isArray(tools) || !tools.every((t) => typeof t === "string")) {
     return { name, problem: `agents.${name}.tools must be a list of tool names` };
   }
+  const forbidden = name === "antagonist" ? forbiddenForAntagonist(tools) : [];
+  if (forbidden.length > 0) return { name, problem: `agents.${name}.tools: an antagonist cannot use ${forbidden.join(", ")}` };
 
   const bodies: string[] = [];
   for (const path of behaviorPaths(config, name)) {
-    if (!existsSync(join(root, path))) return { name, problem: `instructions file not found: ${path}` };
-    bodies.push(readFileSync(join(root, path), "utf8").trim());
+    const source = readSource(root, path, realAgentEnvironment());
+    if ("reason" in source) return { name, problem: `instructions ${source.reason}` };
+    bodies.push(source.text);
   }
 
-  if (subagents.length === 0) return { name, content: definition(name, description, tools, model, bodies) };
-  const allowed = `Agent(${subagents.map((s) => s.name).join(", ")})`;
-  const narrowed = (tools as string[]).map((t) => (/^Agent(\(.*\))?$/.test(t) ? allowed : t));
-  return { name, content: definition(name, description, narrowed, model, [...bodies, subagentSection(subagents)]) };
+  if (!delegation) return { name, content: definition(name, description, tools, model, bodies) };
+  return { name, content: definition(name, description, delegation.tools(tools), model, [...bodies, delegation.section]) };
 }
 
 /** Everything the config asks to project, or the reasons its subagent list is refused. Reads only. */
 function plan(root: string, config: ConfigData): { agents: Rendered[] } | { refused: string[] } {
   const list = resolveSubagents(root, config.maestro?.subagents, realAgentEnvironment());
   if (list.problems.length > 0) return { refused: list.problems.map(describeProblem) };
-  if (list.agents.length === 0) return { agents: AGENT_NAMES.map((name) => render(root, config, name)) };
+  if (list.agents.length === 0) {
+    const skipped = config.agents?.antagonist?.enabled === false && !readWorkflow(root).settings.antagonist.mandatory;
+    const delegation = skipped ? WITHOUT_ANTAGONIST : undefined;
+    return { agents: AGENT_NAMES.map((name) => render(root, config, name, name === "maestro" ? delegation : undefined)) };
+  }
   return {
     agents: [
-      render(root, config, "maestro", list.agents),
+      render(root, config, "maestro", toListed(list.agents)),
       ...list.agents.map((s) => ({ name: s.name, content: definition(s.name, s.description, s.tools, s.model, s.bodies) })),
     ],
   };

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIG_PATH } from "../config/write.js";
-import { parse } from "../config/yaml.js";
+import { loadConfig } from "../config/yaml.js";
 import { readHook } from "../hooks/source.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
 import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
@@ -84,7 +84,7 @@ export interface ConfigurationAssessment {
   divergentTemplates: DivergentTemplate[];
   /** Hooks the `hooks-fallback` block names that have no installed script. */
   uncoveredFallbackHooks: UncoveredFallbackHook[];
-  /** Blocks an existing, parseable config.yaml does not have. */
+  /** Blocks an existing, readable config.yaml does not have. */
   missingConfigBlocks: string[];
 }
 
@@ -183,8 +183,8 @@ export function assessConfiguration(root: string): ConfigurationAssessment {
   }
 
   const configPath = join(root, CONFIG_PATH);
-  const config = existsSync(configPath) ? parse(readFileSync(configPath, "utf8")) : null;
-  const missingConfigBlocks = config && config.errors.length === 0 ? layout.configBlocks.filter((name) => !config.has(name)) : [];
+  const config = existsSync(configPath) ? loadConfig(readFileSync(configPath, "utf8")) : null;
+  const missingConfigBlocks = config && "data" in config ? layout.configBlocks.filter((name) => !Object.hasOwn(config.data, name)) : [];
 
   return {
     missingConfigBlocks,

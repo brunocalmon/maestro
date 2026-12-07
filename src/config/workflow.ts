@@ -2,12 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defaultWorkflowSettings, type WorkflowSection } from "./schema.js";
 import { CONFIG_PATH } from "./write.js";
-import { parse } from "./yaml.js";
+import { loadConfig } from "./yaml.js";
 
 type Check = (value: unknown) => boolean;
 
 const isBoolean: Check = (v) => typeof v === "boolean";
-const isText: Check = (v) => typeof v === "string";
 const isFilled: Check = (v) => typeof v === "string" && v.trim() !== "";
 const isListOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check);
 const isRegExp: Check = (v) => {
@@ -20,15 +19,21 @@ const isRegExp: Check = (v) => {
   }
 };
 
+/** Text that is safe as part of a branch name or of a path inside the project. */
+const isPlain = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9._/-]*$/.test(v) && !/^[-/]/.test(v);
+const isPrefix: Check = (v) => isPlain(v) && !v.includes("..");
+const isFolder: Check = (v) => isPlain(v) && v !== "" && !v.split("/").includes("..");
+const FOLDER = "a relative path of letters, digits, '.', '_', '/' and '-', with no '..' segment, not starting with '-'";
+
 /** What each `workflow` key accepts, by its path inside the block. */
 const RULES: Record<string, [Check, string]> = {
   enabled: [isBoolean, "true or false"],
   mode: [(v) => v === "full" || v === "local", "full or local"],
   "ticket.pattern": [isRegExp, "a regular expression that compiles"],
-  "ticket.branch_prefix": [isText, "a text"],
+  "ticket.branch_prefix": [isPrefix, "a text of letters, digits, '.', '_', '/' and '-', with no '..', not starting with '-' or '/'"],
   "ticket.split_prs": [isBoolean, "true or false"],
-  "docs.root": [isFilled, "a non-empty text"],
-  "docs.adr": [isFilled, "a non-empty text"],
+  "docs.root": [isFolder, FOLDER],
+  "docs.adr": [isFolder, FOLDER],
   "antagonist.mandatory": [isBoolean, "true or false"],
   "test_lint.forbidden_patterns": [isListOf(isRegExp), "a list of regular expressions that compile"],
   "test_lint.paths": [isListOf(isFilled), "a list of globs"],
@@ -49,12 +54,12 @@ type Block = Record<string, any>;
 
 type Files = { exists(path: string): boolean; read(path: string): string };
 
-/** The config file as data, or `null` when it is absent or not valid YAML. */
+/** The config file as data, or `null` when it is absent or cannot be read. */
 function readData(root: string, env: Files): Block | null {
   const path = join(root, CONFIG_PATH);
   if (!env.exists(path)) return null;
-  const document = parse(env.read(path));
-  return document.errors.length > 0 ? null : (document.toJS() as Block | null);
+  const loaded = loadConfig(env.read(path));
+  return "reason" in loaded ? null : loaded.data;
 }
 
 const realFiles: Files = { exists: existsSync, read: (path: string) => readFileSync(path, "utf8") };
