@@ -33,6 +33,7 @@ import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasLe
 import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile, describeInvalidBlock } from "../config/write.js";
+import { diagnoseWorkflow } from "../config/workflow.js";
 import { AGENT_NAMES } from "../config/schema.js";
 import { seedAgentDefaults } from "../agents/seed.js";
 import { projectAgents, type ProjectAgentsResult } from "../agents/project.js";
@@ -114,13 +115,14 @@ export interface SetupResult {
  * have to exist for the configuration to resolve. Seeding only writes what's
  * absent, for the same reason the config itself does.
  *
- * Returns a report line for each block that could not be completed.
+ * Returns a report line for each block that could not be completed and each
+ * refused workflow setting.
  */
 function ensureConfigYaml(root: string): string[] {
   ensureConfigFile(root);
   const invalid = backfillConfigFile(root);
   for (const name of AGENT_NAMES) seedAgentDefaults(root, name);
-  return invalid.map(describeInvalidBlock);
+  return [...invalid.map(describeInvalidBlock), ...diagnoseWorkflow(root)];
 }
 
 /** Where hooks keep per-session state (graph hash, one-time hints). Never versioned. */

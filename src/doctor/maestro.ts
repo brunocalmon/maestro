@@ -1,4 +1,5 @@
 import { diagnoseProjectedAgents } from "../agents/project.js";
+import { diagnoseWorkflow } from "../config/workflow.js";
 import { describeInvalidBlock, diagnoseConfigFile } from "../config/write.js";
 import { assessConfiguration, nextStepsNote, type ConfigurationAssessment } from "../setup/layout.js";
 
@@ -56,6 +57,10 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
     findings.push({ level: "FAIL", area: "instructions", message: `expected block missing: ${block}` });
   }
 
+  for (const block of assessment.missingConfigBlocks) {
+    findings.push({ level: "WARN", area: "config", message: `.maestro/config.yaml has no ${block} block: run setup` });
+  }
+
   return findings;
 }
 
@@ -63,5 +68,6 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
 export function diagnoseMaestroProject(root: string): MaestroFinding[] {
   const agents = diagnoseProjectedAgents(root).map((message): MaestroFinding => ({ level: "WARN", area: "agents", message }));
   const config = diagnoseConfigFile(root).map((block): MaestroFinding => ({ level: "WARN", area: "config", message: describeInvalidBlock(block) }));
-  return [...diagnoseMaestro(assessConfiguration(root)), ...config, ...agents];
+  const workflow = diagnoseWorkflow(root).map((message): MaestroFinding => ({ level: "WARN", area: "config", message }));
+  return [...diagnoseMaestro(assessConfiguration(root)), ...config, ...workflow, ...agents];
 }

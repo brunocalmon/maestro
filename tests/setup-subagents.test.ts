@@ -159,7 +159,7 @@ describe("a refused subagent list", () => {
     ["has tools that are not a list", [exec, anta, entry("x", "executor", { capability: { tools: set("Read") } })], /x: capability\.tools/],
     ["points at a missing behavior", [exec, anta, entry("x", "executor", { instruction: { behavior: set("no.md") } })], /x: instruction\.behavior.*no\.md/],
     ["points at a missing description", [exec, anta, entry("x", "executor", { identity: { name: set("x"), description: set("no.md") } })], /x: identity\.description.*no\.md/],
-    ...["Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task", "Agent(dev)", "Read, Write"].map(
+    ...["Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task", "Agent(dev)", "Read, Write", "*", "Read, *"].map(
       (tool): [string, unknown, RegExp] => [
         `gives an antagonist ${tool}`,
         [exec, entry("judge", "antagonist", { capability: { tools: set(["Read", tool]) } })],

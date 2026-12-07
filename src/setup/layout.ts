@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CONFIG_PATH } from "../config/write.js";
+import { parse } from "../config/yaml.js";
 import { readHook } from "../hooks/source.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
 import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
@@ -14,6 +16,9 @@ export const AGENT_SKILLS_HEADING = "## Agent skills";
 /** The blocks every target installs in AGENTS.md, under the same names. */
 export const SHARED_INSTRUCTION_BLOCKS: readonly string[] = ["router", "config-language-rule", "hooks-fallback", "workflow"];
 
+/** Blocks of `.maestro/config.yaml` that `doctor` expects in an existing file. */
+export const CONFIG_BLOCKS: readonly string[] = ["agents", "workflow"];
+
 const hooksDir = (): string => resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources", "hooks");
 
 export interface ExpectedLayout {
@@ -25,6 +30,7 @@ export interface ExpectedLayout {
   claudeImport: boolean;
   /** Heading the `setup-matt-pocock-skills` skill writes into AGENTS.md. */
   agentSkillsHeading: string;
+  configBlocks: readonly string[];
 }
 
 /**
@@ -43,6 +49,7 @@ export function expectedLayout(): ExpectedLayout {
     agentsBlocks: SHARED_INSTRUCTION_BLOCKS,
     claudeImport: true,
     agentSkillsHeading: AGENT_SKILLS_HEADING,
+    configBlocks: CONFIG_BLOCKS,
   };
 }
 
@@ -77,6 +84,8 @@ export interface ConfigurationAssessment {
   divergentTemplates: DivergentTemplate[];
   /** Hooks the `hooks-fallback` block names that have no installed script. */
   uncoveredFallbackHooks: UncoveredFallbackHook[];
+  /** Blocks an existing, parseable config.yaml does not have. */
+  missingConfigBlocks: string[];
 }
 
 const readIfExists = (path: string): string => (existsSync(path) ? readFileSync(path, "utf8") : "");
@@ -173,7 +182,12 @@ export function assessConfiguration(root: string): ConfigurationAssessment {
     }
   }
 
+  const configPath = join(root, CONFIG_PATH);
+  const config = existsSync(configPath) ? parse(readFileSync(configPath, "utf8")) : null;
+  const missingConfigBlocks = config && config.errors.length === 0 ? layout.configBlocks.filter((name) => !config.has(name)) : [];
+
   return {
+    missingConfigBlocks,
     missingTraces,
     missingSkillSection,
     missingBlocks,

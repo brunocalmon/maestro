@@ -735,3 +735,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q27 answered: the workflow is off by default
 
 - `workflow.enabled` defaults to `false`. Delegation 045 starts. Maestro's choices for the values the source does not give: ticket pattern `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$`; test paths `tests/**`, `test/**`, `**/*.test.*`, `**/*.spec.*`; key names `ticket.split_prs`, `docs.adr`, `antagonist.mandatory`.
+
+## 2026-12-07 — Delegation 045 reviewed
+
+- The `workflow` block, its reader and the `doctor` warnings are in; an antagonist cannot list `*` (2.1.63). Maestro reviewed the diff and ran `npm run verify`: exit 0, 163 files, 765 tests. Code graph: 12 changed functions, 0 affected flows, risk 0.40.
+- No code reads the workflow keys yet except `antagonist.mandatory`; the others are for the Phase 6 hooks, the Phase 7 commands and the delivered texts.
+- The generated section for a list with no antagonist is corrected in delegation 046.

@@ -66,7 +66,7 @@ function definition(name: string, description: string, tools: readonly string[],
 
 /** Closes the maestro's definition when a `maestro.subagents` list replaces the two default subagents. */
 function subagentSection(subagents: readonly ResolvedSubagent[]): string {
-  const roles = SUBAGENT_ROLES.map(
+  const roles = SUBAGENT_ROLES.filter((role) => subagents.some((s) => s.role === role)).map(
     (role) => `- ${role} role: ${subagents.filter((s) => s.role === role).map((s) => `\`${s.name}\``).join(", ")}`,
   );
   return [

@@ -127,6 +127,16 @@ export interface AgentDeclaration {
   enabled: boolean;
 }
 
+/** Settings of the ticket workflow; `config/workflow.ts` reads and validates them. */
+export interface WorkflowSection {
+  enabled: boolean;
+  mode: "full" | "local";
+  ticket: { pattern: string; branch_prefix: string; split_prs: boolean };
+  docs: { root: string; adr: string };
+  antagonist: { mandatory: boolean };
+  test_lint: { forbidden_patterns: string[]; paths: string[] };
+}
+
 export interface ConfigDocument {
   language: LanguageSection;
   project: ProjectSection;
@@ -134,6 +144,7 @@ export interface ConfigDocument {
   git: GitSection;
   maestro: MaestroSection;
   agents: Record<AgentName, AgentDeclaration>;
+  workflow: WorkflowSection;
 }
 
 /** Every key the schema requires present — used to prove none is ever omitted. */
@@ -168,6 +179,16 @@ export const SCHEMA_KEYS: string[] = [
   "maestro.capability.mcp_servers",
   "maestro.subagents",
   ...AGENT_NAMES.flatMap((name) => AGENT_DECLARATION_FIELDS.map((field) => `agents.${name}.${field}`)),
+  "workflow.enabled",
+  "workflow.mode",
+  "workflow.ticket.pattern",
+  "workflow.ticket.branch_prefix",
+  "workflow.ticket.split_prs",
+  "workflow.docs.root",
+  "workflow.docs.adr",
+  "workflow.antagonist.mandatory",
+  "workflow.test_lint.forbidden_patterns",
+  "workflow.test_lint.paths",
 ];
 
 export interface PlatformEnvironment {
@@ -253,6 +274,17 @@ export function defaultAgentDeclarations(): Record<AgentName, AgentDeclaration> 
   };
 }
 
+export function defaultWorkflowSettings(): WorkflowSection {
+  return {
+    enabled: false,
+    mode: "local",
+    ticket: { pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$", branch_prefix: "feat/", split_prs: false },
+    docs: { root: "docs", adr: "docs/adr" },
+    antagonist: { mandatory: true },
+    test_lint: { forbidden_patterns: ["id-test"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
+  };
+}
+
 /** Pure default builder — real evidence where known, empty otherwise, never omitted. */
 export function buildDefaultConfig(env: PlatformEnvironment): ConfigDocument {
   return {
@@ -304,5 +336,6 @@ export function buildDefaultConfig(env: PlatformEnvironment): ConfigDocument {
     },
     maestro: defaultMaestroProfile(),
     agents: defaultAgentDeclarations(),
+    workflow: defaultWorkflowSettings(),
   };
 }

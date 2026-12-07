@@ -1,12 +1,13 @@
 import { join } from "node:path";
 import { AGENTS_DIR, defaultAgentDeclarations, SUBAGENT_ROLES, type SubagentRole } from "../config/schema.js";
+import { readWorkflow } from "../config/workflow.js";
 import { validateProfileShape, type ProfileProblem } from "./profile.js";
 import type { AgentEnvironment } from "./read.js";
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 /** What an antagonist can't list: it validates, so it neither edits nor delegates. */
-const NOT_FOR_ANTAGONIST = ["Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task"];
+const NOT_FOR_ANTAGONIST = ["Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task", "*"];
 
 /** One `maestro.subagents` entry with every default applied. */
 export interface ResolvedSubagent {
@@ -111,7 +112,8 @@ export function resolveSubagents(
     }
   });
 
-  for (const role of SUBAGENT_ROLES) {
+  const optional = readWorkflow(root, env).settings.antagonist.mandatory ? undefined : "antagonist";
+  for (const role of SUBAGENT_ROLES.filter((r) => r !== optional)) {
     if (!declared.some((e: Entry | null) => e?.role === role)) listProblem(`has no ${role}`);
   }
   return { agents: problems.length > 0 ? [] : agents, problems };
