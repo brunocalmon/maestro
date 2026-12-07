@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Findings — CLAUDE-KIT-001
@@ -40,6 +40,8 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
 | FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | **priority low**, not blocking | Phase 5, delegation 043 |
+| FIND-INT-034 | Enforcement matrix rows still say the Phase 4 kit is not delivered | **priority low**, not blocking | Phase 5, delegation 046 |
+| FIND-INT-035 | Projects already set up keep the old agent texts | **priority low**, not blocking | Phase 5, delegation 046 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

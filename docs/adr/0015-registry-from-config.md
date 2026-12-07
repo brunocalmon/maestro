@@ -11,6 +11,12 @@ updated: 2026-12-07
 
 PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
 
+Note: the three agents are the default set. A filled `maestro.subagents` list
+replaces `executor` and `antagonist`
+([ADR 0021](0021-subagent-list-replaces-defaults.md)). The registry described
+below as not existing yet is now delivered ([spec](../workflow/spec.md), §5.11),
+where the `Agent(...)` entry of the payload is quoted, as YAML requires.
+
 ## Context
 
 Spec decision D15 ([spec](../workflow/spec.md), §9, §5.11). Model and tools per agent have to be

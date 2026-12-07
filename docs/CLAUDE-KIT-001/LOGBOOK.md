@@ -741,3 +741,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The `workflow` block, its reader and the `doctor` warnings are in; an antagonist cannot list `*` (2.1.63). Maestro reviewed the diff and ran `npm run verify`: exit 0, 163 files, 765 tests. Code graph: 12 changed functions, 0 affected flows, risk 0.40.
 - No code reads the workflow keys yet except `antagonist.mandatory`; the others are for the Phase 6 hooks, the Phase 7 commands and the delivered texts.
 - The generated section for a list with no antagonist is corrected in delegation 046.
+
+## 2026-12-08 — Delegation 046 reviewed
+
+- Delivered texts, spec (§5.11, §5.12), enforcement matrix and ADR 0021 describe the `workflow` block and the subagent list; the generated maestro section no longer names an antagonist when none is listed (2.1.64). Maestro reviewed the diff and ran `npm run verify`: exit 0, 163 files, 766 tests. Code graph: 3 changed functions, 0 affected flows, risk 0.35.
+- ADR 0021 added to the ticket's ADR index as `PROPOSED`.
+- FIND-INT-034 and 035 filed. The default-list case with a disabled optional antagonist is in scope and goes into the fixes after review 047.

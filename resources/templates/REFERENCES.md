@@ -18,5 +18,5 @@
 
 | Runbook | When to use it |
 |---|---|
-| [how-to/local.md](../../how-to/local.md) | <...> |
-| [how-to/docker.md](../../how-to/docker.md) | <...> |
+| `how-to/local.md` | <...> |
+| `how-to/docker.md` | <...> |

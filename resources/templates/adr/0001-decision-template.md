@@ -1,6 +1,6 @@
 # <NNNN>. <title of one decision>
 
-> **Agent:** this is the format, not a decision. Copy it to `docs/adr/NNNN-<slug>.md` with the next free number. One decision per file.
+> **Agent:** this is the format, not a decision. Copy it to `NNNN-<slug>.md`, with the next free number, in the ADR directory (`workflow.docs.adr`, default `docs/adr`). One decision per file.
 
 **Status:** PROPOSED <!-- PROPOSED | ACCEPTED | REJECTED | SUPERSEDED -->
 

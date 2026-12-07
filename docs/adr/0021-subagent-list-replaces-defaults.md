@@ -1,0 +1,123 @@
+---
+ticket: CLAUDE-KIT-001
+mode: full
+status: PROPOSED
+updated: 2026-12-08
+---
+
+# ADR 0021 — A filled `maestro.subagents` list replaces the default subagents
+
+## Status
+
+PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+
+## Context
+
+`.maestro/config.yaml` declares the default subagents in the `agents` block
+([ADR 0015](0015-registry-from-config.md)) and has a `maestro.subagents` list for
+the project's own ones. The project had to know what a filled list does to the
+defaults, and the list depends on whether the Antagonist is mandatory
+([ADR 0019](0019-antagonist-mandatory-by-default.md)).
+
+## Options evaluated
+
+- **Merge the list with the defaults.** Gain: a project declares only what it
+  adds. Cost: which subagents exist is not readable from the list alone.
+- **The list replaces the defaults entirely** (chosen: the human's decision).
+  Gain: a filled list is the whole set of subagents. Cost: changing one of them
+  means listing all of them.
+
+## Decision
+
+A non-empty `maestro.subagents` list means only the listed subagents, each in the
+role `executor` or `antagonist`, with no merge with `agents.executor` and
+`agents.antagonist`; an empty list means the defaults.
+
+It depends on these `workflow` settings:
+
+- `workflow.antagonist.mandatory`, default `true`: the list needs at least one
+  antagonist unless it is `false`. It needs at least one executor in any case.
+- `workflow.enabled`, default `false`: the list does not depend on it today; no
+  code reads it.
+
+No compatibility with older config shapes is kept: removed fields are not read
+and not warned about.
+
+## Consequences / trade-offs
+
+- Subagent names are the project's own, so the delivered texts name roles, and
+  the maestro's definition maps each role to its names.
+- With an optional Antagonist and none listed, the human approval closes the
+  gate and the skip is recorded in `AUDIT.md`.
+- The list is all or nothing: with one invalid entry, no agent file is written.
+- Files already projected for names that left the set are kept; `doctor` warns.
+- Of the `workflow` settings, only `antagonist.mandatory` changes what the code
+  does; the others are applied by the skills' text or by nothing yet
+  ([spec](../workflow/spec.md), §5.12).
+
+## Validation criteria
+
+- With a list, `setup` projects the maestro and the listed names only
+  (`tests/setup-subagents.test.ts`).
+- With no antagonist listed and `mandatory: false`, the maestro's definition says
+  there is none; with `mandatory: true`, the list is refused (same file).
+- The `workflow` block takes its defaults and reports invalid values
+  (`tests/config-workflow.test.ts`).
+
+## Contracts and payloads
+
+Input, in `.maestro/config.yaml` (the rest of the file omitted; rules in the
+[spec](../workflow/spec.md), §5.11 and §5.12):
+
+```yaml
+maestro:
+  subagents:
+    - role: executor
+      identity:
+        name: { value: backend-dev, mode: suggested }
+      cognition:
+        model: { value: haiku, mode: suggested }
+workflow:
+  enabled: false
+  antagonist:
+    mandatory: false
+```
+
+Persisted state: `.claude/agents/maestro.md` and `.claude/agents/backend-dev.md`,
+with their checksums in the install record. No `executor.md` or `antagonist.md`
+is written. Frontmatter of the maestro, with the default `agents.maestro`:
+
+```yaml
+name: maestro
+description: Orchestrates the workflow, talks to the human, delegates and decides
+tools: Agent(backend-dev), AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob, Skill
+model: inherit
+```
+
+Its body ends with:
+
+```markdown
+## Subagents
+
+The subagents below replace `executor` and `antagonist`: where these instructions name the executor, delegate to one listed for that role.
+
+- executor role: `backend-dev`
+
+There is no antagonist: delegate none. Where these instructions call for one, the human's approval alone closes the gate; record the skip, with its reason, under "Skips and overrides" in `AUDIT.md`.
+```
+
+Frontmatter of the subagent:
+
+```yaml
+name: backend-dev
+description: Implements the task of a briefing, only within the declared scope
+tools: Read, Edit, Write, Bash, Grep, Glob
+model: haiku
+omitClaudeMd: true
+```
+
+The same list with `mandatory: true` writes nothing and is refused with:
+
+```text
+<config>: maestro.subagents — has no antagonist
+```

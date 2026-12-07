@@ -11,6 +11,10 @@ updated: 2026-12-07
 
 PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
 
+Note: three is the number of roles and the default set of agents. A project can
+replace the two subagents with its own
+([ADR 0021](0021-subagent-list-replaces-defaults.md)).
+
 ## Context
 
 Spec decision D11 ([spec](../workflow/spec.md), §9, §5.4, §7.3, §7.9). A single model playing both

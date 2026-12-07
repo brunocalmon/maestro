@@ -11,6 +11,10 @@ updated: 2026-12-07
 
 PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
 
+Note: the setting now exists as `workflow.antagonist.mandatory`, default `true`
+([ADR 0021](0021-subagent-list-replaces-defaults.md);
+[spec](../workflow/spec.md), §5.12), where this record says it does not.
+
 ## Context
 
 The source spec requires the Antagonist (RF-10, RF-11), while the working

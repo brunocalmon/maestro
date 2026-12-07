@@ -2,7 +2,7 @@
 
 > **Adaptation:** this document is adapted from version 2.2 of the source spec. It describes the **target** workflow; [`enforcement-matrix.md`](enforcement-matrix.md) says what is enforced today.
 > **Origin:** structured extraction from a workflow design conversation. This spec describes an agentic way of working, independent of any company and project; executed by Claude Code.
-> **State:** v2.2 · Claude-only, 3 agents (Maestro, Executor, Antagonist); the Maestro is the session's main agent (`claude --agent maestro`). Decisions are cited as `D1…D17` (§9). Points the conversation left open are in [§10](#10-gaps-and-open-points).
+> **State:** v2.2 · Claude-only, 3 roles (Maestro, Executor, Antagonist), one agent each by default (§5.11); the Maestro is the session's main agent (`claude --agent maestro`). Decisions are cited as `D1…D17` (§9). Points the conversation left open are in [§10](#10-gaps-and-open-points).
 > **Visuals:** SVGs in [`visuals/`](visuals/) (they render inline on GitHub). Processes and sequences in Mermaid.
 
 | § | Section | What it answers |
@@ -51,7 +51,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 
 | Pillar | Mechanism |
 |---|---|
-| Memory and living context | `docs/<ticket-id>/` generated from `docs/_template/` |
+| Memory and living context | `docs/<ticket-id>/` (root set by `workflow.docs.root`, §5.12) generated from `docs/_template/` |
 | Refinement and grilling | Maestro (main agent, the only one that talks to the human) × Executor × Antagonist + grilling + Wayfinder, encoded in `CLAUDE.md`, agents and skills |
 | Clean context | New session for each delegation; self-sufficient briefing; only the Maestro has memory |
 | Quality and TDD | Real data, strict schema, Testcontainers/WireMock; data hierarchy for greenfield |
@@ -73,7 +73,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 |---|---|
 | **PRD** | Product Requirements Document — the source of the *why* |
 | **RFC** | Technical proposal derived from the PRD; once approved, it is the basis of the tickets |
-| **Ticket Wiki** | `docs/<ticket-id>/` — persistent memory of everything that was read, found, decided and executed |
+| **Ticket Wiki** | `docs/<ticket-id>/` (`docs` is the default of `workflow.docs.root`, §5.12) — persistent memory of everything that was read, found, decided and executed |
 | **ADR** | Architecture Decision Record. **One file per decision**, with complete real payloads (or `Not applicable` with the reason, §5.3). Lives by default in `docs/adr/` (§5.3) |
 | **Finding** | A recorded and classified discovery. Never fixed silently |
 | **Logbook** | Append-only chronological diary; makes it possible to restart from zero |
@@ -81,7 +81,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | **Maestro** | Registered agent, started as the session's **main agent** (`claude --agent maestro`), activated by explicit flag. It grills the human, delivers the Wayfinder, delegates and decides. It is the **only one** that talks to the human and the **only one** with memory and context; it owns the records (`delegations/`, `AUDIT.md`, `LOGBOOK.md` and the `status` of `INDEX.md`; authorship in §5.2). The human is never the Maestro |
 | **Executor** | Subagent that **implements solutions** (code, tests, documentation artifacts: Wiki, ADRs, plan) according to a briefing. No memory; writes only within the briefing's scope |
 | **Antagonist** | **Read-only**, adversarial and pessimistic subagent that validates the delivered artifact against the briefing's criteria (reading rule in §5.4) and returns a verdict to the Maestro. No memory. Mandatory by default (§5.4) |
-| **Briefing** | Self-sufficient document (contract in §5.10) that the Maestro hands to an agent. Since Executor and Antagonist use `omitClaudeMd: true` (§5.11), the briefing must be everything the agent knows; this depends on `omitClaudeMd` (to be verified, L11/L12) |
+| **Briefing** | Self-sufficient document (contract in §5.10) that the Maestro hands to an agent. Since every subagent, in either role, uses `omitClaudeMd: true` (§5.11), the briefing must be everything the agent knows; this depends on `omitClaudeMd` (to be verified, L11/L12) |
 | **Clean session** | A new agent session, without history: no Executor or Antagonist session is ever resumed or reused |
 | **Grilling** | Exhaustive interrogation of the human about ambiguities, conducted by the Maestro (`grill-me` style, Matt Pocock) |
 | **Wayfinder** | Checkpoint block at the end of each analysis step: state, gaps and 2–3 next steps |
@@ -90,7 +90,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | **Cold Start** | The **Maestro's** mandatory reading protocol when opening a new session on an existing task, in 6 steps (§7.2). Executor and Antagonist read only the briefing |
 | **Babysitting** | Active follow-up of the PR: pipeline, review bot, deploy, logs and real tests in DEV |
 | **Sentinel** | Documented procedure (part of the `ticket-verify` skill, with a guide; no daemon) that sweeps STG/PROD every 15 min after the merge; each run is a new session |
-| **MODE** | `FULL` (production) or `LOCAL` (no remote CI/CD; validation in a local container) |
+| **MODE** | `FULL` (production) or `LOCAL` (no remote CI/CD; validation in a local container). The default offered is `workflow.mode` (§5.12); the human decides |
 
 ---
 
@@ -100,7 +100,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 
 | ID | Requirement | Phase |
 |---|---|---|
-| RF-01 | Every task runs in a `git worktree` with the ticket's own branch. By default there is one branch and one PR per ticket, `feat/<ticket-id>`; `.maestro/config.yaml` can change this (§5.1). Exception: records written after the merge go to `chore/<ticket-id>-records`, with their own PR in `full` mode (in `local` mode the human merges the branch). Nothing is changed on `main`. | 0 |
+| RF-01 | Every task runs in a `git worktree` with the ticket's own branch. By default there is one branch and one PR per ticket, `feat/<ticket-id>`; `workflow.ticket.branch_prefix` and `workflow.ticket.split_prs` change this (§5.12). Exception: records written after the merge go to `chore/<ticket-id>-records`, with their own PR in `full` mode (in `local` mode the human merges the branch). Nothing is changed on `main`. | 0 |
 | RF-02 | An idempotent bootstrap script creates the whole structure (folders, templates, rules, symlinks) in any repository. | 0 |
 | RF-03 | When opening a session on an existing task, the Maestro runs the **Cold Start** (§7.2) before any action. | 0 |
 | RF-04 | Discovery cross-checks the ticket against PRDs, RFCs, previous or open tickets, code, logs and database (dev/stg) to map overlaps, inconsistencies and impacts. | 1 |
@@ -122,11 +122,11 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | RF-20 | Each review comment, reply, change and decision (with the why) is recorded in the Wiki. | 6 |
 | RF-21 | After the merge, the sentinel runs every 15 min in STG/PROD looking for anomalies tied to the merge. | 6 |
 | RF-22 | The ticket closes with a consolidated comment: implementation, findings, evidence and results. | 6 |
-| RF-23 | The execution mode (`FULL` / `LOCAL`) is declared at the start and recorded in `INDEX.md`. | — |
+| RF-23 | The execution mode (`FULL` / `LOCAL`) is declared at the start and recorded in `INDEX.md`. The default offered is `workflow.mode` (`local`); the human decides. | — |
 | RF-24 | Every delegation (Executor or Antagonist) uses a **clean session** and a **self-sufficient briefing** (§5.10); the Maestro brings the agent everything it needs. | — |
 | RF-25 | The Maestro records each briefing and each result in `docs/<ticket-id>/delegations/` (`NNN-<role>-brief.md` / `NNN-<role>-result.md`). | — |
 | RF-26 | The Antagonist is read-only; the Maestro consolidates the verdict of each round in `AUDIT.md`. | — |
-| RF-27 | Agents are registered deterministically via `.maestro/config.yaml` → `.claude/agents/`, with model and tools per agent (§5.11). The three agents (`maestro`, `executor`, `antagonist`) are projected; the Maestro is started as the main agent by explicit flag (`claude --agent maestro`), without `"agent"` in `.claude/settings.json`. | 0 |
+| RF-27 | Agents are registered deterministically via `.maestro/config.yaml` → `.claude/agents/`, with model and tools per agent (§5.11). By default `maestro`, `executor` and `antagonist` are projected; a non-empty `maestro.subagents` list replaces the last two. The Maestro is started as the main agent by explicit flag (`claude --agent maestro`), without `"agent"` in `.claude/settings.json`. | 0 |
 | RF-28 | Before **any** delegation, the Maestro presents to the human an **orchestration plan** with the escalation table (the cheapest model that can handle the task) and delegates only after approval, recorded in `AUDIT.md` (`## Orchestration plan`). `ticket check` and `doctor` fail without this record (§5.10). | — |
 
 ### 3.2 Non-functional
@@ -134,7 +134,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | ID | Attribute | Requirement |
 |---|---|---|
 | RNF-01 | Portability | No dependency on MCP, credentials or naming specific to one environment. Besides Claude Code, only open and local tools. |
-| RNF-02 | Source of the rules | The workflow rules live in `CLAUDE.md` (which may import an instructions file, such as `AGENTS.md`); it is loaded by the Maestro, and Executor and Antagonist use `omitClaudeMd: true` (§5.11; to be verified, L11/L12), receiving the rules through the briefing. |
+| RNF-02 | Source of the rules | The workflow rules live in `CLAUDE.md` (which may import an instructions file, such as `AGENTS.md`); it is loaded by the Maestro, and every subagent uses `omitClaudeMd: true` (§5.11; to be verified, L11/L12), receiving the rules through the briefing. |
 | RNF-03 | Security | Secrets live only in `.env` / `.zshrc` (in `.gitignore`) and are used as `${VAR}` in commands. The agent never prints values. |
 | RNF-04 | Context economy | CLI + `how-to/` runbooks instead of heavy MCPs: fewer tokens and repeatable commands. |
 | RNF-05 | Resumability | Any new session rebuilds the complete state from the Wiki alone. |
@@ -178,9 +178,9 @@ Each rule exists to neutralize a known failure mode of AI agents.
 ```text
 <repo>/
 ├── CLAUDE.md                         # workflow rules (may import AGENTS.md)
-├── .maestro/config.yaml              # declares the agents (source of the registry, §5.11)
+├── .maestro/config.yaml              # agents (§5.11) and workflow settings (§5.12)
 ├── .claude/
-│   ├── agents/                       # projection of config.yaml (maestro, executor, antagonist)
+│   ├── agents/                       # projection of config.yaml (§5.11)
 │   └── skills/                       # workflow skills (§5.7)
 │       ├── ticket-init/
 │       ├── ticket-analyze/
@@ -190,7 +190,7 @@ Each rule exists to neutralize a known failure mode of AI agents.
 ├── how-to/
 │   ├── local.md                      # build, tests, logs, queries via ${VAR}
 │   └── docker.md
-├── scripts/init-agent-env.sh         # idempotent bootstrap
+├── scripts/init-agent-env.sh         # idempotent bootstrap (not delivered yet, L5)
 ├── .env                              # secrets (gitignored)
 └── docs/
     ├── adr/                          # ADRs of the project, one NNNN series (§5.3)
@@ -198,7 +198,7 @@ Each rule exists to neutralize a known failure mode of AI agents.
     └── <ticket-id>/                  # live copy per ticket
 ```
 
-**Branches.** By default there is one branch and one PR per ticket, `feat/<ticket-id>`. `.maestro/config.yaml` can change the prefix and allow a ticket to be split into several sequential PRs (this setting does not exist yet; it is planned for Phase 5 of building the kit, which is not the workflow's Phase 5).
+**Branches.** By default there is one branch and one PR per ticket, `feat/<ticket-id>`. `workflow.ticket.branch_prefix` changes the prefix and `workflow.ticket.split_prs: true` allows a ticket to be split into several sequential PRs (§5.12). The tree above shows the default `workflow.docs.root` and `workflow.docs.adr`; `docs/_template/` stays where it is whatever the root.
 
 ### 5.2 Per-ticket Wiki contract
 
@@ -245,7 +245,7 @@ updated: 2026-12-06
 
 ### 5.3 ADR contract
 
-**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. The location can be changed in `.maestro/config.yaml` (this setting does not exist yet; it is planned for Phase 5 of building the kit).
+**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. The location is `workflow.docs.adr` (§5.12).
 
 **Format.** The six fields below, with status `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. This format prevails over the one in the installed `domain-modeling` skill.
 
@@ -273,7 +273,7 @@ stateDiagram-v2
 
 ### 5.4 Antagonist contract — 9-criteria matrix
 
-**When it runs.** The Antagonist is **mandatory by default**. A project can make it optional in `.maestro/config.yaml` (this setting does not exist yet; it is planned for Phase 5 of building the kit, which is not the workflow's Phase 5). When optional, it runs on risk, ambiguity or the human's request. **When it is skipped**, the human approval alone closes any gate that would require its `APPROVED` (9 × `PASS`), and the Maestro records the skip in `AUDIT.md` with its reason. **Whenever it is optional**, the human may close the gate at any time, whatever verdict it returned (including `CHANGES_REQUIRED`, `ESCALATE_TO_HUMAN` or the rounds used up), and `AUDIT.md` records that the verdict was overridden, with the reason. A mandatory Antagonist is not affected by this: its verdict cannot be overridden this way. `docs/adr/0018-working-agreement-pair-and-phase-gate.md` governs only how this repository builds the kit, not the workflow this spec describes.
+**When it runs.** The Antagonist is **mandatory by default**. A project makes it optional with `workflow.antagonist.mandatory: false` (§5.12). When optional, it runs on risk, ambiguity or the human's request. **When it is skipped**, the human approval alone closes any gate that would require its `APPROVED` (9 × `PASS`), and the Maestro records the skip in `AUDIT.md` with its reason. **Whenever it is optional**, the human may close the gate at any time, whatever verdict it returned (including `CHANGES_REQUIRED`, `ESCALATE_TO_HUMAN` or the rounds used up), and `AUDIT.md` records that the verdict was overridden, with the reason. A mandatory Antagonist is not affected by this: its verdict cannot be overridden this way. `docs/adr/0018-working-agreement-pair-and-phase-gate.md` governs only how this repository builds the kit, not the workflow this spec describes.
 
 The Antagonist is **read-only**: it writes nothing to disk. It **returns** the verdict to the Maestro, and it is the **Maestro** that records it in `AUDIT.md` (and the result in `delegations/`). **Reading rule (single, complete here):** it reads **only the artifact and the criteria** of the briefing; it does not read `delegations/NNN-executor-*` or `AUDIT.md`.
 
@@ -383,13 +383,13 @@ An agent's briefing does not mention the other agent or its reasoning (RNF-14). 
 
 ### 5.11 Registered agent contract
 
-`.maestro/config.yaml` declares the **three** agents (`maestro`, `executor`, `antagonist`); `setup` **projects** them to `.claude/agents/<name>.md`. `maestro` is started as the main agent (`claude --agent maestro`, explicit flag; `setup` may suggest an alias); `executor` and `antagonist` are subagents. Do not define `"agent"` in `.claude/settings.json`, so as not to hijack ordinary sessions. Names of tools, models and frontmatter fields below are **to be verified (L11)**.
+`.maestro/config.yaml` declares the agents; `setup` **projects** them to `.claude/agents/<name>.md`. By default there are **three**, declared in the `agents` block: `maestro`, `executor` and `antagonist`. `maestro` is started as the main agent (`claude --agent maestro`, explicit flag; `setup` may suggest an alias); the others are subagents, each in the role `executor` or `antagonist`. A non-empty `maestro.subagents` list replaces the two default subagents (below). Do not define `"agent"` in `.claude/settings.json`, so as not to hijack ordinary sessions. Names of tools, models and frontmatter fields below are **to be verified (L11)**.
 
-Isolation fields (all **to be verified, L11/L12**): `executor` and `antagonist` carry `omitClaudeMd: true` and do **not** carry the `memory` field, so that the briefing is everything they know. `maestro` has `tools` with `Agent(executor, antagonist)` (to be verified, L11/L12). Resuming a subagent via `SendMessage` is possible and there is **no documented per-agent setting** to forbid it; hence the `guard-fresh-session` hook (§7.9), of feasibility to be verified (L10).
+Isolation fields (all **to be verified, L11/L12**): every subagent carries `omitClaudeMd: true` and does **not** carry the `memory` field, so that the briefing is everything they know. `maestro` has `tools` with `Agent(executor, antagonist)`, or with the listed names (to be verified, L11/L12). Resuming a subagent via `SendMessage` is possible and there is **no documented per-agent setting** to forbid it; hence the `guard-fresh-session` hook (§7.9), of feasibility to be verified (L10).
 
 | Field | Description |
 |---|---|
-| `name` | Agent identifier (`maestro`, `executor`, `antagonist`) |
+| `name` | Agent identifier: the key under `agents` (`maestro`, `executor`, `antagonist`) |
 | `description` / `task` | What it is for; guides delegation |
 | `model` | Claude Code alias. Proposed defaults (to be verified against the installed Claude Code, L11): `maestro: inherit`, `executor: sonnet`, `antagonist: sonnet`. Every subagent uses the cheapest model that can handle the task; a larger model only at the human's explicit request and through the approved plan (§5.10, D17) |
 | `tools` | Allowed tools (names to be verified, L11/L12). The Antagonist is born **read-only**; `Bash` only for commands that do not modify the repository (mechanism to be verified, L11). The Maestro, being the main agent, can restrict whom it delegates to (`Agent(executor, antagonist)`; only applies to the main agent; to be verified, L11/L12) and uses `AskUserQuestion` to talk to the human (to be verified, L11) |
@@ -400,7 +400,7 @@ agents:
   maestro:
     description: Orchestrates the workflow, talks to the human, delegates and decides
     model: inherit
-    tools: [Agent(executor, antagonist), AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob, Skill]   # to be verified (L11)
+    tools: ["Agent(executor, antagonist)", AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob, Skill]   # to be verified (L11)
     enabled: true
   executor:
     description: Implements the task of a briefing, only within the declared scope
@@ -414,7 +414,76 @@ agents:
     enabled: true
 ```
 
-**Projection rule.** `setup` generates `.claude/agents/<name>.md` (all three, including `maestro`) from the declaration and records the checksum in `install.json`. A manual edit of a projected file in `.claude/agents/` (including the bootstrap `maestro.md`) is **preserved**; the **new projection** goes to quarantine and `doctor` emits a WARN. `doctor` also detects divergence between config, checksum and file.
+**Projection rule.** `setup` generates `.claude/agents/<name>.md` (including `maestro`) from the declaration and records the checksum in `install.json`. A manual edit of a projected file in `.claude/agents/` (including the bootstrap `maestro.md`) is **preserved**; the **new projection** goes to quarantine and `doctor` emits a WARN. `doctor` also detects divergence between config, checksum and file. A disabled agent is neither written nor deleted; an invalid `agents.<name>` declaration skips that agent, with the reason. The file of a name no longer declared is kept, and `doctor` warns.
+
+**`maestro.subagents`.** A list, empty by default. Empty, absent or null means the defaults above. A non-empty list means **only** the listed subagents, with no merge: `agents.executor` and `agents.antagonist` are ignored (D15, [ADR 0021](../adr/0021-subagent-list-replaces-defaults.md)).
+
+```yaml
+maestro:
+  subagents:
+    - role: executor
+      identity:
+        name: { value: backend-dev, mode: suggested }
+      cognition:
+        model: { value: haiku, mode: suggested }
+    - role: antagonist
+      identity:
+        name: { value: reviewer, mode: required }
+```
+
+| Key of an entry | Rule |
+|---|---|
+| `role` | Required, plain text: `executor` or `antagonist` |
+| `identity.name` | Required; matches `^[a-z0-9][a-z0-9-]*$`, unique in the list, not `maestro` |
+| `identity.description` | Path to a file; default: the description of the role's default agent |
+| `cognition.model` | Default, also when empty: the model of the role's default agent (`sonnet`) |
+| `instruction.behavior` | Path to a file; default `.maestro/subagents/<role>/behavior.md` |
+| `instruction.additional_behavior` | Path to a file, appended after the behavior |
+| `capability.tools` | List of tool names; default: the tools of the role's default agent. An antagonist cannot list `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Agent`, `Task` or `*` |
+| `cognition.context_budget`, `cognition.reasoning_effort`, `capability.skills`, `capability.mcp_servers` | Accepted, not written to the agent file; each path in `skills` must exist |
+
+Every property but `role` is written as `{ value, mode }`, with `mode` `suggested` or `required`. A referenced file must exist and not be empty. The list needs at least one executor, and at least one antagonist unless `workflow.antagonist.mandatory` is `false`.
+
+With a valid list, the maestro's `Agent(...)` tool is narrowed to the listed names and its definition ends with a `## Subagents` section that maps each role to its names; with no antagonist, the section says that the human's approval closes the gate and that the skip is recorded (§5.4).
+
+**Invalid input.** The list is all or nothing: if it is not a list, or any entry breaks a rule, **no agent file is written or changed**. `setup` prints `maestro.subagents refused, no agent file written: <reason>` and still exits 0; `doctor` reports the reasons in the agent profile diagnosis.
+
+### 5.12 Workflow settings contract
+
+The `workflow` block of `.maestro/config.yaml`, with its defaults. `setup` adds the keys that are missing.
+
+```yaml
+workflow:
+  enabled: false
+  mode: local
+  ticket:
+    pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$"
+    branch_prefix: feat/
+    split_prs: false
+  docs:
+    root: docs
+    adr: docs/adr
+  antagonist:
+    mandatory: true
+  test_lint:
+    forbidden_patterns: [id-test]
+    paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"]
+```
+
+| Key | Accepts | Meaning | Who applies it today |
+|---|---|---|---|
+| `enabled` | `true` or `false` | Whether the project uses the workflow | Nothing |
+| `mode` | `full` or `local` | Default mode offered for a ticket (RF-23) | The skills' text |
+| `ticket.pattern` | A regular expression that compiles | Shape of a ticket id | The skills' text |
+| `ticket.branch_prefix` | A text, may be empty | Prefix of the ticket branch (RF-01) | The skills' text |
+| `ticket.split_prs` | `true` or `false` | Several sequential PRs per ticket (§5.1) | The skills' text |
+| `docs.root` | A non-empty text | Folder of the ticket Wikis | The skills' text |
+| `docs.adr` | A non-empty text | Folder of the ADRs (§5.3) | The skills' text |
+| `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the skills' text |
+| `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | Nothing |
+| `test_lint.paths` | A list of globs | Where those patterns are forbidden | Nothing |
+
+**Invalid input.** An absent or invalid key takes its default; the others keep their values. For an invalid one, `setup` prints and `doctor` warns `.maestro/config.yaml: workflow.<key> must be <expected>: using the default`. A block that should be a mapping and is not is reported as `.maestro/config.yaml: <block> not completed: <reason>`. With an empty `maestro.subagents`, `mandatory: true` together with `agents.antagonist.enabled: false` is also reported.
 
 ---
 
@@ -645,7 +714,7 @@ This spec describes the flow, not the implementation. The relation with Maestro 
 | D12 | `AUDIT.md` + `delegations/`; the Maestro writes them | The Antagonist is read-only; the memory the agents do not have needs to be recorded |
 | D13 | Status front matter in `INDEX.md` (`DRAFT → … → DONE`, `BLOCKED`) | Task state readable by machine and by human; only the human approves `ANALYSIS → APPROVED` |
 | D14 | Sentinel without a daemon (part of `ticket-verify` + guide, scheduled with `/loop` or a scheduled task) | Avoid a permanent process; each run is a new session |
-| D15 | Deterministic registration of the three agents via `config.yaml` → `.claude/agents/` | Reproducible model and tools per agent, with checksum and divergence detection |
+| D15 | Deterministic registration of the agents via `config.yaml` → `.claude/agents/`: the three defaults, or the maestro and the `maestro.subagents` list, which replaces the other two entirely ([ADR 0021](../adr/0021-subagent-list-replaces-defaults.md)) | Reproducible model and tools per agent, with checksum and divergence detection |
 | D16 | Maestro as the **main agent** (`claude --agent maestro`), activated by explicit flag; do not define `"agent"` in `.claude/settings.json` | The restriction on whom the agent may delegate to only applies to the main agent (to be verified, L11/L12), and only it can talk to the human; the explicit flag does not hijack ordinary sessions |
 | D17 | Cheapest possible model per subagent (defaults `executor: sonnet`, `antagonist: sonnet`, `maestro: inherit`) and an **orchestration plan** with an escalation table, approved by the human before any delegation | Control cost: a larger model only at the human's explicit request; the approved plan is recorded in `AUDIT.md` and enforced by `ticket check` and `doctor` |
 
@@ -670,11 +739,11 @@ Things the conversation **did not resolve**, listed for the next analysis step. 
 
 | # | Gap | Why it matters |
 |---|---|---|
-| L1 | *Merged into L5:* the kit lives in Maestro (what is enforced today: [`enforcement-matrix.md`](enforcement-matrix.md)); only the implementation is missing. | — |
+| L1 | *Merged into L5:* the kit lives in Maestro (what is enforced today: [`enforcement-matrix.md`](enforcement-matrix.md)); what is still missing is in L5. | — |
 | L2 | **Impact metrics** (cycle time, defect rate, review effort) have no definition or way of being measured. | Without measuring, there is no way to know whether the flow works |
 | L3 | **Cost of the flow in `MODE=LOCAL`**: 10 docs + up to 3 adversarial rounds + TDD with Testcontainers + demonstration. Never sized. | Risk of the flow being too heavy for small tasks |
 | L4 | *Removed: it concerned an appendix of the source document that is not copied into this repository.* | — |
-| L5 | The kit (agents, skills, templates, bootstrap script) **does not exist on disk yet**; the implementation in Maestro (decided; see [`enforcement-matrix.md`](enforcement-matrix.md) for what is enforced today) is pending. | Spec ≠ finished tool |
+| L5 | *Partly resolved:* `setup` delivers agents, skills, templates and runbooks; the bootstrap script `scripts/init-agent-env.sh` (§5.1) does not exist, and what is enforced today is in [`enforcement-matrix.md`](enforcement-matrix.md). | Spec ≠ finished tool |
 | L6 | "Wayfinder" only has an operational definition (the block); its origin and the expected behavior when producing it are not specified; the Wayfinder is delivered by the Maestro (the Executor, at most, provides input). | Ambiguity for whoever implements it |
 | L7 | *Removed: out of scope (Claude-only design, D10).* | — |
 | L8 | *Resolved:* `CHANGES_REQUIRED` and `ESCALATE_TO_HUMAN` are now part of the Antagonist's contract (§5.4). | Determinism of the loop |

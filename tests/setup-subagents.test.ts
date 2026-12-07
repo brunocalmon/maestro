@@ -113,6 +113,21 @@ describe("a valid subagent list replaces executor and antagonist", () => {
     expect(section).toMatch(/antagonist.*`reviewer`/);
   });
 
+  it("tells the maestro there is no antagonist when an optional one is not listed", () => {
+    const root = listed([entry("backend-dev", "executor")]);
+    setConfig(root, ["workflow", "antagonist", "mandatory"], false);
+    setup(root);
+
+    const { body } = definition(root, "maestro");
+    const section = body.slice(body.indexOf("## Subagents"));
+    expect(section).toMatch(/executor role: `backend-dev`/);
+    expect(section).not.toContain("antagonist role");
+    expect(section).not.toMatch(/where these instructions name one of those, delegate/);
+    expect(section).toMatch(/no antagonist.*delegate none/i);
+    expect(section).toMatch(/human's approval.*closes the gate/);
+    expect(section).toMatch(/skip.*reason.*"Skips and overrides".*`AUDIT\.md`/);
+  });
+
   it("uses the entry's own model, tools and files", () => {
     const root = listed([
       entry("dev", "executor", {

@@ -69,12 +69,19 @@ function subagentSection(subagents: readonly ResolvedSubagent[]): string {
   const roles = SUBAGENT_ROLES.filter((role) => subagents.some((s) => s.role === role)).map(
     (role) => `- ${role} role: ${subagents.filter((s) => s.role === role).map((s) => `\`${s.name}\``).join(", ")}`,
   );
+  const audited = subagents.some((s) => s.role === "antagonist");
   return [
     "## Subagents",
     "",
-    "The subagents below replace `executor` and `antagonist`: where these instructions name one of those, delegate to one listed for that role.",
+    `The subagents below replace \`executor\` and \`antagonist\`: where these instructions name ${audited ? "one of those" : "the executor"}, delegate to one listed for that role.`,
     "",
     ...roles,
+    ...(audited
+      ? []
+      : [
+          "",
+          "There is no antagonist: delegate none. Where these instructions call for one, the human's approval alone closes the gate; record the skip, with its reason, under \"Skips and overrides\" in `AUDIT.md`.",
+        ]),
   ].join("\n");
 }
 
