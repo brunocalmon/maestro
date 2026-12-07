@@ -555,3 +555,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Open gap raised by the executor, to be asked to the human: the gates that require `APPROVED` are undefined for a project that makes the antagonist optional.
 - Correction to the entry "Q8 answered": its FIND-INT-017 is now FIND-INT-019. The number 017 was already taken by the entry "Two more Phase 4 requirements captured". Those rows were in the working tree and were committed by maestro in `a0d785d` unnoticed.
 - Finding files added for FIND-INT-017 and FIND-INT-018, which had only table rows.
+
+## 2026-12-07 — ADRs moved; delegation 023 sent; Q14 opened
+
+- ADRs 0010–0018 moved to `docs/adr/` (`d3cd0e2`).
+- Executor 023 (`sonnet`): ADR content, ADR index, enforcement matrix, wiki pages, findings 007 and 009.
+- Change to the approved plan: the comment in `src/extensions/router.ts` is left out of 023. Any change under `src/` fails the version checksum gate without a bump in `package.json`, and a bump on `main` produces a release. It goes to the human; FIND-INT-009 stays open for it.
+- Q14 (gates when the antagonist is skipped) opened.
