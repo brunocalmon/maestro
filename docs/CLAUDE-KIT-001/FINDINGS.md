@@ -30,6 +30,11 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 1 category A (plan, run, report removed) | `8878589` | `src/cli.ts`, `src/plan/`, plan/run/report tests | executor 013 result; maestro review; `npm run verify`; CI |
 | Dangling tags in hook resources (delegation 012) | `fa05eb5` | five `resources/hooks/*.md` files | executor 012; maestro review; `npm run verify` |
 | CI fix for the maestro-layer test (delegation 014) | `99e6cd8` | `tests/doctor-maestro-layer.test.ts` | executor 014; maestro review; CI run 47711001126 green |
+| Phase 1 category F (delegation 015) | `551626d` | `src/delegation/**`, `src/plan/model.ts`, delegation tests | executor 015; maestro review; `npm run verify`; CI |
+| Phase 1 category B (delegation 016) | `39c54eb` | `src/telemetry/record.ts`, `store.ts`, `render.ts` and their tests | executor 016; maestro review; `npm run verify`; CI |
+| Phase 1 category D (delegation 017) | `6e37c91` | `src/models/`, `recommend` command and tests | executor 017; maestro review; `npm run verify`; CI |
+| Phase 1 category C1 (delegation 018) | `ac89d74` | `src/backends/`, doctor backend layer, `cli_backend` | executor 018; maestro review; `npm run verify`; CI |
+| Phase 1 category C2 (delegation 019) | `33858f1` | antigravity target, setup/doctor/mcp antigravity code and tests | executor 019; maestro review (one Claude assertion restored); `npm run verify`; CI |
 
 ## Out-of-Scope Bug Findings
 

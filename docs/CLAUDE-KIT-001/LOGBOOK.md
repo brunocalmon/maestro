@@ -393,3 +393,12 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Judgement beyond the brief, recorded: the executor removed the `supported` field of the doctor's dependency result and the matching suffix in `src/cli.ts`, because they existed only for the backend layer. The output of the other doctor layers is unchanged.
 - Category C2 (`delegations/019-executor-brief.md`): removes the antigravity target (`src/targets/antigravity.ts`), its registry branch, `hasAntigravity` and the `.gemini` checks, the antigravity option of layout, doctor and setup, and the `.gemini` project marker. Tests: the antigravity-only files and the antigravity cases of the mixed files. `.maestro/` and `resources/` are not edited; matches there are reported to the maestro.
 - Briefing 019: executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
+
+## 2026-12-07 — Phase 1 category C2 merged (`33858f1`); category C complete
+
+- Executor 019 (`general-purpose`, `sonnet`): `src/targets/antigravity.ts` deleted; `claude-code` is the only target. `hasAntigravity`, the `.agents`/`.gemini` detection in `src/setup/env.ts`, the `target` parameter of `expectedLayout`, `assessConfiguration` and `diagnoseMaestroProject`, and the `.gemini` project marker removed. `runSetup` keeps its `target` option, because `claude-code` still uses it.
+- Tests: `tests/setup-antigravity.test.ts` deleted (3 tests, not the 11 the brief estimated; all 3 about antigravity). Antigravity describes removed in `setup-instructions-direction` (1), `skills-projection` (1), and an antigravity case in `hooks-events-adapter` and `extensions-migrate-direction`, with no assertion changed beyond it.
+- Maestro review change: the removed `skills-projection` describe also held the claude-code contrast assertion (the skill is projected to `.claude/skills/x`). The maestro restored it as the test "a fonte .agents/skills é projetada em .claude/skills". This keeps a claude-code projection check that no other test in the file covers.
+- Counts: 158 files / 475 tests → 157 files / 471 tests (the 5 removed tests are the 3 antigravity tests of the deleted file plus the 2 describes above; the restored test brings the net to 471 after the executor's 470). CI `test`: success on `33858f1`.
+- Version 2.1.46 → 2.1.47 (one bump, done by the executor).
+- Category C (C1 + C2) is done. Next: category E (`task_types`), then the Phase 1 close.

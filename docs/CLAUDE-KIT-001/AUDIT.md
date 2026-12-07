@@ -88,5 +88,9 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 | Dangling tags, `fa05eb5` (delegation 012) | executor + maestro | not invoked | Default pair; text-only change in `resources/` |
 | CI fix, `99e6cd8` (delegation 014) | executor + maestro | not invoked | Default pair; the CI run is the check |
 | Phase 1 category F (delegation 015) | executor `sonnet` (Q5 default) + maestro | not invoked | Default pair. Removal of the delegation runtime; the check is `npm run verify` and the CI run. The maestro invokes the antagonist only if the review finds ambiguity or risk |
+| Phase 1 category B, `39c54eb` (delegation 016) | executor + maestro | not invoked | Default pair; removal of unused telemetry modules, checked by `npm run verify` and CI |
+| Phase 1 category D, `6e37c91` (delegation 017) | executor + maestro | not invoked | Default pair; removal of `src/models/` and `recommend`, checked by `npm run verify` and CI |
+| Phase 1 category C1, `ac89d74` (delegation 018) | executor + maestro | not invoked | Default pair; removal of backend detection, checked by `npm run verify` and CI |
+| Phase 1 category C2, `33858f1` (delegation 019) | executor + maestro | not invoked | Default pair; removal of the antigravity target. The maestro restored one claude-code projection assertion that the executor had removed with its describe; checked by `npm run verify` and CI |
 
 **Limitação registrada:** sem registro (`maestro.subagents: []`), as chamadas usam o agente de uso geral com o modelo passado explicitamente; restrições valem só pelo briefing.
