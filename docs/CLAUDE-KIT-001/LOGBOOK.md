@@ -697,3 +697,18 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human approved the phase: merge PR #6, update `main`, remove the worktree.
 - Live check confirmed FIND-INT-028; fixed in 2.1.60 and confirmed live.
 - `/tmp` filled with test fixtures of this session's runs; maestro deleted `/tmp/crs-ap-*` with no test running (FIND-INT-030).
+
+## 2026-12-07 — Phase 5 start: merge confirmed, baseline green
+
+- PR #6 confirmed merged (`21c42c5`, 22:09:21Z); `feat/claude-kit-phase5` starts at that commit. The Phase 4 worktree is already removed.
+- `npm ci` and `npm run verify` (rule 10): exit 0 (159 test files, 505 tests); tree clean after it. `npm ci` reports 16 vulnerabilities (7 moderate, 7 high, 2 critical), not analysed.
+- FIND-INT-030 is wider than filed: `/tmp` holds leftovers under several prefixes (`hooks-`, `crs-sk-`, `crs-tr-`, `setup-` and others), not only `crs-ap-`.
+- No delegation yet; the Phase 5 plan waits for the human.
+
+## 2026-12-07 — Q24 answered: no old compatibility
+
+- The human rejected any compatibility with old configs (`QUESTIONS.md`, Q24). FASE 5 item 2 changes from compatible reading to deletion. Q25 opened. The plan is not approved yet; no delegation.
+
+## 2026-12-07 — Q25 and Q26 answered; Phase 5 plan approved
+
+- Q25: `maestro.subagents` stays and becomes a full override. Q26: each entry declares a role. Plan in `AUDIT.md`. FIND-INT-031 and FIND-INT-032 filed.

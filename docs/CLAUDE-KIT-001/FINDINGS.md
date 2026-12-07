@@ -37,6 +37,8 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-028 | The maestro agent lists no `Skill` tool | closed, fixed in 2.1.60 (`findings/archived/`) | Phase 4, delegations 035, 036, 041 |
 | FIND-INT-029 | `setup` rewrites `install.json` on every run | **priority low**, not blocking | Phase 4, delegation 039 |
 | FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | open | Phase 4, delegation 041 |
+| FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
+| FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

@@ -252,3 +252,20 @@ Done when: the Phase 4 criteria of the task prompt hold in an empty temporary pr
 ### Phase 4 — antagonist round 3 not run (2026-12-07)
 
 - The human approved the phase and ordered the merge after being told that the fixes of round 2 had no independent review. Rounds 1 and 2 ended in `CHANGES_REQUIRED`; the fixes of round 2, 040 and 041 are checked by tests and maestro only.
+
+## Orchestration plan — Phase 5 (2026-12-07)
+
+Approved by the human ("can we have progress?"), after Q24 to Q26. Delegations run as generic agents with the role stated in the briefing, because this repository registers no executor or antagonist.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 042 | FIND-INT-030: one temporary directory per test run | executor, sonnet | skip, tested |
+| 043 | FIND-INT-026: report an empty or scalar block, do not throw | executor, sonnet | skip, tested |
+| 044 | Delete the removed fields (Q24); `maestro.subagents` as full override with roles (Q25, Q26) | executor, sonnet | reviewed in 047 |
+| 045 | `workflow` block, defaults, `setup`, `doctor` | executor, sonnet | reviewed in 047 |
+| 046 | Spec, skills, rules and ADR for the new settings | executor, sonnet | reviewed in 047 |
+| 047 | Review of the deletion, the override and the new texts | antagonist, sonnet | call |
+| 048 | Link checks and stale "does not exist yet" notes | executor, haiku | skip |
+
+- Reason for the call (rule 8): FASE 5 requires the antagonist at the gate.
+- Cost estimate (rule 14b): 80k to 120k tokens per round, at most 2 rounds. Self-check (rule 14a) before round 1. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.

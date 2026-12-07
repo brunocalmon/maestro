@@ -15,6 +15,32 @@ None.
 
 ## Closed
 
+### Q26 — With `maestro.subagents` filled, which agent is the executor and which is the antagonist?
+
+- **Gap:** the workflow delegates to `executor` and `antagonist` by name (maestro tools, skills, the mandatory antagonist). A full override may list other names.
+- **Recommended:** each entry declares `role: executor | antagonist`. `setup` refuses a list with no executor, or with no antagonist while it is mandatory, and builds the maestro's `Agent(...)` tool from the listed names.
+- **Alternative:** the list must use the names `executor` and `antagonist` for those two, and any other entry is an extra.
+- **Answer (human, 2026-12-07):** "Q26. I agree with recomendation. Yes I want, is that sufice, can we have progress?"
+- **Consequence:** each `maestro.subagents` entry declares a role; `setup` validates the list and builds the maestro's `Agent(...)` tool from it; the role decides what the agent may use (an antagonist gets no editing tool).
+
+
+### Q25 — Does the whole `maestro:` config block go?
+
+- **Evidence:** the projection reads only `maestro.instruction` from the block (`src/agents/project.ts`); `maestro.subagents` is validated and never projected.
+- **Recommended:** delete the whole block.
+- **Alternative:** keep only `maestro.instruction`.
+- **Answer (human, 2026-12-07):** "Why is maestro.subagents old config? this is basically how I want it to be,  .maestro/subagents/<name>/behavior.md here is basically the defaults, however I can simply use the maestro.subagents to override it provided a project level subagent, if empty no overrides, the only think to decide it, if subagents is filled, do we combine default executor and antagonist with the custom (with other name) or completely overrides the subagents, using now only what is in subagents under maestro? I believe completely is better and more consistent to handle."
+- **Consequence:** the recommendation is rejected. `maestro.subagents` stays and becomes the project override: empty means the defaults; filled replaces the default subagents entirely. Entries keep their own model, tools and instructions, so the Q24 removal of `cognition.model` and `capability.tools` applies only to the maestro's own profile. Projecting these entries is new work.
+
+### Q24 — Which old config fields does Phase 5 treat as removed?
+
+- **Gap:** FASE 5 item 2 says to remove the fields that served only external backends or Ollama, and to ignore them with a warning in old configs. `maestro.execution.runtime` (`auto|native|cli`) and `maestro.execution.concurrency` are still in the schema and backfilled by `setup`; `task_types`, `maestro.cognition.model` and `maestro.capability.tools` are ignored with no warning.
+- **Recommended:** treat all five as removed: out of the schema and defaults, left untouched in an existing file, named by a `doctor` WARN, never a failure. `context_budget` and `reasoning_effort` stay, because they are not tied to a backend; that no code in `src/` reads them is filed as a finding.
+- **Alternative:** only `execution.runtime` and `task_types`.
+- **Answer (human, 2026-12-07):** "047 - old-config compatibility? I don't want ANY old compatibility, it is bye bye farwell."
+- **Consequence:** neither option applies as written. Removed fields are deleted with no legacy reading and no warning. This supersedes the compatible reading and the warning of FASE 5 item 2, and the old-config tests in its "done when". It is not an approval of the plan.
+
+
 ### Q23 — Worktree cleanup and commits in the delivered kit
 
 - **Question:** review 035 found that the kit removes a worktree "directly" without checks and never says who commits or pushes. The spec is silent on commits.
