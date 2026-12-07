@@ -11,8 +11,8 @@ import { directoryChecksum } from "../skills/project.js";
 /** The section `setup-matt-pocock-skills` writes, lives in AGENTS.md. */
 export const AGENT_SKILLS_HEADING = "## Agent skills";
 
-/** The three blocks every target installs in AGENTS.md, under the same names. */
-export const SHARED_INSTRUCTION_BLOCKS: readonly string[] = ["router", "config-language-rule", "hooks-fallback"];
+/** The blocks every target installs in AGENTS.md, under the same names. */
+export const SHARED_INSTRUCTION_BLOCKS: readonly string[] = ["router", "config-language-rule", "hooks-fallback", "workflow"];
 
 const hooksDir = (): string => resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources", "hooks");
 

@@ -31,7 +31,6 @@ A ticket (id) is about to be worked on, new or already started.
 3. Create one worktree and branch for this ticket, in a directory outside the repository that the human agrees to: `git worktree add <path> -b feat/<ticket-id> main`.
 4. In the worktree, copy `docs/_template/` to `docs/<ticket-id>/`. If the template is missing, stop and ask the human to run `maestro setup`.
    - Do **not** copy `adr/0001-decision-template.md`: it is the ADR format, not a decision of this ticket.
-   - In the copied `adr/000-index.md`, point the format link to `../../_template/adr/0001-decision-template.md`, drop the mention of a format file in this folder and remove the placeholder row.
 5. Ask the human for the mode, `full` (remote CI/CD and deploy) or `local` (validation in a local container). Record it in `INDEX.md` (`mode` and `MODE`). A new ticket stays `status: DRAFT`.
 6. Open the grilling (the `grilling` skill) about requirements, edge cases, contracts and acceptance criteria. Ask the ticket type and gather its sources:
 

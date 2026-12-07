@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-018 |
-| Status | open: follow-up for Phase 4 |
+| Status | open: instructions delivered in Phase 4, tool output in Phase 7 (Q20) |
 | Target | kit rules and status output (Phase 4) |
 | Evidence | Raised by the human outside the maestro session; see `docs/CLAUDE-KIT-001/LOGBOOK.md`, 2026-12-07, "Two more Phase 4 requirements captured". |
 | Local mitigation | None enforced. |

@@ -11,7 +11,11 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-_None._
+### Q22 — Who creates the ticket worktree
+
+- **Question:** spec §5.7 says the Executor creates the worktree and copies `_template/` in `ticket-init`; the delivered skill has the Maestro do it. Which one is right?
+- **Recommended:** the Maestro. No orchestration plan exists yet at that step, and the step is mechanics. The spec row is then amended.
+- **Status:** to be asked before PR #6 is marked ready.
 
 ## Closed
 

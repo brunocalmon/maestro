@@ -81,3 +81,22 @@ export function buildHooksFallbackBlock(): string {
 export function buildHooksFallbackPointer(): string {
   return "For the `maestro` hooks fallback rules, read the `maestro: hooks fallback` section in `CLAUDE.md`.";
 }
+
+/**
+ * Fallback rules for the ticket workflow — what has to hold even when no
+ * workflow skill is loaded. A block of its own, like the ones above, and
+ * short: the detail stays in the skills.
+ */
+export function buildWorkflowBlock(): string {
+  return [
+    "## maestro: workflow",
+    "",
+    "Ticket work follows the `ticket-init`, `ticket-analyze`, `ticket-tdd`,",
+    "`ticket-verify` and `delegate` skills; their shared rules are in",
+    "`.claude/skills/delegate/workflow-rules.md`. Even with no skill loaded:",
+    "",
+    "- Before creating a worktree, local `main` must equal `origin/main`.",
+    "- A phase transition is mechanics: once the phase is merged and its worktree is clean, remove the merged worktree, create the next one and give the person the standard command (`claude --agent maestro`, without `--continue`). Do it directly; bring the person only real findings.",
+    "- End every closed session or phase with the Wayfinder block and a next-session prompt, in the format of the rules file.",
+  ].join("\n");
+}

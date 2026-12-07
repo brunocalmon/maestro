@@ -657,3 +657,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The five workflow skills are delivered additively. Maestro reviewed the source diff, `ticket-init` and `workflow-rules.md`; `npm run verify` exit 0, 500 tests. The other four skill texts wait for review 034.
 - FIND-INT-027 filed. The maestro `behavior.md` and the ADR index template go to delegation 033.
+
+## 2026-12-07 — Delegation 033 reviewed
+
+- `workflow` rules block and new maestro texts. Maestro reviewed the diff against `METHODOLOGY.md` rule 13; `npm run verify` exit 0, 503 tests. FIND-INT-016, 017 and 020 closed; FIND-INT-018 stays open for Phase 7.
+- Code graph rebuilt before 033 and checked after it. It had not been used for delegations 029 to 032.
+- Q22 opened.
