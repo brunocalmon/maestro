@@ -78,6 +78,10 @@ Docs only; no change in `src/` or `resources/`. Source: FIND-INT-013.
 
 Not touched: archived findings and past delegation records.
 
+## Phase 3 — scope (approved by the human, 2026-12-07)
+
+The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q13.
+
 ## Declared scope
 
 - In scope: files maintained by the Maestro (`src/`, `resources/`, `docs/`, `scripts/`, `tests/`, root).
@@ -86,5 +90,5 @@ Not touched: archived findings and past delegation records.
 
 ## Working branch
 
-One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 2: `feat/claude-kit-phase2` in worktree `/home/bcalmon/Projects/maestro-wt-phase2`.
+One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 3: `feat/claude-kit-phase3` in worktree `/home/bcalmon/Projects/maestro-wt-phase3`.
 `main` is never changed.

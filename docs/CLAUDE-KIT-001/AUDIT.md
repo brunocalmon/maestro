@@ -123,7 +123,7 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 
 ## Orchestration plan — Phase 3
 
-**Status:** proposed 2026-12-07; waiting for the human to confirm the scope and approve the first delegation.
+**Status:** approved by the human on 2026-12-07 ("Tudo aprovado, me avise quando estiver pronto para review"): scope and delegations 022–024.
 
 **Scope**
 

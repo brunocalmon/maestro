@@ -544,3 +544,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human chose A (`QUESTIONS.md`, Q13). No question is open.
 - Plan recorded in `AUDIT.md`, "Orchestration plan — Phase 3". No renderer for SVG or Mermaid is installed in the container; nothing was installed.
 - Next: scope confirmation, then push and draft PR; approval before delegation 022.
+
+## 2026-12-07 — Phase 3 plan approved
+
+- The human approved the scope and delegations 022–024 and asks to be told when the PR is ready for review. Next: push, draft PR, delegation 022.
