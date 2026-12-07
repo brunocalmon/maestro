@@ -677,3 +677,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Review 037 and fixes 038
 
 - Antagonist round 2: `CHANGES_REQUIRED`, 7 items. Fixed by 038 (2.1.58). Maestro checked the two former `FAIL` items in the diff; `npm run verify` exit 0, 503 tests. No third review was run.
+
+## 2026-12-07 — Done-when check 039 and fix 040
+
+- Blank temporary project: template, runbook, skill and agent delivery, kept edits and quarantine passed. `doctor` wrote a graph database; 040 fixed it (2.1.59, 505 tests). The rewritten install record is FIND-INT-029.
+- CI passed on `99b69c6`.
+- Open before PR #6 leaves draft: Q22, Q23, FIND-INT-028, and whether to run a third antagonist round.

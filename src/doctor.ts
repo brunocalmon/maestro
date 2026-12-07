@@ -40,7 +40,7 @@ export interface Report {
   divergentExtensions?: DivergentArtifact[];
   /** Agent profile divergence, when a root is given — same read-only contract. */
   divergentAgents?: ProfileProblem[];
-  /** Each subsystem's own diagnostic (`skills list`, `code-review-graph status`), when a root is given. */
+  /** Each subsystem's own diagnostic (`skills list`; `code-review-graph status`, or `--version` where there is no graph yet), when a root is given. */
   subsystems?: SubsystemResult[];
   /** What the maestro itself guarantees — hooks, instruction direction, projections, configuration traces. `FAIL` items move `exitCode`; `WARN` items never do. */
   maestro?: MaestroFinding[];

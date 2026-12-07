@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 export type SubsystemStatus = "OK" | "FAIL" | "ABSENT";
 
@@ -33,17 +35,24 @@ interface SubsystemSpec {
   name: string;
   bin: string;
   args: readonly string[];
+  /** Wraps the output of a successful run, when the output alone would mislead. */
+  okDetail?: (output: string) => string;
 }
 
 /**
  * The sub-doctors this layer orchestrates. Each one is the real
  * diagnostic its own package ships; the maestro adds nothing to their
  * judgment, only surfaces it.
+ *
+ * `code-review-graph status` creates the graph it reports on, so a project
+ * without one is only asked for the version: `doctor` writes nothing.
  */
 function subsystemSpecs(root: string): readonly SubsystemSpec[] {
   return [
     { name: "skills", bin: "skills", args: ["list"] },
-    { name: "code-review-graph", bin: "code-review-graph", args: ["status"] },
+    existsSync(join(root, ".code-review-graph", "graph.db"))
+      ? { name: "code-review-graph", bin: "code-review-graph", args: ["status"] }
+      : { name: "code-review-graph", bin: "code-review-graph", args: ["--version"], okDetail: (output) => `no graph yet (${output})` },
   ];
 }
 
@@ -59,7 +68,7 @@ export function runSubsystemDoctors(root: string, executor: SubsystemExecutor, t
     const outcome = executor(spec.bin, spec.args, timeoutMs);
     if (outcome.status === null) return { name: spec.name, status: "ABSENT" as const, detail: `${spec.bin} not found on PATH` };
     if (outcome.status === "timeout") return { name: spec.name, status: "FAIL" as const, detail: `timeout after ${timeoutMs}ms` };
-    if (outcome.status === 0) return { name: spec.name, status: "OK" as const, detail: outcome.output || undefined };
+    if (outcome.status === 0) return { name: spec.name, status: "OK" as const, detail: spec.okDetail?.(outcome.output) ?? (outcome.output || undefined) };
     return { name: spec.name, status: "FAIL" as const, detail: outcome.output || `exit ${outcome.status}` };
   });
 }

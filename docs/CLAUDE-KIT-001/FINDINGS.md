@@ -35,6 +35,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-026 | The config backfill throws on an empty or scalar block | **priority low**, not blocking | Phase 4, delegation 031 |
 | FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
 | FIND-INT-028 | The maestro agent lists no `Skill` tool | open, not verified live | Phase 4, delegations 035, 036 |
+| [FIND-INT-029](../../findings/internal/FIND-INT-029-setup-rewrites-install-record-on-every-run.md) | `setup` rewrites `install.json` on every run | open, low |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
@@ -61,6 +62,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 4 rules block and maestro texts (delegation 033) | the commit after 032 | `src/extensions/`, `src/setup/layout.ts`, `resources/agents/maestro/`, ADR index template | executor 033; maestro review of the diff against rule 13; `npm run verify`. The texts are added to review 034 |
 | Phase 4 two wording fixes (delegation 034) | the commit after 033 | executor `behavior.md`, `ticket-verify` | executor 034; `npm run verify` re-run by maestro |
 | Phase 4 round 2 fixes (delegation 038) | this commit | kit texts, `router.ts`, enforcement matrix | executor 038; maestro diff review; `npm run verify`; 2-round budget used |
+| `doctor` writes nothing (delegation 040) | this commit | `src/doctor/subsystems.ts` and its test | executor 040, test-first; maestro review; `npm run verify` |
 
 ## Out-of-Scope Bug Findings
 
