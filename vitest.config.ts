@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
+    // One temporary directory per run, removed when the run ends.
+    globalSetup: ["tests/global-setup.ts"],
     // A suíte tem dezenas de casos que sobem subprocesso real (execFileSync/
     // spawnSync — instalação real, CLI real, ponte Python real). Sob carga
     // externa pesada (achado real, 2026-09-02: load average 7 numa máquina

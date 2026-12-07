@@ -36,7 +36,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
 | FIND-INT-028 | The maestro agent lists no `Skill` tool | closed, fixed in 2.1.60 (`findings/archived/`) | Phase 4, delegations 035, 036, 041 |
 | FIND-INT-029 | `setup` rewrites `install.json` on every run | **priority low**, not blocking | Phase 4, delegation 039 |
-| FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | open | Phase 4, delegation 041 |
+| FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | fixed 2026-12-07 (delegation 042); archived | Phase 4, delegation 041 |
 | FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
 
@@ -67,6 +67,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 4 round 2 fixes (delegation 038) | this commit | kit texts, `router.ts`, enforcement matrix | executor 038; maestro diff review; `npm run verify`; 2-round budget used |
 | `doctor` writes nothing (delegation 040) | this commit | `src/doctor/subsystems.ts` and its test | executor 040, test-first; maestro review; `npm run verify` |
 | `Skill` tool for the maestro (delegation 041) | this commit | `src/config/schema.ts`, its test, spec | executor 041; live session check; `npm run verify` |
+| Per-run temporary directory (delegation 042) | this commit | `tests/global-setup.ts`, `vitest.config.ts` | executor 042; maestro review of the diff; `npm run verify`; no new `/tmp` entry |
 
 ## Out-of-Scope Bug Findings
 

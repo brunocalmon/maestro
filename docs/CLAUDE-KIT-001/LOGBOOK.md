@@ -712,3 +712,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q25 and Q26 answered; Phase 5 plan approved
 
 - Q25: `maestro.subagents` stays and becomes a full override. Q26: each entry declares a role. Plan in `AUDIT.md`. FIND-INT-031 and FIND-INT-032 filed.
+
+## 2026-12-07 — Delegation 042 reviewed
+
+- Each test run now has its own temporary directory. Maestro reviewed the diff and ran `npm run verify`: exit 0, 510 tests, no new entry in `/tmp`. Code graph: 0 changed functions reported, risk 0.00. FIND-INT-030 fixed. Accepted: the dependency on Vitest's internal `_tmpDir`, because it fails loudly.
