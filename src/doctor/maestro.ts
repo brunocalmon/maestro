@@ -39,6 +39,9 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
   for (const p of assessment.divergentProjections) {
     findings.push({ level: "WARN", area: "skills", message: `projected skill diverged from the source: ${p.name}` });
   }
+  for (const t of assessment.divergentTemplates) {
+    findings.push({ level: "WARN", area: "templates", message: `delivered file ${t.reason === "edited" ? "diverged from what was delivered" : "is missing"}: ${t.path}` });
+  }
   for (const h of assessment.uncoveredFallbackHooks) {
     findings.push({ level: "FAIL", area: "hooks", message: `hooks-fallback rule points at a hook with no installed script: ${h.name}` });
   }

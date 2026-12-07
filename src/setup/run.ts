@@ -18,7 +18,7 @@ import { projectSkills } from "../skills/project.js";
 import { describeSkillsCommand } from "../skills/executor.js";
 import { bridgePythonSubsystem, VENV_DIR, type BridgeEnvironment } from "./bridge.js";
 import { buildDependencyResolution, codeReviewGraphWillBeLocal } from "./dependency-resolution.js";
-import { matches, readRecord, RECORD_PATH, type InstallRecord, type SkillsRecordEntry, type RecordEntry } from "./record.js";
+import { matches, readRecord, RECORD_PATH, type InstallRecord, type SkillsRecordEntry, type RecordEntry, type TemplateRecordEntry } from "./record.js";
 import { readVersion } from "../version.js";
 import { resolveChannel, type TerminalContext } from "../approval/context.js";
 import { realSource as realApprovalSource, interpret, type DecisionSource, type StdinReader } from "../approval/decide.js";
@@ -34,6 +34,7 @@ import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile } from "../config/write.js";
 import { seedAgentDefaults } from "../agents/seed.js";
+import { deliverTemplates } from "./templates.js";
 import { assessConfiguration, nextStepsNote } from "./layout.js";
 
 /** Where the target's file is written, relative to the project. */
@@ -173,6 +174,11 @@ function knownProjections(root: string, previous: InstallRecord | null): { name:
   return previous?.projections ?? readRecordFile(root, RECORD_PATH)?.projections ?? [];
 }
 
+/** Same reason as `knownProjections`: read before this run overwrites the record. */
+function knownTemplates(root: string, previous: InstallRecord | null): TemplateRecordEntry[] {
+  return previous?.templates ?? readRecordFile(root, RECORD_PATH)?.templates ?? [];
+}
+
 function projectionNotes(r: ReturnType<typeof projectSkills>): string[] {
   const notes: string[] = [];
   if (r.copied.length > 0) notes.push(`skills projected to the target: ${r.copied.join(", ")}`);
@@ -310,8 +316,12 @@ export function runSetup(opts: SetupOptions): SetupResult {
       instructions = instructionNotes(adapter.ensureInstructions(root));
       deliverLocalSkills(root, adapter.skillDirs);
       projection = projectSkillsForTarget(root, adapter, knownProjections(root, opts.previous ?? null));
+      const known = knownTemplates(root, opts.previous ?? null);
+      const templates = deliverTemplates(root, known).records;
       if (projection.records.length > 0 || (opts.previous?.projections?.length ?? 0) > 0) {
-        writeRecordFile(root, RECORD_PATH, { ...readRecord(opts.previous ?? null), projections: projection.records });
+        writeRecordFile(root, RECORD_PATH, { ...readRecord(opts.previous ?? null), templates, projections: projection.records });
+      } else if (JSON.stringify(templates) !== JSON.stringify(known)) {
+        writeRecordFile(root, RECORD_PATH, { ...(readRecordFile(root, RECORD_PATH) ?? readRecord(opts.previous ?? null)), templates });
       }
       nextNote = nextStepsNote(assessConfiguration(root));
       ensureConfigYaml(root);
@@ -463,6 +473,9 @@ export function runSetup(opts: SetupOptions): SetupResult {
         notes.push(`${adapter.settingsPath} was unreadable (invalid JSON): original kept in .maestro/quarantine/${result.quarantined}`);
       }
     }
+    const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null));
+    written.push(...templates.written);
+    record.templates = templates.records;
     written.push(writeRecordFile(root, RECORD_PATH, record));
     // Same hook-plan approval already decided above — the router doesn't
     // go through the third-party batch dependency-approval registry,

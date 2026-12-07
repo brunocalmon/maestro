@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { readHook } from "../hooks/source.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
 import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
-import { readAnchor } from "../extensions/anchor.js";
+import { computeChecksum, readAnchor } from "../extensions/anchor.js";
 import { extractSection } from "../extensions/foreign.js";
 import { directoryChecksum } from "../skills/project.js";
 
@@ -50,6 +50,11 @@ export interface DivergentProjection {
   name: string;
 }
 
+export interface DivergentTemplate {
+  path: string;
+  reason: "edited" | "missing";
+}
+
 export interface UncoveredFallbackHook {
   name: string;
 }
@@ -68,6 +73,8 @@ export interface ConfigurationAssessment {
   unknownSections: string[];
   /** Skills projected into .claude/skills whose content no longer matches what was recorded. */
   divergentProjections: DivergentProjection[];
+  /** Delivered templates and runbooks that no longer match what was recorded. */
+  divergentTemplates: DivergentTemplate[];
   /** Hooks the `hooks-fallback` block names that have no installed script. */
   uncoveredFallbackHooks: UncoveredFallbackHook[];
 }
@@ -135,14 +142,23 @@ export function assessConfiguration(root: string): ConfigurationAssessment {
   const missingHookScripts = layout.hooks.filter((name) => recognizedHookNames.has(name) && !existsSync(join(root, HOOKS_DIR, `${name}.sh`)));
 
   const divergentProjections: DivergentProjection[] = [];
+  const divergentTemplates: DivergentTemplate[] = [];
   const installJsonPath = join(root, ".maestro", "install.json");
   if (existsSync(installJsonPath)) {
     try {
-      const record = JSON.parse(readFileSync(installJsonPath, "utf8")) as { projections?: { name: string; checksum: string }[] };
+      const record = JSON.parse(readFileSync(installJsonPath, "utf8")) as {
+        projections?: { name: string; checksum: string }[];
+        templates?: { path: string; checksum: string }[];
+      };
       for (const p of record.projections ?? []) {
         const dir = join(root, ".claude", "skills", p.name);
         if (!existsSync(dir)) continue;
         if (directoryChecksum(dir) !== p.checksum) divergentProjections.push({ name: p.name });
+      }
+      for (const t of record.templates ?? []) {
+        const file = join(root, t.path);
+        if (!existsSync(file)) divergentTemplates.push({ path: t.path, reason: "missing" });
+        else if (computeChecksum(readFileSync(file, "utf8")) !== t.checksum) divergentTemplates.push({ path: t.path, reason: "edited" });
       }
     } catch {
       // Malformed record: nothing to compare against.
@@ -167,6 +183,7 @@ export function assessConfiguration(root: string): ConfigurationAssessment {
     unpairedMarkers,
     unknownSections,
     divergentProjections,
+    divergentTemplates,
     uncoveredFallbackHooks,
   };
 }

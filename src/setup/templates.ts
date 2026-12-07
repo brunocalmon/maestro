@@ -1,0 +1,61 @@
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { computeChecksum } from "../extensions/anchor.js";
+import type { TemplateRecordEntry } from "./record.js";
+
+/** The package root, to find the shipped resources — not the target project's. */
+const RESOURCES = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources");
+
+/** Shipped directory → directory it is delivered to in the project. */
+const DELIVERIES = [
+  { source: "templates", target: "docs/_template" },
+  { source: "how-to", target: "how-to" },
+];
+
+export interface DeliverTemplatesResult {
+  written: string[];
+  /** What the install record should carry from now on. */
+  records: TemplateRecordEntry[];
+}
+
+const filesUnder = (dir: string, prefix = ""): string[] =>
+  readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) => {
+    const rel = prefix ? `${prefix}/${e.name}` : e.name;
+    return e.isDirectory() ? filesUnder(dir, rel) : [rel];
+  });
+
+/**
+ * Writes the documentation templates and runbooks that are absent.
+ *
+ * Never overwrites: a file already there belongs to the person, the same
+ * policy as `seedAgentDefaults`. A recorded checksum is only replaced when
+ * the file is written again, so an edit stays visible to `doctor`. A file
+ * identical to the shipped one is recorded even if this run didn't write it,
+ * which covers a clone that has the files but no install record.
+ */
+export function deliverTemplates(root: string, known: readonly TemplateRecordEntry[] = []): DeliverTemplatesResult {
+  const checksums = new Map(known.map((t) => [t.path, t.checksum]));
+  const written: string[] = [];
+
+  for (const { source, target } of DELIVERIES) {
+    for (const file of filesUnder(join(RESOURCES, source))) {
+      const from = join(RESOURCES, source, file);
+      const path = `${target}/${file}`;
+      const to = join(root, path);
+      const shipped = computeChecksum(readFileSync(from, "utf8"));
+      if (!existsSync(to)) {
+        mkdirSync(dirname(to), { recursive: true });
+        // Exclusive: never writes through a dangling symlink.
+        copyFileSync(from, to, constants.COPYFILE_EXCL);
+        written.push(path);
+        checksums.set(path, shipped);
+      } else if (!checksums.has(path) && computeChecksum(readFileSync(to, "utf8")) === shipped) {
+        checksums.set(path, shipped);
+      }
+    }
+  }
+
+  const records = [...checksums].map(([path, checksum]) => ({ path, checksum })).sort((a, b) => a.path.localeCompare(b.path));
+  return { written, records };
+}

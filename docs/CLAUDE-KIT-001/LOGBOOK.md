@@ -639,3 +639,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Executor 029 (`haiku`) removed the stale ADR citation in `router.ts` and bumped to 2.1.49. Maestro reviewed the diff. FIND-INT-009 closed. Antagonist skipped (marker in `FINDINGS.md`).
 - Correction to the plan: the version gate asks for a new patch bump on each later change under `src/` or `resources/`, so the phase has one bump per delegation that touches them, not one in total. The merge publishes only the final version.
+
+## 2026-12-07 — Delegation 030 reviewed
+
+- Templates and runbooks are delivered additively, with checksums and a `doctor` WARN. Maestro reviewed the source diff, five of the 16 files against spec §5.3 and §5.4, and ran `npm run verify`.
+- Added to the scope of review 034: the template and runbook texts, which tests do not cover.
+- Note for 032: copying `docs/_template/` into a ticket folder must not leave the ADR format file as a ticket ADR (spec §5.3).
+- FIND-INT-025 filed; delegation 031 fixes it.
