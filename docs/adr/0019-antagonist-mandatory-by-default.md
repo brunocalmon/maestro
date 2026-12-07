@@ -1,0 +1,70 @@
+---
+ticket: CLAUDE-KIT-001
+mode: full
+status: PROPOSED
+updated: 2026-12-07
+---
+
+# ADR 0019 — Antagonist mandatory by default, optional by project configuration
+
+## Status
+
+PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+
+## Context
+
+The source spec requires the Antagonist (RF-10, RF-11), while the working
+agreement of this repository
+([ADR 0018](0018-working-agreement-pair-and-phase-gate.md)) makes it optional.
+The question was whether it is mandatory in the workflow the kit delivers
+([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q7). The human answered on 2026-12-07 that it is, by default, and that the
+user must be able to make it optional in the config.
+
+That left open which gates apply when an optional Antagonist is skipped, since
+several gates require `APPROVED`
+([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q14).
+
+## Options evaluated
+
+- **Mandatory in the spec, with ADR 0018 covering only how this repository builds
+  the kit** (recommended in Q7). Reason: the context of ADR 0018 limits its
+  reasoning to removals and documentation checked by the test suite. Cost: this
+  ticket's own Wiki would not satisfy the planned `ticket check` verification 6
+  where the Antagonist was skipped.
+- **Optional, as in this repository's working agreement** (the other side of the
+  conflict in Q7).
+- **Mandatory by default and optional by configuration** (chosen: the human's
+  answer to Q7).
+
+## Decision
+
+The Antagonist is mandatory by default, and a project can make it optional in
+`.maestro/config.yaml`.
+
+When an optional Antagonist is skipped, the human approval alone closes any gate
+that requires `APPROVED`, and the Maestro records the skip and its reason in
+`AUDIT.md` (Q14).
+
+## Consequences / trade-offs
+
+- A new project gets the adversarial review without configuring anything.
+- A project that makes it optional runs it on risk, ambiguity or the human's
+  request ([spec](../workflow/spec.md), §5.4).
+- The setting does not exist yet; it belongs to Phase 5 of building the kit, and
+  the Phase 7 `ticket check` verification of `AUDIT.md` must honour it (Q7).
+- Where the Antagonist is skipped, no independent review stands behind the gate:
+  it rests on the human approval and the recorded reason.
+
+## Validation criteria
+
+- Without any configuration, a ticket cannot reach `APPROVED` with no Antagonist
+  verdict (Phase 7 of building the kit).
+- With the Antagonist made optional in the config, `ticket check` accepts a skip
+  recorded in `AUDIT.md` with its reason (Phase 7).
+- The schema accepts the setting and an old config without it keeps the default
+  (Phase 5).
+
+## Contracts and payloads
+
+Not applicable for now: the setting in `.maestro/config.yaml` does not exist yet,
+and no source names its key. Phase 5 of building the kit defines it.
