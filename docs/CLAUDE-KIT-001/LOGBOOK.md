@@ -534,3 +534,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The human chose A (`QUESTIONS.md`, Q11). FIND-INT-007 updated with the prefix; it stays open until the convention is documented.
 - Q12 (enforcement matrix in this phase) opened.
+
+## 2026-12-07 — Q12 answered: the enforcement matrix is in Phase 3
+
+- The human chose A (`QUESTIONS.md`, Q12). Q13 (the link in spec §8) opened.

@@ -11,13 +11,20 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+### Q13 — What replaces the link to the gap analysis in spec §8?
+
+- **Conflict:** spec §8 links `maestro-gap-analysis.md`, which the task prompt says not to copy; it also describes code removed since.
+- **Recommended:** §8 keeps its number and points to `enforcement-matrix.md` instead.
+- **Answer:** pending.
+
+## Closed
+
 ### Q12 — Is `docs/workflow/enforcement-matrix.md` part of Phase 3?
 
 - **Conflict:** the task prompt puts it in Phase 3; the phase line in `OVERVIEW.md` and the human's scope line do not name it.
 - **Recommended:** include it, with separate columns for what is enforced today (checked against the code) and what is planned, with its phase. Phases 6 and 9 update it.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** the matrix is part of Phase 3, with "enforced today" and "planned" kept apart.
 
 ### Q11 — How many branches and PRs does a ticket have in the spec?
 
