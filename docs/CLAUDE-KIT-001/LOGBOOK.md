@@ -687,3 +687,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q22 answered
 
 - The human chose the Maestro to create the ticket worktree. Spec §5.7 amended.
+
+## 2026-12-07 — Q23 answered
+
+- The human confirmed the commit, push, worktree cleanup and records-branch rules. Spec RF-01 amended.

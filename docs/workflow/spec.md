@@ -100,7 +100,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 
 | ID | Requirement | Phase |
 |---|---|---|
-| RF-01 | Every task runs in a `git worktree` with the ticket's own branch. By default there is one branch and one PR per ticket, `feat/<ticket-id>`; `.maestro/config.yaml` can change this (§5.1). Nothing is changed on `main`. | 0 |
+| RF-01 | Every task runs in a `git worktree` with the ticket's own branch. By default there is one branch and one PR per ticket, `feat/<ticket-id>`; `.maestro/config.yaml` can change this (§5.1). Exception: records written after the merge go to `chore/<ticket-id>-records`, with their own PR in `full` mode (in `local` mode the human merges the branch). Nothing is changed on `main`. | 0 |
 | RF-02 | An idempotent bootstrap script creates the whole structure (folders, templates, rules, symlinks) in any repository. | 0 |
 | RF-03 | When opening a session on an existing task, the Maestro runs the **Cold Start** (§7.2) before any action. | 0 |
 | RF-04 | Discovery cross-checks the ticket against PRDs, RFCs, previous or open tickets, code, logs and database (dev/stg) to map overlaps, inconsistencies and impacts. | 1 |

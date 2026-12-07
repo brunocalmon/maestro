@@ -11,14 +11,16 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+None.
+
+## Closed
+
 ### Q23 — Worktree cleanup and commits in the delivered kit
 
 - **Question:** review 035 found that the kit removes a worktree "directly" without checks and never says who commits or pushes. The spec is silent on commits.
-- **Applied by maestro, to be confirmed:** cleanup after merge runs directly only when the merge is confirmed, the tree is clean, nothing is unpushed and no file exists only there; otherwise it asks. The Maestro commits on the ticket branch at each closed step; push and draft PR only in `full` mode; never on `main`.
-- **Added by 038, to be confirmed:** the Maestro also pushes after evidence and after each review round without asking again; records written after the merge go to `chore/<ticket-id>-records` with their own PR, an exception to one PR per ticket (RF-01).
-- **Status:** to be asked before PR #6 is marked ready.
-
-## Closed
+- **Applied by maestro:** cleanup after merge runs directly only when the merge is confirmed, the tree is clean, nothing is unpushed and no file exists only there; otherwise it asks. The Maestro commits on the ticket branch at each closed step; push and draft PR only in `full` mode; never on `main`.
+- **Added by 038:** the Maestro also pushes after evidence and after each review round without asking again; records written after the merge go to `chore/<ticket-id>-records` with their own PR, an exception to one PR per ticket (RF-01).
+- **Answer (human, 2026-12-07):** all of it confirmed, as recommended. The records-branch exception is added to spec RF-01.
 
 ### Q22 — Who creates the ticket worktree
 
