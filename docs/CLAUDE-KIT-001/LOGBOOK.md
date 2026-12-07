@@ -618,3 +618,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Delegation 028 (Q17) reviewed by maestro. `npm run verify` exit 0 (156 test files, 469 tests); CI `test` passed on `a2637fc` (run 47896747720). PR #5 marked ready; the human reviews and merges. ADRs 0010–0020 stay `PROPOSED`.
 - `npm audit`, as printed during `npm run verify`, reports dependency vulnerabilities (16 at the previous run); not analysed in this phase.
+
+## 2026-12-07 — Phase 4 start: Q18-Q21 answered, plan recorded
+
+- PR #5 confirmed merged (`b77e0e7`); `main`, `origin/main` and the branch point match. The Phase 3 worktree is already removed.
+- Q18-Q21 answered (`QUESTIONS.md`). FIND-INT-023 closed. Plan in `AUDIT.md`. No delegation yet.

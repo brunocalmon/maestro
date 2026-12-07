@@ -29,7 +29,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-020 | Shipped agent behavior still offers an external CLI route and ad-hoc agents | open, Phase 4 | Phase 3, delegation 023 |
 | FIND-INT-021 | `protect-authorship` cites a `commit-msg` git hook that does not exist | open; the human decides: correct the text or ship the hook | Phase 3, delegation 023 |
 | FIND-INT-022 | The Phase 1 inventory file required by its acceptance criteria was never committed | **priority low**, not blocking. Carried over from phase verification | Phase 3, delegation 023 |
-| FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | **priority low**, not blocking | Phase 3, delegation 023 |
+| FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | closed 2026-12-07: the file stays tracked (Q18); archived | Phase 3, delegation 023 |
 | FIND-INT-024 | `guard-secrets` allows common ways to print a secret | open, Phase 6 | Phase 3, delegation 024 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
@@ -55,7 +55,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 
 Fields: type, evidence, new ticket needed?, before/after merge.
 
-### FOLLOW-UP — Phase 4: structured progress index (PROGRESS.yaml)
+### FOLLOW-UP — Phase 7 (moved from Phase 4, Q21): structured progress index (PROGRESS.yaml)
 
 - **Type:** FOLLOW-UP
 - **Order:** Post-merge follow-up (Phase 4)

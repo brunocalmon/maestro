@@ -15,6 +15,38 @@ _None._
 
 ## Closed
 
+### Q21 — Does `PROGRESS.yaml` stay in Phase 4?
+
+- **Conflict:** it is listed as a Phase 4 follow-up, but its main reader, `ticket status`, is built in Phase 7.
+- **Recommended:** move it to Phase 7, with the command and the entry format it is checked against.
+- **Alternative:** keep it in Phase 4.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** `PROGRESS.yaml` is a Phase 7 item. `OVERVIEW.md` and `FINDINGS.md` are updated with the first Phase 4 commit.
+
+### Q20 — How far does FIND-INT-018 go in Phase 4?
+
+- **Conflict:** the finding asks the tool itself to surface the Wayfinder block and the next-session prompt; `maestro ticket status` is a Phase 7 item.
+- **Recommended:** in Phase 4 the rules block and the workflow skills require both, in a fixed format; Phase 7 `ticket status` prints them.
+- **Alternative:** build a status command in Phase 4.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** instructions only in Phase 4. FIND-INT-018 stays open until Phase 7.
+
+### Q19 — Do the config entries of the three agents move into Phase 4?
+
+- **Conflict:** Phase 4.4 projects the agents from `.maestro/config.yaml`, which has only a `maestro` block and `subagents: []`; Q5 left the config part of the registration to Phase 5.
+- **Recommended:** move only the agent registration into Phase 4: `description`, `model`, `tools` and `enabled` for each, models `inherit`, `sonnet`, `sonnet`. Phase 5 keeps the `workflow` block.
+- **Alternative:** move 4.4 to Phase 5.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** the agent registration is a Phase 4 item. The `workflow` block, including the optional-antagonist key, stays in Phase 5. `OVERVIEW.md` phase lines are updated with the first Phase 4 commit.
+
+### Q18 — Does the bootstrap `.claude/agents/maestro.md` stay tracked?
+
+- **Conflict:** the task prompt keeps it untracked until Phase 4.4 unless the human approves a commit for it; `1abd343` committed it and no approval is recorded (FIND-INT-023).
+- **Recommended:** keep it tracked and unchanged. In Phase 4.4 the official projection goes to quarantine, `doctor` warns and the human decides the swap.
+- **Alternative:** stop tracking it; new worktrees would not have the agent until `setup` runs.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** the file stays tracked and unchanged. FIND-INT-023 is settled; its row and file are updated with the first Phase 4 commit.
+
 ### Q17 — After an optional antagonist ran and did not approve, can it still be skipped?
 
 - **Gap:** `docs/workflow/spec.md` §5.4 says human approval alone closes the gate when an optional antagonist is skipped. It does not say what happens once it has run and returned `CHANGES_REQUIRED` or `ESCALATE_TO_HUMAN`. Found by the antagonist (delegation 026).
