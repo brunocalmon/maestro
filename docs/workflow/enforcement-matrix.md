@@ -14,7 +14,7 @@ this page.
 | Today | `check` | A deterministic verification reports it; it does not block the work |
 | Today | `guidance` | Text only; nothing enforces it |
 | Today | `none` | Nothing |
-| Planned | `hook`, `check`, `skill` | The strongest mechanism a phase delivers; a `skill` is text and enforces nothing |
+| Planned | `hook`, `check`, `skill` | The strongest mechanism a phase delivers for all or part of the requirement (`hook`, then `check`, then `skill`); a `skill` is text and enforces nothing |
 | Planned | `not covered` | No phase delivers it |
 
 Planned hooks are inactive by default and act only on an active ticket.
@@ -34,9 +34,9 @@ Planned hooks are inactive by default and act only on an active ticket.
 | RF-09 | `METHODOLOGY.md` right below `ARCHITECTURE.md` | none |  | check | 7 | Presence of the page; its content and position come from the templates (4) |
 | RF-10 | Antagonist, 9 criteria, at most 3 rounds | none | No `antagonist` agent exists | check | 7 | Format of `AUDIT.md`, not the quality of the review; `ticket-analyze` and the agent in 4 |
 | RF-11 | Code only after approval | none |  | hook | 6 | `guard-approval-gate`: no edits outside `docs/` and `how-to/` before `APPROVED`; it reads the status, not who set it |
-| RF-12 | Findings decision tree | none |  | skill | 4 | Skill rules and the `FINDINGS.md` template; Phase 7 checks the finding fields only |
+| RF-12 | Findings decision tree | none |  | check | 4, 7 | Partial: Phase 7 checks the finding fields only, not that the decision tree was followed; skill rules and the `FINDINGS.md` template (4) |
 | RF-13 | A step without the Wiki updated is not done | none |  | hook | 6 | Partial: `stop-logbook` looks only at `LOGBOOK.md` and blocks once |
-| RF-14 | RED first, with the data source hierarchy | guidance | `.claude/skills/tdd/SKILL.md` (test first; not the data hierarchy) | skill | 4 | `ticket-tdd`; Phase 7 test lint catches forbidden patterns only |
+| RF-14 | RED first, with the data source hierarchy | guidance | `.claude/skills/tdd/SKILL.md` (test first; not the data hierarchy) | check | 4, 7 | Partial: Phase 7 test lint catches forbidden patterns only, not that RED came first or the data source hierarchy; `ticket-tdd` (4) |
 | RF-15 | Minimal GREEN, validated in a local container with real data | guidance | `.claude/skills/tdd/SKILL.md` (minimal implementation only) | skill | 4 | `ticket-tdd` |
 | RF-16 | Draft PR and babysitting until green | none | CI runs on the PR but checks no workflow rule | hook | 6 | Partial: `guard-pr-draft` forces `--draft`; babysitting is `ticket-verify` (4) |
 | RF-17 | Deployed version, no regressions, 3-layer E2E | none |  | skill | 4 | `ticket-verify` |
@@ -56,10 +56,10 @@ Planned hooks are inactive by default and act only on an active ticket.
 | RNF-03 | Secrets by reference, never printed | hook | Partial: `resources/hooks/guard-secrets.md` blocks these shell commands: (1) `cat`, `less`, `more`, `head`, `tail`, `bat`, `xxd`, `od` or `strings`, at the start of a line or after `;`, `&` or `\|`, with any number of flags starting with `-`, when the first other argument has `.env` or `.pem` at its end (`.env` also before a `.`, as in `.env.local`) or contains `id_rsa`, `id_ed25519`, `id_ecdsa`, `.p12`, `.pfx`, `.netrc`, `credentials`, or `secret`/`secrets` followed by `.yaml`, `.yml`, `.json` or `.toml`; (2) `env` or `printenv` in the same position, with no argument, alone or piped. Other ways of printing a secret are allowed, such as `head -n 5 .env`, `grep . .env`, `sed -n p .env`, `base64 id_rsa`, `printenv API_KEY`, `export -p` and `echo $VAR` (FIND-INT-024). Non-shell reads are not covered | skill | 4 | Runbooks use `${VAR}`; skill rule never to show secrets |
 | RNF-04 | CLI and runbooks instead of heavy MCPs | none |  | skill | 4 | `how-to/` runbooks |
 | RNF-05 | State rebuilt from the Wiki alone | none |  | skill | 4 | Cold Start; completeness of the Wiki is not provable by a check |
-| RNF-06 | Every decision and result recorded with full evidence | none |  | check | 6, 7 | `stop-logbook` (6) and append-only `LOGBOOK.md` (7); completeness of evidence is not checked |
+| RNF-06 | Every decision and result recorded with full evidence | none |  | hook | 6, 7 | Partial: `stop-logbook` (6) looks only at `LOGBOOK.md` and blocks once; append-only `LOGBOOK.md` (7); completeness of evidence is not checked |
 | RNF-07 | No changes outside the approved scope | none | `resources/agents/maestro/behavior.md` (approval before execution), but no session receives it (RF-28) | check | 7 | Partial: `WARN` for files outside the declared scope; skill rules (4) |
 | RNF-08 | No invented or partial data; real types | none |  | check | 7 | Partial: forbidden patterns in tests only; that data is real is not covered. No phase delivers a schema check |
-| RNF-09 | Binary gates | none |  | check | 7 | Status machine and verdict rules |
+| RNF-09 | Binary gates | none |  | hook | 6, 7 | Partial: hooks cover two gates only: `guard-approval-gate` (no edits outside `docs/` and `how-to/` before `APPROVED`; it reads the status, not who set it) and `guard-pr-draft` (draft PR; leaving draft depends on status and `AUDIT.md` or the local checklist, not the evidence). Status machine and verdict rules (7) |
 | RNF-10 | Identical names across diagrams, rules, templates, commands | none |  | not covered | — | No phase delivers a consistency check |
 | RNF-11 | The human is the last gate | guidance | Partial: `.claude/skills/grilling/SKILL.md` leaves decisions to the user and says not to act before they confirm (grilling sessions only; nothing on answering for sources and ADRs). `resources/agents/maestro/behavior.md` (never start on an assumed yes) also says it, but no session receives it (RF-28) | skill | 4 | Human gate in `ticket-analyze`; no mechanism proves who changed the status |
 | RNF-12 | A minimal local mode that fits a short session | none |  | not covered | — | `mode: local` is delivered, but its cost was never sized (spec §10, L3) |
@@ -73,5 +73,5 @@ Planned hooks are inactive by default and act only on an active ticket.
 | --- | --- | --- |
 | `resources/hooks/guard-secrets.md` | Blocks these shell commands: (1) `cat`, `less`, `more`, `head`, `tail`, `bat`, `xxd`, `od` or `strings`, at the start of a line or after `;`, `&` or `\|`, with any number of flags starting with `-`, when the first other argument has `.env` or `.pem` at its end (`.env` also before a `.`, as in `.env.local`) or contains `id_rsa`, `id_ed25519`, `id_ecdsa`, `.p12`, `.pfx`, `.netrc`, `credentials`, or `secret`/`secrets` followed by `.yaml`, `.yml`, `.json` or `.toml`; (2) `env` or `printenv` in the same position, with no argument, alone or piped. Other ways of printing a secret are allowed, such as `head -n 5 .env`, `grep . .env`, `sed -n p .env`, `base64 id_rsa`, `printenv API_KEY`, `export -p` and `echo $VAR` (FIND-INT-024) | RNF-03, in part |
 | `resources/hooks/guard-destructive.md` | Blocks or asks before destructive shell commands | None of the RF or RNF; it does not protect `main` |
-| `resources/hooks/protect-authorship.md` | Blocks commits with an AI co-author trailer | None of the RF or RNF |
+| `resources/hooks/protect-authorship.md` | Blocks a shell command only when its text contains `git commit` (exactly so, with one space) and also `co-authored-by:` (any case) followed, before the next `"`, by `Claude`, `Anthropic` or one of the four other tool names in the script (only the first letter may be either case), or by `noreply@` (lowercase). The trailer is read from the command text only. So these pass: `git -C <dir> commit`; a message kept in a file or variable, or typed in an editor; `--trailer "Co-authored-by=…"`; a name not in the list or in all capitals; a name with a `"` between the colon and it. The text read can run past the trailer line, so a human trailer is also blocked if a listed name follows it before the next `"`, or if its address contains `noreply@`. The file cites a `commit-msg` git hook that does not exist (FIND-INT-021) | None of the RF or RNF |
 | The other files in `resources/hooks/` | Do not block | None |

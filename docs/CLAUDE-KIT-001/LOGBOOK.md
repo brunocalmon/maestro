@@ -601,3 +601,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Antagonist round 2: CHANGES_REQUIRED
 
 - No `FAIL`; seven criteria `WARN`. Handling per finding in `AUDIT.md`. Q17 opened; executor 027 takes the factual corrections.
+
+## 2026-12-07 — Delegation 027 reviewed
+
+- Executor 027 corrected the matrix (Planned column in four rows and the legend, `protect-authorship` limits) and spec §10 (L4, L5, new L13 and L14). Maestro reviewed the diff. The false positives it found are added to FIND-INT-021. Round 3 waits for Q17.
