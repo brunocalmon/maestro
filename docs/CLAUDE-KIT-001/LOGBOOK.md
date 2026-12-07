@@ -449,3 +449,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Commit `e00c032` pushed; PR #4 opened as draft against `main`.
 - Waiting for the human to approve the orchestration plan (`AUDIT.md`) before delegation 021.
+
+## 2026-12-07 — Phase 2 plan approved; delegation 021
+
+- The human approved the orchestration plan ("aproved").
+- Delegation 021: executor, `general-purpose`, `sonnet`, brief `delegations/021-executor-brief.md`. The return is saved to `021-executor-result.md` before the review.

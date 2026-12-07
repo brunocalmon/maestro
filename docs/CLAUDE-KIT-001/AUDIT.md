@@ -98,7 +98,7 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 
 ## Orchestration plan — Phase 2 (2026-12-07)
 
-**Status:** presented to the human; not yet approved. No delegation has run.
+**Status:** approved by the human on 2026-12-07.
 
 **Scope:** items 2–5 of `OVERVIEW.md`, "Phase 2". Item 1 is Wiki consolidation, done by the maestro.
 
