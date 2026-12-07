@@ -566,3 +566,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q14 answered: a skipped antagonist leaves the human gate
 
 - The human chose A (`QUESTIONS.md`, Q14). Maestro applied it to `docs/workflow/spec.md` and `visuals/02-pipeline.svg`, as consolidation of a human answer. ADR 0019 is updated after delegation 023 returns.
+
+## 2026-12-07 — Q15 answered: the router comment moves to Phase 4
+
+- The human chose A (`QUESTIONS.md`, Q15). No question is open.

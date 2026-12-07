@@ -15,6 +15,13 @@ _None._
 
 ## Closed
 
+### Q15 — Is the comment in `src/extensions/router.ts` fixed in this phase?
+
+- **Conflict:** the approved plan includes it; any change under `src/` fails the version checksum gate without a bump in `package.json`, and a new version on `main` produces a release.
+- **Recommended:** leave it to Phase 4, which changes shipped files anyway.
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** `src/` is not changed in Phase 3. FIND-INT-009 stays open for this one item.
+
 ### Q14 — With the antagonist optional and skipped, what closes the gates that require `APPROVED`?
 
 - **Gap:** Q7 lets a project make the antagonist optional. RF-11, the ADR state diagram (§5.3), the `ticket-analyze` exit (§5.7), the Phase 2 gate (§6), the loop (§7.3) and `visuals/02-pipeline.svg` still require its `APPROVED` (9×`PASS`). A skip has no stated place of record.
