@@ -79,6 +79,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Per-run temporary directory (delegation 042) | this commit | `tests/global-setup.ts`, `vitest.config.ts` | executor 042; maestro review of the diff; `npm run verify`; no new `/tmp` entry |
 | Invalid config blocks (delegation 043) | this commit | `src/config/`, `src/setup/run.ts`, `src/doctor/maestro.ts`, `src/agents/read.ts` | executor 043, test-first; maestro review of the source diff; `npm run verify` |
 | Phase 5 round 2 fixes (delegation 051, Q29) | this commit | `src/config/`, `src/agents/`, `src/setup/layout.ts`, ADR 0021, spec, matrix | executor 051, test-first; maestro review of the diff; `npm run verify`; 2-round budget used |
+| Phase 5 link and stale-note check (delegation 052) | this commit | ADR 0015, ADR 0019 | executor 052; maestro review and wording correction; `npm run verify` |
 
 ## Out-of-Scope Bug Findings
 

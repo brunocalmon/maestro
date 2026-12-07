@@ -51,8 +51,8 @@ The sources record no alternative to this decision.
 
 ## Contracts and payloads
 
-The declaration proposed by spec §5.11. The block does not exist in
-`.maestro/config.yaml` yet, and its names are to be verified (L11).
+The declaration proposed by spec §5.11. `setup` writes the block into
+`.maestro/config.yaml`; its names are to be verified (L11).
 
 ```yaml
 agents:

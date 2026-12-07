@@ -66,8 +66,8 @@ with the reason. A mandatory Antagonist is not affected (Q17).
 - A new project gets the adversarial review without configuring anything.
 - A project that makes it optional runs it only when one of those triggers
   applies ([spec](../workflow/spec.md), §5.4).
-- The setting does not exist yet; it belongs to Phase 5 of building the kit, and
-  the Phase 7 `ticket check` verification of `AUDIT.md` must honour it (Q7).
+- The setting is `workflow.antagonist.mandatory`, delivered in Phase 5 of building
+  the kit; the Phase 7 `ticket check` verification of `AUDIT.md` must honour it (Q7).
 - Where the Antagonist is skipped, no independent review stands behind the gate:
   it rests on the human approval and the recorded reason.
 - Where the verdict of an optional Antagonist is overridden, the gate closes
@@ -87,5 +87,11 @@ with the reason. A mandatory Antagonist is not affected (Q17).
 
 ## Contracts and payloads
 
-Not applicable for now: the setting in `.maestro/config.yaml` does not exist yet,
-and no source names its key. Phase 5 of building the kit defines it.
+The setting in `.maestro/config.yaml`, read by `src/config/workflow.ts`, with its
+default:
+
+```yaml
+workflow:
+  antagonist:
+    mandatory: true
+```
