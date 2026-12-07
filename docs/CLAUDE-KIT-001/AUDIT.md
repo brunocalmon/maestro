@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Audit — CLAUDE-KIT-001
@@ -95,3 +95,28 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 | Phase 1 category E, `b9fe1e3` (delegation 020) | executor + maestro | not invoked | Default pair; removal of the `task_types` key, whose only reader was removed in category D; checked by `npm run verify` and CI |
 
 **Limitação registrada:** sem registro (`maestro.subagents: []`), as chamadas usam o agente de uso geral com o modelo passado explicitamente; restrições valem só pelo briefing.
+
+## Orchestration plan — Phase 2 (2026-12-07)
+
+**Status:** presented to the human; not yet approved. No delegation has run.
+
+**Scope:** items 2–5 of `OVERVIEW.md`, "Phase 2". Item 1 is Wiki consolidation, done by the maestro.
+
+| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+|---|---|---|---|---|---|
+| executor (021) | Items 2–5: `README.md` Status, `findings/`, `.gitignore` | Brief with the file list and the evidence of FIND-INT-013; does not edit `docs/CLAUDE-KIT-001/`; does not commit | sonnet | sonnet | Q5 default. Small, but it rewrites finding text, where accuracy matters |
+| antagonist | none | — | — | — | Docs-only, fully reversible, and the scope list is explicit. Skip is marked in `FINDINGS.md` |
+
+**Escalation:**
+
+| Trigger | Action |
+|---|---|
+| The executor misses an acceptance criterion | One new clean executor with a corrected brief |
+| It misses again | Stop and ask the human |
+| A finding turns out to be still live, so archiving it would be wrong | The executor leaves it in place and reports; the maestro asks the human |
+| The change would need `src/` or `resources/` | Out of scope; ask the human |
+| A blocked delegation | `METHODOLOGY.md`, "Edge cases" |
+
+**Commits:** the executor leaves changes in the working tree; the maestro reviews, commits and pushes, as in Phase 1.
+
+**Limitation:** `maestro.subagents: []`, so the call uses the general-purpose agent with the model passed explicitly; constraints hold only through the brief.

@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Logbook — CLAUDE-KIT-001
@@ -422,3 +422,25 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Scope: Phase 4 (kit content and templates). A structured, disposable progress index per ticket, updated as a side effect of each LOGBOOK entry; rendering reads only that index. LOGBOOK.md stays the single source of truth; doctor flags WARN on drift and LOGBOOK wins.
 - Recorded in `FINDINGS.md` (FOLLOW-UP, Phase 4) and a one-line pointer in `OVERVIEW.md` under Phase 4.
 - Not a standing rule yet; not implemented. Phase 4 has not started.
+
+## 2026-12-07 — Phase 2 start: regression check on merged main
+
+- Worktree `/home/bcalmon/Projects/maestro-wt-phase2`, branch `feat/claude-kit-phase2`, at `b41ecae` (merge of PR #3), equal to `origin/main`.
+- `npm run verify`: exit 0; 156 test files and 469 tests pass, the same counts as the last Phase 1 entry (category E). CI run 47873470139 on `main`: success.
+- Phase 1 scope A, F, B, D, C1, C2, E: complete. `src/delegation`, `src/plan`, `src/models`, `src/backends` do not exist; `src/targets` holds only the `claude-code` target and its adapter and registry; `src/telemetry` holds only `trace.ts` and `read.ts`; `maestro --help` lists `version`, `doctor`, `setup`, `extension`; a word search for the removed backend, target, model and `task_types` names in code, tests, scripts, resources and config finds only unrelated variables named `cursor` and one comment in `vitest.config.ts` that says `<backend>`.
+- Limit of the check: the text of the approved removal plan ("commits 0–7", entry of 2026-12-06) is not saved in the Wiki, so completeness was checked against the category list in `delegations/006-executor-brief.md` and `015-executor-brief.md`.
+- Result: no blocking problem. Two items queued in `FINDINGS.md`, carried over from phase verification: FIND-INT-012 (high; Q6 wanted the briefing code kept, category F removed it; decide before Phase 4) and FIND-INT-013 (medium; stale docs and findings). Neither breaks the build or changes behaviour that Phase 2 depends on.
+
+## 2026-12-07 — Phase 2 scope question raised to the human
+
+- `OVERVIEW.md` Phase 2 is "Migrate `specs/` to `docs/` (archive, no content rewrite)". `specs/` was removed in `0367690` by the human's decision to remove all Specfy traces, so there is nothing to migrate.
+- Maestro's proposal, not yet approved: mark the original Phase 2 as superseded and redefine it as a docs-only reconciliation (FIND-INT-013). Nothing is delegated, committed or pushed, and no PR is open until the human confirms the scope.
+
+## 2026-12-07 — Phase 2 scope approved; orchestration plan presented
+
+- The human approved the redefined Phase 2 ("Ok, approve, start it."). The five items are in `OVERVIEW.md`, "Phase 2".
+- Maestro did item 1: `OVERVIEW.md` (Phase 2 superseded and redefined, working branch) and `METHODOLOGY.md` (the "Wiki is not committed" statement).
+- Orchestration plan written in `AUDIT.md`: one `sonnet` executor (delegation 021), no antagonist. Not yet approved; the brief is written after approval.
+- The approval is read as covering the scope only. FIND-INT-012 (Q6) stays open; `QUESTIONS.md` is unchanged.
+- Correction to the entry "Phase 2 start: regression check on merged main": it missed that delegations 012 and 015–020 have no result record. Filed as FIND-INT-014 (low, not blocking), carried over from phase verification.
+- Next: commit these records, push, open the draft PR.

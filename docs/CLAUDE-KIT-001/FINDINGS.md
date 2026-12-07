@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Findings — CLAUDE-KIT-001
@@ -18,8 +18,11 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-009 | ADR range in the docs stops at SPEC-0019; the code cites up to SPEC-0025 | open, filed; not fixed. Decide before Phase 3 | Phase 0 item 3 |
 | FIND-INT-010 | `.maestro/install.json` records 2.1.34; `package.json` is 2.1.36 | open, filed; not fixed. Handled in Phase 4.4 | Phase 0 item 3 |
 | FIND-INT-011 | Question: why `doctor` exits non-zero for an ABSENT subsystem | open, as a question; the code states the intent (SPEC-0025 FR-005) | Phase 0 item 3 |
+| FIND-INT-012 | The briefing code that Q6 meant to keep was removed in category F | **priority high**, not blocking; decide before Phase 4. Carried over from phase verification | Phase 2 start |
+| FIND-INT-013 | Docs and findings still describe what Phase 1 removed | **priority medium**, not blocking; before Phase 3. Carried over from phase verification | Phase 2 start |
+| FIND-INT-014 | Seven Phase 1 delegation results were never saved (012, 015–020) | **priority low**, not blocking; the human decides whether to reconstruct. Carried over from phase verification | Phase 2 start |
 
-The files are in `findings/internal/`, one per row above (`FIND-INT-006` to `FIND-INT-011`). Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
+The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
 ## Antagonist skipped under the working agreement
 
