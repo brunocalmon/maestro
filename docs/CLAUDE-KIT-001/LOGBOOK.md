@@ -353,3 +353,12 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - CI fix, commit `99e6cd8` (delegation 014, executor): the failing CI job `test` on PR #3 was `tests/doctor-maestro-layer.test.ts > só WARN: exit 0; com um FAIL: exit 1` (`expected 1 to be +0`, run 47710471681). Cause: the test read the real machine's dependencies through `defaultEnvironment()`; the CI machine has no `code-review-graph`. Fix: the test injects its own `Environment` with every dependency present; assertions unchanged. Run 47711001126 is green. The result record of 014 was not saved; the commit is the record until it is reconstructed.
 - Delegation 010: its result record is also missing from `delegations/` (the commit `c707423` and the review entry above are the record).
 - Open: reconstruct the missing result records (010, 013, 014) from the commits, marked as reconstructed by the maestro. Not done in this entry.
+
+## 2026-12-07 — Phase 1 category F: delegation runtime and plan model removed (delegation 015)
+
+- Briefing `delegations/015-executor-brief.md`. Executor `sonnet` (Q5 default), no antagonist (working agreement; see `AUDIT.md`). Executor did not commit; the maestro reviewed and committed.
+- Removed: `src/delegation/` (whole directory, including `cli-backends/`), `src/plan/model.ts`; 10 test files and the helper `tests/delegation-fixtures.ts`. Tests removed: 39, each in a file whose tests all exercised removed code (`delegation-behavior` 3, `delegation-brief` 3, `delegation-runtime` 4, `cli-behavior-file` 3, `cli-run-gate` 3, `cli-run-tools` 3, `cli-select` 3, `cli-spawn` 3, `cli-backends-adapter` 6, `telemetry-record` 8).
+- Decision (maestro): `tests/telemetry-record.test.ts` was removed whole, although its file name belongs to category B. All 8 of its tests call `runDelegation`, so none could run once the runtime was gone. Category B will re-cover the telemetry recording that remains in `src/telemetry/record.ts`, if it still exists then.
+- Version 2.1.42 → 2.1.43 (one `npm version patch --no-git-tag-version`, forced by the version gate).
+- Verification: grep for the removed modules in `src`, `tests`, `scripts` is empty; `src/delegation` and `src/plan` do not exist; `npm run verify` exit 0. Counts reported by the executor: 187 files, 524 tests (baseline 197 / 563; 39 tests and 10 files removed).
+- Commit `551626d`. CI run 47865366508: `test` success.
