@@ -203,3 +203,7 @@ Maestro assessment:
 Round 3 is the last one allowed and waits for Q17.
 
 Q17 answered ("B"). It also counts for AC1. Executor 028 applies it before round 3.
+
+## Phase 3 — antagonist round 3 waived by the human
+
+The last verdict is `CHANGES_REQUIRED` (round 2) and it is overridden: no `APPROVED` exists for Phase 3. Reason, in the human's words: "dispenso sim, n tenho quota sobrando, 95% já." The corrections of delegations 027 and 028 are reviewed by maestro only.

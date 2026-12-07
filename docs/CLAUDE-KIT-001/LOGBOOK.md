@@ -609,3 +609,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q17 answered
 
 - The human chose B: with an optional antagonist, the human may close the gate over a negative verdict, recorded in `AUDIT.md` with the reason. Maestro had recommended A. Executor 028 applies it.
+
+## 2026-12-07 — Round 3 waived
+
+- The human waived antagonist round 3 for lack of quota (`AUDIT.md`). No further antagonist or new delegation in Phase 3.
