@@ -4,7 +4,7 @@ import type { AgentProfile, ConfiguredProperty, PropertyMode } from "../config/s
 export const PROPERTY_MODES: readonly PropertyMode[] = ["suggested", "required"];
 
 /** Grupos que compõem um perfil; `subagents` fica de fora porque é lista, não propriedade. */
-const PROFILE_GROUPS = ["identity", "cognition", "instruction", "capability", "execution"] as const;
+const PROFILE_GROUPS = ["identity", "cognition", "instruction", "capability"] as const;
 
 /**
  * Divergência encontrada num perfil.
@@ -77,20 +77,6 @@ export function validateProfileShape(profile: unknown): ProfileProblem[] {
         });
       }
     }
-  }
-  return problems;
-}
-
-/** Nomes repetidos entre perfis: o nome identifica o agente no plano e nos logs, então precisa ser único. */
-export function validateUniqueNames(profiles: readonly unknown[]): ProfileProblem[] {
-  const seen = new Set<string>();
-  const problems: ProfileProblem[] = [];
-  for (const profile of profiles) {
-    const name = profileName(profile);
-    if (seen.has(name)) {
-      problems.push({ profile: name, property: "identity.name", reason: "nome repetido entre perfis" });
-    }
-    seen.add(name);
   }
   return problems;
 }

@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync, type Stats } from "node:fs";
 import { dirname, join } from "node:path";
 import { stringify } from "yaml";
-import { AGENT_NAMES, AGENTS_DIR, type AgentName } from "../config/schema.js";
+import { AGENT_NAMES, AGENTS_DIR, SUBAGENT_ROLES, type AgentName } from "../config/schema.js";
 import { CONFIG_PATH } from "../config/write.js";
 import { parse } from "../config/yaml.js";
 import { computeChecksum } from "../extensions/anchor.js";
@@ -9,21 +9,20 @@ import { QUARANTINE_DIR } from "../extensions/repair.js";
 import { RECORD_PATH, type AgentRecordEntry } from "../setup/record.js";
 import { readRecordFile } from "../setup/write.js";
 import { claudeCodeAdapter } from "../targets/claude-code.js";
-
-/** Subagents that take everything they need from the delegation prompt. Part of the role, not configurable. */
-const WITHOUT_CLAUDE_MD: readonly AgentName[] = ["executor", "antagonist"];
+import { describeProblem } from "./profile.js";
+import { realAgentEnvironment } from "./read.js";
+import { resolveSubagents, type ResolvedSubagent } from "./subagents.js";
 
 /** What the config asks for one agent: a definition to write, nothing (disabled), or a reason it can't be built. */
 type Rendered =
-  | { name: AgentName; content: string }
-  | { name: AgentName; disabled: true }
-  | { name: AgentName; problem: string };
+  | { name: string; content: string }
+  | { name: string; disabled: true }
+  | { name: string; problem: string };
 
 type ConfigData = {
   agents?: Record<string, Record<string, unknown> | null>;
   maestro?: {
-    cognition?: { model?: { value?: unknown } };
-    capability?: { tools?: { value?: unknown } };
+    subagents?: unknown;
     instruction?: { behavior?: { value?: unknown }; additional_behavior?: { value?: unknown } };
   };
 };
@@ -52,7 +51,35 @@ function behaviorPaths(config: ConfigData, name: AgentName): string[] {
   ];
 }
 
-function render(root: string, config: ConfigData, name: AgentName): Rendered {
+/**
+ * The definition file. Every agent but the maestro is a subagent, which takes
+ * what it needs from the delegation prompt: part of the role, not configurable.
+ */
+function definition(name: string, description: string, tools: readonly string[], model: string, bodies: readonly string[]): string {
+  // An empty `tools` text means no tool; leaving the field out would mean every tool.
+  const frontmatter = stringify(
+    { name, description, tools: tools.join(", "), model, ...(name === "maestro" ? {} : { omitClaudeMd: true }) },
+    { lineWidth: 0 },
+  );
+  return `---\n${frontmatter}---\n\n${bodies.join("\n\n")}\n`;
+}
+
+/** Closes the maestro's definition when a `maestro.subagents` list replaces the two default subagents. */
+function subagentSection(subagents: readonly ResolvedSubagent[]): string {
+  const roles = SUBAGENT_ROLES.map(
+    (role) => `- ${role} role: ${subagents.filter((s) => s.role === role).map((s) => `\`${s.name}\``).join(", ")}`,
+  );
+  return [
+    "## Subagents",
+    "",
+    "The subagents below replace `executor` and `antagonist`: where these instructions name one of those, delegate to one listed for that role.",
+    "",
+    ...roles,
+  ].join("\n");
+}
+
+/** One `agents.<name>` declaration. `subagents` is the list that replaces the others, given only for the maestro. */
+function render(root: string, config: ConfigData, name: AgentName, subagents: readonly ResolvedSubagent[] = []): Rendered {
   const declared = config.agents?.[name] ?? {};
   const { description, model, tools, enabled } = declared;
   if (typeof enabled !== "boolean") return { name, problem: `agents.${name}.enabled must be true or false` };
@@ -69,12 +96,23 @@ function render(root: string, config: ConfigData, name: AgentName): Rendered {
     bodies.push(readFileSync(join(root, path), "utf8").trim());
   }
 
-  // An empty `tools` text means no tool; leaving the field out would mean every tool.
-  const frontmatter = stringify(
-    { name, description, tools: tools.join(", "), model, ...(WITHOUT_CLAUDE_MD.includes(name) ? { omitClaudeMd: true } : {}) },
-    { lineWidth: 0 },
-  );
-  return { name, content: `---\n${frontmatter}---\n\n${bodies.join("\n\n")}\n` };
+  if (subagents.length === 0) return { name, content: definition(name, description, tools, model, bodies) };
+  const allowed = `Agent(${subagents.map((s) => s.name).join(", ")})`;
+  const narrowed = (tools as string[]).map((t) => (/^Agent(\(.*\))?$/.test(t) ? allowed : t));
+  return { name, content: definition(name, description, narrowed, model, [...bodies, subagentSection(subagents)]) };
+}
+
+/** Everything the config asks to project, or the reasons its subagent list is refused. Reads only. */
+function plan(root: string, config: ConfigData): { agents: Rendered[] } | { refused: string[] } {
+  const list = resolveSubagents(root, config.maestro?.subagents, realAgentEnvironment());
+  if (list.problems.length > 0) return { refused: list.problems.map(describeProblem) };
+  if (list.agents.length === 0) return { agents: AGENT_NAMES.map((name) => render(root, config, name)) };
+  return {
+    agents: [
+      render(root, config, "maestro", list.agents),
+      ...list.agents.map((s) => ({ name: s.name, content: definition(s.name, s.description, s.tools, s.model, s.bodies) })),
+    ],
+  };
 }
 
 /** `lstat`, so a symlink counts as something already there, dangling or not. */
@@ -104,6 +142,8 @@ export interface ProjectAgentsResult {
   /** Files left as they were, with where the new projection went. */
   kept: { name: string; path: string; quarantinePath: string }[];
   skipped: { name: string; reason: string }[];
+  /** Why the `maestro.subagents` list was refused; then no agent file is touched. */
+  refused: string[];
   /** What the install record should carry from now on. */
   records: AgentRecordEntry[];
   /** The maestro is enabled and has a definition to start from. */
@@ -111,7 +151,8 @@ export interface ProjectAgentsResult {
 }
 
 /**
- * Writes each enabled `agents.<name>` declaration to `<targetDir>/<name>.md`.
+ * Writes each enabled `agents.<name>` declaration to `<targetDir>/<name>.md`,
+ * or the maestro and the `maestro.subagents` entries when that list is filled.
  *
  * A file is only replaced when its checksum is the one recorded for the last
  * write. Anything else stays, and the new projection goes to quarantine under
@@ -119,11 +160,13 @@ export interface ProjectAgentsResult {
  * disabled agent is neither written nor deleted.
  */
 export function projectAgents(root: string, targetDir: string, known: readonly AgentRecordEntry[] = []): ProjectAgentsResult {
-  const result: ProjectAgentsResult = { written: [], updated: [], kept: [], skipped: [], records: [], startable: false };
+  const result: ProjectAgentsResult = { written: [], updated: [], kept: [], skipped: [], refused: [], records: [], startable: false };
   const records = new Map(known.map((a) => [a.name, a]));
   const config = readConfig(root);
+  const planned = config ? plan(root, config) : { agents: [] };
+  if ("refused" in planned) return { ...result, refused: planned.refused, records: [...known] };
 
-  for (const agent of config ? AGENT_NAMES.map((name) => render(root, config, name)) : []) {
+  for (const agent of planned.agents) {
     const { name } = agent;
     if ("disabled" in agent) continue;
     if ("problem" in agent) {
@@ -160,19 +203,6 @@ export function projectAgents(root: string, targetDir: string, known: readonly A
   return result;
 }
 
-/** Values older configs carry in the `maestro` block that the projection doesn't read. */
-function unusedValues(config: ConfigData): string[] {
-  const filled = (value: unknown): boolean => (Array.isArray(value) ? value.length > 0 : Boolean(value));
-  const messages: string[] = [];
-  if (filled(config.maestro?.cognition?.model?.value)) {
-    messages.push("maestro.cognition.model is not used by the projected definition: set agents.maestro.model");
-  }
-  if (filled(config.maestro?.capability?.tools?.value)) {
-    messages.push("maestro.capability.tools is not used by the projected definition: set agents.maestro.tools");
-  }
-  return messages;
-}
-
 /** Differences between the config, the recorded checksums and the files. Reads only. */
 export function diagnoseProjectedAgents(root: string): string[] {
   const targetDir = claudeCodeAdapter.projectsAgentsTo!;
@@ -181,9 +211,13 @@ export function diagnoseProjectedAgents(root: string): string[] {
   const record = readRecordFile(root, RECORD_PATH);
   if (record ? record.target !== claudeCodeAdapter.name : !existsSync(join(root, ".claude"))) return [];
 
-  const messages = unusedValues(config);
-  for (const name of AGENT_NAMES) {
-    const agent = render(root, config, name);
+  // A refused list is reported by the agent profile diagnosis, with each reason.
+  const planned = plan(root, config);
+  if ("refused" in planned) return [];
+
+  const messages: string[] = [];
+  for (const agent of planned.agents) {
+    const { name } = agent;
     const path = `${targetDir}/${name}.md`;
     const recorded = record?.agents?.find((a) => a.name === name)?.checksum;
     if ("problem" in agent) {
@@ -198,6 +232,10 @@ export function diagnoseProjectedAgents(root: string): string[] {
         messages.push(`${path} was edited or not written by maestro, and differs from ${CONFIG_PATH}: setup keeps it`);
       }
     }
+  }
+  for (const { name, path } of record?.agents ?? []) {
+    if (planned.agents.some((a) => a.name === name) || !stat(join(root, path))) continue;
+    messages.push(`${path} is still there but ${name} is no longer declared in ${CONFIG_PATH}: setup does not delete it`);
   }
   return messages;
 }

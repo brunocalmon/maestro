@@ -191,7 +191,7 @@ function knownAgents(root: string, previous: InstallRecord | null): AgentRecordE
 
 /** Runs after `ensureConfigYaml`: the projection reads the config and the seeded behavior files. */
 function projectAgentsForTarget(root: string, adapter: TargetAdapter, known: readonly AgentRecordEntry[]): ProjectAgentsResult {
-  if (!adapter.projectsAgentsTo) return { written: [], updated: [], kept: [], skipped: [], records: [], startable: false };
+  if (!adapter.projectsAgentsTo) return { written: [], updated: [], kept: [], skipped: [], refused: [], records: [], startable: false };
   return projectAgents(root, adapter.projectsAgentsTo, known);
 }
 
@@ -201,6 +201,7 @@ function agentNotes(r: ProjectAgentsResult): string[] {
   if (r.updated.length > 0) notes.push(`projected agents updated: ${r.updated.join(", ")}`);
   for (const k of r.kept) notes.push(`${k.path} kept as it is (not what maestro last wrote): new projection in ${k.quarantinePath}`);
   for (const s of r.skipped) notes.push(`agent ${s.name} not projected: ${s.reason}`);
+  for (const reason of r.refused) notes.push(`maestro.subagents refused, no agent file written: ${reason}`);
   if (r.startable) notes.push("start the session with `claude --agent maestro`");
   return notes;
 }

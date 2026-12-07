@@ -36,13 +36,13 @@ function properties(profile: Record<string, any>): [string, unknown][] {
 }
 
 describe("a seção maestro existe e está completa após o setup", () => {
-  it("declara os cinco grupos e a lista subagents", () => {
+  it("declara os quatro grupos e a lista subagents", () => {
     const root = project();
     setup(root);
 
     const maestro = readConfig(root).maestro;
     expect(maestro).toBeDefined();
-    for (const group of ["identity", "cognition", "instruction", "capability", "execution"]) {
+    for (const group of ["identity", "cognition", "instruction", "capability"]) {
       expect(maestro).toHaveProperty(group);
     }
     expect(Array.isArray(maestro.subagents)).toBe(true);

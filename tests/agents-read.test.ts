@@ -23,18 +23,26 @@ describe("o leitor carrega perfis válidos", () => {
     const root = writeConfig(
       project(),
       `${MAESTRO_BASE}  subagents:
-    - identity:
+    - role: executor
+      identity:
         name: { value: gitops-dev, mode: required }
       cognition:
         model: { value: "qwen3:8b", mode: required }
+    - role: antagonist
+      identity:
+        name: { value: reviewer, mode: required }
 `,
     );
+    for (const role of ["executor", "antagonist"]) {
+      mkdirSync(join(root, ".maestro", "subagents", role), { recursive: true });
+      writeFileSync(join(root, ".maestro", "subagents", role, "behavior.md"), "# padrão\n");
+    }
 
     const config = readAgentConfig(root);
 
     expect(config.maestro.identity.name.value).toBe("maestro");
-    expect(config.subagents).toHaveLength(1);
-    expect(config.subagents[0]!.cognition.model).toEqual({ value: "qwen3:8b", mode: "required" });
+    expect(config.subagents).toHaveLength(2);
+    expect(config.subagents[0]!.cognition?.model).toEqual({ value: "qwen3:8b", mode: "required" });
   });
 });
 

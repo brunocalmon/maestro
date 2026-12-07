@@ -52,9 +52,6 @@ maestro:
       value: .maestro/subagents/maestro/description.md
       mode: suggested
   cognition:
-    model:
-      value: ""
-      mode: suggested
     context_budget:
       value: 0.7
       mode: suggested
@@ -72,17 +69,7 @@ maestro:
     skills:
       value: []
       mode: suggested
-    tools:
-      value: []
-      mode: suggested
     mcp_servers:
       value: []
-      mode: suggested
-  execution:
-    runtime:
-      value: auto
-      mode: suggested
-    concurrency:
-      value: 1
       mode: suggested
   subagents: []
