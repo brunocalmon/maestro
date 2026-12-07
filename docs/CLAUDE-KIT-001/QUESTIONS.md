@@ -11,13 +11,20 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+### Q10 — Which format and status values does an ADR use?
+
+- **Conflict:** spec §5.3 requires six fields, including real contracts and payloads, with `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. The `domain-modeling` skill's `ADR-FORMAT.md`, which the task prompt names for D10–D17, asks for one paragraph, with optional `proposed | accepted | deprecated | superseded`.
+- **Recommended:** the spec's six fields and the wiki's upper-case status values; "Contracts and payloads" may say `Not applicable`, with the reason. The installed skill is not edited.
+- **Answer:** pending.
+
+## Closed
+
 ### Q9 — Where do ADRs live in the workflow the spec describes?
 
 - **Conflict:** spec §5.2 puts ADRs in `docs/<ticket>/adr/`. This repository decided one sequential series in `docs/adr/` (FIND-INT-009), and `docs/agents/domain.md` and the `domain-modeling` skill read `docs/adr/`.
 - **Recommended:** the spec follows `docs/adr/` by default, the ticket's `adr/000-index.md` links to the ADRs of that ticket, and `config.yaml` can change the location. In this repository 0010–0018 are moved, not copied.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** the spec places ADRs in `docs/adr/` by default; a ticket's `adr/000-index.md` links to its ADRs. The location key in `config.yaml` is a Phase 5 item, and the Phase 7 ADR verification follows it. ADRs 0010–0018 are moved in this phase.
 
 ### Q8 — In which language does the spec enter the repository?
 

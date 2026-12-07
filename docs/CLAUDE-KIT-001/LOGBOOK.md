@@ -521,3 +521,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human chose A and said nothing has to be kept in Portuguese (`QUESTIONS.md`, Q8).
 - Portuguese text found elsewhere in the repository is outside this phase's scope: filed as FIND-INT-017, priority low.
 - Q9 (location of ADRs) opened.
+
+## 2026-12-07 — Q9 answered: ADRs live in `docs/adr/`
+
+- The human chose A (`QUESTIONS.md`, Q9). Q10 (ADR format and status values) opened.
