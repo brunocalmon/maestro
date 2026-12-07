@@ -22,6 +22,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-013 | Docs and findings still describe what Phase 1 removed | fixed 2026-12-07 (`98d33f1`, `e00c032`); archived | Phase 2 start |
 | FIND-INT-014 | Seven Phase 1 delegation results were never saved (012, 015–020) | **priority low**, not blocking; the human decides whether to reconstruct. Carried over from phase verification | Phase 2 start |
 | FIND-INT-015 | `.gitignore` repeats blocks and still cites `SPEC-0005` | **priority low**, not blocking | Phase 2 review |
+| FIND-INT-016 | Phase-transition mechanics (worktree teardown/creation, standard start command) must ship as part of Phase 4's `setup`-delivered rules block, not stay hand-written only in this ticket's `METHODOLOGY.md` | FOLLOW-UP, Phase 4. Captured 2026-12-07 per the human's explicit request: a real project using the configured kit must not depend on a chat history to know this; it has to be a rule the registered `maestro` agent always has | Phase 3 start, mentor discussion outside this session |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

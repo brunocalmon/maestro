@@ -32,6 +32,7 @@ This block is the current working agreement. It is recorded in `LOGBOOK.md` (202
 10. Start of each new phase (new worktree, fresh `claude --agent maestro` session, not `--continue`), before any new work: run `npm run verify` on the merged `main` and check that the previous phase's scope is complete. Record the result in `LOGBOOK.md`. A problem is fixed now if it blocks, or queued in `FINDINGS.md` with a priority and the note "carried over from phase verification"; the human decides.
 11. Human review happens on the GitHub PR: a draft takes comments at any time; a ready PR is approved and merged by the human.
 12. Every process change is logged in `LOGBOOK.md` on the same day it is made, with what changed and why.
+13. The mechanics that follow from rule 9 are not re-confirmed each time: once a phase's PR is merged and its worktree is clean, the old worktree is removed, the next phase's worktree and branch are created from the updated `main`, and the session is opened with the standard `claude --agent maestro` command (never `--continue` across a phase boundary). These are executed directly and reported, not asked as a decision. The human's confirmation gate is on the *content* of the next phase (scope, plan, delegations), not on this mechanical step. An exception: if verifying the hand-off finds a real discrepancy (a stale claim, a wrong commit, a reopened decision), that is raised as a question, not executed silently.
 
 ## Antagonist criteria (single list, spec §5.4)
 

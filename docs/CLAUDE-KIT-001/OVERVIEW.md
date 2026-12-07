@@ -22,7 +22,7 @@ technically possible, and documented as behavioral elsewhere.
 1. Claude-only cleanup (inventory first, approval gate, then removal).
 2. Reconcile the docs and findings with what Phase 1 removed (see "Phase 2" below). Redefined 2026-12-07: the original item, "Migrate `specs/` to `docs/` (archive, no content rewrite)", is superseded, because `specs/` was removed in `0367690`.
 3. Workflow spec inside the repo (`docs/workflow/`), ADRs D10–D17.
-4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4).
+4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4). Also: the rules block must carry the phase-transition mechanics as a standing rule (see FINDINGS.md, FIND-INT-016).
 5. `workflow` and `agents` config blocks.
 6. Enforcement hooks.
 7. `maestro ticket init|status|check`.

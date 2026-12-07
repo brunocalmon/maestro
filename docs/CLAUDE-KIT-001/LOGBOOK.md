@@ -477,3 +477,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - FIND-INT-011: an ABSENT subsystem keeps failing `doctor`; no code change. Archived.
 - PR #4 is merged by the maestro on the human's request, once CI passes on this commit. This is a one-time exception to rule 11, where the human merges.
 - Next: Phase 3 in a new worktree and a fresh session, starting with the rule 10 check on the merged `main`.
+
+## 2026-12-07 — Requirement captured for Phase 4: phase-transition mechanics as a shipped rule (FIND-INT-016)
+
+- The human raised this with the maestro outside this session (mentor-style discussion). METHODOLOGY.md rule 9 already says one PR per phase, worktree per phase; what was missing is explicit: the teardown of the merged worktree, the creation of the next one, and the standard start command are mechanical consequences of rule 9, not a decision re-asked each time. Added as rule 13.
+- The human's real concern is forward-looking: when the kit is used on a real project, this convention must not depend on a chat remembering it. It has to be a rule the registered `maestro` agent always carries, shipped by Phase 4's `setup` rules block, not something hand-written only in this ticket's `METHODOLOGY.md`.
+- Filed as FIND-INT-016 (FOLLOW-UP, Phase 4). Rule 13 applies now, in this ticket; the Phase 4 item is to make the same rule durable across projects.
