@@ -17,9 +17,6 @@ dist/
 # de outra fatia.
 .project-context/skills-lock.json
 
-# Projeção gerada por `framework progress`, reconstruível a partir das specs.
-/specs.md
-
 # Variáveis de ambiente locais.
 .env
 .env.*
@@ -50,9 +47,6 @@ dist/
 # precisar sobreviver a um clone sem reexecutar o `setup`, esta linha sai.
 /skills-lock.json
 
-# Projeção gerada por `framework progress`, reconstruível a partir das specs.
-/specs.md
-
 # Variáveis de ambiente locais.
 .env
 .env.*
@@ -76,9 +70,6 @@ dist/
 # `skills` é invocado diretamente. Se a fatia 1h passar a usá-lo como registro
 # de procedência, esta linha precisa ser revista.
 /skills-lock.json
-
-# Projeção gerada por `framework progress`, reconstruível a partir das specs.
-/specs.md
 
 # Variáveis de ambiente locais.
 .env

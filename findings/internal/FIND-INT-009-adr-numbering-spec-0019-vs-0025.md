@@ -1,12 +1,12 @@
-# FIND-INT-009 — The ADR range in the docs stops at SPEC-0019; the code cites up to SPEC-0025
+# FIND-INT-009 — No single ADR numbering rule yet
 
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-009 |
-| Status | open (observed in Phase 0 item 3; not fixed) |
-| Target | `README.md:24`, `docs/README.md:52`, `src/setup/readme.ts:28` (docs side); `src/setup/readme.ts:101,118` (code side) |
-| Evidence | `README.md:24` and `docs/README.md:52` say the decisions are `SPEC-0001` through `SPEC-0019`. `src/setup/readme.ts:28` has the same range. Code comments cite `SPEC-0025` (`src/setup/readme.ts:101`, `:118`; `src/doctor.ts:150`, `:153`). |
-| Local mitigation | None. Not fixed. |
-| Definitive fix | Not decided. Phase 3 creates `docs/adr/` and needs a single numbering rule. The ADR files of this ticket use `NNNN` by decision id (`adr/000-index.md`), which is a different numbering. |
+| Status | open: decided by the human on 2026-12-07, to be applied in Phase 3 |
+| Target | `docs/CLAUDE-KIT-001/adr/000-index.md:11,27`, `docs/agents/domain.md:9`, `src/extensions/router.ts:2` |
+| Evidence | Checked 2026-12-07 on `b5a33bb`. The original mismatch (docs listing `SPEC-0001` to `SPEC-0019`, code citing `SPEC-0025`) no longer exists: `specs/` was removed in `0367690`, `src/setup/readme.ts` in `7e8d821`, the spec tags in the code in `c707423`, and `README.md` and `docs/README.md` no longer state a range. What remains: `docs/CLAUDE-KIT-001/adr/000-index.md:11` names ADR files `NNNN-<slug>.md`, with `NNNN` the spec decision number (files `0010` to `0018`; `0018` is a process decision, not a spec D-number, `:23`). `000-index.md:27` says the mapping is copied to `docs/adr/README.md` in Phase 3. `docs/agents/domain.md:9` points readers to `docs/adr/`, which does not exist yet. `src/extensions/router.ts:2` cites an "ADR 001" for which no file is tracked in the working tree. |
+| Local mitigation | None. |
+| Definitive fix | Decided 2026-12-07: one sequential `NNNN` series in `docs/adr/`; `0010` to `0018` keep their numbers and the next ADR is `0019`. Phase 3 writes the rule there. |
 | New ticket? | No. Handled inside CLAUDE-KIT-001 (Phase 3). |
-| Before/after merge | Before Phase 3 copies the index to `docs/adr/README.md`: the collision between the two numbering schemes must be decided. |
+| Before/after merge | Before Phase 3 creates `docs/adr/`. |

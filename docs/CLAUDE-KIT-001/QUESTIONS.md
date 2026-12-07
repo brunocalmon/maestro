@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Questions
@@ -22,6 +22,7 @@ _None._
 - **Recommended:** remove from scope (`plan`/`run`/`report`, cli runtime, non-Claude backends, multi-agent telemetry); keep and extend the native SPEC-0018 briefing as the base of the 3 agents. Justification: D10 (Claude-only) and lowest maintenance cost; nothing in the repo uses these paths.
 - **Answer (human, 2026-12-06):** "Remover do escopo (Recomendado)".
 - **Consequence:** Phase 1 category I includes these modules and the `task_types` block; they are removed in Phase 1/2 by approved commits, not now. The SPEC-0018 briefing is extended in Phase 4 (return channel, verdict parsing, independence of the antagonist, `tools`/`model` validation). The Phase 1 inventory must list each removed module with its evidence before any deletion, per the batch-deletion rule.
+- **Correction (human, 2026-12-07, FIND-INT-012):** category F (`551626d`) removed the SPEC-0018 briefing code together with `src/delegation/`. The human accepted the removal. The statement above that this briefing is extended in Phase 4 no longer applies; Phase 4 does not start from that code (recoverable with `git show 551626d^:src/delegation/brief.ts`).
 
 ### Q5 — Default models of the agents
 

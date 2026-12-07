@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Overview
@@ -20,7 +20,7 @@ technically possible, and documented as behavioral elsewhere.
 
 0. Baseline and preparation (grilling, wiki, delegation review). Items below.
 1. Claude-only cleanup (inventory first, approval gate, then removal).
-2. Migrate `specs/` to `docs/` (archive, no content rewrite).
+2. Reconcile the docs and findings with what Phase 1 removed (see "Phase 2" below). Redefined 2026-12-07: the original item, "Migrate `specs/` to `docs/` (archive, no content rewrite)", is superseded, because `specs/` was removed in `0367690`.
 3. Workflow spec inside the repo (`docs/workflow/`), ADRs D10–D17.
 4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4).
 5. `workflow` and `agents` config blocks.
@@ -66,6 +66,18 @@ Done when (acceptance criteria, each checkable by a file read):
 
 Gate: the human says "go". Before the gate, maestro presents (a) what was done, (b) evidence, (c) the antagonist verdict summary from `AUDIT.md`, (d) new findings, (e) a Wayfinder block (current state, gaps and risks, 2–3 next steps, one marked `[Recommended]`).
 
+## Phase 2 — redefined scope (approved by the human, 2026-12-07)
+
+Docs only; no change in `src/` or `resources/`. Source: FIND-INT-013.
+
+1. Mark the original Phase 2 as superseded here, and fix the stale branch and "Wiki not committed" statements.
+2. Correct the "Status" section of `README.md`.
+3. Archive FIND-INT-005 and FIND-EXT-001.
+4. Update the evidence of FIND-INT-009 and FIND-INT-011, and the "spec do maestro" wording in `findings/README.md`.
+5. Remove the three `/specs.md` entries from `.gitignore`.
+
+Not touched: archived findings and past delegation records.
+
 ## Declared scope
 
 - In scope: files maintained by the Maestro (`src/`, `resources/`, `docs/`, `scripts/`, `tests/`, root).
@@ -74,5 +86,5 @@ Gate: the human says "go". Before the gate, maestro presents (a) what was done, 
 
 ## Working branch
 
-`feat/claude-only-workflow-kit` in worktree `/home/bcalmon/Projects/maestro-wt-claude-kit`.
+One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 2: `feat/claude-kit-phase2` in worktree `/home/bcalmon/Projects/maestro-wt-phase2`.
 `main` is never changed.

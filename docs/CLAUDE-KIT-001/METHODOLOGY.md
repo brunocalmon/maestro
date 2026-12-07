@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Methodology
@@ -78,7 +78,7 @@ updated: YYYY-MM-DD
 - `delegations/NNN-<role>-brief.md` and `NNN-<role>-result.md`. `NNN` is a single counter for all roles, three digits, starting at `001`, taken as the next free number when the brief is written.
 - A blocked call keeps its number: its record is `NNN-<role>-blocked.md`. A different call never takes that number. The one exception is a re-run of the same briefing that is then allowed to run: its brief and result use the same `NNN`, and the blocked record stays. The exception is logged in `LOGBOOK.md`.
 - Records under `delegations/` are not edited after they are written. The `LOGBOOK.md` is append-only: a correction is a new dated entry that names the entry it corrects. Front matter on `LOGBOOK.md` and `AUDIT.md` is the only header change allowed.
-- "Append-only" is enforced by this process, not by version control: the Wiki is not committed yet, so there is no history to check against. It is checked at each gate by reading the file.
+- "Append-only" is enforced by this process, not by a hook. The Wiki is committed, so it is checked at each gate against git history.
 
 ## Verdict format
 

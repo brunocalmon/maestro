@@ -16,8 +16,8 @@ The repository is in transition to the Claude-only kit. The work is tracked as
 ticket **CLAUDE-KIT-001** in the Wiki:
 [docs/CLAUDE-KIT-001/INDEX.md](docs/CLAUDE-KIT-001/INDEX.md).
 
-The commands and modules that belong to the previous multi-agent design are
-still in the code until their removal phase. Do not read them as the target.
+The commands and modules of the previous multi-agent design have been removed.
+The workflow kit is not delivered yet; later phases deliver it.
 
 ## Documentation
 

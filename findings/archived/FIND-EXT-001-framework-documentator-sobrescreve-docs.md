@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | ID | FIND-EXT-001 |
-| Status | mitigated — documentação rica movida para fora do bloco neste repositório (2026-09-17); `--check` verde; proteção por hook e doctor pendentes (BACKLOG-0014/0013) |
+| Status | fixed — encerrado porque a ferramenta não está mais neste repositório (removida em `4ddc68d`). Não é uma correção upstream, e não há registro de issue ou PR aberta no upstream. Estado anterior: mitigated — documentação rica movida para fora do bloco neste repositório (2026-09-17); `--check` verde; proteção por hook e doctor pendentes (BACKLOG-0014/0013). |
 | Alvo | `removed-project-tool` 0.22.2 — skill `framework-documentator`, `scripts/build_documentation.mjs` (md5 `ef92e0e03b80c8b27f401d46c2fd2bf0`), origem `https://github.com/removed-project-tool` |
 | Evidência | `.claude/skills/framework-documentator/scripts/build_documentation.mjs:100-125`; `.claude/skills/framework-documentator/SKILL.md` passos 3–6; execução em 2026-09-17: `node build_documentation.mjs --project .` produziu 858 inserções / 787 remoções em `docs/*.md` e `.project-context/PACKAGES.md`, revertidas com `git checkout`; `--check` acusa os 11 arquivos como "desatualizados" mesmo com documentação correta. Já registrado como R-001 na SPEC-0021. |
 | Mitigação local | Nunca executar `build` sem `--check` em projeto com docs enriquecida; reposicionar o conteúdo rico para fora do bloco `maestro:inventory` (hotfix neste repositório); hook `guard-docs` (BACKLOG-0014) e checagem no doctor (BACKLOG-0013). |

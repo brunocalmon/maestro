@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Findings — CLAUDE-KIT-001
@@ -15,11 +15,15 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-006 | Baseline `npm run verify` fails on 2 AC-007 tests of the README homepage | fixed 2026-12-06 by removal (commit `7e8d821`): generator and tests deleted; archived in `findings/archived/` | Phase 0 baseline |
 | FIND-INT-007 | No documented branch naming convention in the repository | open. Human decision 2026-12-06: keep the branch and document the convention. Prefix not yet chosen (`ticket.branch_prefix` in Phase 5, `guard-ticket-branch` in Phase 6) | Phase 0 item 1 |
 | FIND-INT-008 | `PROJECT.md` counts 5 commands and 7 hooks; the code has 8 commands and 8 hook files | fixed by removal 2026-12-06 (`PROJECT.md` deleted, commit `7e8d821`); archived. Counts recheck in Phases 1 and 8 | Phase 0 item 3 |
-| FIND-INT-009 | ADR range in the docs stops at SPEC-0019; the code cites up to SPEC-0025 | open, filed; not fixed. Decide before Phase 3 | Phase 0 item 3 |
+| FIND-INT-009 | No single ADR numbering rule yet | open; decided 2026-12-07 (sequential `NNNN`, next is `0019`), applied in Phase 3 | Phase 0 item 3 |
 | FIND-INT-010 | `.maestro/install.json` records 2.1.34; `package.json` is 2.1.36 | open, filed; not fixed. Handled in Phase 4.4 | Phase 0 item 3 |
-| FIND-INT-011 | Question: why `doctor` exits non-zero for an ABSENT subsystem | open, as a question; the code states the intent (SPEC-0025 FR-005) | Phase 0 item 3 |
+| FIND-INT-011 | Question: why `doctor` exits non-zero for an ABSENT subsystem | closed 2026-12-07: the human keeps the current behaviour; archived | Phase 0 item 3 |
+| FIND-INT-012 | The briefing code that Q6 meant to keep was removed in category F | closed 2026-12-07: removal accepted, Q6 corrected; archived | Phase 2 start |
+| FIND-INT-013 | Docs and findings still describe what Phase 1 removed | fixed 2026-12-07 (`98d33f1`, `e00c032`); archived | Phase 2 start |
+| FIND-INT-014 | Seven Phase 1 delegation results were never saved (012, 015–020) | **priority low**, not blocking; the human decides whether to reconstruct. Carried over from phase verification | Phase 2 start |
+| FIND-INT-015 | `.gitignore` repeats blocks and still cites `SPEC-0005` | **priority low**, not blocking | Phase 2 review |
 
-The files are in `findings/internal/`, one per row above (`FIND-INT-006` to `FIND-INT-011`). Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
+The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
 ## Antagonist skipped under the working agreement
 
@@ -36,6 +40,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 1 category C1 (delegation 018) | `ac89d74` | `src/backends/`, doctor backend layer, `cli_backend` | executor 018; maestro review; `npm run verify`; CI |
 | Phase 1 category C2 (delegation 019) | `33858f1` | antigravity target, setup/doctor/mcp antigravity code and tests | executor 019; maestro review (one Claude assertion restored); `npm run verify`; CI |
 | Phase 1 category E (delegation 020) | `b9fe1e3` | `task_types` config in schema, `read.ts`, `.maestro/config.yaml`, its test | executor 020; maestro review; `npm run verify`; CI |
+| Phase 2 docs reconciliation (delegation 021) | `98d33f1` | `README.md`, `findings/`, `.gitignore` | executor 021; maestro review of the diff and cited references; `npm run verify` |
 
 ## Out-of-Scope Bug Findings
 
