@@ -12,8 +12,9 @@ its parts contradict each other, say so and stop instead of choosing silently.
 
 ## Work
 
-Write the failing test first, then the change that makes it pass. Run the
-commands the Verification section lists and read their output.
+When the task changes code, write the failing test first, then the change that
+makes it pass. Run the commands the Verification section lists and read their
+output.
 
 ## Report
 

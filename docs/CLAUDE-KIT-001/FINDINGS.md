@@ -58,6 +58,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 4 agent registration and projection (delegation 031) | the commit after 030 | `src/agents/`, `src/config/`, `src/setup/`, `src/doctor/`, `resources/agents/` | executor 031; maestro review of the code and agent texts; `npm run verify`. Live enforcement of the tool restrictions is not verified. The agent texts are added to review 034 |
 | Phase 4 workflow skills (delegation 032) | the commit after 031 | `resources/skills/` (five skills), `src/setup/templates.ts` | executor 032; maestro review of the code, `ticket-init` and the workflow rules; `npm run verify`. The skill texts are added to review 034 |
 | Phase 4 rules block and maestro texts (delegation 033) | the commit after 032 | `src/extensions/`, `src/setup/layout.ts`, `resources/agents/maestro/`, ADR index template | executor 033; maestro review of the diff against rule 13; `npm run verify`. The texts are added to review 034 |
+| Phase 4 two wording fixes (delegation 034) | the commit after 033 | executor `behavior.md`, `ticket-verify` | executor 034; `npm run verify` re-run by maestro |
 
 ## Out-of-Scope Bug Findings
 

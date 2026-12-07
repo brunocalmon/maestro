@@ -46,7 +46,7 @@ No daemon: a scheduled run every **15 minutes** after the merge, looking in STG/
 ```text
 Sentinel run for <ticket-id>, merge <commit>. Worktree or checkout: <absolute path>.
 Do the Cold Start on docs/<ticket-id>/. Using how-to/<environment>.md, read STG/PROD health and logs
-since the last run. Change nothing. Never print secrets. Append the result to LOGBOOK.md; record any
+since the last run. Change nothing in STG/PROD or in the code. Never print secrets. Append the result to LOGBOOK.md; record any
 anomaly in FINDINGS.md and tell the human.
 ```
 

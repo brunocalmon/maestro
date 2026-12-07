@@ -663,3 +663,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `workflow` rules block and new maestro texts. Maestro reviewed the diff against `METHODOLOGY.md` rule 13; `npm run verify` exit 0, 503 tests. FIND-INT-016, 017 and 020 closed; FIND-INT-018 stays open for Phase 7.
 - Code graph rebuilt before 033 and checked after it. It had not been used for delegations 029 to 032.
 - Q22 opened.
+
+## 2026-12-07 — Delegation 034 and the self-check before review 035
+
+- Rule 14a self-check of the delivered texts found two wording gaps; 034 (`haiku`) fixed them. The plan's antagonist review is therefore 035, and the link check 036.
+- 034 saw 3 test timeouts that did not reproduce on the maestro's re-run (503 of 503). If they recur, they need a finding.

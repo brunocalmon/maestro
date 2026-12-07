@@ -224,3 +224,10 @@ Step 0 started on the human's instruction to use the remaining quota. No delegat
 | 035 | Link checks, counts, wiki against the new templates | haiku | skip |
 
 Done when: the Phase 4 criteria of the task prompt hold in an empty temporary project; `npm run verify` and CI pass. `setup` does not run on this repository without approval.
+
+## Phase 4 — review 035, cost estimate before the call (rule 14b)
+
+- **Delegation:** antagonist, `sonnet`, read-only, one review of every delivered text (about 1,000 lines, 38 kB) and the `workflow` block.
+- **Estimate:** 60k to 100k tokens for round 1. Budget: 2 rounds; a third only with the human's agreement.
+- **Self-check (rule 14a):** done by maestro; two gaps fixed in delegation 034. Q22 is open and given to the antagonist as known.
+- **Success bar (rule 14c):** no `FAIL`; every `WARN` fixed or accepted by the human with a reason.
