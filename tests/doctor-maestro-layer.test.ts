@@ -69,7 +69,6 @@ describe("entrada legada e script ausente: FAIL hooks, exit 1", () => {
       root,
       undefined,
       undefined,
-      undefined,
       () => allOkSubsystems,
       () => diagnoseMaestroProject(root),
     );
@@ -150,7 +149,7 @@ describe("nível WARN não altera o exit; qualquer FAIL altera", () => {
     const root = configuredProject();
     writeFileSync(resolve(root, "CLAUDE.md"), `${readFileSync(resolve(root, "CLAUDE.md"), "utf8")}\n## Minhas notas\n\nx\n`);
     const warnOnly = inspectDependencies(
-      presentEnvironment, root, undefined, undefined, undefined,
+      presentEnvironment, root, undefined, undefined,
       () => allOkSubsystems,
       () => diagnoseMaestroProject(root),
     );
@@ -158,7 +157,7 @@ describe("nível WARN não altera o exit; qualquer FAIL altera", () => {
 
     rmSync(resolve(root, ".maestro", "hooks", "guard-destructive.sh"));
     const withFail = inspectDependencies(
-      presentEnvironment, root, undefined, undefined, undefined,
+      presentEnvironment, root, undefined, undefined,
       () => allOkSubsystems,
       () => diagnoseMaestroProject(root),
     );

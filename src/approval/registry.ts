@@ -11,8 +11,8 @@ export interface ApprovalRegistry {
 }
 
 /**
- * Read/write source, injected in the same pattern as `BackendEnvironment`
- * (fatia 1d) — the suite never depends on the disk of whoever runs it.
+ * Read/write source, injected through a parameter with a real default
+ * — the suite never depends on the disk of whoever runs it.
  */
 export interface RegistryEnvironment {
   read(): string;

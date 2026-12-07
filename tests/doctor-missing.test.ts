@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { inspectDependencies } from "../src/doctor";
-import { noBackends } from "./backends-fixtures";
 
 // code-review-graph absent from both sources; the npm ones resolve normally.
 const noCrg = {
@@ -10,7 +9,7 @@ const noCrg = {
   resolveOnPath: () => null,
 };
 
-const crg = () => inspectDependencies(noCrg, undefined, noBackends).results.find((r) => r.name === "code-review-graph");
+const crg = () => inspectDependencies(noCrg, undefined).results.find((r) => r.name === "code-review-graph");
 
 describe("doctor fails, naming the absent one", () => {
   it("names code-review-graph as absent", () => {
@@ -22,11 +21,11 @@ describe("doctor fails, naming the absent one", () => {
   });
 
   it("keeps the approved npm dependencies, isolating the failure", () => {
-    const npm = inspectDependencies(noCrg, undefined, noBackends).results.filter((r) => r.layer === "npm");
+    const npm = inspectDependencies(noCrg, undefined).results.filter((r) => r.layer === "npm");
     expect(npm.every((r) => r.present)).toBe(true);
   });
 
   it("fails the set, with a non-zero exit code", () => {
-    expect(inspectDependencies(noCrg, undefined, noBackends).exitCode).not.toBe(0);
+    expect(inspectDependencies(noCrg, undefined).exitCode).not.toBe(0);
   });
 });

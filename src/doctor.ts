@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** Layer the dependency belongs to. `agent`, from fatia 1d, is informative — never affects `exitCode`. */
-export type Layer = "npm" | "python" | "agent";
+/** Layer the dependency belongs to. */
+export type Layer = "npm" | "python";
 
 /** Origin that resolved the dependency. Local always takes precedence over global. */
 export type Origin = "local" | "global";
@@ -16,13 +16,10 @@ export interface DependencyResult {
   origin: Origin | null;
   version: string | null;
   hint?: string;
-  /** Only for `layer: "agent"`: demonstrated hands-off invocation capability. */
-  supported?: boolean;
 }
 
 import { reportSkills, type SkillReportRow } from "./skills/record.js";
 import { readTrace, type TraceRead } from "./telemetry/read.js";
-import { detectBackends, realBackendEnvironment, type BackendEnvironment } from "./backends/detect.js";
 import { readExtensionRegistry, realChecksumEnvironment } from "./extensions/registry.js";
 import { realTargetFileEnvironment, listPresentExtensionNames } from "./extensions/create.js";
 import { diagnoseExtensions, type DivergentArtifact } from "./extensions/diagnose.js";
@@ -92,7 +89,6 @@ function pick(local: string | null, global: string | null): { origin: Origin | n
 export function inspectDependencies(
   env: Environment,
   root?: string,
-  backendEnv: BackendEnvironment = realBackendEnvironment(),
   diagnoseExtensionsFn: (root: string) => DivergentArtifact[] = realDiagnoseExtensions,
   diagnoseAgentsFn: (root: string) => ProfileProblem[] = (r) => diagnoseAgents(r),
   subsystemsFn: (root: string) => SubsystemResult[] = (r) => runSubsystemDoctors(r, realSubsystemExecutor),
@@ -117,20 +113,7 @@ export function inspectDependencies(
     ...(present ? {} : { hint: PYTHON_HINT }),
   });
 
-  // Informative layer: agent backend never installed by this project,
-  // so absence never enters `dependenciesOk`.
-  for (const backend of detectBackends(backendEnv)) {
-    results.push({
-      name: backend.name,
-      layer: "agent",
-      present: backend.present,
-      origin: backend.present ? "global" : null,
-      version: backend.version,
-      supported: backend.supported,
-    });
-  }
-
-  const dependenciesOk = results.filter((r) => r.layer !== "agent").every((r) => r.present);
+  const dependenciesOk = results.every((r) => r.present);
   if (root === undefined) return { results, exitCode: dependenciesOk ? 0 : 1 };
 
   // Read-only: `doctor` reports drift and doesn't repair it. Destructive

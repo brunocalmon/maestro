@@ -86,15 +86,14 @@ const USAGE_TOP =
  * Formats one line per dependency, with layer, origin and version.
  *
  * Extracted from `formatReport()` to be exercisable with an injected
- * `Report` — fatia 1d needs to prove the `agent` layer's text without
+ * `Report` — the report's text can be proven without
  * depending on what's installed on the machine running the suite.
  */
 export function renderReport(report: Report): string {
   const lines = report.results.map((d) => {
     const head = `${d.present ? "ok     " : "absent "} ${d.name}`;
     if (!d.present) return `${head}\n        ${d.hint ?? ""}`.trimEnd();
-    const supported = d.layer === "agent" ? `, ${d.supported ? "supported" : "not supported"}` : "";
-    return `${head} — layer ${d.layer}, origin ${d.origin}, version ${d.version}${supported}`;
+    return `${head} — layer ${d.layer}, origin ${d.origin}, version ${d.version}`;
   });
   const divergent = (report.divergentExtensions ?? []).map(
     (d) => `divergent extension "${d.name}" — target ${d.target}, ${d.reason}`,

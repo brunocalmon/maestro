@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { inspectDependencies } from "../src/doctor";
 import { project, writeRecord, oldRecord, FIXED_ID } from "./trace-fixtures";
-import { noBackends } from "./backends-fixtures";
 
 const env = { resolveNpm: () => "1.0.0", resolveLocalPython: () => "2.3.7", resolveOnPath: () => null };
 const noExtensions = () => [];
 
 function report(root: string) {
-  return inspectDependencies(env, root, noBackends, noExtensions);
+  return inspectDependencies(env, root, noExtensions);
 }
 
 describe("the identifier appears in the diagnosis", () => {
