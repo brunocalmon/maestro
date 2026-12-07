@@ -468,3 +468,12 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - CI run 47880558607 on `ceb8ac7`: `test` passed (`docker`, `release` skipped). PR #4 comments are from `github-actions` only.
 - PR #4 marked ready for review. The human reviews and merges; Phase 3 starts only after the merge, in a new worktree and session.
+
+## 2026-12-07 — Human accepts Phase 2 and the three open decisions; merge requested
+
+- The human replied "Aceito, merge e me prepare um prompt para eu seguir em outra sessão." The maestro reads "Aceito" as accepting PR #4 and the three recommendations in its last report.
+- FIND-INT-009: one sequential `NNNN` series in `docs/adr/`; `0010`–`0018` unchanged, next `0019`. Applied in Phase 3.
+- FIND-INT-012: removal of the briefing code accepted; Q6 has a dated correction. Archived.
+- FIND-INT-011: an ABSENT subsystem keeps failing `doctor`; no code change. Archived.
+- PR #4 is merged by the maestro on the human's request, once CI passes on this commit. This is a one-time exception to rule 11, where the human merges.
+- Next: Phase 3 in a new worktree and a fresh session, starting with the rule 10 check on the merged `main`.
