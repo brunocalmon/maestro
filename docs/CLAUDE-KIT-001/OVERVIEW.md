@@ -22,7 +22,7 @@ technically possible, and documented as behavioral elsewhere.
 1. Claude-only cleanup (inventory first, approval gate, then removal).
 2. Migrate `specs/` to `docs/` (archive, no content rewrite).
 3. Workflow spec inside the repo (`docs/workflow/`), ADRs D10–D17.
-4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block).
+4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4).
 5. `workflow` and `agents` config blocks.
 6. Enforcement hooks.
 7. `maestro ticket init|status|check`.

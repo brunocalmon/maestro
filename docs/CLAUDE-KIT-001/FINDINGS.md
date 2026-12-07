@@ -40,3 +40,15 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 ## Out-of-Scope Bug Findings
 
 Fields: type, evidence, new ticket needed?, before/after merge.
+
+### FOLLOW-UP — Phase 4: structured progress index (PROGRESS.yaml)
+
+- **Type:** FOLLOW-UP
+- **Order:** Post-merge follow-up (Phase 4)
+- **Found in:** mentor discussion 2026-12-07 (outside session)
+- **Problem:** the visual progress roadmap (phases × categories, done / in-progress / pending) is built by re-reading the prose of LOGBOOK.md, AUDIT.md and OVERVIEW.md and inferring state. That costs tokens on every render and a wrong inference gives a wrong chart.
+- **Requirement:** a small structured, disposable progress index per ticket, for example `docs/<ticket>/PROGRESS.yaml` with `{phase, category, status}` entries. It is updated as a cheap side effect whenever a LOGBOOK.md entry is written (one extra line, not a new delegation). Any visual or status rendering is a pure function over that file and is never consulted for decisions.
+- **Hard constraint:** the file is a cache, never a second source of truth. LOGBOOK.md stays authoritative. The same quarantine and drift pattern planned for `.claude/agents/*` (D15: doctor checksum with WARN) applies: if PROGRESS.yaml disagrees with what LOGBOOK.md says, doctor reports WARN, LOGBOOK wins, and nothing is hidden.
+- **New ticket needed?** no, a Phase 4 item.
+- **Status:** captured only. Not implemented; Phase 4 has not started. Not a standing rule yet.
+- **Before/after merge:** after merge (follow-up for Phase 4).

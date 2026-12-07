@@ -415,3 +415,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Missing result records reconstructed (010, 013, 014)
 
 - `delegations/010-executor-result.md`, `013-executor-result.md`, `014-executor-result.md` were never saved (the hand-back reports were not written to disk; see the earlier record entry). They are now reconstructed by the maestro from commits `c707423`, `8878589` and `99e6cd8`, and each file says so in its first lines. They are not verbatim reports.
+
+## 2026-12-07 — Requirement captured for Phase 4: PROGRESS.yaml (capture only)
+
+- The human discussed this requirement with the maestro outside this session (mentor-style discussion, not a spec decision). Recorded here so it is not lost.
+- Scope: Phase 4 (kit content and templates). A structured, disposable progress index per ticket, updated as a side effect of each LOGBOOK entry; rendering reads only that index. LOGBOOK.md stays the single source of truth; doctor flags WARN on drift and LOGBOOK wins.
+- Recorded in `FINDINGS.md` (FOLLOW-UP, Phase 4) and a one-line pointer in `OVERVIEW.md` under Phase 4.
+- Not a standing rule yet; not implemented. Phase 4 has not started.
