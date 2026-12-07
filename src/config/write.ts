@@ -1,7 +1,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildDefaultConfig } from "./schema.js";
-import { findInvalidBlocks, loadConfig, mergeMissingKeys, parse, renderMerged, serialize, type InvalidBlock } from "./yaml.js";
+import {
+  findInvalidBlocks,
+  hasNoContent,
+  loadConfig,
+  mergeMissingKeys,
+  parse,
+  renderMerged,
+  serialize,
+  serializeOver,
+  type InvalidBlock,
+} from "./yaml.js";
 
 export const CONFIG_PATH = ".maestro/config.yaml";
 
@@ -35,6 +45,7 @@ export function diagnoseConfigFile(root: string): InvalidBlock[] {
 /**
  * Backfills a key the current schema declares but an existing file omits,
  * preserving every present key/value and comment.
+ * A file with no content gets the whole default document.
  * Creates the file first when it's entirely absent, same as `ensureConfigFile`.
  * Returns the blocks it left as they were because they hold no keys; a file
  * that cannot be read is not written at all.
@@ -47,7 +58,7 @@ export function backfillConfigFile(root: string): InvalidBlock[] {
   if (invalid.some((block) => block.path === "")) return invalid;
   const document = parse(current);
   const defaults = buildDefaultConfig({ platform: () => process.platform });
-  const changed = mergeMissingKeys(document, defaults);
-  if (changed) writeFileSync(full, renderMerged(document, current));
+  if (hasNoContent(document)) writeFileSync(full, serializeOver(document, defaults));
+  else if (mergeMissingKeys(document, defaults)) writeFileSync(full, renderMerged(document, current));
   return invalid;
 }

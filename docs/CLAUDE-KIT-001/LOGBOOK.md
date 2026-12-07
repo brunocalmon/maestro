@@ -756,3 +756,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The eight fixes are in (2.1.65). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 845 tests. Code graph: 21 changed functions, 0 affected flows, risk 0.40.
 - Error in the maestro's briefing: it grouped an empty config with the unreadable ones, so `setup` stopped filling it, against FASE 5 item 3. Delegation 049 corrects this and the remaining skill-path crash (Q28, item 2). Review round 2 becomes 050 and the link check 051.
+
+## 2026-12-08 — Delegation 049 reviewed
+
+- An empty config is completed again by `setup`, and the skill-path crash is gone (2.1.66). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 861 tests. Code graph: 12 changed functions, 0 affected flows, risk 0.40.
+- FIND-INT-036 filed; the FIND-INT-033 row now says fixed.

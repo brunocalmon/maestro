@@ -31,6 +31,20 @@ export function parse(text: string): Document.Parsed {
   return parseDocument(text);
 }
 
+/** Nothing, only comments, or a null document. */
+export function hasNoContent({ contents }: Document.Parsed): boolean {
+  return contents === null || (isScalar(contents) && contents.value === null);
+}
+
+/** A fresh document under the comments of one with no content. */
+export function serializeOver(empty: Document.Parsed, doc: ConfigDocument): string {
+  const comments = [empty.commentBefore, empty.contents?.commentBefore, empty.contents?.comment, empty.comment]
+    .filter(Boolean)
+    .join("\n");
+  const header = comments && `${comments.replace(/^(?!$)/gm, "#")}\n\n`;
+  return header + serialize(doc);
+}
+
 /** The config file as data, or why it cannot be read. Never throws. */
 export function loadConfig(text: string): { data: Record<string, any> } | { reason: string } {
   try {
@@ -38,11 +52,11 @@ export function loadConfig(text: string): { data: Record<string, any> } | { reas
     // The first line only: the rest of the message quotes the file.
     const error = document.errors[0]?.message.split("\n")[0]!.replace(/:$/, "");
     if (error !== undefined) return { reason: `invalid YAML: ${error}` };
+    if (hasNoContent(document)) return { data: {} };
     const { contents } = document;
-    if (contents === null || (isScalar(contents) && contents.value === null)) return { reason: "has no content" };
     // An alias to a missing anchor only fails here.
     const data: unknown = document.toJS();
-    if (!isMap(contents)) return { reason: reasonFor(contents) };
+    if (!isMap(contents)) return { reason: reasonFor(contents!) };
     return { data: data as Record<string, any> };
   } catch (error) {
     return { reason: `invalid YAML: ${(error as Error).message}` };

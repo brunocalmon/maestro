@@ -454,7 +454,9 @@ With a valid list, the maestro's `Agent(...)` tool is narrowed to the listed nam
 
 **Invalid input.** The list is all or nothing: if it is not a list, or any entry breaks a rule, **no agent file is written or changed**. `setup` prints `maestro.subagents refused, no agent file written: <reason>` and still exits 0; `doctor` reports the reasons in the agent profile diagnosis.
 
-**Unreadable file.** A `config.yaml` with a YAML syntax error, a duplicate key, a scalar or a list as the whole file, an alias to a missing anchor or no content is not read. `setup` and `doctor` report `.maestro/config.yaml: not read: <reason>`; `setup` leaves the file as it is, writes no agent file from it, does its other steps and exits as for an invalid block; `doctor` writes nothing.
+**Unreadable file.** A `config.yaml` with a YAML syntax error, a duplicate key, a scalar or a list as the whole file, or an alias to a missing anchor is not read. `setup` and `doctor` report `.maestro/config.yaml: not read: <reason>`; `setup` leaves the file as it is, writes no agent file from it, does its other steps and exits as for an invalid block; `doctor` writes nothing.
+
+**File with no content.** An empty file, one with only comments or a null document is not an error. `setup` completes it with every default key, keeping the comments, and writes the agent files as for a new project; `doctor` reports the missing blocks and writes nothing.
 
 ### 5.12 Workflow settings contract
 

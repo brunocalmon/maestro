@@ -80,8 +80,6 @@ describe("a config file that cannot be read", () => {
     ["a scalar as the whole file", "just text\n", /is a single value, not a block of keys/],
     ["a list as the whole file", "- a\n- b\n", /is a list, not a block of keys/],
     ["an alias to a missing anchor", "language: *nowhere\n", /Unresolved alias.*nowhere/],
-    ["no content", "", /has no content/],
-    ["only a comment", "# mine\n", /has no content/],
   ] as const;
 
   it.each(BROKEN)("with %s is reported by setup and doctor and left alone", (_, content, reason) => {
@@ -110,6 +108,78 @@ describe("a config file that cannot be read", () => {
     expect(profiles(root)).toMatch(reason);
     expect(fileTree(root)).toEqual(before);
     expect(read(root, CONFIG)).toBe(content);
+  });
+});
+
+describe("a config file with no content", () => {
+  const EMPTY: [string, string, string[]][] = [
+    ["nothing", "", []],
+    ["blank lines", "\n\n", []],
+    ["only comments", "# mine\n# also mine\n\n# and this\n", ["# mine", "# also mine", "# and this"]],
+    ["a null word", "# above\nnull # beside\n# below\n", ["# above", "# beside", "# below"]],
+    ["a null tilde", "~\n", []],
+    ["a bare document marker", "--- # marked\n", ["# marked"]],
+  ];
+
+  it.each(EMPTY)("holding %s is reported by doctor as missing blocks and left alone", (_, content) => {
+    const root = project();
+    write(root, CONFIG, content);
+    const before = fileTree(root);
+
+    const findings = diagnoseMaestroProject(root).map((f) => f.message).join("\n");
+
+    for (const block of ["language", "maestro", "agents", "workflow"]) expect(findings).toContain(block);
+    expect(findings).not.toContain("not read");
+    expect(profiles(root)).toContain("maestro");
+    expect(fileTree(root)).toEqual(before);
+    expect(read(root, CONFIG)).toBe(content);
+  });
+
+  it.each(EMPTY)("holding %s is completed by setup like a new project", (_, content, comments) => {
+    const fresh = project();
+    setup(fresh);
+    const root = project();
+    write(root, CONFIG, content);
+
+    const result = setup(root);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.report).not.toContain("not read");
+    const completed = read(root, CONFIG);
+    expect(parseDocument(completed).errors).toEqual([]);
+    expect(parseDocument(completed).toJS()).toEqual(parseDocument(read(fresh, CONFIG)).toJS());
+    for (const comment of comments) expect(completed).toContain(comment);
+    expect(agentFiles(root)).toEqual(["antagonist.md", "executor.md", "maestro.md"]);
+    for (const file of agentFiles(root)) {
+      expect(read(root, `.claude/agents/${file}`)).toBe(read(fresh, `.claude/agents/${file}`));
+    }
+
+    setup(root);
+    expect(read(root, CONFIG)).toBe(completed);
+    expect(messages(root, "config")).toEqual([]);
+    expect(profiles(root)).toBe("");
+  });
+});
+
+describe("a non-text value where the maestro's profile expects a path", () => {
+  it.each([[3], [null], [{ a: 1 }]])("is a profile problem in capability.skills: %j", (item) => {
+    const root = seeded();
+    setConfig(root, "maestro.capability.skills.value", [item]);
+
+    expect(() => setup(root)).not.toThrow();
+    expect(() => diagnoseMaestroProject(root)).not.toThrow();
+    expect(profiles(root)).toContain("maestro: capability.skills — must be a list of paths");
+  });
+
+  it.each(["identity.description", "instruction.behavior", "instruction.additional_behavior"])("is a profile problem in %s", (property) => {
+    for (const value of [3, null, ["a.md"], { a: 1 }]) {
+      const root = seeded();
+      setConfig(root, `maestro.${property}.value`, value);
+
+      expect(() => setup(root)).not.toThrow();
+      expect(() => diagnoseMaestroProject(root)).not.toThrow();
+      expect(profiles(root)).toContain(`maestro: ${property} — must be a path to a file`);
+    }
   });
 });
 

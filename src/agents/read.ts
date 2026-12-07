@@ -63,14 +63,20 @@ export function collectProblems(root: string, env: AgentEnvironment = realAgentE
 
   for (const [group, key] of PATH_PROPERTIES) {
     const declared = groups[group]?.[key]?.value;
-    if (typeof declared !== "string" || declared === "") continue;
+    if (declared === undefined || declared === "") continue;
+    if (typeof declared !== "string") {
+      problems.push({ profile: name, property: `${group}.${key}`, reason: "must be a path to a file" });
+      continue;
+    }
     const refused = env.exists(join(root, declared)) ? refusedSource(root, declared, env) : `arquivo não encontrado: ${declared}`;
     if (refused) problems.push({ profile: name, property: `${group}.${key}`, reason: refused });
   }
 
   const skills = groups.capability?.skills?.value;
-  for (const skill of Array.isArray(skills) ? (skills as string[]) : []) {
-    if (!env.exists(join(root, skill))) {
+  for (const skill of Array.isArray(skills) ? (skills as unknown[]) : []) {
+    if (typeof skill !== "string") {
+      problems.push({ profile: name, property: "capability.skills", reason: "must be a list of paths" });
+    } else if (!env.exists(join(root, skill))) {
       problems.push({ profile: name, property: "capability.skills", reason: `caminho não encontrado: ${skill}` });
     }
   }
