@@ -444,3 +444,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The approval is read as covering the scope only. FIND-INT-012 (Q6) stays open; `QUESTIONS.md` is unchanged.
 - Correction to the entry "Phase 2 start: regression check on merged main": it missed that delegations 012 and 015–020 have no result record. Filed as FIND-INT-014 (low, not blocking), carried over from phase verification.
 - Next: commit these records, push, open the draft PR.
+
+## 2026-12-07 — Draft PR #4 opened for Phase 2
+
+- Commit `e00c032` pushed; PR #4 opened as draft against `main`.
+- Waiting for the human to approve the orchestration plan (`AUDIT.md`) before delegation 021.
