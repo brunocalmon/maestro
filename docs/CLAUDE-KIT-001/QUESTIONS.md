@@ -15,6 +15,54 @@ None.
 
 ## Closed
 
+### Q29 — How is Phase 5 closed after review round 2?
+
+- **Recommended (A):** one more fix delegation for the crashes, the combined `Agent` items, the broken `config.yaml` symlink and the document points; accept parallel `setup` and the three odd values; no third review.
+- **Alternatives:** (B) the same with a third review; (C) accept everything and go to the gate.
+- **Answer (human, 2026-12-08):** "a".
+- **Consequence:** delegation 051 (executor, sonnet) fixes; the link check becomes 052. The accepted points are FIND-INT-037 and 038. The skipped review is recorded in `FINDINGS.md`.
+
+### Q28 — Which points of review round 1 are fixed and which accepted?
+
+- **Recommended:** fix 1 to 8 (unchecked `agents.antagonist` tools; crashes on malformed config; `.env` copied into an agent file; unsafe `branch_prefix` and docs paths; very long names; default names in the other role; disabled optional antagonist; ADR and text accuracy). Accept: unknown keys are silent; MCP write tools and an executor `*`; a hand-edited antagonist file is kept; existing projects keep old texts (FIND-INT-035); this repository's config has no `workflow` or `agents` block until `setup` runs.
+- **Alternative:** fix only the two `FAIL`s.
+- **Answer (human, 2026-12-08):** "I accept, 1."
+- **Consequence:** read as the recommended option, listed first: 1 to 8 are fixed in delegation 048, the five points are accepted (rule 14c), then review round 2.
+
+### Q27 — What is the default of `workflow.enabled`?
+
+- **Gap:** FASE 5 item 1 declares the key as a boolean and gives no default. The Phase 6 hook `guard-ticket-branch` blocks edits and commits on the default branch, and outside a ticket worktree, when it is true.
+- **Recommended:** `false`. A project turns the workflow on; `setup` alone never starts blocking work in an existing repository.
+- **Alternative:** `true`. The workflow is enforced from the first `setup`, and a project turns it off.
+- **Answer (human, 2026-12-07):** "q27. a)".
+- **Consequence:** `workflow.enabled` defaults to `false`.
+
+### Q26 — With `maestro.subagents` filled, which agent is the executor and which is the antagonist?
+
+- **Gap:** the workflow delegates to `executor` and `antagonist` by name (maestro tools, skills, the mandatory antagonist). A full override may list other names.
+- **Recommended:** each entry declares `role: executor | antagonist`. `setup` refuses a list with no executor, or with no antagonist while it is mandatory, and builds the maestro's `Agent(...)` tool from the listed names.
+- **Alternative:** the list must use the names `executor` and `antagonist` for those two, and any other entry is an extra.
+- **Answer (human, 2026-12-07):** "Q26. I agree with recomendation. Yes I want, is that sufice, can we have progress?"
+- **Consequence:** each `maestro.subagents` entry declares a role; `setup` validates the list and builds the maestro's `Agent(...)` tool from it; the role decides what the agent may use (an antagonist gets no editing tool).
+
+
+### Q25 — Does the whole `maestro:` config block go?
+
+- **Evidence:** the projection reads only `maestro.instruction` from the block (`src/agents/project.ts`); `maestro.subagents` is validated and never projected.
+- **Recommended:** delete the whole block.
+- **Alternative:** keep only `maestro.instruction`.
+- **Answer (human, 2026-12-07):** "Why is maestro.subagents old config? this is basically how I want it to be,  .maestro/subagents/<name>/behavior.md here is basically the defaults, however I can simply use the maestro.subagents to override it provided a project level subagent, if empty no overrides, the only think to decide it, if subagents is filled, do we combine default executor and antagonist with the custom (with other name) or completely overrides the subagents, using now only what is in subagents under maestro? I believe completely is better and more consistent to handle."
+- **Consequence:** the recommendation is rejected. `maestro.subagents` stays and becomes the project override: empty means the defaults; filled replaces the default subagents entirely. Entries keep their own model, tools and instructions, so the Q24 removal of `cognition.model` and `capability.tools` applies only to the maestro's own profile. Projecting these entries is new work.
+
+### Q24 — Which old config fields does Phase 5 treat as removed?
+
+- **Gap:** FASE 5 item 2 says to remove the fields that served only external backends or Ollama, and to ignore them with a warning in old configs. `maestro.execution.runtime` (`auto|native|cli`) and `maestro.execution.concurrency` are still in the schema and backfilled by `setup`; `task_types`, `maestro.cognition.model` and `maestro.capability.tools` are ignored with no warning.
+- **Recommended:** treat all five as removed: out of the schema and defaults, left untouched in an existing file, named by a `doctor` WARN, never a failure. `context_budget` and `reasoning_effort` stay, because they are not tied to a backend; that no code in `src/` reads them is filed as a finding.
+- **Alternative:** only `execution.runtime` and `task_types`.
+- **Answer (human, 2026-12-07):** "047 - old-config compatibility? I don't want ANY old compatibility, it is bye bye farwell."
+- **Consequence:** neither option applies as written. Removed fields are deleted with no legacy reading and no warning. This supersedes the compatible reading and the warning of FASE 5 item 2, and the old-config tests in its "done when". It is not an approval of the plan.
+
+
 ### Q23 — Worktree cleanup and commits in the delivered kit
 
 - **Question:** review 035 found that the kit removes a worktree "directly" without checks and never says who commits or pushes. The spec is silent on commits.

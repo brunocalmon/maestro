@@ -70,8 +70,6 @@ export interface AgentIdentity {
 
 /** Como o agente pensa: modelo, quanto da janela de contexto usar antes de delegar, e esforço de raciocínio. */
 export interface AgentCognition {
-  /** The maestro profile doesn't declare it: its model is `agents.maestro.model`. */
-  model?: ConfiguredProperty<string>;
   context_budget: ConfiguredProperty<number>;
   reasoning_effort: ConfiguredProperty<string>;
 }
@@ -85,29 +83,33 @@ export interface AgentInstruction {
 /** O que o agente pode fazer. `skills` aceita caminho para `.agents/skills/*` já instalada, sem duplicar. */
 export interface AgentCapability {
   skills: ConfiguredProperty<string[]>;
-  /** The maestro profile doesn't declare it: its tools are `agents.maestro.tools`. */
-  tools?: ConfiguredProperty<string[]>;
   mcp_servers: ConfiguredProperty<string[]>;
 }
 
-/** Como o agente roda: subagent nativo da IDE, subprocesso de CLI externa, ou decisão do planejamento. */
-export interface AgentExecution {
-  runtime: ConfiguredProperty<"auto" | "native" | "cli">;
-  concurrency: ConfiguredProperty<number>;
-}
-
-/** Um agente configurável — o próprio maestro ou um de seus subagents. */
+/** The maestro's profile. Its model and tools are `agents.maestro`. */
 export interface AgentProfile {
   identity: AgentIdentity;
   cognition: AgentCognition;
   instruction: AgentInstruction;
   capability: AgentCapability;
-  execution: AgentExecution;
 }
 
-/** O maestro é um perfil como os outros, mais a lista de subagents. */
+export const SUBAGENT_ROLES = ["executor", "antagonist"] as const;
+
+export type SubagentRole = (typeof SUBAGENT_ROLES)[number];
+
+/** One `maestro.subagents` entry: only `role` and the name are required. */
+export interface SubagentEntry {
+  role: SubagentRole;
+  identity: Pick<AgentIdentity, "name"> & Partial<AgentIdentity>;
+  cognition?: Partial<AgentCognition> & { model?: ConfiguredProperty<string> };
+  instruction?: Partial<AgentInstruction>;
+  capability?: Partial<AgentCapability> & { tools?: ConfiguredProperty<string[]> };
+}
+
+/** A filled `subagents` list replaces `agents.executor` and `agents.antagonist`. */
 export interface MaestroSection extends AgentProfile {
-  subagents: AgentProfile[];
+  subagents: SubagentEntry[];
 }
 
 /** The agents `setup` projects to the target, in the order they're written. */
@@ -125,6 +127,16 @@ export interface AgentDeclaration {
   enabled: boolean;
 }
 
+/** Settings of the ticket workflow; `config/workflow.ts` reads and validates them. */
+export interface WorkflowSection {
+  enabled: boolean;
+  mode: "full" | "local";
+  ticket: { pattern: string; branch_prefix: string; split_prs: boolean };
+  docs: { root: string; adr: string };
+  antagonist: { mandatory: boolean };
+  test_lint: { forbidden_patterns: string[]; paths: string[] };
+}
+
 export interface ConfigDocument {
   language: LanguageSection;
   project: ProjectSection;
@@ -132,6 +144,7 @@ export interface ConfigDocument {
   git: GitSection;
   maestro: MaestroSection;
   agents: Record<AgentName, AgentDeclaration>;
+  workflow: WorkflowSection;
 }
 
 /** Every key the schema requires present — used to prove none is ever omitted. */
@@ -164,10 +177,18 @@ export const SCHEMA_KEYS: string[] = [
   "maestro.instruction.additional_behavior",
   "maestro.capability.skills",
   "maestro.capability.mcp_servers",
-  "maestro.execution.runtime",
-  "maestro.execution.concurrency",
   "maestro.subagents",
   ...AGENT_NAMES.flatMap((name) => AGENT_DECLARATION_FIELDS.map((field) => `agents.${name}.${field}`)),
+  "workflow.enabled",
+  "workflow.mode",
+  "workflow.ticket.pattern",
+  "workflow.ticket.branch_prefix",
+  "workflow.ticket.split_prs",
+  "workflow.docs.root",
+  "workflow.docs.adr",
+  "workflow.antagonist.mandatory",
+  "workflow.test_lint.forbidden_patterns",
+  "workflow.test_lint.paths",
 ];
 
 export interface PlatformEnvironment {
@@ -204,7 +225,7 @@ function required<T>(value: T): ConfiguredProperty<T> {
  *
  * Os textos de identidade e comportamento não vivem aqui: são referências a
  * arquivos reais que a semeadura escreve em `.maestro/subagents/maestro/`
- * (nada implícito, nada hardcoded). O default de execução é `auto`.
+ * (nada implícito, nada hardcoded).
  * Model and tools are not here: `agents.maestro` is the one place that sets them.
  */
 function defaultMaestroProfile(): MaestroSection {
@@ -225,15 +246,12 @@ function defaultMaestroProfile(): MaestroSection {
       skills: suggested([]),
       mcp_servers: suggested([]),
     },
-    execution: {
-      runtime: suggested("auto"),
-      concurrency: suggested(1),
-    },
     subagents: [],
   };
 }
 
-function defaultAgentDeclarations(): Record<AgentName, AgentDeclaration> {
+/** Factory declarations; a `maestro.subagents` entry takes its role's values from here. */
+export function defaultAgentDeclarations(): Record<AgentName, AgentDeclaration> {
   return {
     maestro: {
       description: "Orchestrates the workflow, talks to the human, delegates and decides",
@@ -253,6 +271,17 @@ function defaultAgentDeclarations(): Record<AgentName, AgentDeclaration> {
       tools: ["Read", "Grep", "Glob", "Bash"],
       enabled: true,
     },
+  };
+}
+
+export function defaultWorkflowSettings(): WorkflowSection {
+  return {
+    enabled: false,
+    mode: "local",
+    ticket: { pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$", branch_prefix: "feat/", split_prs: false },
+    docs: { root: "docs", adr: "docs/adr" },
+    antagonist: { mandatory: true },
+    test_lint: { forbidden_patterns: ["id-test"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
   };
 }
 
@@ -307,5 +336,6 @@ export function buildDefaultConfig(env: PlatformEnvironment): ConfigDocument {
     },
     maestro: defaultMaestroProfile(),
     agents: defaultAgentDeclarations(),
+    workflow: defaultWorkflowSettings(),
   };
 }

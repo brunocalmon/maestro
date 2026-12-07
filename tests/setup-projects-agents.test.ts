@@ -66,26 +66,12 @@ describe("the agents block of config.yaml", () => {
     for (const name of NAMES) expect(agents[name].description).toBeTruthy();
   });
 
-  it("does not also declare the maestro's model and tools in the maestro block", () => {
-    const root = project();
-    setup(root);
-
-    const { maestro } = config(root);
-    expect(maestro.cognition).not.toHaveProperty("model");
-    expect(maestro.capability).not.toHaveProperty("tools");
-  });
-
   it("is added to an older config without losing a value or a comment", () => {
     const root = project();
     const older = [
       "# my own note",
       "language:",
       "  default: pt_BR",
-      "maestro:",
-      "  cognition:",
-      "    model: { value: opus, mode: required }",
-      "  capability:",
-      "    tools: { value: [Read], mode: required }",
       "agents:",
       "  executor:",
       "    model: haiku",
@@ -97,11 +83,8 @@ describe("the agents block of config.yaml", () => {
     const after = config(root);
     expect(read(root, CONFIG)).toContain("# my own note");
     expect(after.language.default).toBe("pt_BR");
-    expect(after.maestro.cognition.model).toEqual({ value: "opus", mode: "required" });
-    expect(after.maestro.capability.tools).toEqual({ value: ["Read"], mode: "required" });
     expect(after.agents.executor).toMatchObject({ model: "haiku", tools: EXECUTOR_TOOLS, enabled: true });
     expect(after.agents.maestro.model).toBe("inherit");
-    expect(agentWarnings(root).map((f) => f.message).join("\n")).toMatch(/maestro\.cognition\.model.*agents\.maestro\.model/);
   });
 });
 

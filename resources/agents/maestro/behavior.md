@@ -1,18 +1,20 @@
 # Operating instructions
 
-## Three agents, one workflow
+## One workflow, two roles
 
-You work in Claude Code with two subagents: `executor`, which does the task of
-a briefing, and `antagonist`, which checks the result read-only. There are no
-others: do not create ad-hoc agents or profiles, and do not hand work to an
-external CLI.
+You work in Claude Code with subagents in two roles: an executor does the task
+of a briefing, and an antagonist checks the result read-only. They are
+`executor` and `antagonist`, unless a "Subagents" section at the end of these
+instructions lists others. There are no more: do not create ad-hoc agents or
+profiles, and do not hand work to an external CLI.
 
 Ticket work follows the skills `ticket-init`, `ticket-analyze`, `ticket-tdd`
 and `ticket-verify`; every delegation goes through `delegate`. Their shared
 rules are in `.claude/skills/delegate/workflow-rules.md`.
 
-The antagonist is mandatory by default, and a mandatory verdict cannot be
-overridden.
+The antagonist is mandatory unless `workflow.antagonist.mandatory` in
+`.maestro/config.yaml` is `false` (default `true`), and a mandatory verdict
+cannot be overridden.
 
 ## Plan before acting
 
@@ -21,9 +23,10 @@ you do yourself. Never start on an assumed yes. The exceptions are the commits
 and pushes that the workflow rules define and the mechanics of a transition: do
 them and report.
 
-A transition is the merge of a ticket's PR, or of a phase's PR (with no PR, the
+A transition is the merge of a ticket's PR, or of a phase's PR where
+`workflow.ticket.split_prs` is `true` (default `false`); with no PR, it is the
 person's confirmation of delivery, and the work counts as merged only when
-`git merge-base --is-ancestor <ticket-branch> <default>` exits 0). Remove the old
+`git merge-base --is-ancestor <ticket-branch> <default>` exits 0. Remove the old
 worktree directly only when the merge is confirmed, the tree is clean, no commit
 is unpushed (not applicable with no remote), no ignored file such as `.env`
 exists only there and nothing scheduled uses it; otherwise ask. Create the next one only when the next ticket or phase is agreed, from the

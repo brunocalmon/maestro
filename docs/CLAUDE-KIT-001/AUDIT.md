@@ -252,3 +252,62 @@ Done when: the Phase 4 criteria of the task prompt hold in an empty temporary pr
 ### Phase 4 — antagonist round 3 not run (2026-12-07)
 
 - The human approved the phase and ordered the merge after being told that the fixes of round 2 had no independent review. Rounds 1 and 2 ended in `CHANGES_REQUIRED`; the fixes of round 2, 040 and 041 are checked by tests and maestro only.
+
+## Orchestration plan — Phase 5 (2026-12-07)
+
+Approved by the human ("can we have progress?"), after Q24 to Q26. Delegations run as generic agents with the role stated in the briefing, because this repository registers no executor or antagonist.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 042 | FIND-INT-030: one temporary directory per test run | executor, sonnet | skip, tested |
+| 043 | FIND-INT-026: report an empty or scalar block, do not throw | executor, sonnet | skip, tested |
+| 044 | Delete the removed fields (Q24); `maestro.subagents` as full override with roles (Q25, Q26) | executor, sonnet | reviewed in 047 |
+| 045 | `workflow` block, defaults, `setup`, `doctor` | executor, sonnet | reviewed in 047 |
+| 046 | Spec, skills, rules and ADR for the new settings | executor, sonnet | reviewed in 047 |
+| 047 | Review of the deletion, the override and the new texts | antagonist, sonnet | call |
+| 048 | Link checks and stale "does not exist yet" notes | executor, haiku | skip |
+
+- Reason for the call (rule 8): FASE 5 requires the antagonist at the gate.
+- Cost estimate (rule 14b): 80k to 120k tokens per round, at most 2 rounds. Self-check (rule 14a) before round 1. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
+
+## Self-check before review 047 (rule 14a, 2026-12-08)
+
+Delivery: Phase 5, `21c42c5..03d1bd2`.
+
+| # | Criterion | Self-check |
+| --- | --- | --- |
+| 1 | Requirement completeness | PASS: FASE 5 items 1, 3, 4 delivered; item 2 as changed by Q24 to Q26 |
+| 2 | ADR granularity and precision | PASS: ADR 0021 holds one decision; the `workflow` keys are in spec §5.12 |
+| 3 | Contract and schema rigor | PASS; the ADR payloads were not reproduced by the maestro |
+| 4 | Concurrency, idempotency, consistency | PASS: covered by the setup tests |
+| 5 | Edge cases and failure modes | WARN, known: default list with `agents.antagonist.enabled: false` and `mandatory: false` still names `antagonist` to the maestro; FIND-INT-033 |
+| 6 | Regression risk and overlaps | WARN, known: FIND-INT-035 |
+| 7 | Methodological compliance | PASS |
+| 8 | Testability without mocks | PASS: real files in temporary directories |
+| 9 | Traceability and acceptance criteria | PASS |
+
+The known gap of criterion 5 is fixed together with what the review finds.
+
+## Round 1 — Phase 5 delivery (delegation 047, 2026-12-08)
+
+`VERDICT: CHANGES_REQUIRED`: 2 FAIL (criteria 1, 5), 6 WARN, 1 PASS. Grades in `delegations/047-antagonist-result.md`.
+
+- Maestro check: the unchecked `agents.antagonist` tools are confirmed by reading `render` in `src/agents/project.ts`; the other points are not yet reproduced.
+- Isolation: the antagonist saw a short preview of `FINDINGS.md`, outside its allowed list, and reports it used none of it.
+- Cleanup: `guard-destructive` blocked the antagonist's removal of its two temporary directories; they are left for the human.
+- Proposed to the human, not yet answered: fix the two FAILs and the clear WARNs; accept the rest (rule 14c).
+
+- Answer (Q28): fix 1 to 8, accept the other five points. Delegation 048 (executor, sonnet) replaces the link check, which becomes 050; review round 2 is 049.
+
+## Round 2 — Phase 5 delivery: the call (delegation 050, 2026-12-08)
+
+- Reason (rule 8): round 1 returned `CHANGES_REQUIRED`, and the fixes (048, 049) change how config values are validated and copied into agent files.
+- Estimate (rule 14b): 100k to 140k tokens, antagonist on sonnet. Last round of the two.
+- Numbering: this review is 050 and the link check 051, as in `LOGBOOK.md`.
+
+## Round 2 — Phase 5 delivery: result (delegation 050, 2026-12-08)
+
+`VERDICT: CHANGES_REQUIRED`: 1 FAIL (criterion 5), 6 WARN, 2 PASS. Cost about 75k tokens.
+
+- Maestro check: the `Agent` item parsing in `toListed` and the RF-10 text are confirmed by reading; the other points are not reproduced.
+- The two rounds of the estimate are used. Proposed to the human, not yet answered: one more fix delegation with no third review; fix criteria 5, 6, 9, 2 and the missing payload; accept parallel `setup` and the three odd values.

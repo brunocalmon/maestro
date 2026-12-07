@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: PROPOSED
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # ADR 0011 — Three agents with a clean session per delegation
@@ -10,6 +10,10 @@ updated: 2026-12-07
 ## Status
 
 PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+
+Note: three is the number of roles and the default set of agents. A project can
+replace the two subagents with its own
+([ADR 0021](0021-subagent-list-replaces-defaults.md)).
 
 ## Context
 

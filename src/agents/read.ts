@@ -1,9 +1,11 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_PATH } from "../config/write.js";
-import { parse } from "../config/yaml.js";
-import type { AgentProfile, MaestroSection } from "../config/schema.js";
-import { describeProblem, validateProfileShape, validateUniqueNames, type ProfileProblem } from "./profile.js";
+import { loadConfigFile, parse } from "../config/yaml.js";
+import type { AgentProfile, MaestroSection, SubagentEntry } from "../config/schema.js";
+import { describeProblem, validateProfileShape, type ProfileProblem } from "./profile.js";
+import { refusedSource } from "./source.js";
+import { resolveSubagents } from "./subagents.js";
 
 /** Propriedades cujo `value` é um caminho que precisa existir em disco. */
 const PATH_PROPERTIES = [
@@ -19,61 +21,65 @@ const PATH_PROPERTIES = [
 export interface AgentEnvironment {
   exists(path: string): boolean;
   read(path: string): string;
+  /** The path with symlinks resolved; absent, the path is taken as written. */
+  realPath?(path: string): string;
 }
 
 export function realAgentEnvironment(): AgentEnvironment {
-  return { exists: (p) => existsSync(p), read: (p) => readFileSync(p, "utf8") };
+  return { exists: (p) => existsSync(p), read: (p) => readFileSync(p, "utf8"), realPath: (p) => realpathSync(p) };
 }
 
 export interface AgentConfig {
   maestro: AgentProfile;
-  subagents: AgentProfile[];
+  subagents: SubagentEntry[];
 }
 
 /** Divergências que a leitura recusa e o `doctor` relata — o mesmo conjunto, calculado uma vez só. */
 export function collectProblems(root: string, env: AgentEnvironment = realAgentEnvironment()): ProfileProblem[] {
-  const configPath = join(root, CONFIG_PATH);
-  if (!env.exists(configPath)) {
+  const loaded = loadConfigFile(join(root, CONFIG_PATH), env);
+  if (loaded === null) {
     return [{ profile: "<config>", property: CONFIG_PATH, reason: "arquivo de configuração ausente" }];
   }
 
-  const document = parse(env.read(configPath)).toJSON() as { maestro?: MaestroSection };
-  const maestro = document.maestro;
+  if ("reason" in loaded) return [{ profile: "<config>", property: CONFIG_PATH, reason: `not read: ${loaded.reason}` }];
+  const maestro = (loaded.data as { maestro?: MaestroSection }).maestro;
   if (maestro === undefined) {
     return [{ profile: "<config>", property: "maestro", reason: "seção ausente" }];
   }
+  if (maestro === null) {
+    return [{ profile: "<config>", property: "maestro", reason: "has no value" }];
+  }
 
-  const subagents = Array.isArray(maestro.subagents) ? maestro.subagents : [];
-  const profiles = [maestro, ...subagents];
-  const problems = [
-    ...profiles.flatMap((profile) => validateProfileShape(profile)),
-    ...validateUniqueNames(profiles),
-  ];
+  const list = resolveSubagents(root, maestro.subagents, env).problems;
+  const problems = validateProfileShape(maestro);
 
   // Só resolve caminho depois que a forma bate: apontar "arquivo não existe"
   // sobre uma propriedade malformada confundiria a causa real.
-  if (problems.length > 0) return problems;
+  if (problems.length > 0) return [...problems, ...list];
 
-  for (const profile of profiles) {
-    const name = profile.identity?.name?.value ?? "<sem nome>";
-    const groups = profile as unknown as Record<string, Record<string, { value: unknown }> | undefined>;
+  const name = maestro.identity?.name?.value ?? "<sem nome>";
+  const groups = maestro as unknown as Record<string, Record<string, { value: unknown }> | undefined>;
 
-    for (const [group, key] of PATH_PROPERTIES) {
-      const declared = groups[group]?.[key]?.value;
-      if (typeof declared !== "string" || declared === "") continue;
-      if (!env.exists(join(root, declared))) {
-        problems.push({ profile: name, property: `${group}.${key}`, reason: `arquivo não encontrado: ${declared}` });
-      }
+  for (const [group, key] of PATH_PROPERTIES) {
+    const declared = groups[group]?.[key]?.value;
+    if (declared === undefined || declared === "") continue;
+    if (typeof declared !== "string") {
+      problems.push({ profile: name, property: `${group}.${key}`, reason: "must be a path to a file" });
+      continue;
     }
+    const refused = env.exists(join(root, declared)) ? refusedSource(root, declared, env) : `arquivo não encontrado: ${declared}`;
+    if (refused) problems.push({ profile: name, property: `${group}.${key}`, reason: refused });
+  }
 
-    const skills = groups.capability?.skills?.value;
-    for (const skill of Array.isArray(skills) ? (skills as string[]) : []) {
-      if (!env.exists(join(root, skill))) {
-        problems.push({ profile: name, property: "capability.skills", reason: `caminho não encontrado: ${skill}` });
-      }
+  const skills = groups.capability?.skills?.value;
+  for (const skill of Array.isArray(skills) ? (skills as unknown[]) : []) {
+    if (typeof skill !== "string") {
+      problems.push({ profile: name, property: "capability.skills", reason: "must be a list of paths" });
+    } else if (!env.exists(join(root, skill))) {
+      problems.push({ profile: name, property: "capability.skills", reason: `caminho não encontrado: ${skill}` });
     }
   }
-  return problems;
+  return [...problems, ...list];
 }
 
 /**

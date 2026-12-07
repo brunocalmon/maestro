@@ -32,7 +32,8 @@ import { readApprovalRegistry, writeApprovalRegistry, realRegistryEnvironment, t
 import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasLegacyEntries, hookScriptPath, type WriteHookScriptsResult } from "./write.js";
 import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
-import { ensureConfigFile, backfillConfigFile } from "../config/write.js";
+import { ensureConfigFile, backfillConfigFile, describeInvalidBlock } from "../config/write.js";
+import { diagnoseWorkflow } from "../config/workflow.js";
 import { AGENT_NAMES } from "../config/schema.js";
 import { seedAgentDefaults } from "../agents/seed.js";
 import { projectAgents, type ProjectAgentsResult } from "../agents/project.js";
@@ -113,11 +114,15 @@ export interface SetupResult {
  * `maestro:` section the schema declares points at real files, so those files
  * have to exist for the configuration to resolve. Seeding only writes what's
  * absent, for the same reason the config itself does.
+ *
+ * Returns a report line for each block that could not be completed and each
+ * refused workflow setting.
  */
-function ensureConfigYaml(root: string): void {
+function ensureConfigYaml(root: string): string[] {
   ensureConfigFile(root);
-  backfillConfigFile(root);
+  const invalid = backfillConfigFile(root);
   for (const name of AGENT_NAMES) seedAgentDefaults(root, name);
+  return [...invalid.map(describeInvalidBlock), ...diagnoseWorkflow(root)];
 }
 
 /** Where hooks keep per-session state (graph hash, one-time hints). Never versioned. */
@@ -188,7 +193,7 @@ function knownAgents(root: string, previous: InstallRecord | null): AgentRecordE
 
 /** Runs after `ensureConfigYaml`: the projection reads the config and the seeded behavior files. */
 function projectAgentsForTarget(root: string, adapter: TargetAdapter, known: readonly AgentRecordEntry[]): ProjectAgentsResult {
-  if (!adapter.projectsAgentsTo) return { written: [], updated: [], kept: [], skipped: [], records: [], startable: false };
+  if (!adapter.projectsAgentsTo) return { written: [], updated: [], kept: [], skipped: [], refused: [], records: [], startable: false };
   return projectAgents(root, adapter.projectsAgentsTo, known);
 }
 
@@ -198,6 +203,7 @@ function agentNotes(r: ProjectAgentsResult): string[] {
   if (r.updated.length > 0) notes.push(`projected agents updated: ${r.updated.join(", ")}`);
   for (const k of r.kept) notes.push(`${k.path} kept as it is (not what maestro last wrote): new projection in ${k.quarantinePath}`);
   for (const s of r.skipped) notes.push(`agent ${s.name} not projected: ${s.reason}`);
+  for (const reason of r.refused) notes.push(`maestro.subagents refused, no agent file written: ${reason}`);
   if (r.startable) notes.push("start the session with `claude --agent maestro`");
   return notes;
 }
@@ -333,6 +339,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
     let projection: ReturnType<typeof projectSkills> = { copied: [], updated: [], kept: [], skipped: [], records: [] };
     let nextNote: string | null = null;
     let agents: string[] = [];
+    let configNotes: string[] = [];
     if (opts.write) {
       adapter.ensureDirectoryStructure(root);
       ensureStateDir(root);
@@ -342,7 +349,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
       projection = projectSkillsForTarget(root, adapter, knownProjections(root, opts.previous ?? null));
       const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null)).records;
       nextNote = nextStepsNote(assessConfiguration(root));
-      ensureConfigYaml(root);
+      configNotes = ensureConfigYaml(root);
       const agentProjection = projectAgentsForTarget(root, adapter, knownAgents(root, opts.previous ?? null));
       agents = agentNotes(agentProjection);
       const stored = readRecordFile(root, RECORD_PATH) ?? readRecord(opts.previous ?? null);
@@ -363,6 +370,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
         ...scripts.quarantined.map((q) => `hook ${q.name} diverged: moved to .maestro/quarantine/${q.quarantinePath} and restored`),
         ...instructions,
         ...projectionNotes(projection),
+        ...configNotes,
         ...agents,
         skippedNote,
         nextNote,
@@ -526,7 +534,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
       writeRecordFile(root, RECORD_PATH, record);
     }
     nextNote = nextStepsNote(assessConfiguration(root));
-    ensureConfigYaml(root);
+    notes.push(...ensureConfigYaml(root));
     const agentProjection = projectAgentsForTarget(root, adapter, previousAgents);
     notes.push(...agentNotes(agentProjection));
     written.push(...agentProjection.records.filter((a) => agentProjection.written.includes(a.name)).map((a) => a.path));

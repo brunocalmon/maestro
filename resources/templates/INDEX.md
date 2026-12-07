@@ -1,13 +1,13 @@
 ---
 ticket: <TICKET-ID>
-mode: local           # full | local
+mode: local           # full | local, as the human chose
 status: DRAFT         # DRAFT | ANALYSIS | APPROVED | IMPLEMENTING | VERIFYING | DONE | BLOCKED
 updated: <YYYY-MM-DD>
 ---
 
 # <TICKET-ID> — <short title>
 
-> **Agent:** copy `docs/_template/` to `docs/<ticket-id>/` and replace every `<...>` placeholder.
+> **Agent:** copy `docs/_template/` to `<docs-root>/<ticket-id>/` (`workflow.docs.root`, default `docs`), set `mode` to the human's choice (offer `workflow.mode`, default `local`) and replace every `<...>` placeholder.
 > Every page of this Wiki is linked here with a description; a page outside this table counts as nonexistent.
 
 **Task status:** <1–2 sentences, consistent with `status` above>

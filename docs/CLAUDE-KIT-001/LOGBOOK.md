@@ -697,3 +697,85 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human approved the phase: merge PR #6, update `main`, remove the worktree.
 - Live check confirmed FIND-INT-028; fixed in 2.1.60 and confirmed live.
 - `/tmp` filled with test fixtures of this session's runs; maestro deleted `/tmp/crs-ap-*` with no test running (FIND-INT-030).
+
+## 2026-12-07 — Phase 5 start: merge confirmed, baseline green
+
+- PR #6 confirmed merged (`21c42c5`, 22:09:21Z); `feat/claude-kit-phase5` starts at that commit. The Phase 4 worktree is already removed.
+- `npm ci` and `npm run verify` (rule 10): exit 0 (159 test files, 505 tests); tree clean after it. `npm ci` reports 16 vulnerabilities (7 moderate, 7 high, 2 critical), not analysed.
+- FIND-INT-030 is wider than filed: `/tmp` holds leftovers under several prefixes (`hooks-`, `crs-sk-`, `crs-tr-`, `setup-` and others), not only `crs-ap-`.
+- No delegation yet; the Phase 5 plan waits for the human.
+
+## 2026-12-07 — Q24 answered: no old compatibility
+
+- The human rejected any compatibility with old configs (`QUESTIONS.md`, Q24). FASE 5 item 2 changes from compatible reading to deletion. Q25 opened. The plan is not approved yet; no delegation.
+
+## 2026-12-07 — Q25 and Q26 answered; Phase 5 plan approved
+
+- Q25: `maestro.subagents` stays and becomes a full override. Q26: each entry declares a role. Plan in `AUDIT.md`. FIND-INT-031 and FIND-INT-032 filed.
+
+## 2026-12-07 — Delegation 042 reviewed
+
+- Each test run now has its own temporary directory. Maestro reviewed the diff and ran `npm run verify`: exit 0, 510 tests, no new entry in `/tmp`. Code graph: 0 changed functions reported, risk 0.00. FIND-INT-030 fixed. Accepted: the dependency on Vitest's internal `_tmpDir`, because it fails loudly.
+
+## 2026-12-07 — Delegation 043 reviewed
+
+- An invalid config block is now left as written and reported by `setup` and `doctor` (2.1.61). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 161 files, 668 tests. Code graph: 14 changed functions, 0 affected flows, risk 0.40; the 11 reported test gaps are helpers that the new tests reach through `setup` and `doctor`. FIND-INT-026 fixed; FIND-INT-033 filed.
+- `OVERVIEW.md` "Working branch" now names the Phase 5 worktree.
+
+## 2026-12-07 — Delegation 044 reviewed
+
+- Removed fields deleted and `maestro.subagents` is now a full override (2.1.62). Maestro reviewed the diff and ran `npm run verify`: exit 0, 162 files, 687 tests. Code graph: 18 changed functions, 0 affected flows, risk 0.55.
+- Maestro's choices on points Q26 did not settle: a refused list writes no agent file and `setup` still completes; the maestro's definition gets a generated section naming the subagents of each role; a file of a name no longer declared is kept and reported by `doctor`.
+- Gap against Q26: an antagonist may list `*`. It goes into delegation 045. Writing through `Bash` is the same as for the default antagonist.
+
+## 2026-12-07 — Q27 opened
+
+- Delegation 045 waits for the default of `workflow.enabled` (`QUESTIONS.md`, Q27).
+
+## 2026-12-07 — Q27 answered: the workflow is off by default
+
+- `workflow.enabled` defaults to `false`. Delegation 045 starts. Maestro's choices for the values the source does not give: ticket pattern `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$`; test paths `tests/**`, `test/**`, `**/*.test.*`, `**/*.spec.*`; key names `ticket.split_prs`, `docs.adr`, `antagonist.mandatory`.
+
+## 2026-12-07 — Delegation 045 reviewed
+
+- The `workflow` block, its reader and the `doctor` warnings are in; an antagonist cannot list `*` (2.1.63). Maestro reviewed the diff and ran `npm run verify`: exit 0, 163 files, 765 tests. Code graph: 12 changed functions, 0 affected flows, risk 0.40.
+- No code reads the workflow keys yet except `antagonist.mandatory`; the others are for the Phase 6 hooks, the Phase 7 commands and the delivered texts.
+- The generated section for a list with no antagonist is corrected in delegation 046.
+
+## 2026-12-08 — Delegation 046 reviewed
+
+- Delivered texts, spec (§5.11, §5.12), enforcement matrix and ADR 0021 describe the `workflow` block and the subagent list; the generated maestro section no longer names an antagonist when none is listed (2.1.64). Maestro reviewed the diff and ran `npm run verify`: exit 0, 163 files, 766 tests. Code graph: 3 changed functions, 0 affected flows, risk 0.35.
+- ADR 0021 added to the ticket's ADR index as `PROPOSED`.
+- FIND-INT-034 and 035 filed. The default-list case with a disabled optional antagonist is in scope and goes into the fixes after review 047.
+
+## 2026-12-08 — Review 047, round 1
+
+- `CHANGES_REQUIRED`. Waiting for the human on which points to fix and which to accept.
+
+## 2026-12-08 — Delegation 048 reviewed
+
+- The eight fixes are in (2.1.65). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 845 tests. Code graph: 21 changed functions, 0 affected flows, risk 0.40.
+- Error in the maestro's briefing: it grouped an empty config with the unreadable ones, so `setup` stopped filling it, against FASE 5 item 3. Delegation 049 corrects this and the remaining skill-path crash (Q28, item 2). Review round 2 becomes 050 and the link check 051.
+
+## 2026-12-08 — Delegation 049 reviewed
+
+- An empty config is completed again by `setup`, and the skill-path crash is gone (2.1.66). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 861 tests. Code graph: 12 changed functions, 0 affected flows, risk 0.40.
+- FIND-INT-036 filed; the FIND-INT-033 row now says fixed.
+
+## 2026-12-08 — Review 050, round 2
+
+- `CHANGES_REQUIRED`. Waiting for the human on which points to fix and which to accept. FIND-INT-033 is not fully fixed.
+
+## 2026-12-08 — Q29 answered: fix and close without a third review
+
+- Delegation 051 starts; the link check becomes 052. FIND-INT-037 and 038 filed for the accepted points.
+
+## 2026-12-08 — Delegation 051 reviewed
+
+- The round 2 fixes are in (2.1.67). Maestro reviewed the diff and ran `npm run verify`: exit 0, 164 files, 890 tests. Code graph: 32 changed functions, 0 affected flows, risk 0.40. No third review (Q29).
+- FIND-INT-039 to 041 filed.
+
+## 2026-12-08 — Delegation 052 reviewed; Phase 5 at the human gate
+
+- No broken links. Maestro corrected the wording of the two ADR edits (ADR 0019 now shows the real payload) and ran `npm run verify` again.
+- PR #7 is marked ready. Waiting for the human: review, merge and the status of the ADRs.

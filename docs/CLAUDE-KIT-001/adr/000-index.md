@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # ADR index — CLAUDE-KIT-001
@@ -24,5 +24,6 @@ Status values for an ADR: `PROPOSED | ACCEPTED | SUPERSEDED | REJECTED`. Every A
 | 0018 | Working agreement: maestro + executor pair, one PR per phase | PROPOSED | This repository's process | [0018-working-agreement-pair-and-phase-gate.md](../../adr/0018-working-agreement-pair-and-phase-gate.md) |
 | 0019 | Antagonist mandatory by default, optional by configuration | PROPOSED | Review gate | [0019-antagonist-mandatory-by-default.md](../../adr/0019-antagonist-mandatory-by-default.md) |
 | 0020 | ADR location and format | PROPOSED | Documentation | [0020-adr-location-and-format.md](../../adr/0020-adr-location-and-format.md) |
+| 0021 | A filled `maestro.subagents` list replaces the default subagents | PROPOSED | Agent registry, workflow settings | [0021-subagent-list-replaces-defaults.md](../../adr/0021-subagent-list-replaces-defaults.md) |
 
 Sync rule: an ADR status is written in four places: the front matter of the ADR file, its `## Status` section, the table above, and the table in `docs/adr/README.md`. Maestro changes all of them in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.

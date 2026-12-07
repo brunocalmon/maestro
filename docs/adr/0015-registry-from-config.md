@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: PROPOSED
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # ADR 0015 — Agent registry projected from `.maestro/config.yaml` to `.claude/agents/`
@@ -10,6 +10,12 @@ updated: 2026-12-07
 ## Status
 
 PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+
+Note: the three agents are the default set. A filled `maestro.subagents` list
+replaces `executor` and `antagonist`
+([ADR 0021](0021-subagent-list-replaces-defaults.md)). The registry described
+below as not existing yet is now delivered ([spec](../workflow/spec.md), §5.11),
+where the `Agent(...)` entry of the payload is quoted, as YAML requires.
 
 ## Context
 
@@ -45,8 +51,8 @@ The sources record no alternative to this decision.
 
 ## Contracts and payloads
 
-The declaration proposed by spec §5.11. The block does not exist in
-`.maestro/config.yaml` yet, and its names are to be verified (L11).
+The declaration proposed by spec §5.11. `setup` writes the block into
+`.maestro/config.yaml`; its names are to be verified (L11).
 
 ```yaml
 agents:
