@@ -296,3 +296,5 @@ The known gap of criterion 5 is fixed together with what the review finds.
 - Isolation: the antagonist saw a short preview of `FINDINGS.md`, outside its allowed list, and reports it used none of it.
 - Cleanup: `guard-destructive` blocked the antagonist's removal of its two temporary directories; they are left for the human.
 - Proposed to the human, not yet answered: fix the two FAILs and the clear WARNs; accept the rest (rule 14c).
+
+- Answer (Q28): fix 1 to 8, accept the other five points. Delegation 048 (executor, sonnet) replaces the link check, which becomes 050; review round 2 is 049.

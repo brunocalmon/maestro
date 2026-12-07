@@ -15,6 +15,13 @@ None.
 
 ## Closed
 
+### Q28 — Which points of review round 1 are fixed and which accepted?
+
+- **Recommended:** fix 1 to 8 (unchecked `agents.antagonist` tools; crashes on malformed config; `.env` copied into an agent file; unsafe `branch_prefix` and docs paths; very long names; default names in the other role; disabled optional antagonist; ADR and text accuracy). Accept: unknown keys are silent; MCP write tools and an executor `*`; a hand-edited antagonist file is kept; existing projects keep old texts (FIND-INT-035); this repository's config has no `workflow` or `agents` block until `setup` runs.
+- **Alternative:** fix only the two `FAIL`s.
+- **Answer (human, 2026-12-08):** "I accept, 1."
+- **Consequence:** read as the recommended option, listed first: 1 to 8 are fixed in delegation 048, the five points are accepted (rule 14c), then review round 2.
+
 ### Q27 — What is the default of `workflow.enabled`?
 
 - **Gap:** FASE 5 item 1 declares the key as a boolean and gives no default. The Phase 6 hook `guard-ticket-branch` blocks edits and commits on the default branch, and outside a ticket worktree, when it is true.
