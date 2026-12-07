@@ -362,3 +362,12 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Version 2.1.42 → 2.1.43 (one `npm version patch --no-git-tag-version`, forced by the version gate).
 - Verification: grep for the removed modules in `src`, `tests`, `scripts` is empty; `src/delegation` and `src/plan` do not exist; `npm run verify` exit 0. Counts reported by the executor: 187 files, 524 tests (baseline 197 / 563; 39 tests and 10 files removed).
 - Commit `551626d`. CI run 47865366508: `test` success.
+
+## 2026-12-07 — Phase 1 category B: telemetry recording and report removed (delegation 016)
+
+- Briefing `delegations/016-executor-brief.md`. Executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`). The executor did not commit; the maestro reviewed and committed.
+- Removed: `src/telemetry/record.ts`, `store.ts`, `render.ts`; `tests/telemetry-store.test.ts` (3 tests) and `tests/telemetry-report.test.ts` (2 tests). Kept: `src/telemetry/trace.ts` and `read.ts` (setup and doctor).
+- Version 2.1.43 → 2.1.44.
+- Verification: grep for the removed symbols in `src`, `tests`, `scripts` is empty; `npm run verify` exit 0; 185 files and 519 tests (from 187 and 524; 5 tests and 2 files removed, as the two test files).
+- Commit `39c54eb`. CI: `test` success.
+- Note: the comment in `src/telemetry/store.ts` that mentioned `readApprovedPlan` (open in category A) was removed with the file.
