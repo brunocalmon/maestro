@@ -24,6 +24,10 @@ That left open which gates apply when an optional Antagonist is skipped, since
 several gates require `APPROVED`
 ([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q14).
 
+It also left open whether the human can still close the gate once an optional
+Antagonist has run and not approved
+([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q17).
+
 ## Options evaluated
 
 - **Mandatory in the spec, with ADR 0018 covering only how this repository builds
@@ -48,6 +52,11 @@ When an optional Antagonist is skipped, the human approval alone closes any gate
 that requires `APPROVED`, and the Maestro records the skip and its reason in
 `AUDIT.md` (Q14).
 
+When the Antagonist is optional, the human may close the gate at any time,
+whatever verdict it returned (including `CHANGES_REQUIRED`, `ESCALATE_TO_HUMAN`
+or the rounds used up), and `AUDIT.md` records that the verdict was overridden,
+with the reason. A mandatory Antagonist is not affected (Q17).
+
 ## Consequences / trade-offs
 
 - A new project gets the adversarial review without configuring anything.
@@ -57,6 +66,8 @@ that requires `APPROVED`, and the Maestro records the skip and its reason in
   the Phase 7 `ticket check` verification of `AUDIT.md` must honour it (Q7).
 - Where the Antagonist is skipped, no independent review stands behind the gate:
   it rests on the human approval and the recorded reason.
+- Where the verdict of an optional Antagonist is overridden, the gate closes
+  without its `APPROVED`: it rests on the human approval and the recorded reason.
 
 ## Validation criteria
 
@@ -64,6 +75,9 @@ that requires `APPROVED`, and the Maestro records the skip and its reason in
   verdict (Phase 7 of building the kit).
 - With the Antagonist made optional in the config, `ticket check` accepts a skip
   recorded in `AUDIT.md` with its reason (Phase 7).
+- With the Antagonist made optional in the config, `ticket check` also accepts an
+  overridden verdict recorded in `AUDIT.md` with its reason; without that
+  setting, it does not (Phase 7).
 - The schema accepts the setting and an old config without it keeps the default
   (Phase 5).
 

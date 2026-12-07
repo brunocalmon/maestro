@@ -41,7 +41,7 @@ Planned hooks are inactive by default and act only on an active ticket.
 | RF-16 | Draft PR and babysitting until green | none | CI runs on the PR but checks no workflow rule | hook | 6 | Partial: `guard-pr-draft` forces `--draft`; babysitting is `ticket-verify` (4) |
 | RF-17 | Deployed version, no regressions, 3-layer E2E | none |  | skill | 4 | `ticket-verify` |
 | RF-18 | Unrelated log errors in their own `FINDINGS.md` section | none |  | skill | 4 | Skill rules and template |
-| RF-19 | PR leaves draft only with conformance and evidence | none |  | hook | 6 | Partial: `guard-pr-draft` checks status and `AUDIT.md` (or the local checklist), not the evidence; in `AUDIT.md` it accepts a skip of an optional antagonist recorded with its reason (spec §5.4) |
+| RF-19 | PR leaves draft only with conformance and evidence | none |  | hook | 6 | Partial: `guard-pr-draft` checks status and `AUDIT.md` (or the local checklist), not the evidence; in `AUDIT.md` it accepts a skip of an optional antagonist, or an override of its verdict, recorded with its reason (spec §5.4) |
 | RF-20 | Review comments and decisions recorded | none |  | skill | 4 | Partial: `ticket-verify` includes review, under the common rule to update the Wiki |
 | RF-21 | Sentinel every 15 min after the merge | none |  | skill | 4, 8 | `ticket-verify` procedure and guide (ADR 0014) |
 | RF-22 | Closing comment on the ticket | none |  | skill | 4 | `ticket-verify` closing |

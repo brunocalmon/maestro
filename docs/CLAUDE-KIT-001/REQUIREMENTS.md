@@ -88,9 +88,9 @@ The criteria approved for this phase are in `AUDIT.md`, "Orchestration plan — 
 2. End to end in a temporary project with `$MAESTRO`: `setup`, `ticket init`, `ticket check` green, corrupt a file, `ticket check` fails with a clear message.
 3. `npm run verify` is green.
 
-The `AUDIT.md` verification accepts a recorded skip of an optional antagonist and
-the ADR verification follows the configured location (`QUESTIONS.md`, Q7, Q9,
-Q14).
+The `AUDIT.md` verification accepts a recorded skip of an optional antagonist, or
+a recorded override of its verdict, and the ADR verification follows the
+configured location (`QUESTIONS.md`, Q7, Q9, Q14, Q17).
 
 ### Phase 8 — Operating guide and docs
 
