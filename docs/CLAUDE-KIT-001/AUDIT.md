@@ -304,3 +304,10 @@ The known gap of criterion 5 is fixed together with what the review finds.
 - Reason (rule 8): round 1 returned `CHANGES_REQUIRED`, and the fixes (048, 049) change how config values are validated and copied into agent files.
 - Estimate (rule 14b): 100k to 140k tokens, antagonist on sonnet. Last round of the two.
 - Numbering: this review is 050 and the link check 051, as in `LOGBOOK.md`.
+
+## Round 2 — Phase 5 delivery: result (delegation 050, 2026-12-08)
+
+`VERDICT: CHANGES_REQUIRED`: 1 FAIL (criterion 5), 6 WARN, 2 PASS. Cost about 75k tokens.
+
+- Maestro check: the `Agent` item parsing in `toListed` and the RF-10 text are confirmed by reading; the other points are not reproduced.
+- The two rounds of the estimate are used. Proposed to the human, not yet answered: one more fix delegation with no third review; fix criteria 5, 6, 9, 2 and the missing payload; accept parallel `setup` and the three odd values.

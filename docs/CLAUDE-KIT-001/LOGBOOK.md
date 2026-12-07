@@ -761,3 +761,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - An empty config is completed again by `setup`, and the skill-path crash is gone (2.1.66). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 861 tests. Code graph: 12 changed functions, 0 affected flows, risk 0.40.
 - FIND-INT-036 filed; the FIND-INT-033 row now says fixed.
+
+## 2026-12-08 — Review 050, round 2
+
+- `CHANGES_REQUIRED`. Waiting for the human on which points to fix and which to accept. FIND-INT-033 is not fully fixed.

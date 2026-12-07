@@ -39,7 +39,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | fixed 2026-12-07 (delegation 042); archived | Phase 4, delegation 041 |
 | FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
-| FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | fixed 2026-12-08 (delegations 048, 049, 2.1.66); archived | Phase 5, delegation 043 |
+| FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | partly fixed (048, 049); review 050 found shapes that still throw, pending the human; file in `findings/archived/` | Phase 5, delegation 043 |
 | FIND-INT-034 | Enforcement matrix rows still say the Phase 4 kit is not delivered | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-035 | Projects already set up keep the old agent texts | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-036 | Some wrong-typed agent values are ignored without a warning | **priority low**, not blocking | Phase 5, delegation 049 |
