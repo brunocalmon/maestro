@@ -22,6 +22,17 @@ updated: 2026-12-06
 5. Maximum 3 rounds per deliverable, then `ESCALATE_TO_HUMAN`.
 6. Gate: the human says "go" before the next phase.
 
+### Current working agreement (2026-12-07, subject to revision)
+
+This block is the current working agreement. It is recorded in `LOGBOOK.md` (2026-12-07) and it may change; each change is logged the same day. It refines rules 1–6 above for the Claude-only model; where they differ, this block applies.
+
+7. Default pair: maestro + executor. The executor implements, tests, commits and pushes to the phase PR. The maestro reviews before it commits.
+8. Antagonist is not a default. The maestro may invoke it when ambiguity or risk warrants, or when the human asks. Each invocation is recorded in `AUDIT.md` with its reason. A deliverable where it was skipped gets a marker in `FINDINGS.md` (section "Antagonist skipped under the working agreement").
+9. One PR per phase, each in its own worktree. A phase's PR is merged into `main` before the next phase's worktree and PR are created.
+10. Start of each new phase (new worktree, fresh `claude --agent maestro` session, not `--continue`), before any new work: run `npm run verify` on the merged `main` and check that the previous phase's scope is complete. Record the result in `LOGBOOK.md`. A problem is fixed now if it blocks, or queued in `FINDINGS.md` with a priority and the note "carried over from phase verification"; the human decides.
+11. Human review happens on the GitHub PR: a draft takes comments at any time; a ready PR is approved and merged by the human.
+12. Every process change is logged in `LOGBOOK.md` on the same day it is made, with what changed and why.
+
 ## Antagonist criteria (single list, spec §5.4)
 
 1. Requirement completeness

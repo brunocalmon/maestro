@@ -21,6 +21,16 @@ recorded as a file in `findings/internal/`, following its format.
 
 The files are in `findings/internal/`, one per row above (`FIND-INT-006` to `FIND-INT-011`). Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
+## Antagonist skipped under the working agreement
+
+Marker for each deliverable where the antagonist was not invoked, under the working agreement of 2026-12-07 (`METHODOLOGY.md`, rule 8). Not a bug list; it records the validation that was skipped, so the human can ask for it later.
+
+| Deliverable | Commit | Scope | Verification used instead |
+| --- | --- | --- | --- |
+| Phase 1 category A (plan, run, report removed) | `8878589` | `src/cli.ts`, `src/plan/`, plan/run/report tests | executor 013 result; maestro review; `npm run verify`; CI |
+| Dangling tags in hook resources (delegation 012) | `fa05eb5` | five `resources/hooks/*.md` files | executor 012; maestro review; `npm run verify` |
+| CI fix for the maestro-layer test (delegation 014) | `99e6cd8` | `tests/doctor-maestro-layer.test.ts` | executor 014; maestro review; CI run 47711001126 green |
+
 ## Out-of-Scope Bug Findings
 
 Fields: type, evidence, new ticket needed?, before/after merge.

@@ -20,6 +20,7 @@ One decision per file. The file name is `NNNN-<slug>.md`; `NNNN` is the spec dec
 | [0015-registry-from-config.md](0015-registry-from-config.md) | Registry from config to `.claude/agents/` | D15 | PROPOSED |
 | [0016-maestro-main-agent-flag.md](0016-maestro-main-agent-flag.md) | maestro as main agent, by explicit flag | D16 | PROPOSED |
 | [0017-cheapest-model-approved-plan.md](0017-cheapest-model-approved-plan.md) | Cheapest model, with an approved plan | D17 | PROPOSED |
+| [0018-working-agreement-pair-and-phase-gate.md](0018-working-agreement-pair-and-phase-gate.md) | Working agreement: maestro + executor pair, one PR per phase | process (not a spec D-number) | PROPOSED |
 
 Sync rule: an ADR status is written in three places: the front matter of the ADR file, its `## Status` section, and the table above. Maestro changes all three in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.
 
