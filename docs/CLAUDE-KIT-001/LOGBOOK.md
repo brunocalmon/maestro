@@ -731,3 +731,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q27 opened
 
 - Delegation 045 waits for the default of `workflow.enabled` (`QUESTIONS.md`, Q27).
+
+## 2026-12-07 — Q27 answered: the workflow is off by default
+
+- `workflow.enabled` defaults to `false`. Delegation 045 starts. Maestro's choices for the values the source does not give: ticket pattern `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$`; test paths `tests/**`, `test/**`, `**/*.test.*`, `**/*.spec.*`; key names `ticket.split_prs`, `docs.adr`, `antagonist.mandatory`.
