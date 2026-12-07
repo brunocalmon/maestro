@@ -548,3 +548,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Phase 3 plan approved
 
 - The human approved the scope and delegations 022–024 and asks to be told when the PR is ready for review. Next: push, draft PR, delegation 022.
+
+## 2026-12-07 — Delegation 022 reviewed and committed; duplicate finding ID corrected
+
+- Executor 022 delivered `docs/workflow/spec.md` and the four diagrams. Maestro review: read the spec; compared the SVG labels and shapes with the source (shapes identical); reran the counts (28 RF, 15 RNF, 6 Mermaid) and the grep for Portuguese and other tools (no match). Layout is not checked visually: no renderer.
+- Open gap raised by the executor, to be asked to the human: the gates that require `APPROVED` are undefined for a project that makes the antagonist optional.
+- Correction to the entry "Q8 answered": its FIND-INT-017 is now FIND-INT-019. The number 017 was already taken by the entry "Two more Phase 4 requirements captured". Those rows were in the working tree and were committed by maestro in `a0d785d` unnoticed.
+- Finding files added for FIND-INT-017 and FIND-INT-018, which had only table rows.

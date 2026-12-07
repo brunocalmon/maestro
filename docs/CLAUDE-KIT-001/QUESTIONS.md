@@ -55,7 +55,7 @@ _None._
 - **Conflict:** the spec `README.md` and the labels of its four SVGs are in Portuguese; `.maestro/config.yaml` has `language.default: en_US` with no exceptions.
 - **Recommended:** translate both the text and the SVG labels into English. The Portuguese original stays outside the repository, unchanged.
 - **Answer (human, 2026-12-07):** "A. E n, n precisa preservar nada em ptbr, a config do project é english então english, o portuguese foi uma limitação de uma tool (specsfy) que já foi removido."
-- **Consequence:** the spec text and SVG labels are translated into English, and no Portuguese version is kept in the repository. This includes names the spec fixes, such as the `## Plano de orquestração` heading. The external original is outside the repository and is not touched. Portuguese text elsewhere in the repository is filed as FIND-INT-017.
+- **Consequence:** the spec text and SVG labels are translated into English, and no Portuguese version is kept in the repository. This includes names the spec fixes, such as the `## Plano de orquestração` heading. The external original is outside the repository and is not touched. Portuguese text elsewhere in the repository is filed as FIND-INT-019.
 
 ### Q7 — Is the antagonist mandatory in the workflow that `docs/workflow/spec.md` describes?
 

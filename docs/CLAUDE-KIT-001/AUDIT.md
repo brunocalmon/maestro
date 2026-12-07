@@ -134,7 +134,7 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 5. Wiki and pointers: `REQUIREMENTS.md` (links the spec for RF/RNF, transcribes the acceptance criteria of phases 1–9), `ARCHITECTURE.md`, `REFERENCES.md`, `INDEX.md`, `OVERVIEW.md`, `docs/README.md`.
 6. FIND-INT-009 and FIND-INT-007 closed and archived; the comment in `src/extensions/router.ts` that cites a nonexistent "ADR 001" is corrected.
 
-Out of scope: config keys, templates, skills, agents, hooks, `ticket` commands (Phases 4–7), FIND-INT-017.
+Out of scope: config keys, templates, skills, agents, hooks, `ticket` commands (Phases 4–7), FIND-INT-019 (numbered 017 when the plan was approved).
 
 **Acceptance criteria**
 
