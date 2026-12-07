@@ -411,3 +411,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Counts: 157 files / 471 tests → 156 files / 469 tests. CI `test`: success on `b9fe1e3`.
 - Version 2.1.47 → 2.1.48.
 - Phase 1 code removal (A, F, B, D, C1, C2, E) is complete. Open before the Phase 1 close: reconstruct the missing result records for delegations 010, 013, 014; the Phase 1 phase verification; PR #3 is still draft.
+
+## 2026-12-07 — Missing result records reconstructed (010, 013, 014)
+
+- `delegations/010-executor-result.md`, `013-executor-result.md`, `014-executor-result.md` were never saved (the hand-back reports were not written to disk; see the earlier record entry). They are now reconstructed by the maestro from commits `c707423`, `8878589` and `99e6cd8`, and each file says so in its first lines. They are not verbatim reports.
