@@ -77,3 +77,16 @@ Verdicts are written by maestro from the antagonist's return. The antagonist is 
 **Limitação registrada:** sem registro, a chamada usa o agente de uso geral com o modelo passado explicitamente; restrições valem só pelo briefing.
 
 **Decisão do humano:** aprovado o item 1 em 2026-12-06.
+
+## Working agreement — Phase 1 deliverables without antagonist (2026-12-07)
+
+Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is not a default. Each row below is a deliverable validated without it; the reason is recorded here and the deliverable is marked in `FINDINGS.md` ("Antagonist skipped under the working agreement").
+
+| Deliverable | Pair | Antagonist | Reason |
+|---|---|---|---|
+| Phase 1 category A, `8878589` (delegation 013) | executor `sonnet` (Q5 default) + maestro | not invoked | Default pair; the change is a removal with `npm run verify` as the check |
+| Dangling tags, `fa05eb5` (delegation 012) | executor + maestro | not invoked | Default pair; text-only change in `resources/` |
+| CI fix, `99e6cd8` (delegation 014) | executor + maestro | not invoked | Default pair; the CI run is the check |
+| Phase 1 category F (delegation 015) | executor `sonnet` (Q5 default) + maestro | not invoked | Default pair. Removal of the delegation runtime; the check is `npm run verify` and the CI run. The maestro invokes the antagonist only if the review finds ambiguity or risk |
+
+**Limitação registrada:** sem registro (`maestro.subagents: []`), as chamadas usam o agente de uso geral com o modelo passado explicitamente; restrições valem só pelo briefing.
