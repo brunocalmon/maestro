@@ -11,7 +11,11 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-_None._
+### Q7 — Is the antagonist mandatory in the workflow that `docs/workflow/spec.md` describes?
+
+- **Conflict:** the source spec requires the antagonist (RF-10, RF-11, §5.3 "9×PASS + human", `visuals/01` and `02`). `METHODOLOGY.md` rules 7–8 and ADR 0018 make it optional.
+- **Recommended:** keep it mandatory in the spec (the product the kit delivers), and state there that ADR 0018 covers only how this repository builds the kit. Justification: the context of ADR 0018 limits its reasoning to the current deliverables (removals and documentation checked by the test suite). Cost: this ticket's own wiki would not satisfy the planned `ticket check` verification 6 where the antagonist was skipped.
+- **Answer:** pending.
 
 ## Closed
 
