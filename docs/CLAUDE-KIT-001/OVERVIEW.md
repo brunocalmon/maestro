@@ -82,6 +82,14 @@ Not touched: archived findings and past delegation records.
 
 The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q15; the comment in `src/extensions/router.ts` is left to Phase 4 (Q15).
 
+## Phase 4 — delegation cost (human instruction, 2026-12-07)
+
+The Phase 4 orchestration plan applies these; it still needs approval before the first delegation.
+
+1. The model is chosen per task. Mechanical tasks (search, inventory, counts, link checks, edits where the file and the text are already defined) use `haiku`. Writing specs or ADRs, translating requirements and stating what the code does use `sonnet`, as does the antagonist.
+2. The antagonist is called only where tests do not cover the deliverable and an error is costly (`METHODOLOGY.md` rule 8 still applies: each call and each skip is recorded).
+3. All corrections of one round go in a single short brief that names the passages to read. Each delegation is still a new session.
+
 ## Declared scope
 
 - In scope: files maintained by the Maestro (`src/`, `resources/`, `docs/`, `scripts/`, `tests/`, root).

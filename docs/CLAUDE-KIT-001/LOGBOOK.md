@@ -593,3 +593,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Executor 025 corrected the matrix (`guard-secrets` coverage, rows citing `behavior.md`, `guard-pr-draft`) and spec §4 principles 2 and 4. Maestro reviewed the diff and checked that the cited skill files are tracked.
 - Maestro decision: other places that show only the path with the antagonist (pillar table, D3, `visuals/01`) describe the default and stay as they are; §5.4 holds the rule for a skip.
 - One of maestro's own commands was blocked by `guard-secrets` because the text being written contained sample command strings; the file was written with the editor tool.
+
+## 2026-12-07 — Delegation cost rules for the Phase 4 plan
+
+- The human asked to include in the Phase 4 plan the measures maestro proposed to reduce token use, with `haiku` on mechanical tasks. Recorded in `OVERVIEW.md`, "Phase 4 — delegation cost". Nothing changes in the running Phase 3 delegations.
