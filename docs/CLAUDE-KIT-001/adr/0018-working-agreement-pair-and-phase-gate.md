@@ -25,6 +25,7 @@ The three-agent flow (maestro, executor, antagonist) on every deliverable costs 
 2. One PR per phase, each in its own worktree. A phase PR is merged into `main` before the next phase's worktree and PR are created.
 3. At the start of each phase, in a fresh `claude --agent maestro` session: `npm run verify` on merged `main`, and a check that the previous phase is complete. The result is recorded in `LOGBOOK.md`.
 4. Human review happens on the GitHub PR. The human decides on problems carried over from phase verification.
+5. The mechanics that follow from point 2 are executed and reported, not asked as a decision: removing the merged worktree, creating the next worktree and branch from the updated `main`, and opening the session with `claude --agent maestro` (never `--continue` across a phase boundary). A real discrepancy found while verifying the hand-off is raised as a question. Added 2026-12-07 (`METHODOLOGY.md`, rule 13).
 
 ## Consequences
 

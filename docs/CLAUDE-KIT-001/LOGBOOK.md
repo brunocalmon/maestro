@@ -483,3 +483,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human raised this with the maestro outside this session (mentor-style discussion). METHODOLOGY.md rule 9 already says one PR per phase, worktree per phase; what was missing is explicit: the teardown of the merged worktree, the creation of the next one, and the standard start command are mechanical consequences of rule 9, not a decision re-asked each time. Added as rule 13.
 - The human's real concern is forward-looking: when the kit is used on a real project, this convention must not depend on a chat remembering it. It has to be a rule the registered `maestro` agent always carries, shipped by Phase 4's `setup` rules block, not something hand-written only in this ticket's `METHODOLOGY.md`.
 - Filed as FIND-INT-016 (FOLLOW-UP, Phase 4). Rule 13 applies now, in this ticket; the Phase 4 item is to make the same rule durable across projects.
+
+## 2026-12-07 — Phase 3 session start: rule 13 diff committed, two gaps closed
+
+- Reviewed the uncommitted diff (rule 13, FIND-INT-016) against the wiki. It agrees with rules 9–12 and the phase list. Committed unchanged as `7e6fe1f`.
+- Gap 1: FIND-INT-016 had a row in `FINDINGS.md` but no file in `findings/internal/`. File added.
+- Gap 2: ADR 0018 says it is updated when the working agreement changes; rule 13 was not in it. Added as decision point 5. The ADR stays `PROPOSED`.
