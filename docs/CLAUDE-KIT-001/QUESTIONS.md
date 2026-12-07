@@ -15,6 +15,13 @@ None.
 
 ## Closed
 
+### Q29 — How is Phase 5 closed after review round 2?
+
+- **Recommended (A):** one more fix delegation for the crashes, the combined `Agent` items, the broken `config.yaml` symlink and the document points; accept parallel `setup` and the three odd values; no third review.
+- **Alternatives:** (B) the same with a third review; (C) accept everything and go to the gate.
+- **Answer (human, 2026-12-08):** "a".
+- **Consequence:** delegation 051 (executor, sonnet) fixes; the link check becomes 052. The accepted points are FIND-INT-037 and 038. The skipped review is recorded in `FINDINGS.md`.
+
 ### Q28 — Which points of review round 1 are fixed and which accepted?
 
 - **Recommended:** fix 1 to 8 (unchecked `agents.antagonist` tools; crashes on malformed config; `.env` copied into an agent file; unsafe `branch_prefix` and docs paths; very long names; default names in the other role; disabled optional antagonist; ADR and text accuracy). Accept: unknown keys are silent; MCP write tools and an executor `*`; a hand-edited antagonist file is kept; existing projects keep old texts (FIND-INT-035); this repository's config has no `workflow` or `agents` block until `setup` runs.

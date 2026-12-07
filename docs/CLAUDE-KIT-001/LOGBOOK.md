@@ -765,3 +765,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-08 — Review 050, round 2
 
 - `CHANGES_REQUIRED`. Waiting for the human on which points to fix and which to accept. FIND-INT-033 is not fully fixed.
+
+## 2026-12-08 — Q29 answered: fix and close without a third review
+
+- Delegation 051 starts; the link check becomes 052. FIND-INT-037 and 038 filed for the accepted points.
