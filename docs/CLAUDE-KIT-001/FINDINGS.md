@@ -13,7 +13,7 @@ recorded as a file in `findings/internal/`, following its format.
 | ID | Title | Status | Found in |
 | --- | --- | --- | --- |
 | FIND-INT-006 | Baseline `npm run verify` fails on 2 AC-007 tests of the README homepage | fixed 2026-12-06 by removal (commit `7e8d821`): generator and tests deleted; archived in `findings/archived/` | Phase 0 baseline |
-| FIND-INT-007 | No documented branch naming convention in the repository | open. Human decision 2026-12-06: keep the branch and document the convention. Prefix not yet chosen (`ticket.branch_prefix` in Phase 5, `guard-ticket-branch` in Phase 6) | Phase 0 item 1 |
+| FIND-INT-007 | No documented branch naming convention in the repository | open. Human decision 2026-12-06: keep the branch and document the convention. Prefix `feat/` chosen 2026-12-07 (Q11); documented in Phase 3 (`ticket.branch_prefix` in Phase 5, `guard-ticket-branch` in Phase 6) | Phase 0 item 1 |
 | FIND-INT-008 | `PROJECT.md` counts 5 commands and 7 hooks; the code has 8 commands and 8 hook files | fixed by removal 2026-12-06 (`PROJECT.md` deleted, commit `7e8d821`); archived. Counts recheck in Phases 1 and 8 | Phase 0 item 3 |
 | FIND-INT-009 | No single ADR numbering rule yet | open; decided 2026-12-07 (sequential `NNNN`, next is `0019`), applied in Phase 3 | Phase 0 item 3 |
 | FIND-INT-010 | `.maestro/install.json` records 2.1.34; `package.json` is 2.1.36 | open, filed; not fixed. Handled in Phase 4.4 | Phase 0 item 3 |

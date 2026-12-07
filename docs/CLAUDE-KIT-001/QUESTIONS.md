@@ -11,13 +11,20 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+### Q12 — Is `docs/workflow/enforcement-matrix.md` part of Phase 3?
+
+- **Conflict:** the task prompt puts it in Phase 3; the phase line in `OVERVIEW.md` and the human's scope line do not name it.
+- **Recommended:** include it, with separate columns for what is enforced today (checked against the code) and what is planned, with its phase. Phases 6 and 9 update it.
+- **Answer:** pending.
+
+## Closed
+
 ### Q11 — How many branches and PRs does a ticket have in the spec?
 
 - **Conflict:** RF-01 gives a ticket one worktree and branch, `feat/<ticket-id>`. Rule 9 and ADR 0018 give each phase of this ticket its own worktree and PR.
 - **Recommended:** the spec keeps one branch and PR per ticket by default, with prefix `feat/`; `config.yaml` can change the prefix and allow a ticket to be split into several sequential PRs. Rule 9 stays as this repository's practice. Accepting this also chooses the prefix that FIND-INT-007 leaves open.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A".
+- **Consequence:** the spec keeps one branch and PR per ticket, prefix `feat/`, with both changeable in `config.yaml` (Phase 5). FIND-INT-007: the prefix is chosen.
 
 ### Q10 — Which format and status values does an ADR use?
 

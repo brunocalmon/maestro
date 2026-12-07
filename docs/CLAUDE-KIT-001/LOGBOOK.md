@@ -529,3 +529,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q10 answered: ADRs use the spec's six fields
 
 - The human chose A (`QUESTIONS.md`, Q10). Q11 (branches and PRs per ticket) opened.
+
+## 2026-12-07 — Q11 answered: one branch and PR per ticket, prefix `feat/`
+
+- The human chose A (`QUESTIONS.md`, Q11). FIND-INT-007 updated with the prefix; it stays open until the convention is documented.
+- Q12 (enforcement matrix in this phase) opened.
