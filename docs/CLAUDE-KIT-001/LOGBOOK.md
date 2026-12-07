@@ -454,3 +454,12 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The human approved the orchestration plan ("aproved").
 - Delegation 021: executor, `general-purpose`, `sonnet`, brief `delegations/021-executor-brief.md`. The return is saved to `021-executor-result.md` before the review.
+
+## 2026-12-07 — Delegation 021 reviewed and committed
+
+- Executor 021 returned; saved unedited in `delegations/021-executor-result.md`.
+- Interruption: the volume holding `/tmp/claude-1000` had no free space and the maestro's first `npm run verify` and the next command returned no output. Work stopped; the human freed space.
+- Maestro review: diff inside the approved files; the two archived findings differ from the originals only in the status line; `4ddc68d` (cited for FIND-EXT-001) deleted the tool under its former name; the commit and line references of FIND-INT-009 and FIND-INT-011 checked.
+- `npm run verify` (maestro): exit 0, 156 test files, 469 tests.
+- Commit `98d33f1`. FIND-INT-013 archived as fixed. FIND-INT-015 filed (low). Antagonist skip marked in `FINDINGS.md`.
+- All five items of the redefined Phase 2 are done. FIND-INT-012, 014 and 015 stay open.
