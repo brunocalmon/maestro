@@ -43,16 +43,11 @@ describe("projeção atualiza cópia íntegra quando a fonte muda", () => {
   });
 });
 
-describe("Antigravity não recebe projeção", () => {
-  it(".claude/ continua inexistente", () => {
+describe("projeção para o Claude Code", () => {
+  it("a fonte .agents/skills é projetada em .claude/skills", () => {
     const root = project();
     skill(root, ".agents/skills", "x");
-    runSetup({ env: { hasClaudeCode: false, hasAntigravity: true, files: [".agents/"] }, root, write: true, target: "antigravity" });
-    expect(existsSync(resolve(root, ".claude", "skills", "x"))).toBe(false);
-    // Contraste: a mesma fonte é projetada quando o target é o Claude Code — é o target que decide.
-    const cc = project();
-    skill(cc, ".agents/skills", "x");
-    runSetup({ env: claudeEnv, root: cc, write: true });
-    expect(existsSync(resolve(cc, ".claude", "skills", "x"))).toBe(true);
+    runSetup({ env: claudeEnv, root, write: true });
+    expect(existsSync(resolve(root, ".claude", "skills", "x"))).toBe(true);
   });
 });

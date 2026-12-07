@@ -33,7 +33,7 @@ export interface ExpectedLayout {
  * other recorded state. `setup` and `doctor` import the same function, so
  * they can never disagree about what "expected" means: a state file would age the moment code changes under it.
  */
-export function expectedLayout(target: "claude-code" | "antigravity" = "claude-code"): ExpectedLayout {
+export function expectedLayout(): ExpectedLayout {
   const hooks = readdirSync(hooksDir())
     .filter((f) => f.endsWith(".md"))
     .map((f) => readHook(readFileSync(join(hooksDir(), f), "utf8")).name)
@@ -41,7 +41,7 @@ export function expectedLayout(target: "claude-code" | "antigravity" = "claude-c
   return {
     hooks,
     agentsBlocks: SHARED_INSTRUCTION_BLOCKS,
-    claudeImport: target === "claude-code",
+    claudeImport: true,
     agentSkillsHeading: AGENT_SKILLS_HEADING,
   };
 }
@@ -94,8 +94,8 @@ function level2Headings(text: string): string[] {
  * Every field is a gap; an empty assessment means fully
  * configured.
  */
-export function assessConfiguration(root: string, target: "claude-code" | "antigravity" = "claude-code"): ConfigurationAssessment {
-  const layout = expectedLayout(target);
+export function assessConfiguration(root: string): ConfigurationAssessment {
+  const layout = expectedLayout();
   const agents = readIfExists(join(root, "AGENTS.md"));
   const claude = readIfExists(join(root, "CLAUDE.md"));
 

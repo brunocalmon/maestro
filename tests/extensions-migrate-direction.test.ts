@@ -40,14 +40,14 @@ describe("bloco divergente vai para quarentena", () => {
   });
 });
 
-describe("renomeação dos artefatos agents-* do Antigravity", () => {
+describe("renomeação dos artefatos agents-*", () => {
   it("registro passa a usar os nomes compartilhados com os mesmos conteúdos", () => {
     const root = project();
     writeFileSync(resolve(root, "AGENTS.md"), "");
     registerBlock(root, "agents-router", "AGENTS.md", OLD_ROUTER);
     registerBlock(root, "agents-config-language-rule", "AGENTS.md", OLD_LANGUAGE);
     registerBlock(root, "agents-hooks-fallback", "AGENTS.md", OLD_FALLBACK);
-    runSetup({ env: { hasClaudeCode: false, hasAntigravity: true, files: [".agents/"] }, root, write: true, target: "antigravity" });
+    runSetup({ env: claudeEnv, root, write: true });
     expect(artifact(root, "router")?.content).toBe(OLD_ROUTER);
     expect(artifact(root, "config-language-rule")?.content).toBe(OLD_LANGUAGE);
     expect(artifact(root, "hooks-fallback")?.content).toBe(OLD_FALLBACK);

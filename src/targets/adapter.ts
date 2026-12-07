@@ -5,7 +5,6 @@ import type { InstructionsResult } from "../extensions/instructions.js";
 
 export interface TargetEnvironment {
   hasClaudeCode: boolean;
-  hasAntigravity?: boolean;
   files: readonly string[];
   envVars?: Record<string, string | undefined>;
 }

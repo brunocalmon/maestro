@@ -22,27 +22,8 @@ export function detectEnvironment(root: string = process.cwd()): TargetEnvironme
     }
   }
 
-  const agentsDir = resolve(root, ".agents");
-  const geminiDir = resolve(root, ".gemini");
-  const hasAntigravity = existsSync(agentsDir) || existsSync(geminiDir);
-  if (existsSync(agentsDir)) {
-    try {
-      files.push(".agents/", ...readdirSync(agentsDir).map((f) => `.agents/${f}`));
-    } catch {
-      files.push(".agents/");
-    }
-  }
-  if (existsSync(geminiDir)) {
-    try {
-      files.push(".gemini/", ...readdirSync(geminiDir).map((f) => `.gemini/${f}`));
-    } catch {
-      files.push(".gemini/");
-    }
-  }
-
   return {
     hasClaudeCode,
-    hasAntigravity,
     files,
   };
 }

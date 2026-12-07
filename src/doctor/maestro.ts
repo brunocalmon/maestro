@@ -55,6 +55,6 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
 }
 
 /** Read-only entry point: reads the disk once, diagnoses, never writes. */
-export function diagnoseMaestroProject(root: string, target: "claude-code" | "antigravity" = "claude-code"): MaestroFinding[] {
-  return diagnoseMaestro(assessConfiguration(root, target));
+export function diagnoseMaestroProject(root: string): MaestroFinding[] {
+  return diagnoseMaestro(assessConfiguration(root));
 }

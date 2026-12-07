@@ -313,7 +313,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
       if (projection.records.length > 0 || (opts.previous?.projections?.length ?? 0) > 0) {
         writeRecordFile(root, RECORD_PATH, { ...readRecord(opts.previous ?? null), projections: projection.records });
       }
-      nextNote = nextStepsNote(assessConfiguration(root, adapter.name === "claude-code" ? "claude-code" : "antigravity"));
+      nextNote = nextStepsNote(assessConfiguration(root));
       ensureConfigYaml(root);
     }
     const quarantined = scripts.quarantined.map((q) => q.quarantinePath);
@@ -475,7 +475,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
       record.projections = projection.records;
       writeRecordFile(root, RECORD_PATH, record);
     }
-    nextNote = nextStepsNote(assessConfiguration(root, adapter.name === "claude-code" ? "claude-code" : "antigravity"));
+    nextNote = nextStepsNote(assessConfiguration(root));
     ensureConfigYaml(root);
   }
 
