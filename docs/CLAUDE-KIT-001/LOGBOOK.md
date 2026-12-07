@@ -623,3 +623,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - PR #5 confirmed merged (`b77e0e7`); `main`, `origin/main` and the branch point match. The Phase 3 worktree is already removed.
 - Q18-Q21 answered (`QUESTIONS.md`). FIND-INT-023 closed. Plan in `AUDIT.md`. No delegation yet.
+
+## 2026-12-07 — Phase 4, step 0: baseline green
+
+- `npm ci` and `npm run verify` on `b77e0e7` plus the wiki commit: exit 0 (156 test files, 469 tests). `npm audit` reports 16 vulnerabilities (7 moderate, 7 high, 2 critical), not analysed.
+- Phase 3 scope: PR #5 is merged. Next: delegation 029, after the quota renews.
