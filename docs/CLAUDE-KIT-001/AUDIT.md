@@ -170,3 +170,13 @@ Out of scope: config keys, templates, skills, agents, hooks, `ticket` commands (
 - Scope 6: only FIND-INT-007 is closed. The comment in `src/extensions/router.ts` moves to Phase 4 and FIND-INT-009 stays open for it (`QUESTIONS.md`, Q15). `src/` is not changed in this phase.
 - AC1: differences in meaning trace to Q7–Q14. Q14 (gates when an optional antagonist is skipped) was answered after the plan was approved.
 - AC5: the ADR status is in four places, counting the table in `docs/adr/README.md`.
+
+## Phase 3 — antagonist round 1 (delegation 024)
+
+Invoked on `29ec721`, `sonnet`. Reason: as stated in the Phase 3 plan (normative text with no test behind it).
+
+VERDICT: CHANGES_REQUIRED
+
+Criteria: 3, 4, 7, 9 `PASS`; 5, 6 `WARN`; 1, 2, 8 `FAIL`. Report: `delegations/024-antagonist-result.md`.
+
+Maestro assessment: all five findings hold. Finding 1 is a maestro error: the trigger rule for an optional antagonist came from brief 022, not from a human decision; it goes to the human (Q16). Findings 2–5 go to executor 025 (`sonnet`), a correction round inside the approved 3-round limit.

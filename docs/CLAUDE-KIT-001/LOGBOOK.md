@@ -577,3 +577,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Maestro review: read the matrix, ADRs 0010, 0014, 0018, 0019 and 0020, the ADR index and the wiki diff. ADRs 0011–0013 and 0015–0017 are left to the antagonist's review.
 - Maestro consolidation: Q14 added to ADR 0019; the ADR status rule in `METHODOLOGY.md` now names four places; amendments added to the Phase 3 plan in `AUDIT.md`.
 - The executor's candidate findings were checked against the code and filed as FIND-INT-020 to FIND-INT-023.
+
+## 2026-12-07 — Antagonist round 1: CHANGES_REQUIRED
+
+- Delegation 024 returned `CHANGES_REQUIRED` with five findings. Maestro checked them: the `guard-secrets` script allows several ways to print a secret (FIND-INT-024); no code in `src/` was found loading `behavior.md` into a session.
+- Finding 1 is a maestro error (an undecided rule written into brief 022). Q16 opened.
+- Findings 2–5 sent to executor 025.
