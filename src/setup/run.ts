@@ -18,7 +18,7 @@ import { projectSkills } from "../skills/project.js";
 import { describeSkillsCommand } from "../skills/executor.js";
 import { bridgePythonSubsystem, VENV_DIR, type BridgeEnvironment } from "./bridge.js";
 import { buildDependencyResolution, codeReviewGraphWillBeLocal } from "./dependency-resolution.js";
-import { matches, readRecord, RECORD_PATH, type InstallRecord, type SkillsRecordEntry, type RecordEntry, type TemplateRecordEntry } from "./record.js";
+import { matches, readRecord, RECORD_PATH, type InstallRecord, type SkillsRecordEntry, type RecordEntry, type TemplateRecordEntry, type AgentRecordEntry } from "./record.js";
 import { readVersion } from "../version.js";
 import { resolveChannel, type TerminalContext } from "../approval/context.js";
 import { realSource as realApprovalSource, interpret, type DecisionSource, type StdinReader } from "../approval/decide.js";
@@ -33,7 +33,9 @@ import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasLe
 import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile } from "../config/write.js";
+import { AGENT_NAMES } from "../config/schema.js";
 import { seedAgentDefaults } from "../agents/seed.js";
+import { projectAgents, type ProjectAgentsResult } from "../agents/project.js";
 import { deliverTemplates } from "./templates.js";
 import { assessConfiguration, nextStepsNote } from "./layout.js";
 
@@ -115,7 +117,7 @@ export interface SetupResult {
 function ensureConfigYaml(root: string): void {
   ensureConfigFile(root);
   backfillConfigFile(root);
-  seedAgentDefaults(root);
+  for (const name of AGENT_NAMES) seedAgentDefaults(root, name);
 }
 
 /** Where hooks keep per-session state (graph hash, one-time hints). Never versioned. */
@@ -177,6 +179,27 @@ function knownProjections(root: string, previous: InstallRecord | null): { name:
 /** Same reason as `knownProjections`: read before this run overwrites the record. */
 function knownTemplates(root: string, previous: InstallRecord | null): TemplateRecordEntry[] {
   return previous?.templates ?? readRecordFile(root, RECORD_PATH)?.templates ?? [];
+}
+
+/** Same reason as `knownProjections`: read before this run overwrites the record. */
+function knownAgents(root: string, previous: InstallRecord | null): AgentRecordEntry[] {
+  return previous?.agents ?? readRecordFile(root, RECORD_PATH)?.agents ?? [];
+}
+
+/** Runs after `ensureConfigYaml`: the projection reads the config and the seeded behavior files. */
+function projectAgentsForTarget(root: string, adapter: TargetAdapter, known: readonly AgentRecordEntry[]): ProjectAgentsResult {
+  if (!adapter.projectsAgentsTo) return { written: [], updated: [], kept: [], skipped: [], records: [], startable: false };
+  return projectAgents(root, adapter.projectsAgentsTo, known);
+}
+
+function agentNotes(r: ProjectAgentsResult): string[] {
+  const notes: string[] = [];
+  if (r.written.length > 0) notes.push(`agents projected: ${r.written.join(", ")}`);
+  if (r.updated.length > 0) notes.push(`projected agents updated: ${r.updated.join(", ")}`);
+  for (const k of r.kept) notes.push(`${k.path} kept as it is (not what maestro last wrote): new projection in ${k.quarantinePath}`);
+  for (const s of r.skipped) notes.push(`agent ${s.name} not projected: ${s.reason}`);
+  if (r.startable) notes.push("start the session with `claude --agent maestro`");
+  return notes;
 }
 
 function projectionNotes(r: ReturnType<typeof projectSkills>): string[] {
@@ -309,6 +332,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
     let instructions: string[] = [];
     let projection: ReturnType<typeof projectSkills> = { copied: [], updated: [], kept: [], skipped: [], records: [] };
     let nextNote: string | null = null;
+    let agents: string[] = [];
     if (opts.write) {
       adapter.ensureDirectoryStructure(root);
       ensureStateDir(root);
@@ -316,15 +340,19 @@ export function runSetup(opts: SetupOptions): SetupResult {
       instructions = instructionNotes(adapter.ensureInstructions(root));
       deliverLocalSkills(root, adapter.skillDirs);
       projection = projectSkillsForTarget(root, adapter, knownProjections(root, opts.previous ?? null));
-      const known = knownTemplates(root, opts.previous ?? null);
-      const templates = deliverTemplates(root, known).records;
-      if (projection.records.length > 0 || (opts.previous?.projections?.length ?? 0) > 0) {
-        writeRecordFile(root, RECORD_PATH, { ...readRecord(opts.previous ?? null), templates, projections: projection.records });
-      } else if (JSON.stringify(templates) !== JSON.stringify(known)) {
-        writeRecordFile(root, RECORD_PATH, { ...(readRecordFile(root, RECORD_PATH) ?? readRecord(opts.previous ?? null)), templates });
-      }
+      const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null)).records;
       nextNote = nextStepsNote(assessConfiguration(root));
       ensureConfigYaml(root);
+      const agentProjection = projectAgentsForTarget(root, adapter, knownAgents(root, opts.previous ?? null));
+      agents = agentNotes(agentProjection);
+      const stored = readRecordFile(root, RECORD_PATH) ?? readRecord(opts.previous ?? null);
+      const next: InstallRecord = {
+        ...stored,
+        templates,
+        ...(projection.records.length > 0 || (stored.projections?.length ?? 0) > 0 ? { projections: projection.records } : {}),
+        ...(agentProjection.records.length > 0 ? { agents: agentProjection.records } : {}),
+      };
+      if (JSON.stringify(next) !== JSON.stringify(stored)) writeRecordFile(root, RECORD_PATH, next);
     }
     const quarantined = scripts.quarantined.map((q) => q.quarantinePath);
     return {
@@ -335,6 +363,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
         ...scripts.quarantined.map((q) => `hook ${q.name} diverged: moved to .maestro/quarantine/${q.quarantinePath} and restored`),
         ...instructions,
         ...projectionNotes(projection),
+        ...agents,
         skippedNote,
         nextNote,
       ].filter(Boolean).join("; "),
@@ -438,7 +467,13 @@ export function runSetup(opts: SetupOptions): SetupResult {
   // The field is omitted when the identifier comes back empty, instead of
   // written with no content: a record with an empty field claims an
   // identification that never happened.
+  //
+  // Fields this run doesn't produce are carried over from the previous
+  // record; `trace` is not, because it identifies the run that wrote it.
+  const { trace: _earlierRun, ...carried }: Partial<InstallRecord> =
+    readRecordFile(root, RECORD_PATH) ?? opts.previous ?? {};
   const record: InstallRecord = {
+    ...carried,
     target: adapter.name, version,
     ...(trace ? { trace } : {}),
     hooks: entries,
@@ -450,6 +485,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
   // disk. The regression on a clean clone caught it.
   const written: string[] = [];
   const previousProjections = knownProjections(root, opts.previous ?? null);
+  const previousAgents = knownAgents(root, opts.previous ?? null);
   let migrated = 0;
   const quarantined: string[] = [];
   const notes: string[] = [];
@@ -484,12 +520,20 @@ export function runSetup(opts: SetupOptions): SetupResult {
     deliverLocalSkills(root, adapter.skillDirs);
     const projection = projectSkillsForTarget(root, adapter, previousProjections);
     notes.push(...projectionNotes(projection));
-    if (projection.records.length > 0) {
+    // For a target that projects skills, this result replaces the carried list, even when empty.
+    if (adapter.projectsSkillsTo && (projection.records.length > 0 || record.projections)) {
       record.projections = projection.records;
       writeRecordFile(root, RECORD_PATH, record);
     }
     nextNote = nextStepsNote(assessConfiguration(root));
     ensureConfigYaml(root);
+    const agentProjection = projectAgentsForTarget(root, adapter, previousAgents);
+    notes.push(...agentNotes(agentProjection));
+    written.push(...agentProjection.records.filter((a) => agentProjection.written.includes(a.name)).map((a) => a.path));
+    if (agentProjection.records.length > 0) {
+      record.agents = agentProjection.records;
+      writeRecordFile(root, RECORD_PATH, record);
+    }
   }
 
   // Approved (or with no `approval` required), the bridge actually runs

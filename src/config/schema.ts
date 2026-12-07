@@ -70,7 +70,8 @@ export interface AgentIdentity {
 
 /** Como o agente pensa: modelo, quanto da janela de contexto usar antes de delegar, e esforço de raciocínio. */
 export interface AgentCognition {
-  model: ConfiguredProperty<string>;
+  /** The maestro profile doesn't declare it: its model is `agents.maestro.model`. */
+  model?: ConfiguredProperty<string>;
   context_budget: ConfiguredProperty<number>;
   reasoning_effort: ConfiguredProperty<string>;
 }
@@ -84,7 +85,8 @@ export interface AgentInstruction {
 /** O que o agente pode fazer. `skills` aceita caminho para `.agents/skills/*` já instalada, sem duplicar. */
 export interface AgentCapability {
   skills: ConfiguredProperty<string[]>;
-  tools: ConfiguredProperty<string[]>;
+  /** The maestro profile doesn't declare it: its tools are `agents.maestro.tools`. */
+  tools?: ConfiguredProperty<string[]>;
   mcp_servers: ConfiguredProperty<string[]>;
 }
 
@@ -108,12 +110,28 @@ export interface MaestroSection extends AgentProfile {
   subagents: AgentProfile[];
 }
 
+/** The agents `setup` projects to the target, in the order they're written. */
+export const AGENT_NAMES = ["maestro", "executor", "antagonist"] as const;
+
+export type AgentName = (typeof AGENT_NAMES)[number];
+
+export const AGENT_DECLARATION_FIELDS = ["description", "model", "tools", "enabled"] as const;
+
+/** What `agents.<name>` declares; `setup` projects it to the target's agent definition. */
+export interface AgentDeclaration {
+  description: string;
+  model: string;
+  tools: string[];
+  enabled: boolean;
+}
+
 export interface ConfigDocument {
   language: LanguageSection;
   project: ProjectSection;
   system: SystemSection;
   git: GitSection;
   maestro: MaestroSection;
+  agents: Record<AgentName, AgentDeclaration>;
 }
 
 /** Every key the schema requires present — used to prove none is ever omitted. */
@@ -140,17 +158,16 @@ export const SCHEMA_KEYS: string[] = [
   "git.groups.code_review_graph",
   "maestro.identity.name",
   "maestro.identity.description",
-  "maestro.cognition.model",
   "maestro.cognition.context_budget",
   "maestro.cognition.reasoning_effort",
   "maestro.instruction.behavior",
   "maestro.instruction.additional_behavior",
   "maestro.capability.skills",
-  "maestro.capability.tools",
   "maestro.capability.mcp_servers",
   "maestro.execution.runtime",
   "maestro.execution.concurrency",
   "maestro.subagents",
+  ...AGENT_NAMES.flatMap((name) => AGENT_DECLARATION_FIELDS.map((field) => `agents.${name}.${field}`)),
 ];
 
 export interface PlatformEnvironment {
@@ -187,9 +204,8 @@ function required<T>(value: T): ConfiguredProperty<T> {
  *
  * Os textos de identidade e comportamento não vivem aqui: são referências a
  * arquivos reais que a semeadura escreve em `.maestro/subagents/maestro/`
- * (nada implícito, nada hardcoded). O default de execução é `auto`
- * e o modelo fica vazio para o planejamento recomendar o mais econômico
- * disponível no momento.
+ * (nada implícito, nada hardcoded). O default de execução é `auto`.
+ * Model and tools are not here: `agents.maestro` is the one place that sets them.
  */
 function defaultMaestroProfile(): MaestroSection {
   return {
@@ -198,7 +214,6 @@ function defaultMaestroProfile(): MaestroSection {
       description: suggested(`${AGENTS_DIR}/maestro/description.md`),
     },
     cognition: {
-      model: suggested(""),
       context_budget: suggested(0.7),
       reasoning_effort: suggested("medium"),
     },
@@ -208,7 +223,6 @@ function defaultMaestroProfile(): MaestroSection {
     },
     capability: {
       skills: suggested([]),
-      tools: suggested([]),
       mcp_servers: suggested([]),
     },
     execution: {
@@ -216,6 +230,29 @@ function defaultMaestroProfile(): MaestroSection {
       concurrency: suggested(1),
     },
     subagents: [],
+  };
+}
+
+function defaultAgentDeclarations(): Record<AgentName, AgentDeclaration> {
+  return {
+    maestro: {
+      description: "Orchestrates the workflow, talks to the human, delegates and decides",
+      model: "inherit",
+      tools: ["Agent(executor, antagonist)", "AskUserQuestion", "Read", "Edit", "Write", "Bash", "Grep", "Glob"],
+      enabled: true,
+    },
+    executor: {
+      description: "Implements the task of a briefing, only within the declared scope",
+      model: "sonnet",
+      tools: ["Read", "Edit", "Write", "Bash", "Grep", "Glob"],
+      enabled: true,
+    },
+    antagonist: {
+      description: "Validates the artifact against the briefing's criteria and returns the verdict",
+      model: "sonnet",
+      tools: ["Read", "Grep", "Glob", "Bash"],
+      enabled: true,
+    },
   };
 }
 
@@ -269,5 +306,6 @@ export function buildDefaultConfig(env: PlatformEnvironment): ConfigDocument {
       },
     },
     maestro: defaultMaestroProfile(),
+    agents: defaultAgentDeclarations(),
   };
 }

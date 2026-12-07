@@ -34,6 +34,14 @@ export interface TemplateRecordEntry {
   checksum: string;
 }
 
+/** A projected agent definition, with the checksum of what was last written. */
+export interface AgentRecordEntry {
+  name: string;
+  /** Path relative to the project. */
+  path: string;
+  checksum: string;
+}
+
 export interface InstallRecord {
   target: string;
   version: string;
@@ -46,6 +54,8 @@ export interface InstallRecord {
   projections?: { name: string; checksum: string }[];
   /** Documentation templates and runbooks delivered to the project. */
   templates?: TemplateRecordEntry[];
+  /** Agent definitions projected from `config.yaml` into the target's directory. */
+  agents?: AgentRecordEntry[];
 }
 
 /** Record path, always inside the project. */
@@ -55,12 +65,13 @@ export const RECORD_PATH = ".maestro/install.json";
  * Normalizes a record read from disk.
  *
  * Accepts the object already in memory, not a path, so the read is
- * verifiable without touching the filesystem.
+ * verifiable without touching the filesystem. Every recorded field is kept:
+ * a rewrite built from this value must not drop one.
  */
 export function readRecord(raw: InstallRecord | string | null): InstallRecord {
   if (raw === null) return { target: "", version: "", hooks: [] };
   const o = typeof raw === "string" ? (JSON.parse(raw) as InstallRecord) : raw;
-  return { target: o.target ?? "", version: o.version ?? "", hooks: [...(o.hooks ?? [])] };
+  return { ...o, target: o.target ?? "", version: o.version ?? "", hooks: [...(o.hooks ?? [])] };
 }
 
 /** Serializes the record. Returns the normalized object, to check the round trip. */

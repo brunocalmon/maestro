@@ -1,3 +1,4 @@
+import { diagnoseProjectedAgents } from "../agents/project.js";
 import { assessConfiguration, nextStepsNote, type ConfigurationAssessment } from "../setup/layout.js";
 
 export type FindingLevel = "FAIL" | "WARN";
@@ -59,5 +60,6 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
 
 /** Read-only entry point: reads the disk once, diagnoses, never writes. */
 export function diagnoseMaestroProject(root: string): MaestroFinding[] {
-  return diagnoseMaestro(assessConfiguration(root));
+  const agents = diagnoseProjectedAgents(root).map((message): MaestroFinding => ({ level: "WARN", area: "agents", message }));
+  return [...diagnoseMaestro(assessConfiguration(root)), ...agents];
 }

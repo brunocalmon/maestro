@@ -31,7 +31,8 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-022 | The Phase 1 inventory file required by its acceptance criteria was never committed | **priority low**, not blocking. Carried over from phase verification | Phase 3, delegation 023 |
 | FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | closed 2026-12-07: the file stays tracked (Q18); archived | Phase 3, delegation 023 |
 | FIND-INT-024 | `guard-secrets` allows common ways to print a secret | open, Phase 6 | Phase 3, delegation 024 |
-| FIND-INT-025 | A repeated `setup` drops fields from `.maestro/install.json` | open, delegation 031 | Phase 4, delegation 030 |
+| FIND-INT-025 | A repeated `setup` drops fields from `.maestro/install.json` | fixed 2026-12-07 (delegation 031); archived | Phase 4, delegation 030 |
+| FIND-INT-026 | The config backfill throws on an empty or scalar block | **priority low**, not blocking | Phase 4, delegation 031 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
@@ -53,6 +54,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 2 docs reconciliation (delegation 021) | `98d33f1` | `README.md`, `findings/`, `.gitignore` | executor 021; maestro review of the diff and cited references; `npm run verify` |
 | Phase 4 router comment and version bump (delegation 029) | this commit | `src/extensions/router.ts`, version files | executor 029; maestro review of the diff; `npm run verify` |
 | Phase 4 templates and runbooks (delegation 030) | the commit after 029 | `src/setup/`, `src/doctor/`, `resources/templates/`, `resources/how-to/` | executor 030; maestro review of the code and five of the 16 files; `npm run verify`. The text of the files is added to review 034 |
+| Phase 4 agent registration and projection (delegation 031) | the commit after 030 | `src/agents/`, `src/config/`, `src/setup/`, `src/doctor/`, `resources/agents/` | executor 031; maestro review of the code and agent texts; `npm run verify`. Live enforcement of the tool restrictions is not verified. The agent texts are added to review 034 |
 
 ## Out-of-Scope Bug Findings
 

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-025 |
-| Status | open: fix in delegation 031 |
+| Status | closed 2026-12-07: fixed in delegation 031 (`tests/setup-projects-agents.test.ts`) |
 | Target | `src/setup/record.ts` (`readRecord`), `src/setup/run.ts` ("already configured" path) |
 | Evidence | Checked 2026-12-07: `readRecord` returns only `target`, `version` and `hooks`; the "already configured" path rewrites the record from it, so other fields such as `skills` are lost. |
 | Local mitigation | None. |

@@ -29,6 +29,8 @@ export interface TargetAdapter {
   skillDirs: string[];
   /** Directory this target reads skills from when it doesn't read `.agents/skills`; absent, no projection. */
   projectsSkillsTo?: string;
+  /** Directory this target reads agent definitions from; absent, no agent is projected. */
+  projectsAgentsTo?: string;
   /** Canonical events this target can actually run. */
   supportedEvents: readonly CanonicalEvent[];
   detectEvidence: (env: TargetEnvironment) => boolean;

@@ -646,3 +646,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Added to the scope of review 034: the template and runbook texts, which tests do not cover.
 - Note for 032: copying `docs/_template/` into a ticket folder must not leave the ADR format file as a ticket ADR (spec §5.3).
 - FIND-INT-025 filed; delegation 031 fixes it.
+
+## 2026-12-07 — Delegation 031 reviewed
+
+- Agents are registered in config and projected with quarantine. Maestro reviewed the projection code, the diff of config, setup and doctor, and the two new agent texts; `npm run verify` exit 0.
+- Not verified: the tool restrictions in a live session. To be shown to the human before the PR is ready.
+- FIND-INT-025 fixed; FIND-INT-026 filed; cause of FIND-INT-010 recorded, decision left to the human.
