@@ -11,7 +11,11 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-None.
+### Q27 — What is the default of `workflow.enabled`?
+
+- **Gap:** FASE 5 item 1 declares the key as a boolean and gives no default. The Phase 6 hook `guard-ticket-branch` blocks edits and commits on the default branch, and outside a ticket worktree, when it is true.
+- **Recommended:** `false`. A project turns the workflow on; `setup` alone never starts blocking work in an existing repository.
+- **Alternative:** `true`. The workflow is enforced from the first `setup`, and a project turns it off.
 
 ## Closed
 

@@ -727,3 +727,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Removed fields deleted and `maestro.subagents` is now a full override (2.1.62). Maestro reviewed the diff and ran `npm run verify`: exit 0, 162 files, 687 tests. Code graph: 18 changed functions, 0 affected flows, risk 0.55.
 - Maestro's choices on points Q26 did not settle: a refused list writes no agent file and `setup` still completes; the maestro's definition gets a generated section naming the subagents of each role; a file of a name no longer declared is kept and reported by `doctor`.
 - Gap against Q26: an antagonist may list `*`. It goes into delegation 045. Writing through `Bash` is the same as for the default antagonist.
+
+## 2026-12-07 — Q27 opened
+
+- Delegation 045 waits for the default of `workflow.enabled` (`QUESTIONS.md`, Q27).
