@@ -185,3 +185,19 @@ Maestro assessment: all five findings hold. Finding 1 is a maestro error: the tr
 ## Phase 3 — antagonist round 2 (delegation 026)
 
 Invoked after the corrections of delegation 025 and the answer to Q16, `sonnet`, clean session.
+
+VERDICT: CHANGES_REQUIRED
+
+Criteria: 7, 9 `PASS`; 1, 2, 3, 4, 5, 6, 8 `WARN`; no `FAIL`. Report: `delegations/026-antagonist-result.md`.
+
+Maestro assessment:
+
+| Finding | Handling |
+| --- | --- |
+| 1, 2, 8 (matrix legend, `protect-authorship` limits, L4 and L5) | executor 027 |
+| 3, 5 (format of a skip record, ADR number collisions) | executor 027 records them as open limitations in spec §10; neither is designed in this phase |
+| 4 (several decisions in ADRs 0018–0020) | left to the human at ADR acceptance |
+| 6 (skip after a negative verdict) | design decision, to the human (Q17) |
+| 7 (`OVERVIEW.md` decision range) | corrected by maestro |
+
+Round 3 is the last one allowed and waits for Q17.

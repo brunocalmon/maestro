@@ -597,3 +597,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Delegation cost rules for the Phase 4 plan
 
 - The human asked to include in the Phase 4 plan the measures maestro proposed to reduce token use, with `haiku` on mechanical tasks. Recorded in `OVERVIEW.md`, "Phase 4 — delegation cost". Nothing changes in the running Phase 3 delegations.
+
+## 2026-12-07 — Antagonist round 2: CHANGES_REQUIRED
+
+- No `FAIL`; seven criteria `WARN`. Handling per finding in `AUDIT.md`. Q17 opened; executor 027 takes the factual corrections.

@@ -80,7 +80,7 @@ Not touched: archived findings and past delegation records.
 
 ## Phase 3 — scope (approved by the human, 2026-12-07)
 
-The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q15; the comment in `src/extensions/router.ts` is left to Phase 4 (Q15).
+The workflow spec in English under `docs/workflow/` (spec, visuals, enforcement matrix), ADRs 0010–0020 in `docs/adr/`, and the Wiki pages and findings that follow. Scope and acceptance criteria: `AUDIT.md`, "Orchestration plan — Phase 3". Decisions: `QUESTIONS.md`, Q7–Q16; the comment in `src/extensions/router.ts` is left to Phase 4 (Q15).
 
 ## Phase 4 — delegation cost (human instruction, 2026-12-07)
 
