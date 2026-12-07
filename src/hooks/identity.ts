@@ -16,15 +16,3 @@ export function isMaestroEntry(entry: SettingsEntry | { matcher?: string; hooks:
   }
   return null;
 }
-
-/**
- * Recognizes the inline format the setup used to write: `matcher` equal
- * to one of our hook names **and** the wrapped fragment inline in the
- * command. Both conditions together collide with nothing another tool
- * writes; either one alone is not enough.
- */
-export function isLegacyEntry(entry: { matcher?: string; hooks: { command: string }[] }, names: readonly string[]): boolean {
-  if (entry.matcher === undefined) return false;
-  if (!names.includes(entry.matcher)) return false;
-  return entry.hooks.some((h) => h.command.includes(">>> hook fragment"));
-}

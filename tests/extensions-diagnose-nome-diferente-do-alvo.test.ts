@@ -56,11 +56,9 @@ describe("foreign content wrapped in its maestro anchor diagnoses like any other
     expect(divergent).toEqual([{ name: sig.name, target: "AGENTS.md", reason: "checksum-mismatch" }]);
   });
 
-  // Transient state: a registration made before this anchor-wrapping existed
-  // (or the anchor was hand-removed) — the heading-based fallback still has
-  // to find it, so a stale artifact doesn't look divergent for no reason
-  // right up until the next `maestro setup` re-wraps it.
-  it("falls back to heading-based matching for content not yet wrapped in an anchor", () => {
+  // The anchor was removed and the section stayed: the heading-based fallback
+  // still finds it until the next `maestro setup` wraps it again.
+  it("falls back to heading-based matching for content whose anchor was removed", () => {
     const sig = FOREIGN_SIGNATURES[0]!;
     const inner = `${sig.heading}\n\nsome third-party content.`;
     const targetEnv = targetEnvFake({ "AGENTS.md": `${inner}\n` });

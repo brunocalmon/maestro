@@ -793,3 +793,17 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Q30: the migrations of older installs are removed. Plan approved (`AUDIT.md`).
 - 053 (step 0) and 054 (step 1) run in parallel; 054 writes only in temporary directories.
 
+## 2026-12-08 — Delegation 054 returned: hook capabilities
+
+- Verified for FASE 6: input and blocking of `PreToolUse`, `Stop` (loop protection by `stop_hook_active`) and `SubagentStart`; details and sources in `delegations/054-executor-result.md`.
+- `guard-fresh-session` is feasible as a hook, so Phase 6 delivers five hooks.
+- Maestro check: the captured event file of the test exists and holds the reported event kinds; the test was not repeated.
+- The hook adapter (`src/hooks/claude-code.ts`) has no `SubagentStart` event today; step 5 adds it.
+
+## 2026-12-08 — Delegation 053 reviewed
+
+- The migrations of older installs are removed (2.1.68). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 887 tests. Code graph: 20 changed functions, 0 affected flows, risk 0.40.
+- FIND-INT-031 fixed and archived; FIND-INT-042 filed (reproduced by the maestro).
+- Q31 and Q32 answered (`QUESTIONS.md`).
+- Delegation 055 takes FIND-INT-024 (step 4) and FIND-INT-038 (moved from step 2): both are independent of the open hook design.
+

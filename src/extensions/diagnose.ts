@@ -36,10 +36,9 @@ export function diagnoseExtensions(
     // Foreign content is wrapped in the same maestro anchor as
     // everything else once `relocateForeignSections` has run on it, so the
     // generic `readAnchor` branch below already covers it. The
-    // `extractSection`-by-heading fallback only matters for the transient
-    // window before that migration runs on an older, unwrapped registration
-    // — without it, a registered-but-not-yet-anchored artifact would report
-    // a false divergence until the next `maestro setup`.
+    // `extractSection`-by-heading fallback covers an anchor that was removed
+    // while the section stayed: without it, unchanged text would report a
+    // false divergence until the next `maestro setup` wraps it again.
     let realContent: string | null;
     if (artifact.category === "hook") {
       realContent = targetEnv.read(path) || null;

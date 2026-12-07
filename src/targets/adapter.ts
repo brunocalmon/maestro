@@ -35,7 +35,7 @@ export interface TargetAdapter {
   supportedEvents: readonly CanonicalEvent[];
   detectEvidence: (env: TargetEnvironment) => boolean;
   formatHooks: (hooks: Hook[], bins?: DependencyResolution) => { settings: Settings | null; installed: TranslatedHook[]; skipped: SkippedHook[] };
-  /** Installs the instruction blocks; returns what the direction migration did, for the report. */
+  /** Installs the instruction blocks; returns what happened, for the report. */
   ensureInstructions: (root: string) => InstructionsResult | void;
   ensureDirectoryStructure: (root: string) => void;
 }

@@ -15,6 +15,21 @@ None.
 
 ## Closed
 
+### Q32 — What do the hooks do when a ticket is active but its status cannot be read?
+
+- **Recommended:** `guard-approval-gate` and `guard-pr-draft` block and name the file and the problem; edits under `docs/` and `how-to/` stay allowed. With the workflow off, no ticket folder or an unreadable config, the hooks do nothing.
+- **Alternative:** allow with a warning, so a misspelled `status` silently switches off the approval gate.
+- **Answer (human, 2026-12-08):** "ok".
+- **Consequence:** read as the recommendation, which applies in steps 2 and 3.
+
+### Q31 — Does `guard-ticket-branch` block when there is no ticket folder?
+
+- **Gap:** FASE 6 says every hook is a no-op without a `docs/<ticket>/` for the current branch, and also that this hook blocks on the default branch and outside a ticket worktree, where that folder normally does not exist.
+- **Recommended:** this hook is the exception: `workflow.enabled: true` alone activates it. It blocks only file edits inside the repository and `git commit`. The other hooks still need the ticket folder.
+- **Alternative:** follow the no-op rule strictly, which leaves the default branch unprotected.
+- **Answer (human, 2026-12-08):** "Yes, I accept recomendation".
+- **Consequence:** the recommendation applies, in step 2.
+
 ### Q30 — Are the migrations of older installs removed (FIND-INT-031)?
 
 - **Recommended:** yes, as the first step of Phase 6. It extends Q24. Cost: a project set up by an old version can end up with duplicate hooks that `doctor` no longer reports.

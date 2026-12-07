@@ -47,20 +47,13 @@ function hashTree(dir: string): string {
   return hash.digest("hex");
 }
 
-describe("entrada legada e script ausente: FAIL hooks, exit 1", () => {
-  it("relata as duas causas e o exit fica em 1", () => {
+describe("missing hook script: FAIL hooks, exit 1", () => {
+  it("reports the cause and exits with 1", () => {
     const root = configuredProject();
-    const settingsPath = resolve(root, ".claude", "settings.json");
-    const settings = JSON.parse(readFileSync(settingsPath, "utf8"));
-    settings.hooks.PreToolUse.push({
-      matcher: "guard-secrets",
-      hooks: [{ type: "command", command: "#!/usr/bin/env bash\n# >>> hook fragment\necho x\n# <<< hook fragment\nexit 0" }],
-    });
-    writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
     rmSync(resolve(root, ".maestro", "hooks", "guard-destructive.sh"));
 
     const assessment = assessConfiguration(root, "claude-code");
-    expect(assessment.legacyHookEntries).toContain("guard-secrets");
+    expect(assessment.missingHookScripts).toContain("guard-destructive");
     const findings = diagnoseMaestro(assessment);
     expect(findings.some((f) => f.level === "FAIL" && f.area === "hooks")).toBe(true);
 
@@ -76,22 +69,20 @@ describe("entrada legada e script ausente: FAIL hooks, exit 1", () => {
   });
 });
 
-describe("direção antiga e marcador sem par: FAIL; seção desconhecida: WARN", () => {
-  it("três desvios classificados corretamente", () => {
+describe("marcador sem par: FAIL; seção desconhecida: WARN", () => {
+  it("dois desvios classificados corretamente", () => {
     const root = configuredProject();
     const claudePath = resolve(root, "CLAUDE.md");
     const current = readFileSync(claudePath, "utf8");
     writeFileSync(
       claudePath,
-      `${current}\n<!-- maestro:extension:router:start -->\n## maestro\nold direction\n<!-- maestro:extension:router:end -->\n<!-- common-rules:extension:router:start -->\n## common-rules\n\n## Minhas notas\n\nnotas humanas.\n`,
+      `${current}\n<!-- common-rules:extension:router:start -->\n## common-rules\n\n## Minhas notas\n\nnotas humanas.\n`,
     );
     const assessment = assessConfiguration(root, "claude-code");
-    expect(assessment.wrongDirectionBlocks).toContain("router");
     expect(assessment.unpairedMarkers.some((m) => m.includes("common-rules"))).toBe(true);
     expect(assessment.unknownSections.some((s) => s.includes("Minhas notas"))).toBe(true);
 
     const findings = diagnoseMaestro(assessment);
-    expect(findings).toContainEqual(expect.objectContaining({ level: "FAIL", message: expect.stringContaining("router") }));
     expect(findings.some((f) => f.level === "FAIL" && f.message.includes("common-rules"))).toBe(true);
     expect(findings).toContainEqual(expect.objectContaining({ level: "WARN", message: expect.stringContaining("Minhas notas") }));
   });
@@ -121,9 +112,8 @@ describe("layout esperado é a mesma função no setup e no doctor", () => {
   it("logo após um setup, assessConfiguration não acusa nada de hooks/blocos/projeções", () => {
     const root = configuredProject();
     const assessment = assessConfiguration(root, "claude-code");
-    expect(assessment.legacyHookEntries).toEqual([]);
+    expect(assessment.unreadableSettings).toBe(false);
     expect(assessment.missingHookScripts).toEqual([]);
-    expect(assessment.wrongDirectionBlocks).toEqual([]);
     expect(assessment.missingBlocks).toEqual([]);
     expect(assessment.divergentProjections).toEqual([]);
     expect(assessment.uncoveredFallbackHooks).toEqual([]);
