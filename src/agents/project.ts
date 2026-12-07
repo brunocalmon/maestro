@@ -4,7 +4,7 @@ import { stringify } from "yaml";
 import { AGENT_NAMES, AGENTS_DIR, SUBAGENT_ROLES, type AgentName } from "../config/schema.js";
 import { CONFIG_PATH } from "../config/write.js";
 import { readWorkflow } from "../config/workflow.js";
-import { loadConfig } from "../config/yaml.js";
+import { loadConfigFile } from "../config/yaml.js";
 import { computeChecksum } from "../extensions/anchor.js";
 import { QUARANTINE_DIR } from "../extensions/repair.js";
 import { RECORD_PATH, type AgentRecordEntry } from "../setup/record.js";
@@ -30,10 +30,8 @@ type ConfigData = {
 };
 
 function readConfig(root: string): ConfigData | null {
-  const path = join(root, CONFIG_PATH);
-  if (!existsSync(path)) return null;
-  const loaded = loadConfig(readFileSync(path, "utf8"));
-  return "reason" in loaded ? null : (loaded.data as ConfigData);
+  const loaded = loadConfigFile(join(root, CONFIG_PATH));
+  return loaded && "data" in loaded ? (loaded.data as ConfigData) : null;
 }
 
 /**
@@ -90,28 +88,48 @@ interface Delegation {
   section: string;
 }
 
+/**
+ * One entry per tool, however the items group them: a comma or a space
+ * separates two, except inside parentheses or before an opening one.
+ */
+function splitTools(items: readonly string[]): string[] {
+  return items.flatMap((item) => {
+    let depth = 0;
+    const separated = item.replace(/\s*\(|\)|\s*,\s*|\s+/g, (found) => {
+      if (found.endsWith("(")) depth++;
+      else if (found === ")") depth = Math.max(0, depth - 1);
+      else if (depth === 0) return "\0";
+      return found;
+    });
+    return separated.split("\0").filter(Boolean);
+  });
+}
+
+/** `Agent`, or `Task` as it was called, with the names it is restricted to; an unclosed list still counts. */
+const DELEGATES = /^(?:Agent|Task)(?:\s*\(([^]*?)\)?)?$/;
+
+/** The declared tools, with the names each delegating one allows replaced; one left with none is dropped. */
+function narrow(declared: readonly string[], allow: (asked?: string[]) => string[]): string[] {
+  return splitTools(declared).flatMap((tool) => {
+    const delegates = DELEGATES.exec(tool);
+    if (!delegates) return [tool];
+    const names = allow(delegates[1]?.split(/[\s,]+/).filter(Boolean));
+    return names.length > 0 ? [`Agent(${names.join(", ")})`] : [];
+  });
+}
+
 /** For a `maestro.subagents` list: `Agent` is narrowed to the listed names. */
 function toListed(subagents: readonly ResolvedSubagent[]): Delegation {
-  const allowed = `Agent(${subagents.map((s) => s.name).join(", ")})`;
-  return {
-    tools: (declared) => declared.map((t) => (/^Agent(\(.*\))?$/.test(t) ? allowed : t)),
-    section: subagentSection(subagents),
-  };
+  const names = subagents.map((s) => s.name);
+  return { tools: (declared) => narrow(declared, () => names), section: subagentSection(subagents) };
 }
 
 /** For a disabled, optional antagonist with no list: `Agent` no longer allows it. */
 const WITHOUT_ANTAGONIST: Delegation = {
   tools: (declared) =>
-    declared
-      // One item may carry several names; a comma inside parentheses separates agents, not tools.
-      .flatMap((item) => item.split(/,(?![^(]*\))/))
-      .flatMap((item) => {
-        const tool = item.trim();
-        const agent = /^Agent(?:\((.*)\))?$/.exec(tool);
-        if (!agent) return tool ? [tool] : [];
-        const names = (agent[1] ?? "executor").split(",").map((n) => n.trim()).filter((n) => n && n !== "antagonist");
-        return names.length > 0 ? [`Agent(${names.join(", ")})`] : [];
-      }),
+    narrow(declared, (asked = ["executor"]) =>
+      asked.map((name) => (name === "*" ? "executor" : name)).filter((name) => name !== "antagonist"),
+    ),
   section: `## Subagents\n\n${NO_ANTAGONIST}`,
 };
 

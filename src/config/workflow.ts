@@ -1,8 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defaultWorkflowSettings, type WorkflowSection } from "./schema.js";
 import { CONFIG_PATH } from "./write.js";
-import { loadConfig } from "./yaml.js";
+import { loadConfigFile, type ConfigFiles } from "./yaml.js";
 
 type Check = (value: unknown) => boolean;
 
@@ -52,17 +51,11 @@ export interface Workflow {
 
 type Block = Record<string, any>;
 
-type Files = { exists(path: string): boolean; read(path: string): string };
-
 /** The config file as data, or `null` when it is absent or cannot be read. */
-function readData(root: string, env: Files): Block | null {
-  const path = join(root, CONFIG_PATH);
-  if (!env.exists(path)) return null;
-  const loaded = loadConfig(env.read(path));
-  return "reason" in loaded ? null : loaded.data;
+function readData(root: string, env?: ConfigFiles): Block | null {
+  const loaded = loadConfigFile(join(root, CONFIG_PATH), env);
+  return loaded && "data" in loaded ? loaded.data : null;
 }
-
-const realFiles: Files = { exists: existsSync, read: (path: string) => readFileSync(path, "utf8") };
 
 function resolve(declared: unknown): Workflow {
   const settings = defaultWorkflowSettings();
@@ -79,13 +72,13 @@ function resolve(declared: unknown): Workflow {
 }
 
 /** The one reader of the `workflow` block: every absent or invalid key takes its default. Reads only. */
-export function readWorkflow(root: string, env: Files = realFiles): Workflow {
+export function readWorkflow(root: string, env?: ConfigFiles): Workflow {
   return resolve(readData(root, env)?.workflow);
 }
 
 /** The lines `setup` and `doctor` print about the workflow settings. Reads only. */
 export function diagnoseWorkflow(root: string): string[] {
-  const data = readData(root, realFiles);
+  const data = readData(root);
   const { settings, problems } = resolve(data?.workflow);
   const lines = problems.map((p) => `${CONFIG_PATH}: ${p.path} ${p.reason}: using the default`);
   const list: unknown = data?.maestro?.subagents;

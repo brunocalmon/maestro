@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildDefaultConfig } from "./schema.js";
 import {
   findInvalidBlocks,
   hasNoContent,
-  loadConfig,
+  isPresent,
+  loadConfigFile,
   mergeMissingKeys,
   parse,
   renderMerged,
@@ -18,7 +19,8 @@ export const CONFIG_PATH = ".maestro/config.yaml";
 /** Creates `.maestro/config.yaml` only when absent — never overwrites an existing file. */
 export function ensureConfigFile(root: string): void {
   const full = join(root, CONFIG_PATH);
-  if (existsSync(full)) return;
+  // A dangling symlink is left alone: writing would create its target, wherever that is.
+  if (isPresent(full)) return;
   const doc = buildDefaultConfig({ platform: () => process.platform });
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, serialize(doc));
@@ -31,15 +33,14 @@ export function describeInvalidBlock(block: InvalidBlock): string {
 }
 
 /** The blocks that hold no keys, or the whole file when it cannot be read. */
-function invalidBlocksOf(text: string): InvalidBlock[] {
-  const loaded = loadConfig(text);
-  return "reason" in loaded ? [{ path: "", reason: loaded.reason }] : findInvalidBlocks(parse(text));
+function invalidBlocksOf(loaded: NonNullable<ReturnType<typeof loadConfigFile>>): InvalidBlock[] {
+  return "reason" in loaded ? [{ path: "", reason: loaded.reason }] : findInvalidBlocks(parse(loaded.text));
 }
 
 /** Reads only. */
 export function diagnoseConfigFile(root: string): InvalidBlock[] {
-  const full = join(root, CONFIG_PATH);
-  return existsSync(full) ? invalidBlocksOf(readFileSync(full, "utf8")) : [];
+  const loaded = loadConfigFile(join(root, CONFIG_PATH));
+  return loaded ? invalidBlocksOf(loaded) : [];
 }
 
 /**
@@ -53,9 +54,10 @@ export function diagnoseConfigFile(root: string): InvalidBlock[] {
 export function backfillConfigFile(root: string): InvalidBlock[] {
   ensureConfigFile(root);
   const full = join(root, CONFIG_PATH);
-  const current = readFileSync(full, "utf8");
-  const invalid = invalidBlocksOf(current);
-  if (invalid.some((block) => block.path === "")) return invalid;
+  const loaded = loadConfigFile(full)!;
+  const invalid = invalidBlocksOf(loaded);
+  if ("reason" in loaded) return invalid;
+  const current = loaded.text;
   const document = parse(current);
   const defaults = buildDefaultConfig({ platform: () => process.platform });
   if (hasNoContent(document)) writeFileSync(full, serializeOver(document, defaults));

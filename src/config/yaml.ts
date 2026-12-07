@@ -1,3 +1,4 @@
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { Document, isAlias, isMap, isScalar, isSeq, parseDocument, type Node } from "yaml";
 import { SCHEMA_KEYS, type ConfigDocument } from "./schema.js";
 
@@ -56,11 +57,67 @@ export function loadConfig(text: string): { data: Record<string, any> } | { reas
     const { contents } = document;
     // An alias to a missing anchor only fails here.
     const data: unknown = document.toJS();
+    const tagged = taggedBlock(data);
+    if (tagged !== undefined) return { reason: tagged };
     if (!isMap(contents)) return { reason: reasonFor(contents!) };
     return { data: data as Record<string, any> };
   } catch (error) {
     return { reason: `invalid YAML: ${(error as Error).message}` };
   }
+}
+
+/** Every block `SCHEMA_KEYS` walks into. */
+const BLOCK_PATHS: readonly string[] = [
+  ...new Set(SCHEMA_KEYS.flatMap((key) => key.split(".").slice(1).map((_, end) => key.split(".").slice(0, end + 1).join(".")))),
+];
+
+/** Why a block written as `!!set` or `!!omap` makes the file unreadable: no key can be added to it. */
+function taggedBlock(data: unknown): string | undefined {
+  for (const path of ["", ...BLOCK_PATHS]) {
+    const value = path ? path.split(".").reduce<any>((block, key) => block?.[key], data) : data;
+    const tag = value instanceof Set ? "!!set" : value instanceof Map ? "!!omap" : undefined;
+    if (tag) return `${path && `${path} `}is a ${tag}, not a block of keys`;
+  }
+}
+
+export interface ConfigFiles {
+  exists(path: string): boolean;
+  read(path: string): string;
+}
+
+const realFiles: ConfigFiles = { exists: existsSync, read: (path) => readFileSync(path, "utf8") };
+
+/** Whether anything is at the path: a symlink counts, even a dangling one. */
+export function isPresent(path: string, files: ConfigFiles = realFiles): boolean {
+  if (files.exists(path)) return true;
+  try {
+    return lstatSync(path).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+const OPEN_ERRORS: Record<string, string> = {
+  EISDIR: "is a directory, not a file",
+  EACCES: "permission denied",
+  ENOENT: "is a symbolic link to a file that does not exist",
+};
+
+/** The file at `path` as text and data, why it cannot be read, or `null` when there is none. Never throws. */
+export function loadConfigFile(
+  path: string,
+  files: ConfigFiles = realFiles,
+): { text: string; data: Record<string, any> } | { reason: string } | null {
+  if (!isPresent(path, files)) return null;
+  let text: string;
+  try {
+    text = files.read(path);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? "unknown error";
+    return { reason: OPEN_ERRORS[code] ?? `cannot be opened (${code})` };
+  }
+  const loaded = loadConfig(text);
+  return "reason" in loaded ? loaded : { text, ...loaded };
 }
 
 function resolveDefault(defaults: ConfigDocument, segments: string[]): unknown {
@@ -79,12 +136,7 @@ export interface InvalidBlock {
 
 /** Every block present in the document that is not a mapping, so no key can be added under it. */
 function nonMappingBlocks(document: Document.Parsed): { path: string; node: Node }[] {
-  const blocks = new Set<string>();
-  for (const key of SCHEMA_KEYS) {
-    const segments = key.split(".");
-    for (let end = 1; end < segments.length; end++) blocks.add(segments.slice(0, end).join("."));
-  }
-  return [...blocks].flatMap((path) => {
+  return BLOCK_PATHS.flatMap((path) => {
     const segments = path.split(".");
     if (!document.hasIn(segments)) return [];
     const node = document.getIn(segments, true) as Node;
@@ -120,6 +172,10 @@ export function findInvalidBlocks(document: Document.Parsed): InvalidBlock[] {
  */
 export function mergeMissingKeys(document: Document.Parsed, defaults: ConfigDocument): boolean {
   const closed = nonMappingBlocks(document).map(({ path }) => `${path}.`);
+  // An `!!omap` anywhere in the file makes the schema build every new mapping as one.
+  document.schema.tags = document.schema.tags.map((tag) =>
+    tag.tag === "tag:yaml.org,2002:omap" ? { ...tag, identify: undefined } : tag,
+  );
   let changed = false;
   for (const path of SCHEMA_KEYS) {
     const segments = path.split(".");

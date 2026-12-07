@@ -29,15 +29,15 @@ defaults, and the list depends on whether the Antagonist is mandatory
 
 ## Decision
 
-A non-empty `maestro.subagents` list means only the listed subagents, each in the
-role `executor` or `antagonist`, with no merge with `agents.executor` and
-`agents.antagonist`; an empty list means the defaults.
-
-A list needs at least one executor, and at least one antagonist unless
-`workflow.antagonist.mandatory` (default `true`) is `false`.
+A non-empty `maestro.subagents` list replaces `agents.executor` and
+`agents.antagonist` with no merge, and an empty one keeps those defaults.
 
 ## Consequences / trade-offs
 
+- A non-empty list means only the listed subagents, each in the role `executor`
+  or `antagonist`.
+- A list needs at least one executor, and at least one antagonist unless
+  `workflow.antagonist.mandatory` (default `true`) is `false`.
 - Subagent names are the project's own, so the delivered texts name roles, and
   the maestro's definition maps each role to its names.
 - With an optional Antagonist and none listed, the human approval closes the
@@ -86,9 +86,27 @@ workflow:
     mandatory: false
 ```
 
-Persisted state: `.claude/agents/maestro.md` and `.claude/agents/backend-dev.md`,
-with their checksums in the install record. No `executor.md` or `antagonist.md`
-is written. Frontmatter of the maestro, with the default `agents.maestro`:
+Persisted state: `.claude/agents/maestro.md` and `.claude/agents/backend-dev.md`.
+No `executor.md` or `antagonist.md` is written. The `agents` key of the install
+record, `.maestro/install.json`, as written by that run (the checksums follow the
+delivered texts):
+
+```json
+"agents": [
+  {
+    "name": "maestro",
+    "path": ".claude/agents/maestro.md",
+    "checksum": "7034ff4686ec14e2518b281fef0c44936165fde33d33e799be1bd259fd2611af"
+  },
+  {
+    "name": "backend-dev",
+    "path": ".claude/agents/backend-dev.md",
+    "checksum": "5e68976cae1bc2ac6522ab913950a5df428b5f1a19a505c287fac08e54fa2cd7"
+  }
+]
+```
+
+Frontmatter of the maestro, with the default `agents.maestro`:
 
 ```yaml
 name: maestro

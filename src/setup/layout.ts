@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIG_PATH } from "../config/write.js";
-import { loadConfig } from "../config/yaml.js";
+import { loadConfigFile } from "../config/yaml.js";
 import { readHook } from "../hooks/source.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
 import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
@@ -182,8 +182,7 @@ export function assessConfiguration(root: string): ConfigurationAssessment {
     }
   }
 
-  const configPath = join(root, CONFIG_PATH);
-  const config = existsSync(configPath) ? loadConfig(readFileSync(configPath, "utf8")) : null;
+  const config = loadConfigFile(join(root, CONFIG_PATH));
   const missingConfigBlocks = config && "data" in config ? layout.configBlocks.filter((name) => !Object.hasOwn(config.data, name)) : [];
 
   return {

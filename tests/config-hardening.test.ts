@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parseDocument } from "yaml";
@@ -80,6 +80,11 @@ describe("a config file that cannot be read", () => {
     ["a scalar as the whole file", "just text\n", /is a single value, not a block of keys/],
     ["a list as the whole file", "- a\n- b\n", /is a list, not a block of keys/],
     ["an alias to a missing anchor", "language: *nowhere\n", /Unresolved alias.*nowhere/],
+    ["a set as the whole file", "!!set {a, b}\n", /is a !!set, not a block of keys/],
+    ["a set as a block", "workflow: !!set {a, b}\n", /workflow is a !!set, not a block of keys/],
+    ["an ordered map as a block", "workflow: !!omap [a: 1]\n", /workflow is a !!omap, not a block of keys/],
+    ["a set as the agents block", "agents: !!set {maestro}\n", /agents is a !!set, not a block of keys/],
+    ["a set as a nested block", "git:\n  groups: !!set {a}\n", /git\.groups is a !!set, not a block of keys/],
   ] as const;
 
   it.each(BROKEN)("with %s is reported by setup and doctor and left alone", (_, content, reason) => {
@@ -108,6 +113,81 @@ describe("a config file that cannot be read", () => {
     expect(profiles(root)).toMatch(reason);
     expect(fileTree(root)).toEqual(before);
     expect(read(root, CONFIG)).toBe(content);
+  });
+});
+
+describe("an ordered map that is not a block", () => {
+  it.each(["mine: !!omap [a: 1]\n", "language:\n  exceptions: !!omap [a: 1]\n"])("does not spread to the keys setup adds: %j", (content) => {
+    const root = project();
+    write(root, CONFIG, content);
+
+    expect(setup(root).exitCode).toBe(0);
+
+    expect(read(root, CONFIG).match(/!!omap/g)).toHaveLength(1);
+    expect(parseDocument(read(root, CONFIG)).errors).toEqual([]);
+    expect(agentFiles(root)).toEqual(["antagonist.md", "executor.md", "maestro.md"]);
+    expect(messages(root, "config")).toEqual([]);
+  });
+});
+
+describe("a config path that cannot be opened", () => {
+  /** Setup and doctor report the reason, setup does its other steps, doctor writes nothing. */
+  function expectReported(root: string, reason: string): void {
+    const line = `${CONFIG}: not read: ${reason}`;
+    const result = setup(root);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.report).toContain(line);
+    expect(setup(root).report).toContain(line);
+    expect(agentFiles(root)).toEqual([]);
+    expect(existsSync(join(root, ".maestro/subagents/maestro/behavior.md"))).toBe(true);
+
+    expect(messages(root, "config")).toEqual([line]);
+    expect(messages(root, "agents")).toEqual([]);
+    expect(profiles(root)).toContain(`not read: ${reason}`);
+  }
+
+  it("is a directory", () => {
+    const root = project();
+    mkdirSync(join(root, CONFIG), { recursive: true });
+
+    expectReported(root, "is a directory, not a file");
+    expect(readdirSync(join(root, CONFIG))).toEqual([]);
+  });
+
+  // The superuser reads a file whatever its mode.
+  it.skipIf(process.getuid?.() === 0)("is a file with no read permission", () => {
+    const root = project();
+    write(root, CONFIG, "language: {}\n");
+    chmodSync(join(root, CONFIG), 0o000);
+
+    expectReported(root, "permission denied");
+    chmodSync(join(root, CONFIG), 0o600);
+    expect(read(root, CONFIG)).toBe("language: {}\n");
+  });
+
+  it("is a dangling symlink, whose target is not created", () => {
+    const root = project();
+    const target = join(mkdtempSync(join(tmpdir(), "crs-out-")), "config.yaml");
+    mkdirSync(join(root, ".maestro"), { recursive: true });
+    symlinkSync(target, join(root, CONFIG));
+
+    expectReported(root, "is a symbolic link to a file that does not exist");
+    expect(existsSync(target)).toBe(false);
+    expect(lstatSync(join(root, CONFIG)).isSymbolicLink()).toBe(true);
+  });
+
+  it("is not a symlink to an existing file, which is completed through the link", () => {
+    const root = project();
+    const target = join(mkdtempSync(join(tmpdir(), "crs-out-")), "config.yaml");
+    writeFileSync(target, "language:\n  default: pt_BR\n");
+    mkdirSync(join(root, ".maestro"), { recursive: true });
+    symlinkSync(target, join(root, CONFIG));
+
+    expect(setup(root).report).not.toContain("not read");
+    expect(readFileSync(target, "utf8")).toContain("default: pt_BR");
+    expect(readFileSync(target, "utf8")).toContain("workflow:");
+    expect(lstatSync(join(root, CONFIG)).isSymbolicLink()).toBe(true);
   });
 });
 
@@ -394,5 +474,40 @@ describe("an optional antagonist disabled with an empty list", () => {
     const definition = read(root, ".claude/agents/maestro.md");
     expect(definition).toContain("Agent(executor, antagonist)");
     expect(definition).not.toContain("## Subagents");
+  });
+});
+
+describe("the maestro's tool items", () => {
+  const definitionOf = (root: string, tools: string[]) => {
+    setConfig(root, "agents.maestro.tools", tools);
+    setup(root);
+    return read(root, ".claude/agents/maestro.md");
+  };
+
+  // Declared items, the line with a subagent list, the line without an antagonist.
+  const CASES: [string[], string, string][] = [
+    [["Agent(executor), Read, Bash(git *)"], "Agent(dev, reviewer), Read, Bash(git *)", "Agent(executor), Read, Bash(git *)"],
+    [["Agent(executor, antagonist), Read"], "Agent(dev, reviewer), Read", "Agent(executor), Read"],
+    [["Task(executor, antagonist)", "Read"], "Agent(dev, reviewer), Read", "Agent(executor), Read"],
+    [["Agent (executor, antagonist)", "Read"], "Agent(dev, reviewer), Read", "Agent(executor), Read"],
+    [["Read Task (antagonist) Bash(echo (a, b))", "TaskStop"], "Read, Agent(dev, reviewer), Bash(echo (a, b)), TaskStop", "Read, Bash(echo (a, b)), TaskStop"],
+    [["Task", "Read"], "Agent(dev, reviewer), Read", "Agent(executor), Read"],
+    [["Agent(*)", "Read"], "Agent(dev, reviewer), Read", "Agent(executor), Read"],
+    [["Agent(executor antagonist)", "Read"], "Agent(dev, reviewer), Read", "Agent(executor), Read"],
+    [["Read, Agent(executor, antagonist"], "Read, Agent(dev, reviewer)", "Read, Agent(executor)"],
+  ];
+
+  it.each(CASES)("%j is narrowed to a subagent list", (tools, line) => {
+    const root = listed([entry("dev", "executor"), REVIEWER]);
+
+    expect(definitionOf(root, tools)).toContain(`tools: ${line}\n`);
+  });
+
+  it.each(CASES)("%j does not allow a skipped antagonist", (tools, _, line) => {
+    const root = seeded();
+    setConfig(root, "agents.antagonist.enabled", false);
+    setConfig(root, "workflow.antagonist.mandatory", false);
+
+    expect(definitionOf(root, tools)).toContain(`tools: ${line}\n`);
   });
 });

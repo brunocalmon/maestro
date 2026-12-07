@@ -420,7 +420,7 @@ agents:
 
 **Read-only antagonist.** What is enforced: when the agent files are generated, an antagonist declaration that lists `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Agent`, `Task` or `*` is refused, both in `agents.antagonist.tools` (that agent is not written) and in a `maestro.subagents` entry (the list is refused). A file written earlier stays. What is not enforced: `Bash` can still write; MCP tool names are not checked; a hand-edited agent file is kept, with whatever tools it lists.
 
-**No antagonist, no list.** With an empty `maestro.subagents`, `agents.antagonist.enabled: false` and `workflow.antagonist.mandatory: false`, the maestro's `Agent(...)` tool does not allow `antagonist`, and its definition ends with a `## Subagents` section saying that there is none, that the human's approval closes the gate and that the skip is recorded.
+**No antagonist, no list.** With an empty `maestro.subagents`, `agents.antagonist.enabled: false` and `workflow.antagonist.mandatory: false`, the maestro's `Agent(...)` tool (also when declared as `Task`) does not allow `antagonist`, and its definition ends with a `## Subagents` section saying that there is none, that the human's approval closes the gate and that the skip is recorded.
 
 **`maestro.subagents`.** A list, empty by default. Empty, absent or null means the defaults above. A non-empty list means **only** the listed subagents, with no merge: `agents.executor` and `agents.antagonist` are ignored (D15, [ADR 0021](../adr/0021-subagent-list-replaces-defaults.md)).
 
@@ -450,11 +450,11 @@ maestro:
 
 Every property but `role` is written as `{ value, mode }`, with `mode` `suggested` or `required`. A referenced file must exist, not be empty and obey **Instruction files** above. The list needs at least one executor, and at least one antagonist unless `workflow.antagonist.mandatory` is `false`.
 
-With a valid list, the maestro's `Agent(...)` tool is narrowed to the listed names and its definition ends with a `## Subagents` section that maps each role to its names; with no antagonist, the section says that the human's approval closes the gate and that the skip is recorded (§5.4).
+With a valid list, the maestro's `Agent(...)` tool (also when declared as `Task`) is narrowed to the listed names and its definition ends with a `## Subagents` section that maps each role to its names; with no antagonist, the section says that the human's approval closes the gate and that the skip is recorded (§5.4).
 
 **Invalid input.** The list is all or nothing: if it is not a list, or any entry breaks a rule, **no agent file is written or changed**. `setup` prints `maestro.subagents refused, no agent file written: <reason>` and still exits 0; `doctor` reports the reasons in the agent profile diagnosis.
 
-**Unreadable file.** A `config.yaml` with a YAML syntax error, a duplicate key, a scalar or a list as the whole file, or an alias to a missing anchor is not read. `setup` and `doctor` report `.maestro/config.yaml: not read: <reason>`; `setup` leaves the file as it is, writes no agent file from it, does its other steps and exits as for an invalid block; `doctor` writes nothing.
+**Unreadable file.** A `config.yaml` with a YAML syntax error, a duplicate key, a scalar or a list as the whole file, a `!!set` or `!!omap` where a block of keys belongs, or an alias to a missing anchor is not read; neither is a path that is a directory, cannot be opened for reading, or is a symbolic link to a missing file (nothing is created at its target). `setup` and `doctor` report `.maestro/config.yaml: not read: <reason>`; `setup` leaves the file as it is, writes no agent file from it, does its other steps and exits as for an invalid block; `doctor` writes nothing.
 
 **File with no content.** An empty file, one with only comments or a null document is not an error. `setup` completes it with every default key, keeping the comments, and writes the agent files as for a new project; `doctor` reports the missing blocks and writes nothing.
 
@@ -489,7 +489,7 @@ workflow:
 | `ticket.split_prs` | `true` or `false` | Several sequential PRs per ticket (§5.1) | The skills' text |
 | `docs.root` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` segment; not starting with `-`; not empty | Folder of the ticket Wikis | The skills' text |
 | `docs.adr` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` segment; not starting with `-`; not empty | Folder of the ADRs (§5.3) | The skills' text |
-| `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the skills' text |
+| `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the generated maestro definition (§5.11); the skills' text |
 | `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | Nothing |
 | `test_lint.paths` | A list of globs | Where those patterns are forbidden | Nothing |
 

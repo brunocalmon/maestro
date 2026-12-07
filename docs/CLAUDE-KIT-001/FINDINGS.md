@@ -39,12 +39,15 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | fixed 2026-12-07 (delegation 042); archived | Phase 4, delegation 041 |
 | FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
-| FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | partly fixed (048, 049); review 050 found shapes that still throw, pending the human; file in `findings/archived/` | Phase 5, delegation 043 |
+| FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | fixed 2026-12-08 (048, 049, 051, 2.1.67); a read-only file is FIND-INT-039; archived | Phase 5, delegation 043 |
 | FIND-INT-034 | Enforcement matrix rows still say the Phase 4 kit is not delivered | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-035 | Projects already set up keep the old agent texts | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-036 | Some wrong-typed agent values are ignored without a warning | **priority low**, not blocking | Phase 5, delegation 049 |
 | FIND-INT-037 | Parallel `setup` runs on one project can crash | **priority low**, accepted (Q29) | Phase 5, review 050 |
 | FIND-INT-038 | Some odd `workflow` values are accepted | **priority low**, accepted (Q29) | Phase 5, review 050 |
+| FIND-INT-039 | A read-only config with missing keys makes `setup` throw | **priority low**, not blocking | Phase 5, delegation 051 |
+| FIND-INT-040 | A bare `*` in the maestro tools is not narrowed | **priority low**, not blocking | Phase 5, delegation 051 |
+| FIND-INT-041 | Unused imports in `src/setup/run.ts` | **priority low**, not blocking | Phase 5, delegation 051 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
@@ -75,6 +78,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | `Skill` tool for the maestro (delegation 041) | this commit | `src/config/schema.ts`, its test, spec | executor 041; live session check; `npm run verify` |
 | Per-run temporary directory (delegation 042) | this commit | `tests/global-setup.ts`, `vitest.config.ts` | executor 042; maestro review of the diff; `npm run verify`; no new `/tmp` entry |
 | Invalid config blocks (delegation 043) | this commit | `src/config/`, `src/setup/run.ts`, `src/doctor/maestro.ts`, `src/agents/read.ts` | executor 043, test-first; maestro review of the source diff; `npm run verify` |
+| Phase 5 round 2 fixes (delegation 051, Q29) | this commit | `src/config/`, `src/agents/`, `src/setup/layout.ts`, ADR 0021, spec, matrix | executor 051, test-first; maestro review of the diff; `npm run verify`; 2-round budget used |
 
 ## Out-of-Scope Bug Findings
 

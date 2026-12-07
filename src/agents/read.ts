@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_PATH } from "../config/write.js";
-import { loadConfig, parse } from "../config/yaml.js";
+import { loadConfigFile, parse } from "../config/yaml.js";
 import type { AgentProfile, MaestroSection, SubagentEntry } from "../config/schema.js";
 import { describeProblem, validateProfileShape, type ProfileProblem } from "./profile.js";
 import { refusedSource } from "./source.js";
@@ -36,12 +36,11 @@ export interface AgentConfig {
 
 /** Divergências que a leitura recusa e o `doctor` relata — o mesmo conjunto, calculado uma vez só. */
 export function collectProblems(root: string, env: AgentEnvironment = realAgentEnvironment()): ProfileProblem[] {
-  const configPath = join(root, CONFIG_PATH);
-  if (!env.exists(configPath)) {
+  const loaded = loadConfigFile(join(root, CONFIG_PATH), env);
+  if (loaded === null) {
     return [{ profile: "<config>", property: CONFIG_PATH, reason: "arquivo de configuração ausente" }];
   }
 
-  const loaded = loadConfig(env.read(configPath));
   if ("reason" in loaded) return [{ profile: "<config>", property: CONFIG_PATH, reason: `not read: ${loaded.reason}` }];
   const maestro = (loaded.data as { maestro?: MaestroSection }).maestro;
   if (maestro === undefined) {
