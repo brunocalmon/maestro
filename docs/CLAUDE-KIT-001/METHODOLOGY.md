@@ -33,6 +33,10 @@ This block is the current working agreement. It is recorded in `LOGBOOK.md` (202
 11. Human review happens on the GitHub PR: a draft takes comments at any time; a ready PR is approved and merged by the human.
 12. Every process change is logged in `LOGBOOK.md` on the same day it is made, with what changed and why.
 13. The mechanics that follow from rule 9 are not re-confirmed each time: once a phase's PR is merged and its worktree is clean, the old worktree is removed, the next phase's worktree and branch are created from the updated `main`, and the session is opened with the standard `claude --agent maestro` command (never `--continue` across a phase boundary). These are executed directly and reported, not asked as a decision. The human's confirmation gate is on the *content* of the next phase (scope, plan, delegations), not on this mechanical step. An exception: if verifying the hand-off finds a real discrepancy (a stale claim, a wrong commit, a reopened decision), that is raised as a question, not executed silently.
+14. Antagonist efficiency, effective now (working agreement, 2026-12-07, after Phase 0's 4 rounds and Phase 3's 2 rounds + a quota-forced waiver, neither reaching 9x`PASS`):
+    a. Before sending round 1 to the antagonist, the maestro checks the deliverable against the 9 criteria itself (cheap, can be `haiku`). A gap this catches is fixed or decided before the antagonist is invoked at all, not spent as a round.
+    b. Before invoking any antagonist round, the maestro notes in `AUDIT.md` a rough cost estimate (tokens or a round-count budget) so running out of quota mid-review is visible ahead of time, not discovered reactively (as happened in Phase 3, round 3).
+    c. The practical success bar for a process/documentation deliverable is "no `FAIL`, and every `WARN` either fixed or explicitly accepted by the human with a reason in `AUDIT.md`" — not 9x`PASS`. This formalizes what Q17's override already does in practice; a round that only produces WARNs the human accepts does not need another round to chase a clean sheet.
 
 ## Antagonist criteria (single list, spec §5.4)
 

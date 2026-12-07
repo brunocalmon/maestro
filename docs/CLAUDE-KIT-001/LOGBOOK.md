@@ -628,3 +628,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - `npm ci` and `npm run verify` on `b77e0e7` plus the wiki commit: exit 0 (156 test files, 469 tests). `npm audit` reports 16 vulnerabilities (7 moderate, 7 high, 2 critical), not analysed.
 - Phase 3 scope: PR #5 is merged. Next: delegation 029, after the quota renews.
+
+## 2026-12-07 — Antagonist efficiency working agreement (rule 14), effective now
+
+- The human asked for this now, not deferred to Phase 6, specifically to cut cost once the quota renews: Phase 0 took 4 antagonist rounds and never reached APPROVED (9x PASS); Phase 3 took 2 rounds plus a quota-forced waiver of round 3, also never 9x PASS.
+- Added `METHODOLOGY.md` rule 14: (a) maestro self-checks against the 9 criteria before round 1, catching avoidable gaps (like Phase 3's finding 1, a maestro-caused error) without spending a round; (b) a rough cost estimate is noted in `AUDIT.md` before any antagonist round, so a quota shortfall is visible ahead of time; (c) the practical success bar is "no FAIL, every WARN fixed or accepted by the human with a reason" — not 9x PASS. This formalizes what the Q17 override already did in practice.
+- Effective immediately, including delegation 029 onward in this phase.
