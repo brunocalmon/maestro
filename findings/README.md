@@ -19,7 +19,7 @@ Cabeçalho obrigatório de cada finding:
 | Alvo | pacote/repositório e versão |
 | Evidência | caminho:linha, comando e data |
 | Mitigação local | o que o maestro faz enquanto o fix não chega |
-| Fix definitivo | spec do maestro ou link da issue/PR upstream |
+| Fix definitivo | issue no GitHub, ticket ou commit do maestro, ou link da issue/PR upstream |
 
 Regra: todo achado é documentado no momento em que aparece; quando o fix é
 identificado e entregue, o arquivo é movido para `archived/` com a referência.

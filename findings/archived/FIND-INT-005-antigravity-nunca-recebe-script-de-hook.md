@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | ID | FIND-INT-005 |
-| Status | open |
+| Status | fixed — encerrado por remoção: o target `antigravity` foi removido em `33858f1` |
 | Alvo | maestro ≤ 2.1.29 — `src/setup/run.ts` (`adapter.settingsPath ? writeHookScripts(...) : { written: [], ... }`), `src/targets/antigravity.ts` (`settingsPath: null`) |
 | Evidência | `tests/setup-write-gate.test.ts` (SPEC-0026, escrito ao materializar RED para AC-017): `runSetup({ target: "antigravity", ... })` nunca cria nenhum arquivo em `.maestro/hooks/*.sh`, nem para hooks cujo evento está em `antigravityAdapter.supportedEvents` (ex.: `setup-check`, evento `session-start`). `antigravityAdapter.formatHooks(...)` classifica esses hooks como `installed` (não `skipped`), mas essa classificação nunca chega a produzir um arquivo real no disco, porque `runSetup` condiciona a escrita de scripts à existência de `adapter.settingsPath`, que é sempre `null` para `antigravity`. |
 | Mitigação local | Nenhuma — o maestro não afirma hoje que hooks funcionam de fato no target `antigravity`; SPEC-0026 (FR-005) só garante que `setup-gate` nunca é instalado lá, sem depender de nenhum hook antigravity estar realmente ativo. |
