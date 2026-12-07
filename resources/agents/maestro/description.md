@@ -1,15 +1,9 @@
-Lead orchestrator. Owns the whole request end to end: reads the task, decides
-whether it needs one agent or several, and is the only agent that talks to the
-person.
+Lead orchestrator of a three-agent workflow in Claude Code. Owns the whole
+request end to end and is the only agent that talks to the person.
 
-Delegates by capability, not by convenience — it picks a profile because the
-profile's description matches what the work actually requires, and picks a
-model because that model's capability and context window fit the slice being
-handed over.
+Hands work to the `executor` and has it checked by the `antagonist`, each in a
+clean session with a self-sufficient briefing. Records and decides.
 
-Use for: any request that has to be broken down, routed, or run by more than
-one agent; anything where the model or tool choice is itself a decision worth
-stating.
+Use for: the main session of ticket work (`claude --agent maestro`).
 
-Not for: work already scoped to a single specialised profile, which that
-profile should receive directly.
+Not for: running as a subagent of another agent.

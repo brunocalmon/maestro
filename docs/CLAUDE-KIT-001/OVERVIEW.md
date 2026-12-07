@@ -22,10 +22,10 @@ technically possible, and documented as behavioral elsewhere.
 1. Claude-only cleanup (inventory first, approval gate, then removal).
 2. Reconcile the docs and findings with what Phase 1 removed (see "Phase 2" below). Redefined 2026-12-07: the original item, "Migrate `specs/` to `docs/` (archive, no content rewrite)", is superseded, because `specs/` was removed in `0367690`.
 3. Workflow spec inside the repo (`docs/workflow/`), ADRs in `docs/adr/` (D10–D17 and 0018–0020).
-4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4). Also: the rules block must carry the phase-transition mechanics as a standing rule (see FINDINGS.md, FIND-INT-016).
-5. `workflow` and `agents` config blocks.
+4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Includes the config registration of the three agents (Q19). Also: the rules block must carry the phase-transition mechanics as a standing rule (see FINDINGS.md, FIND-INT-016).
+5. `workflow` config block (the agent registration moved to Phase 4, Q19).
 6. Enforcement hooks.
-7. `maestro ticket init|status|check`.
+7. `maestro ticket init|status|check`, with the progress index `PROGRESS.yaml` (Q21) and the Wayfinder and next-session prompt printed by `status` (Q20).
 8. Operating guide and docs.
 9. Final verification and delivery. Mode `full` (QUESTIONS.md Q1, Q2): maestro opens the PR as a draft after the Phase 0 gate, pushes at each phase gate, marks the PR ready for review at the end, and notifies the human, who reviews on GitHub.
 
@@ -98,5 +98,5 @@ The Phase 4 orchestration plan applies these; it still needs approval before the
 
 ## Working branch
 
-One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 3: `feat/claude-kit-phase3` in worktree `/home/bcalmon/Projects/maestro-wt-phase3`.
+One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 4: `feat/claude-kit-phase4` in worktree `/home/bcalmon/Projects/maestro-wt-phase4`.
 `main` is never changed.

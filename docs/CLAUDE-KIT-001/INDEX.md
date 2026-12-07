@@ -28,3 +28,8 @@ opens the PR and notifies the human when it is ready for review on GitHub.
 | [AUDIT.md](AUDIT.md) | Orchestration plan and antagonist verdicts per round |
 | [delegations/](delegations/) | Briefings and results (`NNN-<role>-brief.md` / `NNN-<role>-result.md`) |
 | [baseline-verify.txt](baseline-verify.txt) | Raw output of `npm run verify` taken in Phase 0 (baseline) |
+
+## Status
+
+`DRAFT → ANALYSIS → APPROVED → IMPLEMENTING → VERIFYING → DONE`, plus `BLOCKED` (reachable from any state; the previous status goes to `LOGBOOK.md` and is restored only on the human's word).
+**Only the human** moves `ANALYSIS → APPROVED`. The `status` field belongs to the Maestro.

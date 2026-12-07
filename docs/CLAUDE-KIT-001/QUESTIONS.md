@@ -11,9 +11,53 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-_None._
+None.
 
 ## Closed
+
+### Q23 — Worktree cleanup and commits in the delivered kit
+
+- **Question:** review 035 found that the kit removes a worktree "directly" without checks and never says who commits or pushes. The spec is silent on commits.
+- **Applied by maestro:** cleanup after merge runs directly only when the merge is confirmed, the tree is clean, nothing is unpushed and no file exists only there; otherwise it asks. The Maestro commits on the ticket branch at each closed step; push and draft PR only in `full` mode; never on `main`.
+- **Added by 038:** the Maestro also pushes after evidence and after each review round without asking again; records written after the merge go to `chore/<ticket-id>-records` with their own PR, an exception to one PR per ticket (RF-01).
+- **Answer (human, 2026-12-07):** all of it confirmed, as recommended. The records-branch exception is added to spec RF-01.
+
+### Q22 — Who creates the ticket worktree
+
+- **Conflict:** spec §5.7 gave the worktree and the `_template/` copy to the Executor; the delivered `ticket-init` gives them to the Maestro.
+- **Answer (human, 2026-12-07):** the Maestro, as recommended. The spec row is amended; the skill is unchanged.
+
+### Q21 — Does `PROGRESS.yaml` stay in Phase 4?
+
+- **Conflict:** it is listed as a Phase 4 follow-up, but its main reader, `ticket status`, is built in Phase 7.
+- **Recommended:** move it to Phase 7, with the command and the entry format it is checked against.
+- **Alternative:** keep it in Phase 4.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** `PROGRESS.yaml` is a Phase 7 item. `OVERVIEW.md` and `FINDINGS.md` are updated with the first Phase 4 commit.
+
+### Q20 — How far does FIND-INT-018 go in Phase 4?
+
+- **Conflict:** the finding asks the tool itself to surface the Wayfinder block and the next-session prompt; `maestro ticket status` is a Phase 7 item.
+- **Recommended:** in Phase 4 the rules block and the workflow skills require both, in a fixed format; Phase 7 `ticket status` prints them.
+- **Alternative:** build a status command in Phase 4.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** instructions only in Phase 4. FIND-INT-018 stays open until Phase 7.
+
+### Q19 — Do the config entries of the three agents move into Phase 4?
+
+- **Conflict:** Phase 4.4 projects the agents from `.maestro/config.yaml`, which has only a `maestro` block and `subagents: []`; Q5 left the config part of the registration to Phase 5.
+- **Recommended:** move only the agent registration into Phase 4: `description`, `model`, `tools` and `enabled` for each, models `inherit`, `sonnet`, `sonnet`. Phase 5 keeps the `workflow` block.
+- **Alternative:** move 4.4 to Phase 5.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** the agent registration is a Phase 4 item. The `workflow` block, including the optional-antagonist key, stays in Phase 5. `OVERVIEW.md` phase lines are updated with the first Phase 4 commit.
+
+### Q18 — Does the bootstrap `.claude/agents/maestro.md` stay tracked?
+
+- **Conflict:** the task prompt keeps it untracked until Phase 4.4 unless the human approves a commit for it; `1abd343` committed it and no approval is recorded (FIND-INT-023).
+- **Recommended:** keep it tracked and unchanged. In Phase 4.4 the official projection goes to quarantine, `doctor` warns and the human decides the swap.
+- **Alternative:** stop tracking it; new worktrees would not have the agent until `setup` runs.
+- **Answer (human, 2026-12-07):** "a".
+- **Consequence:** the file stays tracked and unchanged. FIND-INT-023 is settled; its row and file are updated with the first Phase 4 commit.
 
 ### Q17 — After an optional antagonist ran and did not approve, can it still be skipped?
 

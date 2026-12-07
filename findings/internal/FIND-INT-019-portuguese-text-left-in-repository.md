@@ -10,3 +10,5 @@
 | Definitive fix | Translate in its own change. Delegation records and quotes of the human stay as written. |
 | New ticket? | The human decides. |
 | Before/after merge | Not tied to a Phase 3 merge. |
+
+Also seen by delegation 040: `src/agents/read.ts:37` prints `arquivo de configuração ausente` in `doctor` output.

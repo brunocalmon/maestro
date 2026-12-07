@@ -10,7 +10,7 @@ const FORBIDDEN_KEY_TERMS = ["token", "secret", "password", "credential"];
 describe("setup creates a complete config.yaml for a new project", () => {
   it("has every top-level section present", () => {
     const doc = buildDefaultConfig({ platform: () => "linux" });
-    expect(Object.keys(doc).sort()).toEqual(["git", "language", "maestro", "project", "system"]);
+    expect(Object.keys(doc).sort()).toEqual(["agents", "git", "language", "maestro", "project", "system"]);
   });
 
   it("omits no key declared by the schema", () => {

@@ -207,3 +207,48 @@ Q17 answered ("B"). It also counts for AC1. Executor 028 applies it before round
 ## Phase 3 — antagonist round 3 waived by the human
 
 The last verdict is `CHANGES_REQUIRED` (round 2) and it is overridden: no `APPROVED` exists for Phase 3. Reason, in the human's words: "dispenso sim, n tenho quota sobrando, 95% já." The corrections of delegations 027 and 028 are reviewed by maestro only.
+
+## Orchestration plan — Phase 4 (2026-12-07)
+
+Step 0 started on the human's instruction to use the remaining quota. No delegation until the quota renews; the human resumes with a prompt that states the plan is approved.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 0 | `npm run verify`, Phase 3 check, wiki updates for Q18-Q21, push, draft PR | maestro | none |
+| 029 | `src/extensions/router.ts` comment (FIND-INT-009), version bump | haiku | skip |
+| 030 | 4.1 and 4.2: templates and runbooks, never overwriting | sonnet | skip, tested |
+| 031 | 4.4: agent registration and projection, quarantine, doctor WARN; verify frontmatter fields; cause of FIND-INT-010 | sonnet | skip if tests cover it |
+| 032 | 4.3: five workflow skills | sonnet | reviewed in 034 |
+| 033 | 4.5: rules block (FIND-INT-016, 017, 018) and `behavior.md` (FIND-INT-020) | sonnet | reviewed in 034 |
+| 034 | Review of skill, rule and behavior texts, and restrictions tests cannot check | sonnet | call |
+| 035 | Link checks, counts, wiki against the new templates | haiku | skip |
+
+Done when: the Phase 4 criteria of the task prompt hold in an empty temporary project; `npm run verify` and CI pass. `setup` does not run on this repository without approval.
+
+## Phase 4 — review 035, cost estimate before the call (rule 14b)
+
+- **Delegation:** antagonist, `sonnet`, read-only, one review of every delivered text (about 1,000 lines, 38 kB) and the `workflow` block.
+- **Estimate:** 60k to 100k tokens for round 1. Budget: 2 rounds; a third only with the human's agreement.
+- **Self-check (rule 14a):** done by maestro; two gaps fixed in delegation 034. Q22 is open and given to the antagonist as known.
+- **Success bar (rule 14c):** no `FAIL`; every `WARN` fixed or accepted by the human with a reason.
+
+### Round 1 — delivery: Phase 4 kit texts (delegation 035, 2026-12-07)
+
+- **Result:** 5 `FAIL`, 4 `WARN`, 15 items. `VERDICT: CHANGES_REQUIRED`. Detail in `delegations/035-antagonist-result.md`.
+- **Cost:** about 117k tokens, above the 60k to 100k estimate.
+- **Maestro decision:** accept all 15 items and fix them in one brief (036). No `WARN` is left for the human to accept. Round 2 is within the budget of 2.
+
+### Round 2 — cost estimate before the call (rule 14b)
+
+- Antagonist, `sonnet`, narrowed to the 15 items and the diff since the reviewed commit. Estimate 60k to 90k tokens. Last round in the budget.
+
+### Round 2 — delivery: Phase 4 kit texts (delegation 037, 2026-12-07)
+
+- **Result:** 2 `FAIL`, 4 `WARN`, 3 `PASS`, 7 items. `VERDICT: CHANGES_REQUIRED`.
+- **Maestro decision:** fix all 7 in one brief (038). The 2-round budget is used. The 038 fixes are checked by tests and by maestro only; a third round needs the human's agreement. The rule 14c bar is not shown to be met by an independent review.
+- **Cost:** about 102k tokens, above the 60k to 90k estimate.
+- **After 038:** maestro checked the two `FAIL` items in the diff: no angle-bracket placeholder is left in the runbook header notes, and push after evidence and after each review round is written in the workflow rules and `ticket-verify`.
+
+### Phase 4 — antagonist round 3 not run (2026-12-07)
+
+- The human approved the phase and ordered the merge after being told that the fixes of round 2 had no independent review. Rounds 1 and 2 ended in `CHANGES_REQUIRED`; the fixes of round 2, 040 and 041 are checked by tests and maestro only.

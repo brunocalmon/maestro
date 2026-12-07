@@ -1,5 +1,5 @@
 /**
- * Minimalist router — a "proxy one-liner" (ADR 001, Epic 2.2): teaches the
+ * Minimalist router — a "proxy one-liner": teaches the
  * agent to trigger the facade skill declaratively, instead of reading the
  * whole extension artifacts. Kept small on purpose — the context-saving
  * gain only holds if the router itself doesn't grow.
@@ -80,4 +80,24 @@ export function buildHooksFallbackBlock(): string {
 /** Minimal pointer, without duplicating the block's text — points at CLAUDE.md. */
 export function buildHooksFallbackPointer(): string {
   return "For the `maestro` hooks fallback rules, read the `maestro: hooks fallback` section in `CLAUDE.md`.";
+}
+
+/**
+ * Fallback rules for the ticket workflow — what has to hold even when no
+ * workflow skill is loaded. A block of its own, like the ones above, and
+ * short: the detail stays in the skills.
+ */
+export function buildWorkflowBlock(): string {
+  return [
+    "## maestro: workflow",
+    "",
+    "Ticket work follows the `ticket-init`, `ticket-analyze`, `ticket-tdd`,",
+    "`ticket-verify` and `delegate` skills; their shared rules are in",
+    "`.claude/skills/delegate/workflow-rules.md`. Even with no skill loaded:",
+    "",
+    "- Before creating a worktree, the local default branch must equal its remote counterpart (with no remote, skip the check).",
+    "- A transition is the merge of a ticket's PR (or of a phase's PR, where a ticket is split); with no PR, the person's confirmation that the work is delivered, and it counts as merged only when the ticket branch is contained in the default branch (`git merge-base --is-ancestor`). Remove the old worktree directly only when the merge is confirmed, the tree is clean, no commit is unpushed (not applicable with no remote), no ignored file such as `.env` exists only there and nothing scheduled still uses it. Otherwise ask.",
+    "- Create the next worktree only when the next ticket or phase is agreed, from the up-to-date default branch, and give the person the command `claude --agent maestro` (without `--continue`). Do these mechanics directly; bring the person only real findings.",
+    "- End every closed session or phase with the Wayfinder block (not the `wayfinder` skill) and a next-session prompt, in the format of the rules file.",
+  ].join("\n");
 }

@@ -618,3 +618,82 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Delegation 028 (Q17) reviewed by maestro. `npm run verify` exit 0 (156 test files, 469 tests); CI `test` passed on `a2637fc` (run 47896747720). PR #5 marked ready; the human reviews and merges. ADRs 0010–0020 stay `PROPOSED`.
 - `npm audit`, as printed during `npm run verify`, reports dependency vulnerabilities (16 at the previous run); not analysed in this phase.
+
+## 2026-12-07 — Phase 4 start: Q18-Q21 answered, plan recorded
+
+- PR #5 confirmed merged (`b77e0e7`); `main`, `origin/main` and the branch point match. The Phase 3 worktree is already removed.
+- Q18-Q21 answered (`QUESTIONS.md`). FIND-INT-023 closed. Plan in `AUDIT.md`. No delegation yet.
+
+## 2026-12-07 — Phase 4, step 0: baseline green
+
+- `npm ci` and `npm run verify` on `b77e0e7` plus the wiki commit: exit 0 (156 test files, 469 tests). `npm audit` reports 16 vulnerabilities (7 moderate, 7 high, 2 critical), not analysed.
+- Phase 3 scope: PR #5 is merged. Next: delegation 029, after the quota renews.
+
+## 2026-12-07 — Antagonist efficiency working agreement (rule 14), effective now
+
+- The human asked for this now, not deferred to Phase 6, specifically to cut cost once the quota renews: Phase 0 took 4 antagonist rounds and never reached APPROVED (9x PASS); Phase 3 took 2 rounds plus a quota-forced waiver of round 3, also never 9x PASS.
+- Added `METHODOLOGY.md` rule 14: (a) maestro self-checks against the 9 criteria before round 1, catching avoidable gaps (like Phase 3's finding 1, a maestro-caused error) without spending a round; (b) a rough cost estimate is noted in `AUDIT.md` before any antagonist round, so a quota shortfall is visible ahead of time; (c) the practical success bar is "no FAIL, every WARN fixed or accepted by the human with a reason" — not 9x PASS. This formalizes what the Q17 override already did in practice.
+- Effective immediately, including delegation 029 onward in this phase.
+
+## 2026-12-07 — Delegation 029 reviewed
+
+- Executor 029 (`haiku`) removed the stale ADR citation in `router.ts` and bumped to 2.1.49. Maestro reviewed the diff. FIND-INT-009 closed. Antagonist skipped (marker in `FINDINGS.md`).
+- Correction to the plan: the version gate asks for a new patch bump on each later change under `src/` or `resources/`, so the phase has one bump per delegation that touches them, not one in total. The merge publishes only the final version.
+
+## 2026-12-07 — Delegation 030 reviewed
+
+- Templates and runbooks are delivered additively, with checksums and a `doctor` WARN. Maestro reviewed the source diff, five of the 16 files against spec §5.3 and §5.4, and ran `npm run verify`.
+- Added to the scope of review 034: the template and runbook texts, which tests do not cover.
+- Note for 032: copying `docs/_template/` into a ticket folder must not leave the ADR format file as a ticket ADR (spec §5.3).
+- FIND-INT-025 filed; delegation 031 fixes it.
+
+## 2026-12-07 — Delegation 031 reviewed
+
+- Agents are registered in config and projected with quarantine. Maestro reviewed the projection code, the diff of config, setup and doctor, and the two new agent texts; `npm run verify` exit 0.
+- Not verified: the tool restrictions in a live session. To be shown to the human before the PR is ready.
+- FIND-INT-025 fixed; FIND-INT-026 filed; cause of FIND-INT-010 recorded, decision left to the human.
+
+## 2026-12-07 — Delegation 032 reviewed
+
+- The five workflow skills are delivered additively. Maestro reviewed the source diff, `ticket-init` and `workflow-rules.md`; `npm run verify` exit 0, 500 tests. The other four skill texts wait for review 034.
+- FIND-INT-027 filed. The maestro `behavior.md` and the ADR index template go to delegation 033.
+
+## 2026-12-07 — Delegation 033 reviewed
+
+- `workflow` rules block and new maestro texts. Maestro reviewed the diff against `METHODOLOGY.md` rule 13; `npm run verify` exit 0, 503 tests. FIND-INT-016, 017 and 020 closed; FIND-INT-018 stays open for Phase 7.
+- Code graph rebuilt before 033 and checked after it. It had not been used for delegations 029 to 032.
+- Q22 opened.
+
+## 2026-12-07 — Delegation 034 and the self-check before review 035
+
+- Rule 14a self-check of the delivered texts found two wording gaps; 034 (`haiku`) fixed them. The plan's antagonist review is therefore 035, and the link check 036.
+- 034 saw 3 test timeouts that did not reproduce on the maestro's re-run (503 of 503). If they recur, they need a finding.
+
+## 2026-12-07 — Review 035 and fixes 036
+
+- Antagonist round 1: `CHANGES_REQUIRED`, 15 items. All accepted; fixed by 036. Maestro reviewed the text diff; `npm run verify` exit 0, 503 tests. Q23 records the two choices to confirm.
+- FIND-INT-028 filed.
+
+## 2026-12-07 — Review 037 and fixes 038
+
+- Antagonist round 2: `CHANGES_REQUIRED`, 7 items. Fixed by 038 (2.1.58). Maestro checked the two former `FAIL` items in the diff; `npm run verify` exit 0, 503 tests. No third review was run.
+
+## 2026-12-07 — Done-when check 039 and fix 040
+
+- Blank temporary project: template, runbook, skill and agent delivery, kept edits and quarantine passed. `doctor` wrote a graph database; 040 fixed it (2.1.59, 505 tests). The rewritten install record is FIND-INT-029.
+- CI passed on `99b69c6`.
+- Open before PR #6 leaves draft: Q22, Q23, FIND-INT-028, and whether to run a third antagonist round.
+
+## 2026-12-07 — Q22 answered
+
+- The human chose the Maestro to create the ticket worktree. Spec §5.7 amended.
+
+## 2026-12-07 — Q23 answered
+
+- The human confirmed the commit, push, worktree cleanup and records-branch rules. Spec RF-01 amended.
+
+## 2026-12-07 — Live check 041, Phase 4 approved
+
+- The human approved the phase: merge PR #6, update `main`, remove the worktree.
+- Live check confirmed FIND-INT-028; fixed in 2.1.60 and confirmed live.
+- `/tmp` filled with test fixtures of this session's runs; maestro deleted `/tmp/crs-ap-*` with no test running (FIND-INT-030).

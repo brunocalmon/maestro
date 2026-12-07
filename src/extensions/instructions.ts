@@ -4,7 +4,7 @@ import { readAnchor } from "./anchor.js";
 import { realQuarantineEnvironment, type QuarantineEnvironment } from "./repair.js";
 import { migrateExtensionTargets, DIRECTION_PLAN, type MigrationResult } from "./migrate.js";
 import { relocateForeignSections, type RelocationResult } from "./foreign.js";
-import { buildRouterBlock, buildConfigLanguageBlock, buildHooksFallbackBlock, buildAgentsImport } from "./router.js";
+import { buildRouterBlock, buildConfigLanguageBlock, buildHooksFallbackBlock, buildWorkflowBlock, buildAgentsImport } from "./router.js";
 
 export interface InstructionEnvs {
   registryEnv: ChecksumEnvironment;
@@ -34,6 +34,7 @@ const SHARED_BLOCKS: readonly { name: string; content: () => string }[] = [
   { name: "router", content: buildRouterBlock },
   { name: "config-language-rule", content: buildConfigLanguageBlock },
   { name: "hooks-fallback", content: buildHooksFallbackBlock },
+  { name: "workflow", content: buildWorkflowBlock },
 ];
 
 /**

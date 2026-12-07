@@ -100,7 +100,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 
 | ID | Requirement | Phase |
 |---|---|---|
-| RF-01 | Every task runs in a `git worktree` with the ticket's own branch. By default there is one branch and one PR per ticket, `feat/<ticket-id>`; `.maestro/config.yaml` can change this (§5.1). Nothing is changed on `main`. | 0 |
+| RF-01 | Every task runs in a `git worktree` with the ticket's own branch. By default there is one branch and one PR per ticket, `feat/<ticket-id>`; `.maestro/config.yaml` can change this (§5.1). Exception: records written after the merge go to `chore/<ticket-id>-records`, with their own PR in `full` mode (in `local` mode the human merges the branch). Nothing is changed on `main`. | 0 |
 | RF-02 | An idempotent bootstrap script creates the whole structure (folders, templates, rules, symlinks) in any repository. | 0 |
 | RF-03 | When opening a session on an existing task, the Maestro runs the **Cold Start** (§7.2) before any action. | 0 |
 | RF-04 | Discovery cross-checks the ticket against PRDs, RFCs, previous or open tickets, code, logs and database (dev/stg) to map overlaps, inconsistencies and impacts. | 1 |
@@ -323,7 +323,7 @@ Each skill is conducted by the **Maestro**, which delegates to the Executor and 
 
 | Skill | Input | Does (conducted by the Maestro) | Exits when |
 |---|---|---|---|
-| `ticket-init` | ticket-id, MODE | Maestro grills the human; Executor creates the worktree, copies `_template/` and gathers the context | Wayfinder without blocking gaps |
+| `ticket-init` | ticket-id, MODE | Maestro grills the human, creates the worktree and copies `_template/`; Executor gathers the context | Wayfinder without blocking gaps |
 | `ticket-analyze` | Initial Wiki | Loop §7.3: Executor fills in Wiki + ADRs, Antagonist audits with the 9-criteria matrix, Maestro records in `AUDIT.md` and decides | `APPROVED` + human approval (skipped Antagonist: §5.4) |
 | `ticket-tdd` | Accepted ADRs | Executor: RED with real data → minimal GREEN → local container → evidence; Antagonist validates RED/GREEN; Maestro records in the LOGBOOK | Green tests + evidence |
 | `ticket-verify` | Green build | FULL: Executor opens a draft PR and validates CI, DEV and 3-layer E2E. LOCAL: checklist + local demo. Antagonist validates the evidence | 100% conformance recorded |
@@ -400,7 +400,7 @@ agents:
   maestro:
     description: Orchestrates the workflow, talks to the human, delegates and decides
     model: inherit
-    tools: [Agent(executor, antagonist), AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob]   # to be verified (L11)
+    tools: [Agent(executor, antagonist), AskUserQuestion, Read, Edit, Write, Bash, Grep, Glob, Skill]   # to be verified (L11)
     enabled: true
   executor:
     description: Implements the task of a briefing, only within the declared scope

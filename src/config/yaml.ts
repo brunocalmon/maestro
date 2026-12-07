@@ -8,6 +8,7 @@ const SECTION_COMMENTS: Record<string, string> = {
     "Project stack metadata. Describe the current project stack here.",
   system: "Machine/environment profile. \"os\" is auto-detected; the rest can be filled by asking the agent to interview you.",
   git: "Controls what this project ignores in git. \"default\" applies to any group without an explicit \"ignored\".",
+  agents: "Agent definitions \"setup\" writes to .claude/agents/. A definition edited by hand there is kept.",
 };
 
 /** Renders a fresh document with section comments — used only for the create-when-absent path. */

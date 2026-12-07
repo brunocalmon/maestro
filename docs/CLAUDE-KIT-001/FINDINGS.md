@@ -15,22 +15,28 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-006 | Baseline `npm run verify` fails on 2 AC-007 tests of the README homepage | fixed 2026-12-06 by removal (commit `7e8d821`): generator and tests deleted; archived in `findings/archived/` | Phase 0 baseline |
 | FIND-INT-007 | No documented branch naming convention in the repository | fixed (2026-12-07): convention `feat/<ticket-id>` documented in `docs/workflow/spec.md` §5.1 (Q11) | Phase 0 item 1 |
 | FIND-INT-008 | `PROJECT.md` counts 5 commands and 7 hooks; the code has 8 commands and 8 hook files | fixed by removal 2026-12-06 (`PROJECT.md` deleted, commit `7e8d821`); archived. Counts recheck in Phases 1 and 8 | Phase 0 item 3 |
-| FIND-INT-009 | No single ADR numbering rule yet | open: numbering rule applied in `docs/adr/` (2026-12-07); only the comment in `src/extensions/router.ts` remains (Phase 4, Q15) | Phase 0 item 3 |
+| FIND-INT-009 | No single ADR numbering rule yet | fixed 2026-12-07 (delegation 029, version 2.1.49); archived | Phase 0 item 3 |
 | FIND-INT-010 | `.maestro/install.json` records 2.1.34; `package.json` is 2.1.36 | open, filed; not fixed. Handled in Phase 4.4 | Phase 0 item 3 |
 | FIND-INT-011 | Question: why `doctor` exits non-zero for an ABSENT subsystem | closed 2026-12-07: the human keeps the current behaviour; archived | Phase 0 item 3 |
 | FIND-INT-012 | The briefing code that Q6 meant to keep was removed in category F | closed 2026-12-07: removal accepted, Q6 corrected; archived | Phase 2 start |
 | FIND-INT-013 | Docs and findings still describe what Phase 1 removed | fixed 2026-12-07 (`98d33f1`, `e00c032`); archived | Phase 2 start |
 | FIND-INT-014 | Seven Phase 1 delegation results were never saved (012, 015–020) | **priority low**, not blocking; the human decides whether to reconstruct. Carried over from phase verification | Phase 2 start |
 | FIND-INT-015 | `.gitignore` repeats blocks and still cites `SPEC-0005` | **priority low**, not blocking | Phase 2 review |
-| FIND-INT-016 | Phase-transition mechanics (worktree teardown/creation, standard start command) must ship as part of Phase 4's `setup`-delivered rules block, not stay hand-written only in this ticket's `METHODOLOGY.md` | FOLLOW-UP, Phase 4. Captured 2026-12-07 per the human's explicit request: a real project using the configured kit must not depend on a chat history to know this; it has to be a rule the registered `maestro` agent always has | Phase 3 start, mentor discussion outside this session |
-| FIND-INT-017 | Worktree creation for a new phase must verify local `main` matches `origin/main` exactly (0 ahead/behind) first, fast-forwarding if not; a stale `main` can silently base a new worktree on an outdated merge | FOLLOW-UP, Phase 4 (and Phase 7, `ticket` commands). Captured 2026-12-07: the human flagged this as a real risk after an outside-session worktree creation happened to fetch first, but nothing enforced that it must | Phase 3 start, mentor discussion outside this session |
-| FIND-INT-018 | The Wayfinder status block and the next-session kickoff prompt must be something the tool itself always surfaces (e.g. a `wayfinder`/`ticket status` output), not something that depends on an external orchestrating chat to remember to produce | FOLLOW-UP, Phase 4 (wayfinder format already in the external spec, Core principle). Captured 2026-12-07 per the human's explicit request | Phase 3 start, mentor discussion outside this session |
+| FIND-INT-016 | Phase-transition mechanics (worktree teardown/creation, standard start command) must ship as part of Phase 4's `setup`-delivered rules block, not stay hand-written only in this ticket's `METHODOLOGY.md` | fixed 2026-12-07 (delegation 033); archived | Phase 3 start, mentor discussion outside this session |
+| FIND-INT-017 | Worktree creation for a new phase must verify local `main` matches `origin/main` exactly (0 ahead/behind) first, fast-forwarding if not; a stale `main` can silently base a new worktree on an outdated merge | fixed as an instruction 2026-12-07 (delegations 032, 033); archived | Phase 3 start, mentor discussion outside this session |
+| FIND-INT-018 | The Wayfinder status block and the next-session kickoff prompt must be something the tool itself always surfaces (e.g. a `wayfinder`/`ticket status` output), not something that depends on an external orchestrating chat to remember to produce | open: instructions delivered (033), tool output in Phase 7 (Q20) | Phase 3 start, mentor discussion outside this session |
 | FIND-INT-019 | Portuguese text left in a repository configured as `en_US` | **priority low**, not blocking | Phase 3, Q8 |
-| FIND-INT-020 | Shipped agent behavior still offers an external CLI route and ad-hoc agents | open, Phase 4 | Phase 3, delegation 023 |
+| FIND-INT-020 | Shipped agent behavior still offers an external CLI route and ad-hoc agents | fixed for new projects 2026-12-07 (delegation 033); archived | Phase 3, delegation 023 |
 | FIND-INT-021 | `protect-authorship` cites a `commit-msg` git hook that does not exist | open; the human decides: correct the text or ship the hook | Phase 3, delegation 023 |
 | FIND-INT-022 | The Phase 1 inventory file required by its acceptance criteria was never committed | **priority low**, not blocking. Carried over from phase verification | Phase 3, delegation 023 |
-| FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | **priority low**, not blocking | Phase 3, delegation 023 |
+| FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | closed 2026-12-07: the file stays tracked (Q18); archived | Phase 3, delegation 023 |
 | FIND-INT-024 | `guard-secrets` allows common ways to print a secret | open, Phase 6 | Phase 3, delegation 024 |
+| FIND-INT-025 | A repeated `setup` drops fields from `.maestro/install.json` | fixed 2026-12-07 (delegation 031); archived | Phase 4, delegation 030 |
+| FIND-INT-026 | The config backfill throws on an empty or scalar block | **priority low**, not blocking | Phase 4, delegation 031 |
+| FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
+| FIND-INT-028 | The maestro agent lists no `Skill` tool | closed, fixed in 2.1.60 (`findings/archived/`) | Phase 4, delegations 035, 036, 041 |
+| FIND-INT-029 | `setup` rewrites `install.json` on every run | **priority low**, not blocking | Phase 4, delegation 039 |
+| FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | open | Phase 4, delegation 041 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
@@ -50,12 +56,21 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 1 category C2 (delegation 019) | `33858f1` | antigravity target, setup/doctor/mcp antigravity code and tests | executor 019; maestro review (one Claude assertion restored); `npm run verify`; CI |
 | Phase 1 category E (delegation 020) | `b9fe1e3` | `task_types` config in schema, `read.ts`, `.maestro/config.yaml`, its test | executor 020; maestro review; `npm run verify`; CI |
 | Phase 2 docs reconciliation (delegation 021) | `98d33f1` | `README.md`, `findings/`, `.gitignore` | executor 021; maestro review of the diff and cited references; `npm run verify` |
+| Phase 4 router comment and version bump (delegation 029) | this commit | `src/extensions/router.ts`, version files | executor 029; maestro review of the diff; `npm run verify` |
+| Phase 4 templates and runbooks (delegation 030) | the commit after 029 | `src/setup/`, `src/doctor/`, `resources/templates/`, `resources/how-to/` | executor 030; maestro review of the code and five of the 16 files; `npm run verify`. The text of the files is added to review 034 |
+| Phase 4 agent registration and projection (delegation 031) | the commit after 030 | `src/agents/`, `src/config/`, `src/setup/`, `src/doctor/`, `resources/agents/` | executor 031; maestro review of the code and agent texts; `npm run verify`. Live enforcement of the tool restrictions is not verified. The agent texts are added to review 034 |
+| Phase 4 workflow skills (delegation 032) | the commit after 031 | `resources/skills/` (five skills), `src/setup/templates.ts` | executor 032; maestro review of the code, `ticket-init` and the workflow rules; `npm run verify`. The skill texts are added to review 034 |
+| Phase 4 rules block and maestro texts (delegation 033) | the commit after 032 | `src/extensions/`, `src/setup/layout.ts`, `resources/agents/maestro/`, ADR index template | executor 033; maestro review of the diff against rule 13; `npm run verify`. The texts are added to review 034 |
+| Phase 4 two wording fixes (delegation 034) | the commit after 033 | executor `behavior.md`, `ticket-verify` | executor 034; `npm run verify` re-run by maestro |
+| Phase 4 round 2 fixes (delegation 038) | this commit | kit texts, `router.ts`, enforcement matrix | executor 038; maestro diff review; `npm run verify`; 2-round budget used |
+| `doctor` writes nothing (delegation 040) | this commit | `src/doctor/subsystems.ts` and its test | executor 040, test-first; maestro review; `npm run verify` |
+| `Skill` tool for the maestro (delegation 041) | this commit | `src/config/schema.ts`, its test, spec | executor 041; live session check; `npm run verify` |
 
 ## Out-of-Scope Bug Findings
 
 Fields: type, evidence, new ticket needed?, before/after merge.
 
-### FOLLOW-UP — Phase 4: structured progress index (PROGRESS.yaml)
+### FOLLOW-UP — Phase 7 (moved from Phase 4, Q21): structured progress index (PROGRESS.yaml)
 
 - **Type:** FOLLOW-UP
 - **Order:** Post-merge follow-up (Phase 4)

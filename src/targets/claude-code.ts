@@ -28,6 +28,7 @@ export const claudeCodeAdapter: TargetAdapter = {
   settingsPath: ".claude/settings.json",
   skillDirs: [".claude/skills", ".agents/skills"],
   projectsSkillsTo: ".claude/skills",
+  projectsAgentsTo: ".claude/agents",
   supportedEvents: SUPPORTED,
 
   detectEvidence: (env: TargetEnvironment): boolean => {

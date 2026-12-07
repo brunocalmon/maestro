@@ -1,3 +1,4 @@
+import { diagnoseProjectedAgents } from "../agents/project.js";
 import { assessConfiguration, nextStepsNote, type ConfigurationAssessment } from "../setup/layout.js";
 
 export type FindingLevel = "FAIL" | "WARN";
@@ -39,6 +40,9 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
   for (const p of assessment.divergentProjections) {
     findings.push({ level: "WARN", area: "skills", message: `projected skill diverged from the source: ${p.name}` });
   }
+  for (const t of assessment.divergentTemplates) {
+    findings.push({ level: "WARN", area: "templates", message: `delivered file ${t.reason === "edited" ? "diverged from what was delivered" : "is missing"}: ${t.path}` });
+  }
   for (const h of assessment.uncoveredFallbackHooks) {
     findings.push({ level: "FAIL", area: "hooks", message: `hooks-fallback rule points at a hook with no installed script: ${h.name}` });
   }
@@ -56,5 +60,6 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
 
 /** Read-only entry point: reads the disk once, diagnoses, never writes. */
 export function diagnoseMaestroProject(root: string): MaestroFinding[] {
-  return diagnoseMaestro(assessConfiguration(root));
+  const agents = diagnoseProjectedAgents(root).map((message): MaestroFinding => ({ level: "WARN", area: "agents", message }));
+  return [...diagnoseMaestro(assessConfiguration(root)), ...agents];
 }
