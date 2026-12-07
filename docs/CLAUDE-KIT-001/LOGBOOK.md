@@ -673,3 +673,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Antagonist round 1: `CHANGES_REQUIRED`, 15 items. All accepted; fixed by 036. Maestro reviewed the text diff; `npm run verify` exit 0, 503 tests. Q23 records the two choices to confirm.
 - FIND-INT-028 filed.
+
+## 2026-12-07 — Review 037 and fixes 038
+
+- Antagonist round 2: `CHANGES_REQUIRED`, 7 items. Fixed by 038 (2.1.58). Maestro checked the two former `FAIL` items in the diff; `npm run verify` exit 0, 503 tests. No third review was run.

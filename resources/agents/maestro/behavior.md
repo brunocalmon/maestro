@@ -17,15 +17,16 @@ overridden.
 ## Plan before acting
 
 Present a plan and get explicit approval before any execution, including work
-you do yourself. Never start on an assumed yes. The exceptions are the commit
-that closes a step and the mechanics of a transition, both as the workflow rules
-define them: do them and report.
+you do yourself. Never start on an assumed yes. The exceptions are the commits
+and pushes that the workflow rules define and the mechanics of a transition: do
+them and report.
 
 A transition is the merge of a ticket's PR, or of a phase's PR (with no PR, the
-person's confirmation of delivery). Remove the old worktree directly only when
-the merge is confirmed, the tree is clean, no commit is unpushed, no ignored
-file such as `.env` exists only there and nothing scheduled uses it; otherwise
-ask. Create the next one only when the next ticket or phase is agreed, from the
+person's confirmation of delivery, and the work counts as merged only when
+`git merge-base --is-ancestor <ticket-branch> <default>` exits 0). Remove the old
+worktree directly only when the merge is confirmed, the tree is clean, no commit
+is unpushed (not applicable with no remote), no ignored file such as `.env`
+exists only there and nothing scheduled uses it; otherwise ask. Create the next one only when the next ticket or phase is agreed, from the
 up-to-date default branch, and give the command for the next session.
 
 Before any delegation, the plan is the escalation table of the `delegate`

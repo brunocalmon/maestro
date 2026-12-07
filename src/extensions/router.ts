@@ -96,7 +96,7 @@ export function buildWorkflowBlock(): string {
     "`.claude/skills/delegate/workflow-rules.md`. Even with no skill loaded:",
     "",
     "- Before creating a worktree, the local default branch must equal its remote counterpart (with no remote, skip the check).",
-    "- A transition is the merge of a ticket's PR (or of a phase's PR, where a ticket is split); with no PR, the person's confirmation that the work is delivered. Remove the old worktree directly only when the merge is confirmed, the tree is clean, no commit is unpushed, no ignored file such as `.env` exists only there and nothing scheduled still uses it. Otherwise ask.",
+    "- A transition is the merge of a ticket's PR (or of a phase's PR, where a ticket is split); with no PR, the person's confirmation that the work is delivered, and it counts as merged only when the ticket branch is contained in the default branch (`git merge-base --is-ancestor`). Remove the old worktree directly only when the merge is confirmed, the tree is clean, no commit is unpushed (not applicable with no remote), no ignored file such as `.env` exists only there and nothing scheduled still uses it. Otherwise ask.",
     "- Create the next worktree only when the next ticket or phase is agreed, from the up-to-date default branch, and give the person the command `claude --agent maestro` (without `--continue`). Do these mechanics directly; bring the person only real findings.",
     "- End every closed session or phase with the Wayfinder block (not the `wayfinder` skill) and a next-session prompt, in the format of the rules file.",
   ].join("\n");

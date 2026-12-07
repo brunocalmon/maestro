@@ -60,6 +60,7 @@ Marker for each deliverable where the antagonist was not invoked, under the work
 | Phase 4 workflow skills (delegation 032) | the commit after 031 | `resources/skills/` (five skills), `src/setup/templates.ts` | executor 032; maestro review of the code, `ticket-init` and the workflow rules; `npm run verify`. The skill texts are added to review 034 |
 | Phase 4 rules block and maestro texts (delegation 033) | the commit after 032 | `src/extensions/`, `src/setup/layout.ts`, `resources/agents/maestro/`, ADR index template | executor 033; maestro review of the diff against rule 13; `npm run verify`. The texts are added to review 034 |
 | Phase 4 two wording fixes (delegation 034) | the commit after 033 | executor `behavior.md`, `ticket-verify` | executor 034; `npm run verify` re-run by maestro |
+| Phase 4 round 2 fixes (delegation 038) | this commit | kit texts, `router.ts`, enforcement matrix | executor 038; maestro diff review; `npm run verify`; 2-round budget used |
 
 ## Out-of-Scope Bug Findings
 

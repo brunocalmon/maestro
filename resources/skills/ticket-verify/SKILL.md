@@ -5,7 +5,7 @@ description: "Verification cycle of a ticket: draft PR, CI, deploy, 3-layer E2E,
 
 # ticket-verify
 
-Follow [the workflow rules](../delegate/workflow-rules.md). Commands come from `how-to/<environment>.md`; if the runbook is missing or still holds `<...>` placeholders, ask the human.
+Follow [the workflow rules](../delegate/workflow-rules.md). Commands come from `how-to/<environment>.md`; if the runbook is missing or still holds angle-bracket placeholders, ask the human.
 
 ## When to use
 
@@ -35,19 +35,19 @@ The tests are green with evidence, and the ticket is to be verified, delivered o
    - Local demonstration: request/response, logs and local database.
 
 3. Record the evidence in `LOGBOOK.md`.
-4. With `delegate`, have the antagonist validate that evidence against 9 criteria you declare (for example: the 3 layers, deployed version, regressions, full evidence). Record the verdict in `AUDIT.md`. `CHANGES_REQUIRED`: if the code is wrong, it is a conformance failure (see Gates); if only evidence is missing, gather it with a new executor briefing and validate again. `ESCALATE_TO_HUMAN`, or 3 rounds without `APPROVED`: the human.
-5. `full` only: take the PR out of draft. Record every review comment, reply, change and decision, with the why, in `QUESTIONS.md` and `LOGBOOK.md`. After peer approval, merge (ask the human who merges). STG/PROD deploy happens only after the merge. Then schedule the Sentinel.
-6. Close the ticket (`full`: only after the merge). Show the human one consolidated comment (implementation, findings, evidence, results) and get approval before posting it or moving the ticket to Done; with no tracker access, hand them the text. Then set `status: DONE`.
+4. With `delegate`, have the antagonist validate that evidence against 9 criteria you declare (for example: the 3 layers, deployed version, regressions, full evidence). Record the verdict in `AUDIT.md`; in `full`, commit and push evidence and verdict. `CHANGES_REQUIRED`: if the code is wrong, it is a conformance failure (see Gates); if only evidence is missing, gather it with a new executor briefing and validate again. `ESCALATE_TO_HUMAN`, or 3 rounds without `APPROVED`: the human.
+5. `full` only: with nothing uncommitted or unpushed, take the PR out of draft. Record every review comment, reply, change and decision, with the why, in `QUESTIONS.md` and `LOGBOOK.md`; commit and push after each review round. After peer approval, and with nothing unpushed, merge (ask the human who merges). STG/PROD deploy happens only after the merge. Then create the records branch and its worktree (workflow rules) and schedule the Sentinel there.
+6. Close the ticket (`full`: only after the merge). Show the human one consolidated comment (implementation, findings, evidence, results) and get approval before posting it or moving the ticket to Done; with no tracker access, hand them the text. Then set `status: DONE`. In `full`, these records go to the records branch.
 
 ### Sentinel (`full` only)
 
 No daemon: a scheduled run every **15 minutes** after the merge, looking in STG/PROD for anomalies tied to the merge. **Each run is a new session**, so use a Claude Code scheduled task; `/loop` repeats inside one session, so use it only if each iteration starts a fresh one. Ask the human when it stops. The scheduled prompt must stand alone:
 
 ```text
-Sentinel run for <ticket-id>, merge <commit>. Worktree or checkout, on the follow-up branch for records: <absolute path>.
+Sentinel run for <ticket-id>, merge <commit>. Worktree on branch chore/<ticket-id>-records: <absolute path>.
 Do the Cold Start on docs/<ticket-id>/. Using how-to/<environment>.md, read STG/PROD health and logs
 since the last run. Change nothing in STG/PROD or in the code. Never print secrets. Append the result to LOGBOOK.md; record any
-anomaly in FINDINGS.md and tell the human.
+anomaly in FINDINGS.md and tell the human. Commit these records on that branch; do not push.
 ```
 
 ## Exit criterion

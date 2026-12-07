@@ -241,3 +241,10 @@ Done when: the Phase 4 criteria of the task prompt hold in an empty temporary pr
 ### Round 2 — cost estimate before the call (rule 14b)
 
 - Antagonist, `sonnet`, narrowed to the 15 items and the diff since the reviewed commit. Estimate 60k to 90k tokens. Last round in the budget.
+
+### Round 2 — delivery: Phase 4 kit texts (delegation 037, 2026-12-07)
+
+- **Result:** 2 `FAIL`, 4 `WARN`, 3 `PASS`, 7 items. `VERDICT: CHANGES_REQUIRED`.
+- **Maestro decision:** fix all 7 in one brief (038). The 2-round budget is used. The 038 fixes are checked by tests and by maestro only; a third round needs the human's agreement. The rule 14c bar is not shown to be met by an independent review.
+- **Cost:** about 102k tokens, above the 60k to 90k estimate.
+- **After 038:** maestro checked the two `FAIL` items in the diff: no angle-bracket placeholder is left in the runbook header notes, and push after evidence and after each review round is written in the workflow rules and `ticket-verify`.

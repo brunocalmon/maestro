@@ -23,13 +23,14 @@ A ticket (id) is about to be worked on, new or already started.
 2. Find the repository's default branch (`<default>`) and, when there is a remote, check that the local one equals it. With no remote, ask the human which branch is the default and skip the check.
 
    ```bash
-   git symbolic-ref --short refs/remotes/origin/HEAD   # origin/<default>; if unset: git remote set-head origin --auto
-   git fetch origin <default>
-   git rev-list --left-right --count <default>...origin/<default>   # must print 0 0
+   git remote                                            # <remote>; if several and unclear, ask
+   git symbolic-ref --short refs/remotes/<remote>/HEAD   # <remote>/<default>; if unset: git remote set-head <remote> --auto
+   git fetch <remote> <default>
+   git rev-list --left-right --count <default>...<remote>/<default>   # must print 0 0
    ```
 
-   If it is only behind, fast-forward first: `git merge --ff-only origin/<default>` in the worktree that has `<default>` checked out, or `git fetch . origin/<default>:<default>` if none has. Check again. If it is ahead, has diverged, or the check or fast-forward fails, **stop** and tell the human.
-3. Check that the kit is tracked on the default branch: `git ls-tree -r --name-only <default> -- docs/_template .claude/skills .claude/agents how-to` must list files of all four, including the workflow skills and agents. If not, **stop**: the human either commits them, or chooses to run `maestro setup` inside the new worktree right after step 4.
+   If it is only behind, fast-forward first: `git merge --ff-only <remote>/<default>` in the worktree that has `<default>` checked out, or `git fetch . <remote>/<default>:<default>` if none has. Check again. If it is ahead, has diverged, or the check or fast-forward fails, **stop** and tell the human.
+3. Check that the kit is tracked on the default branch: `git ls-tree -r --name-only <default> -- docs/_template how-to .claude/skills .claude/agents .claude/settings.json .maestro/config.yaml .maestro/hooks CLAUDE.md AGENTS.md` must list something for each of these paths, including the workflow skills and agents. Require nothing else under `.maestro/` (it holds local state). If not, **stop**: the human either commits them, or chooses to run `maestro setup` inside the new worktree right after step 4.
 4. Create one worktree and branch for this ticket, in a directory outside the repository that the human agrees to: `git worktree add <path> -b feat/<ticket-id> <default>`.
 5. In the worktree, copy `docs/_template/` to `docs/<ticket-id>/`. If the template is missing, stop and ask the human to run `maestro setup`.
    - Do **not** copy `adr/0001-decision-template.md`: it is the ADR format, not a decision of this ticket.

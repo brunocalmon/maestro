@@ -7,7 +7,7 @@ Shared by `ticket-init`, `ticket-analyze`, `ticket-tdd`, `ticket-verify` and `de
 - **Cold Start first.** Before acting on an existing task, read in this order: `INDEX.md`, `LOGBOOK.md`, `adr/000-index.md` and the active ADRs, `FINDINGS.md`, `AUDIT.md`, `delegations/` (all under `docs/<ticket-id>/`).
 - **Nothing outside the scope.** Never fix, refactor or improve it: record it in `FINDINGS.md` and classify it. A `BLOCKER` stops the work: record it in `FINDINGS.md` and `LOGBOOK.md`, set `status: BLOCKED`, tell the human and wait.
 - **Status going back.** On `BLOCKED`, record the previous status in `LOGBOOK.md` and restore it only on the human's word. A contract found wrong after approval goes back to `status: ANALYSIS`, also on their word.
-- **Runbooks.** A `how-to/` runbook still holding `<...>` placeholders counts as missing: ask the human.
+- **Runbooks.** A `how-to/` runbook still holding angle-bracket placeholders counts as missing: ask the human.
 - **No step closes without updating the wiki.** What is not documented did not happen. `LOGBOOK.md` is append-only.
 - **Never display secrets.** They live in `.env` or `.zshrc`; write `${VAR}` in commands and never read or print a value, in the terminal or in the wiki.
 - **Records belong to the Maestro:** `delegations/`, `AUDIT.md`, `LOGBOOK.md` and the `status` and `updated` fields of `INDEX.md`.
@@ -16,13 +16,13 @@ Shared by `ticket-init`, `ticket-analyze`, `ticket-tdd`, `ticket-verify` and `de
 ## Commits
 
 - When a step closes, the Maestro commits code and wiki on the ticket branch, unless the project's own instructions say otherwise.
-- Push and open the draft PR only in `full` mode, after telling the human.
+- Push and open the draft PR only in `full` mode, after telling the human. Once it is open, commit and push after the evidence and verdict are recorded and after each review round: nothing is left uncommitted or unpushed when the PR leaves draft or is merged.
 - Never commit or push to the default branch.
-- Records written after the merge go to a follow-up branch, from the up-to-date default branch, with a PR that the human approves.
+- Records written after the merge are an exception to one PR per ticket. Once the merge is confirmed and there are such records, the Maestro creates the branch `chore/<ticket-id>-records` from the up-to-date default branch, in a worktree of its own (path agreed with the human; it has no `.env`), and commits them there; each Sentinel run commits its own. When the ticket is `DONE` and any Sentinel has stopped, the Maestro pushes the branch and opens its PR, which the human approves (`local`: no push or PR, the human merges it).
 
 ## Transition
 
-A transition is the merge of a ticket's PR, or of a phase's PR where the project splits a ticket. In `local` mode there is no PR: the merge is the human's confirmation that the work is delivered.
+A transition is the merge of a ticket's PR, or of a phase's PR where the project splits a ticket. In `local` mode there is no PR: the transition is the human's confirmation that the work is delivered, and the work counts as merged only when the ticket branch is contained in the default branch (`git merge-base --is-ancestor <ticket-branch> <default>` exits 0); otherwise ask.
 
 - Remove the old worktree directly only when all hold: the merge is confirmed; the tree is clean; no commit is unpushed (not applicable with no remote); no ignored file such as `.env` exists only there (`git status --ignored`); nothing scheduled still uses it. Otherwise ask.
 - Create the next worktree only when the next ticket or phase is already agreed, from the up-to-date default branch.
