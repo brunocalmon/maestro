@@ -11,12 +11,6 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-### Q22 — Who creates the ticket worktree
-
-- **Question:** spec §5.7 says the Executor creates the worktree and copies `_template/` in `ticket-init`; the delivered skill has the Maestro do it. Which one is right?
-- **Recommended:** the Maestro. No orchestration plan exists yet at that step, and the step is mechanics. The spec row is then amended.
-- **Status:** to be asked before PR #6 is marked ready.
-
 ### Q23 — Worktree cleanup and commits in the delivered kit
 
 - **Question:** review 035 found that the kit removes a worktree "directly" without checks and never says who commits or pushes. The spec is silent on commits.
@@ -25,6 +19,11 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 - **Status:** to be asked before PR #6 is marked ready.
 
 ## Closed
+
+### Q22 — Who creates the ticket worktree
+
+- **Conflict:** spec §5.7 gave the worktree and the `_template/` copy to the Executor; the delivered `ticket-init` gives them to the Maestro.
+- **Answer (human, 2026-12-07):** the Maestro, as recommended. The spec row is amended; the skill is unchanged.
 
 ### Q21 — Does `PROGRESS.yaml` stay in Phase 4?
 

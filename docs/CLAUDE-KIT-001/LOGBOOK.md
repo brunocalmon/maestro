@@ -683,3 +683,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Blank temporary project: template, runbook, skill and agent delivery, kept edits and quarantine passed. `doctor` wrote a graph database; 040 fixed it (2.1.59, 505 tests). The rewritten install record is FIND-INT-029.
 - CI passed on `99b69c6`.
 - Open before PR #6 leaves draft: Q22, Q23, FIND-INT-028, and whether to run a third antagonist round.
+
+## 2026-12-07 — Q22 answered
+
+- The human chose the Maestro to create the ticket worktree. Spec §5.7 amended.

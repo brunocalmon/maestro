@@ -323,7 +323,7 @@ Each skill is conducted by the **Maestro**, which delegates to the Executor and 
 
 | Skill | Input | Does (conducted by the Maestro) | Exits when |
 |---|---|---|---|
-| `ticket-init` | ticket-id, MODE | Maestro grills the human; Executor creates the worktree, copies `_template/` and gathers the context | Wayfinder without blocking gaps |
+| `ticket-init` | ticket-id, MODE | Maestro grills the human, creates the worktree and copies `_template/`; Executor gathers the context | Wayfinder without blocking gaps |
 | `ticket-analyze` | Initial Wiki | Loop §7.3: Executor fills in Wiki + ADRs, Antagonist audits with the 9-criteria matrix, Maestro records in `AUDIT.md` and decides | `APPROVED` + human approval (skipped Antagonist: §5.4) |
 | `ticket-tdd` | Accepted ADRs | Executor: RED with real data → minimal GREEN → local container → evidence; Antagonist validates RED/GREEN; Maestro records in the LOGBOOK | Green tests + evidence |
 | `ticket-verify` | Green build | FULL: Executor opens a draft PR and validates CI, DEV and 3-layer E2E. LOCAL: checklist + local demo. Antagonist validates the evidence | 100% conformance recorded |
