@@ -12,13 +12,6 @@ import { RECORD_PATH } from "./setup/record.js";
 import { realSkillsExecutor } from "./skills/executor.js";
 import { realBridgeEnvironment } from "./setup/bridge.js";
 import { readVersion } from "./version.js";
-import { detectBackends, realBackendEnvironment } from "./backends/detect.js";
-import { resolveTaskType, type ResolvedTaskType } from "./models/task-type.js";
-import { realContextWindowReader } from "./models/context-window.js";
-import { readMaestroSection } from "./config/read.js";
-import { listOllamaModels } from "./models/ollama.js";
-import { readCapacity } from "./models/capacity.js";
-import { recommend, type RecommendOverride } from "./models/recommend.js";
 import { realChecksumEnvironment, readExtensionRegistry } from "./extensions/registry.js";
 import { createExtension, realTargetFileEnvironment, resolveTargetPath, listPresentExtensionNames } from "./extensions/create.js";
 import { diagnoseExtensions } from "./extensions/diagnose.js";
@@ -65,11 +58,6 @@ const USAGE_SETUP =
   "nothing when none is found — that's a normal exit, not a failure.\n\n" +
   "Prompts for approval on a real terminal; reads a JSON document\n" +
   '({"approved": true}) from standard input otherwise.';
-const USAGE_RECOMMEND =
-  "usage: maestro recommend [--backend <name>] [--local-model <name>]\n\n" +
-  "Recommends which agent backend and local model to use, based on what's\n" +
-  "installed and the machine's capacity. Both flags override detection by hand\n" +
-  "and are never revalidated against what's actually present.";
 const USAGE_EXTENSION_CREATE =
   "usage: maestro extension create --category <override|extension|new> --target <target> --name <name> --file <file-with-the-content>\n\n" +
   "Writes one extension artifact. The sole write path for this — never edit\n" +
@@ -91,7 +79,6 @@ const USAGE_TOP =
   "  version               Print the installed version.\n" +
   "  doctor                Report every dependency this project's layers need.\n" +
   "  setup [--target ...]  Configure this project: hooks and skills.\n" +
-  "  recommend [options]   Recommend an agent backend and local model.\n" +
   "  extension <create|repair> ...   Manage one extension artifact.\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
@@ -186,60 +173,6 @@ function formatSetup(args: readonly string[] = []): CommandOutcome {
   return { output: [r.report, ...lines].join("\n"), exitCode: r.exitCode };
 }
 
-/** `--backend <name>` and `--local-model <name>` — human override, never revalidated. */
-function parseRecommendOverride(args: readonly string[]): RecommendOverride {
-  const override: RecommendOverride = {};
-  for (let i = 0; i < args.length; i++) {
-    const flag = args[i];
-    const value = args[i + 1];
-    if (flag === "--backend" && value !== undefined) {
-      override.backend = value;
-      i++;
-    } else if (flag === "--local-model" && value !== undefined) {
-      override.localModel = value;
-      i++;
-    }
-  }
-  return override;
-}
-
-/**
- * Resolves a `--task-type` against the project's configuration.
- *
- * Returns `undefined` when none was given: absence must not turn into an
- * invented requirement, and the recommendation stays exactly what it was
- * before this flag existed.
- */
-function parseTaskType(args: readonly string[], root: string): ResolvedTaskType | undefined {
-  const name = parseFlags(args)["task-type"];
-  if (name === undefined) return undefined;
-  return resolveTaskType(readMaestroSection(root).task_types ?? {}, name);
-}
-
-/** Resolves the three real sources and prints `recommendation.report`. */
-function formatRecommend(args: readonly string[]): CommandOutcome {
-  if (hasHelp(args)) return { output: USAGE_RECOMMEND, exitCode: 0 };
-
-  let requirement: ResolvedTaskType | undefined;
-  try {
-    requirement = parseTaskType(args, process.cwd());
-  } catch (error) {
-    return { output: `${USAGE_RECOMMEND}\n\nrefused: ${(error as Error).message}`, exitCode: 2 };
-  }
-
-  const r = recommend(
-    detectBackends(realBackendEnvironment()),
-    listOllamaModels(),
-    readCapacity(),
-    parseRecommendOverride(args),
-    requirement,
-    // Only built when a type was given: without a requirement nothing is
-    // ever asked, so no subprocess is spawned.
-    requirement === undefined ? undefined : realContextWindowReader(),
-  );
-  return { output: r.report, exitCode: r.backend === null ? 1 : 0 };
-}
-
 /** Reads `--flag value` from the command line; flags with no following value are ignored. */
 function parseFlags(args: readonly string[]): Record<string, string> {
   const flags: Record<string, string> = {};
@@ -316,7 +249,6 @@ export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcom
   version: (args) => (hasHelp(args) ? { output: USAGE_VERSION, exitCode: 0 } : { output: readVersion(), exitCode: 0 }),
   doctor: formatReport,
   setup: formatSetup,
-  recommend: formatRecommend,
   extension: formatExtension,
 };
 
@@ -326,7 +258,6 @@ const ALIASES: Record<string, string> = {
   version: "version",
   doctor: "doctor",
   setup: "setup",
-  recommend: "recommend",
   extension: "extension",
 };
 

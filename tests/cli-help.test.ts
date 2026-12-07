@@ -11,7 +11,7 @@ describe("every command documents its own usage", () => {
   it("a bare invocation lists every command, refusing rather than succeeding silently", () => {
     const r = run([]);
     expect(r.exitCode).not.toBe(0);
-    for (const c of ["version", "doctor", "setup", "recommend", "extension"]) expect(r.output).toContain(c);
+    for (const c of ["version", "doctor", "setup", "extension"]) expect(r.output).toContain(c);
   });
 
   it("--help and -h at the top level both succeed and list every command", () => {
@@ -41,13 +41,6 @@ describe("every command documents its own usage", () => {
     const r = run(["doctor", "--help"]);
     expect(r.exitCode).toBe(0);
     expect(r.output).toMatch(/usage: maestro doctor/);
-  });
-
-  it("recommend --help documents its flags", () => {
-    const r = run(["recommend", "--help"]);
-    expect(r.exitCode).toBe(0);
-    expect(r.output).toContain("--backend");
-    expect(r.output).toContain("--local-model");
   });
 
   it("extension --help lists both subcommands", () => {

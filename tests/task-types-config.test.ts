@@ -42,12 +42,3 @@ describe("a configuração da pessoa não é sobrescrita", () => {
     expect(config(root).maestro.task_types.auditoria.context_window_min.value).toBe(200000);
   });
 });
-
-describe("tipo desconhecido é recusado", () => {
-  it("nomeia o tipo pedido e os disponíveis", async () => {
-    const { resolveTaskType } = await import("../src/models/task-type");
-    const types = { revisao: { context_window_min: { value: 100000, mode: "suggested" as const } } };
-
-    expect(() => resolveTaskType(types, "inexistente")).toThrowError(/inexistente[\s\S]*revisao|revisao[\s\S]*inexistente/);
-  });
-});
