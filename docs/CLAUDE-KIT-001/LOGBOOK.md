@@ -379,3 +379,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Scope and order otherwise unchanged: A, F, B, D, C, E. Category E (`task_types` config) still follows C; `src/models/task-type.ts` moves with D.
 - Cost: one extra review cycle is not needed; the change is only the order of two removals.
 - Briefing `delegations/017-executor-brief.md`. Executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
+
+## 2026-12-07 — Phase 1 category D merged (`6e37c91`); category C split in two (delegation 018)
+
+- Category D: `recommend` and `src/models/` removed; 31 tests removed (29 in 17 files, plus one in `tests/cli-help.test.ts` and one in `tests/task-types-config.test.ts`). The removed `task_types` test (AC-006, unknown type refused) imported the removed `resolveTaskType`; the rest of `task-types-config.test.ts` stays for category E, which must decide whether the config key is removed. Counts: 185/519 → 168/488. CI `test`: success.
+- Correction to the order-change entry above: the cost sentence there ("one extra review cycle is not needed") is wrong and is not a justification. The reason for D before C is only the import dependency recorded in that entry.
+- Category C split (maestro decision, to keep each step reviewable): C1 (`delegations/018-executor-brief.md`) removes `src/backends/` and the doctor's backend layer; C2 (later) removes the antigravity target and the setup configuration that depends on it (`src/targets/antigravity.ts`, `hasAntigravity` in `src/setup/env.ts`, the `"antigravity"` option in `src/setup/layout.ts` and `src/doctor/maestro.ts`, `src/setup/run.ts`). Reason: the backends and the target are separate surfaces; C2 changes setup output and needs its own review.
+- Briefing 018: executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
