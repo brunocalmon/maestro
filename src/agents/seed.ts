@@ -5,14 +5,14 @@ import { fileURLToPath } from "node:url";
 /** Raiz do pacote, para localizar os recursos versionados — não a do projeto alvo. */
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** Recursos de fábrica de cada agente, versionados no pacote (`PR-001`). */
+/** Recursos de fábrica de cada agente, versionados no pacote. */
 export const AGENT_RESOURCES_DIR = join(PACKAGE_ROOT, "resources", "agents");
 
 /**
  * Escreve os arquivos de fábrica de um agente no projeto, quando ausentes.
  *
  * Nunca sobrescreve: o comportamento de um agente é justamente o que a pessoa
- * deve customizar, então um arquivo já presente pertence a ela (`DEC-004`).
+ * deve customizar, então um arquivo já presente pertence a ela.
  * Devolve os caminhos relativos que de fato escreveu, para o `setup` poder
  * relatar sem inspecionar o disco de novo.
  */

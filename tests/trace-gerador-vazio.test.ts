@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { installedHookCount } from "./helpers-spec-0022";
+import { installedHookCount } from "./helpers-hooks";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runSetup } from "../src/setup/run";
@@ -17,17 +17,14 @@ function record(): { root: string; rec: Record<string, unknown> } {
 }
 
 describe("Edge case — generator that returns an empty value", () => {
-  // TRACEABILITY: US-040 FR-040 AC-040
   it("the field isn't written empty", () => {
     expect("trace" in record().rec).toBe(false);
   });
 
-  // TRACEABILITY: US-040 FR-044 AC-047
   it("the read reports unidentified", () => {
     expect(readTrace(record().root).kind).toBe("unidentified");
   });
 
-  // TRACEABILITY: US-040 FR-040 AC-040
   it("the rest of the record remains", () => {
     const { rec } = record();
     expect((rec["hooks"] as unknown[]).length).toBe(installedHookCount());

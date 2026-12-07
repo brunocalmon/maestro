@@ -12,8 +12,7 @@ function projectWithTarget(): string {
   return root;
 }
 
-describe("AC-075 — the real command, with no injected channel, approves and writes", () => {
-  // TRACEABILITY: US-060 FR-060 FR-065 AC-075
+describe("the real command, with no injected channel, approves and writes", () => {
   it("a document approving via standard input unlocks the write", () => {
     const root = projectWithTarget();
     const r = spawnSync("node", [cli, "setup"], {
@@ -27,8 +26,7 @@ describe("AC-075 — the real command, with no injected channel, approves and wr
   }, 120_000);
 });
 
-describe("AC-076 — the real command, with no injected channel, refuses and doesn't write", () => {
-  // TRACEABILITY: US-061 FR-060 FR-064 NFR-060 AC-076
+describe("the real command, with no injected channel, refuses and doesn't write", () => {
   it("empty standard input is a refusal, with no write", () => {
     const root = projectWithTarget();
     const r = spawnSync("node", [cli, "setup"], {

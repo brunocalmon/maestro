@@ -57,14 +57,9 @@ git:
       description: ""
       paths: []
       ignored: true
-    context_mode:
-      description: ""
-      paths: []
-      ignored: true
 `;
 
-describe("AC-004 — setup doesn't overwrite a value the person already edited", () => {
-  // TRACEABILITY: US-001 FR-005 FR-008 NFR-001 AC-004
+describe("setup doesn't overwrite a value the person already edited", () => {
   it("keeps a manually edited value after running again", () => {
     const root = mktemp();
     const path = writeExisting(root, COMPLETE_YAML);
@@ -75,8 +70,7 @@ describe("AC-004 — setup doesn't overwrite a value the person already edited",
   });
 });
 
-describe("AC-005 — a new schema key is added without touching existing ones", () => {
-  // TRACEABILITY: US-001 FR-008 NFR-001 AC-005
+describe("a new schema key is added without touching existing ones", () => {
   it("backfills a missing schema key while preserving existing ones", () => {
     const root = mktemp();
     const withoutInstalledSkills = COMPLETE_YAML.replace(
@@ -91,8 +85,7 @@ describe("AC-005 — a new schema key is added without touching existing ones", 
   });
 });
 
-describe("AC-006 — backfill is idempotent over an already-complete file", () => {
-  // TRACEABILITY: US-001 FR-008 NFR-001 NFR-002 AC-006
+describe("backfill is idempotent over an already-complete file", () => {
   it("produces byte-identical content on a second run", () => {
     const root = mktemp();
     const path = writeExisting(root, COMPLETE_YAML);

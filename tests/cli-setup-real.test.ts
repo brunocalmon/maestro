@@ -7,15 +7,14 @@ import { spawnSync } from "node:child_process";
 /**
  * Real end to end: no `Executor` is injected. This is the same command the
  * person responsible ran by hand to discover that `setup` never installed
- * anything — generous timeout for the same reason as
- * `tests/hooks-context-mode-comando.test.ts`: two real third-party
- * subprocesses, under full-suite load.
+ * anything — generous timeout because real subprocesses run under
+ * full-suite load.
  *
- * `input` approves via standard input: since SPEC-0007 reopened,
+ * `input` approves via standard input: since the setup gate reopened,
  * `formatSetup()` also wires in real `approval`, and without this the run
  * would be read as an empty document — refused, no write.
  */
-describe("AC-036 / AC-038 — maestro setup, end to end, no fixture", () => {
+describe("maestro setup, end to end, no fixture", () => {
   it("installs skills and hooks without requiring a project framework", () => {
     const root = mkdtempSync(join(tmpdir(), "crs-e2e-"));
     mkdirSync(join(root, ".claude"), { recursive: true });

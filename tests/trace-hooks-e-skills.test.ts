@@ -16,13 +16,11 @@ function fullRecord(): Record<string, any> {
   return JSON.parse(readFileSync(join(root, ".maestro", "install.json"), "utf8"));
 }
 
-describe("AC-051 — the record's two lists point to the same run", () => {
-  // TRACEABILITY: US-040 FR-040 AC-051
+describe("the record's two lists point to the same run", () => {
   it("the record carries the identifier once, for the whole run", () => {
     expect(fullRecord()["trace"]).toBe(FIXED_ID);
   });
 
-  // TRACEABILITY: US-040 FR-041 AC-051
   it("hooks and skills share the same instant", () => {
     const rec = fullRecord();
     const instants = new Set([
@@ -32,10 +30,9 @@ describe("AC-051 — the record's two lists point to the same run", () => {
     expect([...instants]).toEqual([FIXED_INSTANT]);
   });
 
-  // TRACEABILITY: US-040 FR-040 AC-051
   it("both lists exist in the same record", () => {
     const rec = fullRecord();
-    // SPEC-0022: five canonical hooks plus the context-mode projection (FR-006); the exact count depends on the installed upstream.
+    // At least the five canonical hooks.
     expect(rec["hooks"].length).toBeGreaterThanOrEqual(5);
     expect(rec["skills"].length).toBeGreaterThan(0);
   });

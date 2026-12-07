@@ -3,15 +3,14 @@
  * generated hook works even on a machine that never installed the
  * dependency globally.
  *
- * Every hook's `raw_command` — `context-mode hook claude-code pretooluse`,
- * `code-review-graph update --brief` — was embedded verbatim, trusting
+ * Every hook's `raw_command` — `code-review-graph update --brief` — was
+ * embedded verbatim, trusting
  * PATH at the moment Claude Code actually fires the hook inside the
  * consumer project. That's a different process, on a possibly different
  * machine, than the one running `maestro setup`; nothing guaranteed
- * PATH would resolve either binary there. `maestro` itself always
- * has both reachable at a known, absolute location — `context-mode` as
- * its own hard npm dependency, `code-review-graph` via the local bridge
- * in `bridge.ts` — so baking that path in at setup time, once, is strictly
+ * PATH would resolve the binary there. `maestro` itself has
+ * `code-review-graph` reachable at a known, absolute location via the
+ * local bridge in `bridge.ts` — so baking that path in at setup time, once, is strictly
  * more reliable than hoping the same name resolves again later, elsewhere.
  */
 
@@ -45,7 +44,7 @@ export function resolveHookCommand(script: string, resolution: DependencyResolut
 /**
  * Same resolution as `resolveHookCommand`, but the result is the runtime
  * shim: the recorded path when it still exists, else the same name on
- * `PATH` (SPEC-0022, FR-008). Used for dispatch hooks; a script hook's
+ * `PATH`. Used for dispatch hooks; a script hook's
  * fragment doesn't start with a binary and passes through unchanged.
  */
 export function resolveDispatchCommand(script: string, resolution: DependencyResolution): string {
@@ -63,8 +62,7 @@ export function resolveDispatchCommand(script: string, resolution: DependencyRes
  * Shell assignments a script fragment can read to find a dependency the
  * setup already located: `MAESTRO_BIN_<name>='<path>'`, with every
  * non-alphanumeric character of the name folded to `_`. Unresolved names
- * produce nothing, so the fragment's own `command -v` fallback applies
- * (SPEC-0023, FR-007).
+ * produce nothing, so the fragment's own `command -v` fallback applies.
  */
 export function binVariables(resolution: DependencyResolution): string[] {
   return Object.entries(resolution)

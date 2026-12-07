@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { installedHookCount } from "./helpers-spec-0022";
+import { installedHookCount } from "./helpers-hooks";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runSetup } from "../src/setup/run";
@@ -18,15 +18,13 @@ function writtenRecord(): Record<string, unknown> {
   return JSON.parse(readFileSync(join(root, ".maestro", "install.json"), "utf8"));
 }
 
-describe("AC-023 — the project record keeps the sets' provenance", () => {
-  // TRACEABILITY: US-021 FR-023 AC-023
+describe("the project record keeps the sets' provenance", () => {
   it("the skills list exists in the written file", () => {
     const rec = writtenRecord();
     expect(Array.isArray(rec["skills"])).toBe(true);
     expect((rec["skills"] as unknown[]).length).toBe(MATTPOCOCK_SET.length);
   });
 
-  // TRACEABILITY: US-021 FR-023 AC-023
   it("each entry carries name, source, provenance and instant", () => {
     for (const e of writtenRecord()["skills"] as Record<string, unknown>[]) {
       expect(typeof e["name"]).toBe("string");
@@ -36,7 +34,6 @@ describe("AC-023 — the project record keeps the sets' provenance", () => {
     }
   });
 
-  // TRACEABILITY: US-021 FR-023 AC-023
   it("the hooks list stays as it was", () => {
     const rec = writtenRecord();
     expect((rec["hooks"] as unknown[]).length).toBe(installedHookCount());

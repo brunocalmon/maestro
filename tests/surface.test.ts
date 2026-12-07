@@ -6,19 +6,16 @@ import { COMMANDS } from "../src/cli";
 // in orchestration, not that the product never grows.
 const FORBIDDEN = ["orchestrate", "approve", "model", "agent", "serve", "mcp"];
 
-describe("AC-010 — the skeleton doesn't deliver product capability", () => {
-  // TRACEABILITY: US-001 US-002 FR-005 FR-006 AC-010
+describe("the skeleton doesn't deliver product capability", () => {
   it("offers the two commands this fatia delivered", () => {
     for (const c of ["doctor", "version"]) expect(Object.keys(COMMANDS)).toContain(c);
   });
 
-  // TRACEABILITY: US-001 FR-005 AC-010
   it("offers no command from the following fatias", () => {
     const leaked = Object.keys(COMMANDS).filter((c) => FORBIDDEN.includes(c));
     expect(leaked).toEqual([]);
   });
 
-  // TRACEABILITY: US-002 FR-006 AC-010
   it("keeps doctor as the sole verification surface", () => {
     expect(COMMANDS.doctor).toBeTypeOf("function");
   });

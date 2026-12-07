@@ -19,8 +19,7 @@ still picked up before the next turn. Editing goes through `Edit`/`Write`, but a
 alone left this repository's graph frozen for eighteen days (`FIND-INT-002`).
 The only reliable signal is the working tree itself: hash `git status
 --porcelain` (ignoring `.maestro/` and `.code-review-graph/`, which this very
-hook and the CLI write to), and run the update exactly when the hash moves
-(SPEC-0023, DEC-002).
+hook and the CLI write to), and run the update exactly when the hash moves.
 
 ## Script
 

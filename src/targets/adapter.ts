@@ -5,7 +5,6 @@ import type { InstructionsResult } from "../extensions/instructions.js";
 
 export interface TargetEnvironment {
   hasClaudeCode: boolean;
-  hasAntigravity?: boolean;
   files: readonly string[];
   envVars?: Record<string, string | undefined>;
 }
@@ -16,7 +15,7 @@ export interface DetectionResult {
   reason: string;
 }
 
-/** A hook the adapter refused, with the reason — reported, never silenced (SPEC-0022, FR-007). */
+/** A hook the adapter refused, with the reason — reported, never silenced. */
 export interface SkippedHook {
   name: string;
   event: CanonicalEvent;
@@ -28,13 +27,13 @@ export interface TargetAdapter {
   displayName: string;
   settingsPath: string | null;
   skillDirs: string[];
-  /** Directory this target reads skills from when it doesn't read `.agents/skills`; absent, no projection (SPEC-0024). */
+  /** Directory this target reads skills from when it doesn't read `.agents/skills`; absent, no projection. */
   projectsSkillsTo?: string;
   /** Canonical events this target can actually run. */
   supportedEvents: readonly CanonicalEvent[];
   detectEvidence: (env: TargetEnvironment) => boolean;
   formatHooks: (hooks: Hook[], bins?: DependencyResolution) => { settings: Settings | null; installed: TranslatedHook[]; skipped: SkippedHook[] };
-  /** Installs the instruction blocks; returns what the direction migration did, for the report (SPEC-0024). */
+  /** Installs the instruction blocks; returns what the direction migration did, for the report. */
   ensureInstructions: (root: string) => InstructionsResult | void;
   ensureDirectoryStructure: (root: string) => void;
 }

@@ -80,7 +80,7 @@ export function collectProblems(root: string, env: AgentEnvironment = realAgentE
  * Carrega os perfis de agente do projeto.
  *
  * Recusa em voz alta diante de qualquer divergência, nomeando perfil,
- * propriedade e motivo (`FR-003`): um perfil parcialmente válido levaria o
+ * propriedade e motivo: um perfil parcialmente válido levaria o
  * planejamento a decidir sobre estado que a pessoa não escreveu.
  */
 export function readAgentConfig(root: string, env: AgentEnvironment = realAgentEnvironment()): AgentConfig {

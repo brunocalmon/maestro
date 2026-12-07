@@ -23,7 +23,6 @@ fi
 
 HOOK_EVENT="stop"
 HOOK_TARGET_EVENT="Stop"
-MAESTRO_BIN_context_mode='/home/bcalmon/Projects/maestro/node_modules/.bin/context-mode'
 
 # >>> hook fragment
 _crg="${MAESTRO_BIN_code_review_graph:-$(command -v code-review-graph 2>/dev/null)}"

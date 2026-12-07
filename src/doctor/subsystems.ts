@@ -10,8 +10,8 @@ export interface SubsystemResult {
 
 /**
  * Runs one subsystem's own diagnostic. Injected so tests never depend on
- * `context-mode`, `skills` or `code-review-graph` actually being
- * on this machine's `PATH` (SPEC-0025, FR-005).
+ * `skills` or `code-review-graph` actually being
+ * on this machine's `PATH`.
  */
 export type SubsystemExecutor = (bin: string, args: readonly string[], timeoutMs: number) => SpawnOutcome;
 
@@ -36,25 +36,23 @@ interface SubsystemSpec {
 }
 
 /**
- * The four sub-doctors this layer orchestrates. Each one is the real
+ * The sub-doctors this layer orchestrates. Each one is the real
  * diagnostic its own package ships; the maestro adds nothing to their
- * judgment, only surfaces it (SPEC-0025, PR-001, PR-003).
+ * judgment, only surfaces it.
  */
 function subsystemSpecs(root: string): readonly SubsystemSpec[] {
   return [
-    { name: "context-mode", bin: "context-mode", args: ["doctor"] },
     { name: "skills", bin: "skills", args: ["list"] },
     { name: "code-review-graph", bin: "code-review-graph", args: ["status"] },
   ];
 }
 
-/** Default timeout per sub-doctor: long enough for a real subprocess, short enough to never hang `doctor` (SPEC-0025, FR-005). */
+/** Default timeout per sub-doctor: long enough for a real subprocess, short enough to never hang `doctor`. */
 export const SUBSYSTEM_TIMEOUT_MS = 20_000;
 
 /**
  * Runs every sub-doctor and reports each one's own status — never lets one
- * subsystem's absence or failure keep the others from being checked
- * (SPEC-0025, NFR-002).
+ * subsystem's absence or failure keep the others from being checked.
  */
 export function runSubsystemDoctors(root: string, executor: SubsystemExecutor, timeoutMs: number = SUBSYSTEM_TIMEOUT_MS): SubsystemResult[] {
   return subsystemSpecs(root).map((spec) => {

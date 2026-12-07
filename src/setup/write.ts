@@ -26,7 +26,7 @@ const stamp = (now: () => string): string => now().replace(/[:.]/g, "-");
  * Third-party keys in the file survive, and within `hooks` only the
  * entries recognized as ours — by the script path in the command, or by
  * the inline legacy format — get replaced. Everything else stays where it
- * is, in every event (SPEC-0022, FR-003/FR-004). A file that doesn't
+ * is, in every event. A file that doesn't
  * parse is copied to quarantine before anything is written: the previous
  * version treated it as absent and, in practice, erased it (FIND-ARCH-001).
  */
@@ -80,7 +80,7 @@ export function writeSettings(
   return { path: relPath, preserved, migrated, ...(quarantined ? { quarantined } : {}) };
 }
 
-/** True when the file still carries entries in the inline format, so a setup that otherwise matches must still run (FR-004). */
+/** True when the file still carries entries in the inline format, so a setup that otherwise matches must still run. */
 export function hasLegacyEntries(root: string, relPath: string, names: readonly string[]): boolean {
   const target = resolve(root, relPath);
   if (!existsSync(target)) return false;
@@ -118,13 +118,13 @@ export function hookScriptPath(name: string): string {
 /**
  * Writes each script hook to `.maestro/hooks/<name>.sh` and records it in
  * the extension registry by checksum — the identity a settings entry
- * points at (SPEC-0022, FR-002).
+ * points at.
  *
- * Managed content, same discipline as the anchored blocks (PR-004): a
+ * Managed content, same discipline as the anchored blocks: a
  * file that diverges from its registered content is copied to quarantine
  * and restored, never silently overwritten; a file whose content already
  * matches is left alone, so a second run changes neither mtime nor the
- * registry (NFR-001).
+ * registry.
  */
 export function writeHookScripts(
   root: string,

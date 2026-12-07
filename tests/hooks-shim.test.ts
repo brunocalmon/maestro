@@ -4,13 +4,12 @@ import { dirname, join } from "node:path";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { buildDispatchCommand } from "../src/hooks/shim";
-import { executable } from "./helpers-spec-0022";
+import { executable } from "./helpers-hooks";
 
 const run = (command: string, extraPath = "") =>
   spawnSync("/bin/sh", ["-c", command], { input: "{}", encoding: "utf8", timeout: 10_000, env: { ...process.env, PATH: `${extraPath}:${process.env.PATH ?? ""}` } });
 
-describe("AC-017 — shim usa o caminho gravado quando ele existe", () => {
-  // TRACEABILITY: US-004 FR-008 AC-017
+describe("shim usa o caminho gravado quando ele existe", () => {
   it("executa o binário gravado mesmo com homônimo no PATH", () => {
     const recorded = executable("ctxbin", 'echo recorded; exit 0');
     const other = executable("ctxbin", 'echo frompath; exit 0');
@@ -20,10 +19,9 @@ describe("AC-017 — shim usa o caminho gravado quando ele existe", () => {
   });
 });
 
-describe("AC-018 — shim cai para PATH após rename ou move", () => {
-  // TRACEABILITY: US-004 FR-008 AC-018
+describe("shim cai para PATH após rename ou move", () => {
   it("resolve pelo PATH quando o caminho gravado não existe e propaga o exit code", () => {
-    const gone = join(mkdtempSync(join(tmpdir(), "spec0022-gone-")), "ctxbin");
+    const gone = join(mkdtempSync(join(tmpdir(), "hooks-gone-")), "ctxbin");
     const fromPath = executable("ctxbin", 'echo frompath; exit 3');
     const r = run(buildDispatchCommand("ctxbin", gone, ["hook"]), dirname(fromPath));
     expect(r.stdout.trim()).toBe("frompath");
@@ -31,10 +29,9 @@ describe("AC-018 — shim cai para PATH após rename ou move", () => {
   });
 });
 
-describe("AC-019 — sem binário em lugar nenhum: mensagem clara e não bloqueante", () => {
-  // TRACEABILITY: US-004 FR-008 AC-019
+describe("sem binário em lugar nenhum: mensagem clara e não bloqueante", () => {
   it("nomeia o binário ausente em stderr e termina com exit 0", () => {
-    const gone = join(mkdtempSync(join(tmpdir(), "spec0022-gone-")), "ctxbin-inexistente");
+    const gone = join(mkdtempSync(join(tmpdir(), "hooks-gone-")), "ctxbin-inexistente");
     const r = spawnSync("/bin/sh", ["-c", buildDispatchCommand("ctxbin-inexistente", gone, ["hook"])], { input: "{}", encoding: "utf8", timeout: 10_000, env: { PATH: "/nonexistent" } });
     expect(r.status).toBe(0);
     expect(r.stderr).toContain("ctxbin-inexistente");

@@ -11,7 +11,7 @@ import { join, relative } from "node:path";
  * Every copy is recorded with the checksum of what was written, which is
  * how a later run tells "the copy I made" from "a copy someone edited": the
  * former is refreshed when the source changes, the latter is left alone and
- * reported (SPEC-0024, FR-006, PR-004).
+ * reported.
  */
 
 export interface ProjectionRecord {

@@ -44,7 +44,7 @@ export const claudeCodeAdapter: TargetAdapter = {
   },
 
   ensureInstructions: (root: string) => {
-    // SPEC-0024: content in AGENTS.md, one import line in CLAUDE.md.
+    // Content in AGENTS.md, one import line in CLAUDE.md.
     return ensureSharedInstructions({ claudeImport: true, envs: realInstructionEnvs(root) });
   },
 

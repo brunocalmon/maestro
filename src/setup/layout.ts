@@ -3,15 +3,15 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readHook } from "../hooks/source.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
-import { isLegacyEntry, isMaestroEntry, LEGACY_HOOK_NAMES } from "../hooks/identity.js";
+import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
 import { readAnchor } from "../extensions/anchor.js";
 import { extractSection } from "../extensions/foreign.js";
 import { directoryChecksum } from "../skills/project.js";
 
-/** The section `setup-matt-pocock-skills` writes, moved to AGENTS.md since SPEC-0024. */
+/** The section `setup-matt-pocock-skills` writes, lives in AGENTS.md. */
 export const AGENT_SKILLS_HEADING = "## Agent skills";
 
-/** The three blocks every target installs in AGENTS.md, under the same names (SPEC-0024). */
+/** The three blocks every target installs in AGENTS.md, under the same names. */
 export const SHARED_INSTRUCTION_BLOCKS: readonly string[] = ["router", "config-language-rule", "hooks-fallback"];
 
 const hooksDir = (): string => resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources", "hooks");
@@ -31,10 +31,9 @@ export interface ExpectedLayout {
  * What a fully configured project should have — derived only from the
  * hook corpus and fixed tables, never from `.maestro/install.json` or any
  * other recorded state. `setup` and `doctor` import the same function, so
- * they can never disagree about what "expected" means (SPEC-0025, FR-007,
- * DEC-005): a state file would age the moment code changes under it.
+ * they can never disagree about what "expected" means: a state file would age the moment code changes under it.
  */
-export function expectedLayout(target: "claude-code" | "antigravity" = "claude-code"): ExpectedLayout {
+export function expectedLayout(): ExpectedLayout {
   const hooks = readdirSync(hooksDir())
     .filter((f) => f.endsWith(".md"))
     .map((f) => readHook(readFileSync(join(hooksDir(), f), "utf8")).name)
@@ -42,7 +41,7 @@ export function expectedLayout(target: "claude-code" | "antigravity" = "claude-c
   return {
     hooks,
     agentsBlocks: SHARED_INSTRUCTION_BLOCKS,
-    claudeImport: target === "claude-code",
+    claudeImport: true,
     agentSkillsHeading: AGENT_SKILLS_HEADING,
   };
 }
@@ -61,7 +60,7 @@ export interface ConfigurationAssessment {
   missingBlocks: string[];
   legacyHookEntries: string[];
   missingHookScripts: string[];
-  /** A maestro block found in CLAUDE.md instead of AGENTS.md — the pre-SPEC-0024 direction. */
+  /** A maestro block found in CLAUDE.md instead of AGENTS.md — the former direction. */
   wrongDirectionBlocks: string[];
   /** Anchor markers with a start and no matching end, or vice versa, in AGENTS.md/CLAUDE.md — includes markers from any prefix, not only `maestro:`. */
   unpairedMarkers: string[];
@@ -91,12 +90,12 @@ function level2Headings(text: string): string[] {
 }
 
 /**
- * Compares the disk against `expectedLayout`, without writing anything
- * (PR-001). Every field is a gap; an empty assessment means fully
+ * Compares the disk against `expectedLayout`, without writing anything.
+ * Every field is a gap; an empty assessment means fully
  * configured.
  */
-export function assessConfiguration(root: string, target: "claude-code" | "antigravity" = "claude-code"): ConfigurationAssessment {
-  const layout = expectedLayout(target);
+export function assessConfiguration(root: string): ConfigurationAssessment {
+  const layout = expectedLayout();
   const agents = readIfExists(join(root, "AGENTS.md"));
   const claude = readIfExists(join(root, "CLAUDE.md"));
 
@@ -112,7 +111,7 @@ export function assessConfiguration(root: string, target: "claude-code" | "antig
   const unpairedMarkers = [...findUnpairedMarkers(agents), ...findUnpairedMarkers(claude)];
 
   // A level-2 heading in CLAUDE.md is "known" only when it's a signature the
-  // maestro recognizes and relocates (SPEC-0024); a maestro block itself
+  // maestro recognizes and relocates; a maestro block itself
   // never shows up as a bare `## ` heading outside its anchor comments.
   const unknownSections = level2Headings(claude).filter((h) => h.trim() !== layout.agentSkillsHeading);
 
@@ -124,7 +123,7 @@ export function assessConfiguration(root: string, target: "claude-code" | "antig
       const settings = JSON.parse(readFileSync(settingsPath, "utf8")) as { hooks?: Record<string, { matcher?: string; hooks: { command: string }[] }[]> };
       for (const entries of Object.values(settings.hooks ?? {})) {
         for (const entry of entries) {
-          if (isLegacyEntry(entry, [...layout.hooks, ...LEGACY_HOOK_NAMES])) legacyHookEntries.push(entry.matcher!);
+          if (isLegacyEntry(entry, layout.hooks)) legacyHookEntries.push(entry.matcher!);
           const name = isMaestroEntry(entry);
           if (name) recognizedHookNames.add(name);
         }
@@ -175,8 +174,7 @@ export function assessConfiguration(root: string, target: "claude-code" | "antig
 /**
  * The one line `maestro setup`'s report and the generated README carry
  * while configuration is incomplete — naming only the skill that is
- * actually missing, never both when only one is (SPEC-0025, FR-003,
- * NFR-003).
+ * actually missing, never both when only one is.
  */
 export function nextStepsNote(assessment: ConfigurationAssessment): string | null {
   const skills: string[] = [];

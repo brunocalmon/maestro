@@ -17,14 +17,13 @@ function run(root: string, input: string) {
   return spawnSync("node", [cli, "setup"], { cwd: root, encoding: "utf8", input, timeout: 120_000 });
 }
 
-describe("AC-118 — a JSON document run uses the same registry", () => {
-  // TRACEABILITY: US-070 US-071 US-072 FR-071 FR-074 NFR-071 AC-118
+describe("a JSON document run uses the same registry", () => {
   it("with the skills command already registered, drift doesn't ask for approval again even with no document", () => {
     const root = projectWithTarget();
     run(root, approved);
     expect(existsSync(join(root, ".maestro", "approved-commands.json"))).toBe(true);
 
-    // SPEC-0024: the installer writes to .agents/skills; that is what drift is measured against.
+    // The installer writes to .agents/skills; that is what drift is measured against.
     rmSync(join(root, ".agents", "skills"), { recursive: true, force: true });
 
     const second = run(root, "");

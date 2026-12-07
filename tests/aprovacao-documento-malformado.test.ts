@@ -8,14 +8,12 @@ const runWith = (root: string, text: string) => runSetup({
   approval: { context: { hasTerminal: () => false }, stdin: { read: () => text } },
 });
 
-describe("AC-067 — text that isn't valid JSON doesn't approve", () => {
-  // TRACEABILITY: US-061 FR-062 FR-064 NFR-060 AC-067
+describe("text that isn't valid JSON doesn't approve", () => {
   it("the decision is treated as a refusal", () => {
     const root = project();
     expect(runWith(root, "this is clearly not json {{{").exitCode).not.toBe(0);
   });
 
-  // TRACEABILITY: US-061 FR-064 NFR-060 AC-067
   it("no file is created", () => {
     const root = project();
     const before = fileTree(root);
@@ -23,7 +21,6 @@ describe("AC-067 — text that isn't valid JSON doesn't approve", () => {
     expect(fileTree(root)).toEqual(before);
   });
 
-  // TRACEABILITY: US-061 FR-062 FR-064 AC-067
   it("valid JSON but not object-shaped is also a refusal", () => {
     const root = project();
     expect(runWith(root, "42").exitCode).not.toBe(0);

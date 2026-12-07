@@ -11,8 +11,8 @@ export interface ApprovalRegistry {
 }
 
 /**
- * Read/write source, injected in the same pattern as `BackendEnvironment`
- * (fatia 1d) — the suite never depends on the disk of whoever runs it.
+ * Read/write source, injected through a parameter with a real default
+ * — the suite never depends on the disk of whoever runs it.
  */
 export interface RegistryEnvironment {
   read(): string;
@@ -32,7 +32,7 @@ export function realRegistryEnvironment(root: string): RegistryEnvironment {
   };
 }
 
-/** Missing, empty, or invalid JSON resolves to an empty registry — never throws (`AC-119`). */
+/** Missing, empty, or invalid JSON resolves to an empty registry — never throws. */
 export function readApprovalRegistry(env: RegistryEnvironment): ApprovalRegistry {
   const raw = env.read().trim();
   if (raw.length === 0) return { commands: [] };
@@ -51,7 +51,7 @@ export function writeApprovalRegistry(registry: ApprovalRegistry, env: RegistryE
   env.write(JSON.stringify(registry, null, 2));
 }
 
-/** Exact identity — binary and argv, same length, no normalization (`PR-070`). */
+/** Exact identity — binary and argv, same length, no normalization. */
 export function isApproved(registry: ApprovalRegistry, item: { bin: string; args: string[] }): boolean {
   return registry.commands.some(
     (c) => c.bin === item.bin && c.args.length === item.args.length && c.args.every((a, i) => a === item.args[i]),

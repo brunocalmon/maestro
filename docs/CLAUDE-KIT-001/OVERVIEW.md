@@ -1,0 +1,78 @@
+---
+ticket: CLAUDE-KIT-001
+mode: full
+status: IMPLEMENTING
+updated: 2026-12-06
+---
+
+# Overview
+
+## Problem
+
+The Maestro (`@brunocalmon/maestro`) still carries code, docs and tests from
+other IDEs, external agent CLIs, local models (Ollama, `recommend`) and an
+earlier multi-agent orchestration (SPEC-0016 to SPEC-0020). The target is a
+Claude Code–only product with a simple 3-agent workflow kit (maestro, executor,
+antagonist) whose rules are enforced by hooks and deterministic checks where
+technically possible, and documented as behavioral elsewhere.
+
+## Phases
+
+0. Baseline and preparation (grilling, wiki, delegation review). Items below.
+1. Claude-only cleanup (inventory first, approval gate, then removal).
+2. Migrate `specs/` to `docs/` (archive, no content rewrite).
+3. Workflow spec inside the repo (`docs/workflow/`), ADRs D10–D17.
+4. Kit content delivered by `setup` (templates, runbooks, skills, agent registry, rules block). Follow-up: structured progress index `PROGRESS.yaml`, a doctor-checked cache over LOGBOOK (see FINDINGS.md, FOLLOW-UP, Phase 4).
+5. `workflow` and `agents` config blocks.
+6. Enforcement hooks.
+7. `maestro ticket init|status|check`.
+8. Operating guide and docs.
+9. Final verification and delivery. Mode `full` (QUESTIONS.md Q1, Q2): maestro opens the PR as a draft after the Phase 0 gate, pushes at each phase gate, marks the PR ready for review at the end, and notifies the human, who reviews on GitHub.
+
+## Phase 0 — items, deliverables and gate
+
+Goal: know the real state before changing anything. Source: the task prompt (external, see `REFERENCES.md`).
+
+Items (numbering as in the task prompt):
+
+- **0.** Orchestration plan (escalation table) presented to the human and approved before any delegation. Recorded in `AUDIT.md` under `## Plano de orquestração`.
+- **1.** Confirm worktree, branch and that the session runs as `maestro`. Check the branch name against the repository convention; on divergence, record a finding and do not rename the branch (FIND-INT-007).
+- **2.** Run `npm run verify` as the baseline; record the result in `LOGBOOK.md`. A red baseline is a finding, not a fix (FIND-INT-006).
+- **3.** Executor delegation: read-only investigation of code and tests (answers to the questions listed in the task prompt, item 3). Maestro records the answers in `LOGBOOK.md`.
+- **4.** Create this Wiki (`INDEX.md` lists every page), `delegations/`, `AUDIT.md`, and the baseline entry in `LOGBOOK.md`.
+- **5.** Grilling: one question at a time, each with a recommended answer, until no ambiguity is left. Recorded in `QUESTIONS.md`.
+- **6.** Untracked files in the `main` checkout (`.dev-bootstrap-built-sha`, `MULTI_AGENT_ORCHESTRATION_PLAYBOOK.md`): read by absolute path, read-only, reported to the human. Destination of the playbook: Q3.
+- **7.** Antagonist review of the baseline, the Wiki and the grilling answers, under the 9 criteria of `METHODOLOGY.md`. Maximum 3 rounds.
+
+Deliverables (all in `docs/CLAUDE-KIT-001/` unless noted):
+
+- approved orchestration plan in `AUDIT.md`;
+- baseline in `baseline-verify.txt` and `LOGBOOK.md`;
+- item 3 answers in `LOGBOOK.md`;
+- this Wiki, indexed by `INDEX.md`;
+- `QUESTIONS.md` with no open question;
+- antagonist results and verdicts in `delegations/` and `AUDIT.md`;
+- new findings in `findings/internal/` and listed in `FINDINGS.md`.
+
+Done when (acceptance criteria, each checkable by a file read):
+
+1. the orchestration plan is approved and present in `AUDIT.md`;
+2. the baseline is recorded in `LOGBOOK.md`;
+3. the item 3 answers are in `LOGBOOK.md`;
+4. `INDEX.md` lists every page of this Wiki;
+5. `QUESTIONS.md` has `## Open` set to `_None._`;
+6. the last antagonist round returns `VERDICT: APPROVED` in `AUDIT.md`, or the verdict is `ESCALATE_TO_HUMAN` and the human has decided;
+7. every new finding is in `findings/internal/` and listed in `FINDINGS.md`.
+
+Gate: the human says "go". Before the gate, maestro presents (a) what was done, (b) evidence, (c) the antagonist verdict summary from `AUDIT.md`, (d) new findings, (e) a Wayfinder block (current state, gaps and risks, 2–3 next steps, one marked `[Recommended]`).
+
+## Declared scope
+
+- In scope: files maintained by the Maestro (`src/`, `resources/`, `docs/`, `scripts/`, `tests/`, root).
+- Out of scope: vendored third-party skills (`.claude/skills/*` from others), `node_modules/`, `findings/archived/`, `docs/archive/` content (frozen history).
+- Out of scope in this iteration: restructuring `AGENTS.md` / `.agents/skills` (follow-up, category G).
+
+## Working branch
+
+`feat/claude-only-workflow-kit` in worktree `/home/bcalmon/Projects/maestro-wt-claude-kit`.
+`main` is never changed.

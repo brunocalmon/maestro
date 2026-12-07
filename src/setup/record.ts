@@ -9,11 +9,11 @@ export interface RecordEntry {
   installedAt: string;
   /** Event under which the entry sits in the target, to locate it on removal. */
   event: string;
-  /** `script` (file in .maestro/hooks/) or `dispatch` (binary invoked directly). Absent in records written before SPEC-0022. */
+  /** `script` (file in .maestro/hooks/) or `dispatch` (binary invoked directly). Absent in older records. */
   kind?: "script" | "dispatch";
-  /** The hook's own event name (`before-tool`, `on-prompt`, ...), independent of the target's naming. Absent before SPEC-0022. */
+  /** The hook's own event name (`before-tool`, `on-prompt`, ...), independent of the target's naming. Absent in older records. */
   canonicalEvent?: string;
-  /** Script path relative to the project, or the dispatch command. Absent in records written before SPEC-0022. */
+  /** Script path relative to the project, or the dispatch command. Absent in older records. */
   path?: string;
 }
 
@@ -30,12 +30,12 @@ export interface SkillsRecordEntry {
 export interface InstallRecord {
   target: string;
   version: string;
-  /** Identifier of the run that wrote this record. Absent in records written before SPEC-0006. */
+  /** Identifier of the run that wrote this record. Absent in older records. */
   trace?: string;
   hooks: RecordEntry[];
   /** Installed sets, when skills were installed. */
   skills?: SkillsRecordEntry[];
-  /** Skills copied from `.agents/skills` into the target's directory, with the checksum of each copy (SPEC-0024). */
+  /** Skills copied from `.agents/skills` into the target's directory, with the checksum of each copy. */
   projections?: { name: string; checksum: string }[];
 }
 

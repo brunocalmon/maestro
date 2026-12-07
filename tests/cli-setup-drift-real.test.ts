@@ -17,8 +17,7 @@ function run(root: string) {
   return spawnSync("node", [cli, "setup"], { cwd: root, encoding: "utf8", input: approved, timeout: 120_000 });
 }
 
-describe("AC-077 — deleted skills are restored even with hooks already configured", () => {
-  // TRACEABILITY: US-020 FR-030 AC-077
+describe("deleted skills are restored even with hooks already configured", () => {
   it("rm -rf .claude/skills followed by setup restores the skills", () => {
     const root = projectWithTarget();
     run(root);

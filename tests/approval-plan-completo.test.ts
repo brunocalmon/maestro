@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderPlan } from "../src/approval/render";
 import { itemFake } from "./approval-command-fixtures";
 
-describe("AC-110 — the full plan lists every dependency command", () => {
-  // TRACEABILITY: US-071 FR-071 AC-110
+describe("the full plan lists every dependency command", () => {
   it("hooks, skills, Framework and the bridge, all pending, appear in the text and the document", () => {
     const hooks = [{ name: "guard-destructive", target: ".claude/settings.json", event: "PreToolUse" }];
     const commands = [

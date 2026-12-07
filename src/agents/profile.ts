@@ -1,6 +1,6 @@
 import type { AgentProfile, ConfiguredProperty, PropertyMode } from "../config/schema.js";
 
-/** Os dois únicos valores que `mode` aceita (`FR-003`). */
+/** Os dois únicos valores que `mode` aceita. */
 export const PROPERTY_MODES: readonly PropertyMode[] = ["suggested", "required"];
 
 /** Grupos que compõem um perfil; `subagents` fica de fora porque é lista, não propriedade. */

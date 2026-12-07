@@ -5,7 +5,7 @@ import { mergeMissingKeys, parse, serialize } from "./yaml.js";
 
 export const CONFIG_PATH = ".maestro/config.yaml";
 
-/** Creates `.maestro/config.yaml` only when absent — never overwrites an existing file (FR-001, FR-005). */
+/** Creates `.maestro/config.yaml` only when absent — never overwrites an existing file. */
 export function ensureConfigFile(root: string): void {
   const full = join(root, CONFIG_PATH);
   if (existsSync(full)) return;
@@ -16,7 +16,7 @@ export function ensureConfigFile(root: string): void {
 
 /**
  * Backfills a key the current schema declares but an existing file omits,
- * preserving every present key/value and comment (FR-008, NFR-001, NFR-002).
+ * preserving every present key/value and comment.
  * Creates the file first when it's entirely absent, same as `ensureConfigFile`.
  */
 export function backfillConfigFile(root: string): void {

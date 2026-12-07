@@ -8,7 +8,7 @@
  * project's previous name. The shim keeps the guarantee (the recorded
  * path wins when it exists) and adds the fallback: the same name on
  * `PATH`. When it falls back it says so on stderr, so a wrong homonym is
- * visible (SPEC-0022, FR-008, FIND-SEC-001).
+ * visible (FIND-SEC-001).
  *
  * POSIX `sh` only — no bash-isms — because the hook runs on whatever host
  * the agent runs on.

@@ -11,12 +11,12 @@ export interface MaestroFinding {
 /**
  * What the maestro itself guarantees, read straight off `assessConfiguration`
  * — the same function `setup` uses to decide what to install, so this layer
- * can never claim a gap that `setup` doesn't also see (SPEC-0025, FR-007).
+ * can never claim a gap that `setup` doesn't also see.
  *
  * `FAIL`: something `setup` would repair, or a real defect (broken hook,
  * stale direction, orphaned marker). `FAIL` moves `exitCode` to 1.
  * `WARN`: a pending conversational configuration step, or third-party
- * content the maestro doesn't own — never affects `exitCode` (PR-004).
+ * content the maestro doesn't own — never affects `exitCode`.
  */
 export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFinding[] {
   const findings: MaestroFinding[] = [];
@@ -28,7 +28,7 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
     findings.push({ level: "FAIL", area: "hooks", message: `settings.json references a hook script that no longer exists: ${assessment.missingHookScripts.join(", ")}` });
   }
   if (assessment.wrongDirectionBlocks.length > 0) {
-    findings.push({ level: "FAIL", area: "instructions", message: `blocks installed in CLAUDE.md instead of AGENTS.md (pre-SPEC-0024 direction): ${assessment.wrongDirectionBlocks.join(", ")}` });
+    findings.push({ level: "FAIL", area: "instructions", message: `blocks installed in CLAUDE.md instead of AGENTS.md (former direction): ${assessment.wrongDirectionBlocks.join(", ")}` });
   }
   if (assessment.unpairedMarkers.length > 0) {
     findings.push({ level: "FAIL", area: "instructions", message: `anchor markers without a matching pair: ${assessment.unpairedMarkers.join(", ")}` });
@@ -54,7 +54,7 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
   return findings;
 }
 
-/** Read-only entry point: reads the disk once, diagnoses, never writes (PR-001). */
-export function diagnoseMaestroProject(root: string, target: "claude-code" | "antigravity" = "claude-code"): MaestroFinding[] {
-  return diagnoseMaestro(assessConfiguration(root, target));
+/** Read-only entry point: reads the disk once, diagnoses, never writes. */
+export function diagnoseMaestroProject(root: string): MaestroFinding[] {
+  return diagnoseMaestro(assessConfiguration(root));
 }

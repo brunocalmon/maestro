@@ -1,0 +1,424 @@
+---
+ticket: CLAUDE-KIT-001
+mode: full
+status: IMPLEMENTING
+updated: 2026-12-06
+---
+
+# Logbook — CLAUDE-KIT-001
+
+Append-only. Each entry: date, commands, result, decisions and why.
+
+## 2026-12-06 — Phase 0 (part 1): setup check, baseline, wiki
+
+**Commands and results**
+
+- `git rev-parse --abbrev-ref HEAD` → `feat/claude-only-workflow-kit`. Worktree `/home/bcalmon/Projects/maestro-wt-claude-kit` confirmed in `git worktree list`. Main checkout `/home/bcalmon/Projects/maestro` stays on `main`.
+- `git status --short` before work → `?? .claude/agents/` only (bootstrap `maestro.md`).
+- Agent registry: `.claude/agents/maestro.md` exists (bootstrap content, 510 bytes). Session identity: the session is running as the `maestro` agent.
+- Branch convention: no documented convention found (`.github/` has only `workflows/ci.yml`). See FIND-INT-007. Branch not renamed.
+- `npm run verify` → exit 1. The cycle installed 202 packages (`added 202 packages`) as part of its own run, and ran tests: `Test Files 1 failed | 205 passed (206)`, `Tests 2 failed | 595 passed (597)`. Both failures are in `tests/setup-readme-homepage.test.ts` (AC-007). Full output: `baseline-verify.txt`. Not fixed (rule 2). See FIND-INT-006.
+- Note: the `npm run verify` run modified `node_modules/`, which is ignored by git. `git status` stayed clean apart from the wiki and findings.
+
+**Decisions and why**
+
+- The bootstrap `maestro.md` stays untracked and unstaged (prompt rule: no `git add` on it until Phase 4.4). Path adopted: leave it in place, uncommitted.
+- Wiki created by hand, as Phase 0 item 4 asks, with `status: DRAFT` and `mode: local` as a provisional value to confirm in the grilling.
+- `baseline-verify.txt` moved from the worktree root into the wiki (it was my own temp file, created by the redirect above).
+- No delegation has been made. Phase 0 item 3 (investigation by Executor) and item 7 (review by Antagonist) wait for the approved orchestration plan.
+
+- Phase 0 item 6, read-only (absolute paths in the `main` checkout): `.dev-bootstrap-built-sha` = `4ddc68d…` (same HEAD as the worktree); `MULTI_AGENT_ORCHESTRATION_PLAYBOOK.md` (471 lines, 2026-09-23, reference to the Blender project) describes the multi-agent PI → AGY → Cursor → Claude chain that this task removes. Nothing touched. Destination still to be proposed.
+
+## 2026-12-06 — Grilling Q1 answered (mode)
+
+- Human answered `full` (see QUESTIONS.md, Q1). Recorded in `INDEX.md`.
+- Decision by the human: maestro delivers everything, opens the PR, and notifies when it is ready for review on GitHub; the human reviews on GitHub. Phase 9's "PR and push stay with the human" is superseded by this answer for PR opening and push. Phase gates still apply.
+
+## 2026-12-06 — Grilling Q2 answered (PR timing and commit policy)
+
+- Human chose option 1: PR as draft after the Phase 0 gate, push at each phase gate, ready for review at the end.
+- Commit policy from the human: small, direct commits; SOLID, DRY, YAGNI, KISS applied; large PR is fine if commits are well defined, documented, and do not overlap.
+- Recorded in QUESTIONS.md (Q2, closed) and as a consequence in the plan.
+
+## 2026-12-06 — Grilling Q3 answered (playbook)
+
+- Human chose option 1: the playbook stays outside the repository. Nothing committed or moved.
+
+## 2026-12-06 — Grilling Q4 answered (ticket identifier)
+
+- Human chose `CLAUDE-KIT-001`. No rename.
+
+## 2026-12-06 — Grilling Q5 answered (default models) and config check
+
+- Command: `grep`/`sed` on `.maestro/config.yaml` (read-only, my own check).
+- Finding: `maestro.subagents: []`, `maestro.cognition.model: ""`, and the old `task_types` schema (context-window based, orchestration remnant). No `executor`/`antagonist` registered yet.
+- Human rules recorded in QUESTIONS.md, Q5: defaults come only from the config; agents must be registered; maestro plans first and states recommendation (with justification), configured default and the model used if the human changes nothing; efficiency with the lowest cost.
+- Grilling candidates closed: Q1 mode, Q2 PR timing, Q3 playbook, Q4 ticket id, Q5 models. Q6 (plan/run/report, telemetry, SPEC-0018) needs code evidence from the Phase 0 investigation.
+
+## 2026-12-06 — Plan approved; executor delegation 001 blocked
+
+- Human approved the orchestration plan ("aprovo"). Recorded in `AUDIT.md`, section `## Plano de orquestração` (executor `haiku`, antagonist `sonnet`).
+- Briefing written: `delegations/001-executor-brief.md` (7 sections, read-only).
+- Call attempted: Agent tool, `general-purpose`, `model: haiku`, prompt pointing to the briefing. **Blocked twice** by the auto mode classifier: "a hook changed this call's input after auto mode reviewed it". The harness says the review does not cover the input that would run. No executor ran. No result file exists (`001-executor-result.md` not written, because there is no return to record).
+- Not done by maestro in place of the executor. The investigation is still delegated (plan approved). Retry after the hook/auto-mode question is resolved by the human.
+
+## 2026-12-06 — Diagnosis of the auto-mode block (no change made)
+
+- Read-only check of settings. The hook that rewrites Agent input is `PreToolUse`, matcher `Agent`, from the plugin context-mode: `node …/context-mode/hooks/pretooluse.mjs` (marker `maestro:hook=context-mode-pretooluse-4`) in `.claude/settings.json` of the worktree. The plugin is enabled in `~/.claude/settings.json` (`context-mode@context-mode: true`).
+- The file `.claude/settings.json` carries `maestro:hook=` markers, so it is managed by `maestro setup`. Hand-editing it is not the chosen route.
+- Options presented to the human: (1) approve the Agent call manually, leaving auto mode (recommended, no config change); (2) disable the plugin (host config, affects every session); (3) remove the single hook (maestro-managed file, drift). Nothing changed until the human chooses.
+
+**Open at this point**
+
+- Delegation 001 (executor, item 3) blocked, waiting for the human's choice of option (see above).
+- Antagonist review (item 7) waits for the executor result.
+- Orchestration plan not yet presented (rule 14).
+- Grilling continues (Q3+). Phase 0 items 3, 6 (partly done) and 7 pending.
+
+## 2026-12-06 — Executor 001 returned; item 3 answers recorded
+
+- Human answered "1. Desliguei, refaça e eu aprovo.": the context-mode `Agent` hook was turned off by the human. The Agent call was repeated with the same approved plan (executor `haiku`). It ran and returned.
+- Return recorded unedited in `delegations/001-executor-result.md`. The harness flagged the output with an instruction-shaped pattern ("settings-json"). The content is an ordinary report; nothing in it was treated as an instruction. Noted here as a finding to keep watching, not acted on.
+- Scope kept: read-only. The executor ran `node dist/cli.js --help` (allowed, `dist/` existed) and nothing else that writes.
+
+**Maestro spot-checks against the code (read-only, before accepting the report)**
+
+- `PROJECT.md:10` says "Cinco comandos". Confirmed.
+- `src/cli.ts:138-148` lists 8 commands in USAGE_TOP. Confirmed.
+- Telemetry is recorded only in the cli path: `src/delegation/run.ts` (`cli.telemetry?.record`). Confirmed.
+- Versions: `package.json` 2.1.36, `.version-checksum.json` 2.1.36, `.maestro/install.json` 2.1.34 (stale). Confirmed.
+- `seedAgentDefaults` at `src/agents/seed.ts:19`, called at `src/setup/run.ts:126`. Confirmed.
+- Item 5, maestro's own check: `claude --version` → `2.1.337 (Claude Code)`. `claude --help` documents `--agent`, `--agents <json>` (custom agents), `--model` with aliases (`fable`, `opus`, `sonnet`) and `--tools` (tool names). It does NOT document `inherit` nor the `.claude/agents/*.md` frontmatter fields. So: alias and tool names are supported by the CLI; the frontmatter field `model: inherit` and `tools:` in `.claude/agents/maestro.md` remain a verificar.
+
+**Item 3 answers, with decision**
+
+1. `plan`, `run`, `report` exist and are dispatched (`src/cli.ts:537-539`). Not executed end to end. Decision: keep as an open question for Q6, no change now.
+2. Non-Claude targets/backends and multi-agent modules, listed in the module inventory of `delegations/001-executor-result.md`. Decision: they feed the Phase 1 inventory (category I). No removal now.
+3. Delivery of hooks, skills, profiles, instruction blocks and `install.json` drift mapped. Decision: no change; these are the base for Phase 4.4 projection.
+4. SPEC-0018 briefing is a partial base for the 3-agent model. Gaps: return channel, verdict parsing, independence of the antagonist, `tools` enforced only on the cli runtime, `model` not validated, no executor/antagonist profiles. Decision: pending Q6.
+5. Partly verified (see above). Decision: a verificar remains for `inherit` and frontmatter `tools`.
+6. `doctor`: exit 0 or 1 only; `WARN` never affects the exit code; `agent` layer informative. Decision: note for the Phase 1 "doctor" inventory.
+7. Tests: `mkdtempSync(tmpdir())` per file, shared MCP helpers in `tests/mcp-fixtures.ts`. Decision: no change; no guard found against writing to the real repo (not exhaustively searched; a verificar).
+8. Checksum gate: sha256 over `src/` and `resources/`, must bump version if changed. Current match: a verificar (not computed; the gate writes).
+
+**Items still open from the executor (a verificar)**
+
+- Claude Code frontmatter `model: inherit` and `tools:` in `.claude/agents/<name>.md`.
+- Current checksum equals the recorded `0fcbb382…` (item 8).
+- Whether any test guards the real repo against writes (SPEC-0013).
+- `plan`/`run`/`report` end to end: needs a disposable project, later phase.
+- Whether `src/mcp/*` is required by the setup flow.
+
+**Out-of-scope observations (not fixed; to FINDINGS if the human agrees)**
+
+- `PROJECT.md` says "cinco comandos" and "sete hooks" / "Cinco hooks canônicos"; there are 8 commands and 8 hook files in `resources/hooks/`.
+- ADR numbering: `README.md:24`, `docs/README.md:52`, `src/setup/readme.ts:28` say SPEC-0019; code cites up to SPEC-0025.
+- `.maestro/install.json` at 2.1.34 vs 2.1.36.
+- `doctor` non-zero for ABSENT (`src/doctor.ts:154`), intent unclear.
+
+**Open at this point**
+
+- Q6 (destiny of `plan`/`run`/`report`, telemetry, SPEC-0018 base) is asked to the human now; the answer is recorded in `QUESTIONS.md`.
+- Antagonist review (item 7) follows, via `delegations/002-antagonist-brief.md`, after Q6 is closed.
+
+## 2026-12-06 — Q6 closed; antagonist 002 blocked (third time), no retry
+
+- Q6 answered by the human: "Remover do escopo (Recomendado)". Recorded in `QUESTIONS.md`. Removal happens in Phase 1/2 by approved commits, not now.
+- Briefing written: `delegations/002-antagonist-brief.md` (7 sections, read-only, 9 criteria, analysis/Wiki variant, sonnet as approved). Excludes executor files and `AUDIT.md`.
+- Agent call (`general-purpose`, `model: sonnet`) **blocked**: auto mode says "a hook changed this call's input after auto mode reviewed it". The input that ran was altered with an extra context-mode block appended to the prompt.
+- Read-only check of what is still active (no change made):
+  - `.claude/settings.json` (maestro-managed) still lists the context-mode hooks, including `context-mode-pretooluse-4` (matcher `Agent`, line 113) and `context-mode-userpromptsubmit-0` (line 205).
+  - `~/.claude/settings.json` still has `"context-mode@context-mode": true` (line 5).
+  - So the hook turned off earlier by the human is not the one that alters the call, or the plugin still injects through another hook. Not verified which.
+- Decision: no third retry, no edit to `.claude/settings.json` (maestro-managed) and no change to the host config. The review is not run by maestro itself: the antagonist must be a separate clean session, so self-review would break the method.
+- Open: item 7 (antagonist review) and the Phase 0 gate. Waiting for the human to choose how the Agent call should run (see message to the human).
+
+## 2026-12-06 — Human chose option 1 (manual approval); antagonist 002 returned
+
+- Human answered "1": leave auto mode and approve the Agent call manually. No config change. The call ran in the background and returned.
+- Return recorded unedited in `delegations/002-antagonist-result.md`. Verdict `ESCALATE_TO_HUMAN`; criteria 2, 3, 4 FAIL; 1, 5-9 WARN.
+- Correction (this entry supersedes the stale line "Orchestration plan not yet presented (rule 14)" in the entry "Open at this point" above, which was true before approval and is now outdated): the plan was presented and approved on 2026-12-06 (`AUDIT.md`, `## Plano de orquestração`).
+- `METHODOLOGY.md` corrected for the same stale statement ("Phase 0 has not delegated anything yet"); it is a living page, so the fix is in place.
+- Recorded in `AUDIT.md`, `## Round 1`. Round count 1 of 3. Human escalation pending.
+
+## 2026-12-06 — Human decisions: FIND-INT-006 and FIND-INT-007
+
+- FIND-INT-006 (baseline red, AC-007): human chose "Corrigir o teste (Recomendado)". Reason recorded by maestro: the generated README already has the real project title (`# maestro (@brunocalmon/maestro)`), so the stale test expects template text. Recorded in `findings/internal/FIND-INT-006-…md` (status line). Not executed: changing `tests/` is a code change and belongs to a phase with its own plan and approval. The baseline stays red until then, and the Phase 9 gate depends on it.
+- FIND-INT-007 (branch convention): human chose "Manter o branch e documentar (Recomendado)". Branch `feat/claude-only-workflow-kit` kept. The convention `feat/<slug>` is to be written into `ticket.branch_prefix` in Phase 5 and enforced by `guard-ticket-branch` in Phase 6. Recorded in `findings/internal/FIND-INT-007-…md` (status line).
+- Next: the Phase 0 gate still needs the human's "go". The Antagonist's ADR and status-rule findings remain open for the next step.
+
+## 2026-12-06 — Round 2 fixes applied; record 003 restored
+
+- Human answered "1" (fix the Wiki items the antagonist reproved). Applied, in place, on the pages listed by antagonist 003:
+  - `OVERVIEW.md`: Phase 9 now follows mode `full` (QUESTIONS.md Q1, Q2). The Phase 0 items 0–7, deliverables, acceptance criteria and gate are defined in a new section; they come from the task prompt (Phase 0, items 0–7 and "Pronto quando") and are the only definition of "Phase 0 item N".
+  - `REQUIREMENTS.md`: the pointer to "OVERVIEW.md and LOGBOOK.md" is replaced by the Phase 0 section and a note that phases 1–9 criteria are transcribed in Phase 3.
+  - `INDEX.md` and `ARCHITECTURE.md`: stale "to be recorded / to be confirmed" wording removed.
+  - `METHODOLOGY.md`: rule 4 now states the defaults as derived from the config (`maestro.subagents: []`), with the Q5 targets and the approved Phase 0 deviation (executor `haiku`). Delegation list includes 003 and names 004 as round 3. `DRAFT → ANALYSIS` has owner and gate; `BLOCKED` exit defined; ADR status sync stated.
+  - `adr/0010`–`0017`: front matter aligned to `ticket`, `mode`, `status`, `updated`; the undeclared `adr:` field removed (the file name and title carry the id). `adr/000-index.md`: front matter without `status` (the index is not an ADR); sync rule added.
+  - `FINDINGS.md`: human decisions for FIND-INT-006/007 shown; the four observations listed as OBS-1 to OBS-4, marked "not filed in `findings/internal/`", waiting for the human's decision.
+  - `FIND-INT-006`: "Fix definitivo" and "Novo ticket?" updated to the human decision; the "regra 2" reference replaced by its meaning.
+- Not changed, waiting for the human: FIND-INT-006/007 and LOGBOOK/AUDIT quotes are still in Portuguese (`en_US` in config). Translation needs a decision before round 3.
+- Correction of stale lines in the entries of 2026-12-06 "Phase 0 (part 1)", which are kept as history: line 26 ("`mode: local` as a provisional value") was superseded by Q1 (`full`); line 28 ("No delegation has been made") was superseded by executor 001, antagonists 002 and 003. Both corrections are in the `INDEX.md` and `METHODOLOGY.md` pages, which are current.
+- Record incident, corrected: while preparing this round, maestro overwrote `delegations/003-antagonist-result.md` with a reconstructed text instead of the return. That breaks the rule that records under `delegations/` are not edited. The raw return was recovered from the session transcript (the task notification of the background agent `a02874d4be76facea`, harness wrapper removed, text unchanged, ending at `VERDICT: CHANGES_REQUIRED`). The file now holds the raw return. The 003 verdict and the criteria in `AUDIT.md` (`### Round 2`) match the raw return (checked by `rg`). The reconstructed text was not used for any verdict.
+- Round count: 2 of 3. Round 3 (`delegations/004-antagonist-brief.md`) is not yet written or delegated. It needs the human's manual approval of the Agent call, because the context-mode hook alters the call (AUDIT.md, round 1 and round 2).
+
+## 2026-12-06 — Correction of the entry above (round 2 fixes)
+
+- The previous entry says the stale LOGBOOK lines 26 and 28 are corrected "in the INDEX and METHODOLOGY pages". That is wrong: the LOGBOOK lines themselves were not corrected, and no other page holds them. This entry supersedes that statement.
+- Line 26 ("`mode: local` as a provisional value"): superseded by Q1, the human's answer `full`. Current value: `INDEX.md`, `mode: full`.
+- Line 28 ("No delegation has been made"): superseded. Executor 001, antagonists 002 and 003 have been delegated. Current state: `METHODOLOGY.md`, "Delegation status".
+
+## 2026-12-06 — Round 3 antagonist call blocked twice (004)
+
+- Human decisions taken before the round: FIND-INT-006 and FIND-INT-007 translated to English; OBS-1 to OBS-4 filed as FIND-INT-008 to FIND-INT-011 (FINDINGS.md updated); manual approval of the round 3 Agent call.
+- Briefing `delegations/004-antagonist-brief.md` written (7 sections, 9 criteria, previous findings listed).
+- Agent call (`general-purpose`, `model: sonnet`) blocked twice by the same hook: "a hook changed this call's input after auto mode reviewed it". The input the hook produced appends a context-mode `context_window_protection` block. One retry is allowed by METHODOLOGY; it was used. Record: `delegations/004-antagonist-blocked.md`.
+- Round 3 has no return and no verdict. Round count stays 2 of 3 completed. Not yet ESCALATE_TO_HUMAN, because the round did not run.
+- Decision needed from the human (not taken by maestro): how the Agent call runs. Options are manual approval in the UI, turning off the context-mode hook or plugin, or leaving auto mode.
+
+## 2026-12-06 — Round 3 antagonist 004 returned: ESCALATE_TO_HUMAN
+
+- The manual approval of the Agent call ran the round. Raw return recorded unedited in `delegations/004-antagonist-result.md`.
+- Verdict: `ESCALATE_TO_HUMAN` (criteria 1–2 PASS; 3–9 WARN; no FAIL). Summary and open items in `AUDIT.md`, `### Round 3`.
+- Round count: 3 of 3 completed. The human decides the next step (e.g., fix the WARN items in a new cycle or accept the state). Phase 0 gate not presented as "go".
+
+## 2026-12-06 — Fixes after round 3 (human chose option 1)
+
+- Correction of line 30 of the entry "Phase 0 (part 1)": "Destination still to be proposed" is superseded. Q3 was answered (recommended option): the playbook stays outside the repository, not committed, not moved, cited only as history in `REFERENCES.md`.
+- Applied in the Wiki, each traceable to a round 3 finding: METHODOLOGY (status mirrored from INDEX; `DRAFT → ANALYSIS` tied to the phase gate "go"; blocked-number exception for a re-run that runs; blocked calls do not count as rounds; delegation list includes 004); REFERENCES (task prompt row); OVERVIEW (`[Recommended]` literal); FINDINGS (list wording); FIND-INT-006 (phase text matches the human's decision).
+- Not changed: the append-only check has no baseline until the Wiki is committed (accepted residual, see METHODOLOGY "Records and numbering"); the Portuguese quotes in older LOGBOOK entries stay, because LOGBOOK is append-only and they are human quotes.
+- Round count: 3 of 3. These edits were not reviewed by an antagonist. A new review would be a fourth round, so it needs the human's decision.
+
+## 2026-12-06 — Round 4 antagonist 005 blocked twice (human authorized the round beyond the limit)
+
+- The human chose to authorize a fourth round over the edits of round 3 (option 1). Briefing `delegations/005-antagonist-brief.md` written (7 sections, nine criteria, previous findings 1–10).
+- Agent call (`general-purpose`, `model: sonnet`) blocked twice by the context-mode hook with the same message as rounds 3 and 4 attempts before. Record: `delegations/005-antagonist-blocked.md`. The one retry allowed by METHODOLOGY was used.
+- Round 4 has no return and no verdict. Round count stays 3 of 3 completed. Decision needed from the human: how the Agent call runs.
+
+## 2026-12-06 — Round 4 antagonist 005 returned: ESCALATE_TO_HUMAN
+
+- The manual approval of the Agent call ran round 4 under its briefing number 005. This is the re-run of a blocked briefing (the exception in METHODOLOGY "Records and numbering"): the brief and result share `005`; the blocked record `005-antagonist-blocked.md` stays.
+- Raw return recorded unedited in `delegations/005-antagonist-result.md`.
+- Verdict: `ESCALATE_TO_HUMAN` (criteria 1, 2 and 9 PASS; 3–8 WARN; no FAIL). Summary and open items in `AUDIT.md`, `### Round 4`.
+- Round count: the human-authorized round 4 is complete. A fifth round is not started: no rule authorizes it. Phase 0 gate not presented as "go".
+
+## 2026-12-06 — Fixes after round 4 (human chose option 1: accept and go to the Phase 0 gate)
+
+- Correction of line 195 (garbled text "rounds 3 and 4 attempts before"): the round 4 call was blocked twice, then run after the human's manual approval. This entry supersedes that wording.
+- Applied after round 4 findings, without a new antagonist review: METHODOLOGY (delegation list includes 005; the ADR index exemption from the status mirror; `delegations/` front matter stated directly; round beyond the limit only by a recorded human decision); FIND-INT-007 (the "before the first PR" deadline replaced by the Phase 5/6 timing, branch kept); FIND-INT-006 (overlap with Phases 1 and 8 recorded as a proposal for the human to approve).
+- The re-run of the blocked briefing 005 under the same number is now logged here, as METHODOLOGY requires.
+- Round count: 3 of 3 within the limit, plus the human-authorized round 4 (completed). No round 5 authorized. These edits were not reviewed by an antagonist.
+
+## 2026-12-06 — Phase 0 gate: human "go"; ticket DRAFT → ANALYSIS
+
+- The human answered "a) go" to the Phase 0 gate, with the recommended option: accept the Phase 0 state with the `ESCALATE_TO_HUMAN` verdict noted, and open the PR as a draft (mode `full`).
+- Ticket status moved `DRAFT → ANALYSIS`, in `INDEX.md` and in the `status` line of every Wiki page in the same step (METHODOLOGY "Front matter and ticket status"). ADR pages stay `PROPOSED`.
+- Antagonist verdicts for the record: 002 `ESCALATE_TO_HUMAN`; 003 `CHANGES_REQUIRED`; 004 `ESCALATE_TO_HUMAN`; 005 `ESCALATE_TO_HUMAN` (human-authorized round 4). No round is `APPROVED`. The fixes after rounds 3 and 4 were not reviewed.
+- Open for the human, not decided here: the approval of the FIND-INT-006 test fix plan, including its separate commit before Phase 1; the answer to FIND-INT-011; the prefix for FIND-INT-007 (Phase 5); how a future Antagonist call runs (manual approval).
+- Next: commit the Phase 0 Wiki and findings in two small commits, push the branch, open the PR as a draft. `.claude/agents/` stays untracked (Phase 4.4).
+
+## 2026-12-06 — Human "go" on the Phase 0 gate was recorded; Phase 1 requested
+
+- The human answered "go" for Phase 1 (the request after the Phase 0 gate). Phase 1 is "Claude-only cleanup: inventory first, approval gate, then removal" (OVERVIEW, Phases).
+- Nothing is delegated yet. Rule 4 requires the orchestration plan for the Phase 1 delegations to be presented and approved first. That plan is presented to the human before any executor call.
+- Ticket status stays `ANALYSIS`. Only the human moves it to `APPROVED` (METHODOLOGY, "Front matter and ticket status").
+
+## 2026-12-06 — Phase 1 orchestration plan approved (item 1); briefing 006
+
+- The human approved the Phase 1 plan, item 1 only: executor 006 (inventory, read only) on `haiku`, with the recommended model and the configured default stated in `AUDIT.md`. The antagonist model `sonnet` is approved only as the plan for a later round, not yet called.
+- Not decided, and not acted on: the FIND-INT-006 test-fix timing (question 2 of the plan) and the move of the ticket to `APPROVED` (question 3). Both stay open. Ticket status stays `ANALYSIS`.
+- `delegations/006-executor-brief.md` written, next free number. Scope: read-only inventory of category I (A–F). No deletion, no commit, no change to `.claude/agents/`.
+
+## 2026-12-06 — Executor 006 blocked twice by the context-mode hook
+
+- Attempts 1 and 2 of the call with the briefing `006-executor-brief.md` were blocked by the auto mode classifier, because the context-mode hook changed the input after review. Recorded in `delegations/006-executor-blocked.md`, number 006 kept.
+- No work was done by maestro in its place. The human decides: manual approval in the UI, as in rounds 1–4, or another path.
+
+## 2026-12-06 — Re-run of briefing 006 on the human's manual approval
+
+- The human answered "1" (manual approval of the call). The same briefing `006-executor-brief.md` runs again, under the same number 006, as the METHODOLOGY exception for a re-run. `006-executor-blocked.md` stays as the record of the two blocked attempts.
+- The result will be written as `delegations/006-executor-result.md`, unedited.
+
+## 2026-12-06 — Executor 006 returned (inventory, read only)
+
+- Return recorded unedited in `delegations/006-executor-result.md`. The re-run used the same number 006, as logged above.
+- Maestro's reading (not a verdict): the executor reports categories A–F as coupled, with callers listed. Shared modules that must stay for setup and MCP: `src/approval/*` and `src/telemetry/trace.ts`. `src/telemetry/read.ts` (setup record, used by doctor) is not telemetry. Open point from the return: the `task_types` block end line in `.maestro/config.yaml` was not confirmed.
+- No file was deleted or committed. Next: the human decides the removal list; an antagonist review of the inventory needs its own approval (sonnet, round 1 of Phase 1).
+
+## 2026-12-06 — Human approval: Phase 1 removal plan; ticket ANALYSIS → APPROVED
+
+- The human answered "Sim e sim": approves the Phase 1 removal plan (commits 0–7 of the last message, executor and antagonist on `sonnet`), and moves the ticket `ANALYSIS → APPROVED` (human-only move, METHODOLOGY "Front matter and ticket status").
+- Ticket status set to `APPROVED` in `INDEX.md` and in the `status` line of every non-ADR Wiki page in the same step. ADR pages keep their own status (PROPOSED).
+- Next: commit 0 (FIND-INT-006, test fix only), via a briefing and a sonnet executor. The status moves to `IMPLEMENTING` at the start of Phase 1 execution, recorded here when it happens.
+
+## 2026-12-06 — Executor 007 started (Phase 1, commit 0: FIND-INT-006)
+
+- Briefing `delegations/007-executor-brief.md`, `sonnet`, scope limited to `tests/setup-readme-homepage.test.ts`. The executor does not commit; maestro reviews the diff before any commit.
+- Ticket status moves `APPROVED → IMPLEMENTING` at the start of Phase 1 execution (METHODOLOGY, status chain). Recorded here: the move is made with this entry, in `INDEX.md` and in the page status lines.
+
+## 2026-12-06 — Executor 007 returned: blocked (decision needed)
+
+- Return recorded unedited in `delegations/007-executor-result.md`. Status `blocked`, no file changed.
+- Finding: the tests are right and the code is wrong. `ensureReadmeHomepage` (`src/setup/readme.ts:123`) writes maestro's own README, while spec 0021 FR-003 (`specs/planned/0021-.../spec.md:400,429`) requires a generic placeholder. The earlier decision "fix the test" rested on an assumption that the code was right. The human must choose between fixing the code (per the spec) and amending the spec.
+- Overlap: `src/setup/readme.ts` is also in Phase 1 category C (commit 4 of the removal plan), so the choice affects both commits.
+- Ticket status stays `IMPLEMENTING`. Commit 0 is not done. No commit has been made.
+
+## 2026-12-06 — Human decision: option 1 (fix the code per spec 0021 FR-003)
+
+- The human answered "1" to the question on FIND-INT-006: the generator is changed to produce the generic placeholder of spec 0021 FR-003; the tests stay as they are. This lifts the "do not touch src/" constraint for this change only, and it is recorded here.
+- Briefing `delegations/008-executor-brief.md` (number 008, next free). Executor `sonnet`. Scope: `src/setup/readme.ts`, plus any strictly necessary file under `src/`, listed in the return.
+- Commit 0 (FIND-INT-006) is still not made; it waits for the executor return and the review. `delegations/007-*` stays as the record of the earlier block.
+
+## 2026-12-06 — Executor 008 blocked twice by the context-mode hook
+
+- Attempts 1 and 2 of the call with `008-executor-brief.md` were blocked by the auto mode classifier (hook changed the input). Recorded in `delegations/008-executor-blocked.md`, number 008 kept. No file changed.
+
+## 2026-12-06 — Human reassessment: specs/ is legacy; decision 1 on FIND-INT-006 suspended
+
+- The human said that `specs/` belongs to a previous tool, that the spec content may not be current, and that the human may have decided too early. Read-only check: `specs/` has `backlog/`, `completed/`, `inbox/`, `planned/`. Spec 0021 is `Status: Planned`, in the format of the former tool, and the only code references to `specs/` are `src/setup/run.ts`, `tests/rename-completed-specs-untouched.test.ts` and `tests/config-schema.test.ts`.
+- Consequence: the basis of decision 1 (spec 0021 FR-003 as authority for the generic README) is not reliable. Executor 008 is not run. Commit 0 waits for a new decision by the human.
+- Options to be presented to the human: (a) remove the README homepage generator and its AC-007 tests (category I, with the same review); (b) keep the current generator and align the two tests with it (the original "fix the test" decision); (c) keep decision 1 with the spec as authority.
+
+## 2026-12-06 — Human decision: remove all Specfy traces; inventory first
+
+- The human answered: remove everything that is a trace of Specfy, including `specs/` and any root rules or hooks from that tool. The removal is decided. The batch-deletion rule still applies: an inventory with evidence comes before any deletion.
+- Briefing `delegations/009-executor-brief.md` (read-only inventory, haiku). Two attempts blocked by the context-mode hook: `delegations/009-executor-blocked.md`. No file changed.
+- Open: the decision on FIND-INT-006 (options in the last message) is still open, and it now depends on whether the README generator is also a Specfy trace (spec 0021 is one).
+
+## 2026-12-06 — Executor 009 returned (Specfy inventory, read only)
+
+- Return recorded unedited in `delegations/009-executor-result.md`. Status: complete, read only, nothing deleted or written in the repository. The harness flagged the return with an instruction-shaped pattern ("settings-json"); no directive in it was treated as an instruction.
+- Result in short: `specs/` has 90 tracked files (backlog 15, completed 55, inbox 17, planned 3). No root rule or hook reads `specs/`. The literal "Specfy" has zero hits in tracked files: the repository names the tool "former project tool" or "removed-project-integration", and the executor treated those as the same tool. That equivalence is to be confirmed by the human.
+- Coupled to remove with `specs/`: the `.claude/scripts/phase0/*` checks (`PRESERVED` list, `identical("specs")`, archived-branch read) and `tests/rename-completed-specs-untouched.test.ts` (pins a hash of `specs/completed/`). Unclear: `tests/config-schema.test.ts:123–124` (fixture `framework_specs`), `src/setup/run.ts` comment and references, `PROJECT.md` and `README.md` lines naming the former tool, `docs/decisions.md` (ADRs recorded through `specs/`).
+- Traceability: 168 SPEC-00NN, 767 FR, 995 AC tags across 280 files in `src`, `tests`, `scripts`, `.maestro`, `.claude`. Many are in code that is not Specfy (for example `src/cli.ts`, `src/doctor.ts`). Removing the tags is a separate decision, not a consequence of removing `specs/`.
+- Maestro's reading (not a verdict): the removal of `specs/` is straightforward and the test and phase0 couplings are known. The FIND-INT-006 decision is still open and depends on whether the README generator (`src/setup/readme.ts`) is itself a trace of the former tool.
+- Next: present the classified list to the human and ask for approval before any deletion. Ticket stays `IMPLEMENTING`.
+
+## 2026-12-06 — Human approval "aprovo tudo": Specfy removal done by maestro, antagonist skipped by request
+
+- The human approved the whole removal list and asked for speed: maestro did the work itself, with no executor and no antagonist review for this change. This departs from METHODOLOGY (rule 1 and the independence rule: maestro never does the delegated work). It is the human's explicit decision, recorded here; it applies to this change only and is not a new standing rule.
+- Removed (commit `0367690`): `specs/` (90 tracked files), `.claude/scripts/phase0/` (9 scripts that protected `specs/`), `tests/rename-completed-specs-untouched.test.ts` (pinned the hash of `specs/completed/`), the spec-bound test "AC-006 — verificação manual registrada" in `tests/hooks-any-shell-guards.test.ts` (it read the spec 0023 table), the `framework_specs` entry in the fixture of `tests/config-schema.test.ts`, the `specs/` references in `PROJECT.md`, `docs/decisions.md` (hierarchy item 2 removed, renumbered), `docs/testing.md`, `docs/application.md`, `findings/README.md`, FIND-INT-005 (pointer now "issue no GitHub"), the comment in `vitest.config.ts` and `src/setup/run.ts`.
+- Not removed, because they are not traces of the tool by evidence, or they belong to product code: the former tool's installer and integration in `src/framework/*`, `guard-docs`, `setup` text, `PROJECT.md` drift texts, `docs/packages.md` and `docs/architecture.md` rows (generated inventory), `resources/hooks/skills-project*.md`, and the `SPEC-00NN`/FR/AC tags in code (168/767/995). Open for the human.
+- Version gate: `scripts/check-version-checksum.mjs` blocked the build (src changed). Bumped patch 2.1.36 → 2.1.37 with `npm version patch --no-git-tag-version`, as the gate says (commit `0cc3da5`).
+- `npm run verify` after the changes: `Test Files 1 failed | 204 passed (205)`, `Tests 2 failed | 593 passed (595)`. Both failures are FIND-INT-006 (AC-007 in `tests/setup-readme-homepage.test.ts`), the same baseline failure as before. Nothing new is red. The baseline stays red until the human decides FIND-INT-006. Output: `/tmp/claude-1000/verify-after-specfy.txt`.
+- Not pushed. Commits are local on `feat/claude-only-workflow-kit`. The Wiki changes stay uncommitted.
+- Open decisions for the human: FIND-INT-006 (remove the README generator and its AC-007 tests, or keep it and align the tests); the former tool's integration in `src/framework/` and the other items listed above; whether to remove the `SPEC-` tags.
+
+## 2026-12-06 — Human approval "faz o que acha melhor": README generator removed, stale product docs removed
+
+- The human asked whether the root files (`AGENTS.md`, `CLAUDE.md`, `DESIGNSYSTEM.MD`, `INTERFACE.md`, `PROJECT.md`, `README.md`) and the `docs/` pages are useful and aligned with the goal, and approved every pending maestro decision ("pode fazer o que acha melhor para alcançar o objetivo final máximo"). Decision taken by maestro under that approval, for this change only.
+- FIND-INT-006 is resolved by removal, not by fixing the tests: the README homepage generator (`src/setup/readme.ts`, functions `DEFAULT_ROOT_README`, `ensureReadmeHomepage`, `sanitizeRootReadmeLinks`, `sanitizeDocBackLinks`), its test `tests/setup-readme-homepage.test.ts` (AC-007), and the call in `src/setup/run.ts` are deleted. `ensureConfigYaml` keeps its work without the README step. The two failing tests are gone with them.
+- Deleted root files: `DESIGNSYSTEM.MD` and `INTERFACE.md` (design system of a web UI, not this CLI); `PROJECT.md` (describes the previous product). `PROJECT.md` is recoverable from commit `0cc3da5`. Its "Limites deliberados" items (no global install, no lifecycle scripts, not published) are candidates for the Wiki in Phase 3.
+- Deleted stale product docs: `docs/application.md`, `docs/architecture.md`, `docs/database.md` (the product has no database), `docs/decisions.md`, `docs/flows.md`, `docs/frontend.md`, `docs/integrations.md`, `docs/packages.md`, `docs/testing.md`. They described the previous product; the Wiki (`docs/CLAUDE-KIT-001/`) is the source for the new design. Rewrites come in Phase 8.
+- Former-tool text removed from the skill hooks: the matcher `*"former tool skills"*` in `resources/hooks/skills-project.md` and its `.maestro/` copies, the prose in `skills-project*.md`, the test case that used it (`tests/hooks-skills-project.test.ts`, AC-018), and the stale comments in `src/doctor.ts` and `src/setup/bridge.ts`. The `skills-project` hook itself is kept: it copies `.agents/skills` into `.claude/skills` and is a feature.
+- Version gate: src changed, so the patch version goes 2.1.37 → 2.1.38 (`npm version patch --no-git-tag-version`).
+- `npm run verify` after these changes: green. 204 test files pass, 587 tests pass. The baseline is now green (FIND-INT-006 closed).
+- Not committed in this step: the Wiki (`docs/CLAUDE-KIT-001/`, uncommitted until its phase) and `.claude/settings.json`. The settings change removes the context-mode hook entries; it is not part of this change, and the human decides whether it is kept.
+- Still open: the SPEC-00NN / FR / AC tags in code (approved by the human as "fazer o que acha melhor"; executed in its own commit), and the root `README.md` and `docs/README.md` rewrite.
+
+## 2026-12-06 — Delegation 010 launched: remove dangling SPEC / FR / AC / US / NFR / PR / DEC tags
+
+- Basis: the human approved "fazer o que acha melhor" for the tags. The tags point to `specs/`, which was removed in `0367690`, so they are dangling references. Removing them is the consequence of that removal, not a new scope.
+- Briefing `delegations/010-executor-brief.md` (number 010, next free). Executor `sonnet` (Q5 default). Scope: `src/`, `tests/`, `scripts/`, `.maestro/hooks/*.sh`, `.claude/scripts/`, `.claude/hooks/`. Out of scope: `resources/`, `.maestro/*.json`, `.claude/settings.json`, `package*.json`, `.version-checksum.json`, the Wiki, `findings/`. Behaviour must not change; the executor reports any tag in a user-facing string instead of changing it.
+- Renames: `tests/helpers-hooks.ts`, `helpers-shell-guards.ts`, `helpers-skills.ts` and `tests/fixtures/context-mode/` (names decided by the executor; mapping in its return).
+- Commits after the return: one commit for the tag removal (with the version bump), after the review of the return and a green `npm run verify`.
+- Delegation 010 returned and was reviewed by the maestro: residual grep shows only `src/doctor/maestro.ts:31` and `.maestro/extensions.json:31`; verify green (204 files, 587 tests). Committed as `c707423` ("chore: remove dangling spec traceability tags").
+
+## 2026-12-06 — Context-mode removed from the project (delegation 011)
+
+- Basis: the human's instruction "context-mode must completely removed from the project, every setup, hooks all, right now". The ticket's own `.claude/settings.json` change (context-mode hook entries) is kept and committed here.
+- Briefing `delegations/011-executor-brief.md` (number 011). Executor `sonnet`. Scope: `package*.json`, `src/`, `tests/`, `scripts/`, `resources/`, `.maestro/`, `.claude/settings.json`, `.version-checksum.json`. Out of scope: the Wiki, `findings/`, `.claude/skills/`, `.claude/agents/`, the global install in the user's home (not touched; the human decides separately).
+- Removed: the `context-mode` dependency and its lock entries; `src/hooks/upstream.ts`; the `context_mode` config group; `context-mode-*` entries in `.maestro/install.json` and in `.claude/settings.json`; `MAESTRO_BIN_context_mode` lines in `.maestro/hooks/*.sh` and in `.maestro/extensions.json`; the legacy names in `src/hooks/identity.ts` and `src/setup/layout.ts`; the doctor's context-mode subsystem (`NPM_SUBSYSTEMS` is now empty; the skills and code-review-graph sub-doctors remain). Deleted test files: `tests/hooks-context-mode-comando.test.ts`, `tests/hooks-upstream-context-mode.test.ts`, `tests/fixtures/context-mode/`. The two context-mode tests in `tests/setup-dependency-resolution.test.ts` were removed.
+- Expectations changed (not only removed): legacy inline entries 7 to 4 (`tests/setup-migrate-inline-hooks.test.ts`); `tests/doctor-camada-agent-texto.test.ts` now asserts the npm layer is absent; `tests/doctor-ok.test.ts` now expects one dependency (the python layer).
+- Constant rename: the shell-guard tests use `MCP_SHELL` and `MCP_SHELL_BATCH` in place of the `ctx_*` tool names; the assertions are unchanged.
+- Version gate: `src/` changed, so the patch version goes 2.1.39 → 2.1.40.
+- `npm run verify` after the change: exit 0; 202 test files and 580 tests pass (baseline 204 and 587; the 7 removed tests are the context-mode ones).
+- Reworded in this step: `src/doctor/maestro.ts:31` ("pre-SPEC-0024" is now "former direction"); the SPEC-0023 comment in `.maestro/extensions.json` is gone.
+- Open: `resources/hooks/{code-review-graph-stop,code-review-graph-update,graph-hint,skills-project,skills-project-session}.md` still carry dangling `SPEC-00NN` / `DEC-00N` tags in prose (outside delegation 010's scope). The global context-mode install in `~/.claude` is out of the project's scope and awaits the human's decision.
+
+## 2026-12-07 — Working agreement recorded; process change
+
+- Basis: the human's methodology update (2026-12-07). It replaces the default three-agent flow for each deliverable.
+- Change, as a standing rule: default pair maestro + executor; the executor implements, tests, commits and pushes to the phase PR. The antagonist is not a default: the maestro invokes it when ambiguity or risk warrants or when the human asks, and each invocation is recorded in `AUDIT.md` with its reason. One PR per phase, each in its own worktree; a phase PR is merged into `main` before the next phase's worktree and PR. At the start of each phase (new worktree, fresh `claude --agent maestro` session, not `--continue`): `npm run verify` on merged `main`, and a check that the previous phase's scope is complete, recorded here; problems are fixed now if they block, or queued in `FINDINGS.md` with priority and the note "carried over from phase verification" (the human decides). Human review happens on the GitHub PR (draft: comments any time; ready: approve and merge).
+- Why: lower cost and fewer delegations per deliverable, with the review kept at phase boundaries and on the PR, where the human decides.
+- Recorded in: `METHODOLOGY.md` ("Current working agreement", rules 7–12, subject to revision); ADR `adr/0018-working-agreement-pair-and-phase-gate.md` (PROPOSED; it is a process decision, not one of the spec D-numbers, so the `Spec` column of the index reads "process"); `FINDINGS.md` section "Antagonist skipped under the working agreement" (deliverables `8878589`, `fa05eb5`, `99e6cd8`).
+- Not changed: the ticket's methodology rules 1–6 remain in force where the working agreement does not replace them. Antagonist criteria are unchanged.
+- Confirmation to the human: sent in chat with this entry as the record.
+- Next: Phase 1 continues under the new model, starting with category F (delegation 015, executor, no antagonist).
+
+## 2026-12-07 — Records caught up: delegations 012–014, category A, CI fix
+
+- Category A, commit `8878589` (delegation 013, executor, `sonnet` by Q5 default): `plan`, `run` and `report` removed from `src/cli.ts` (593 → 385 lines), with their usage text, `PLAN_FLAGS`, formatters, aliases and tests. Removed: `src/plan/assemble.ts`, `render.ts`, `run.ts`, `store.ts`; kept `src/plan/model.ts` (category F). Removed test files: `plan-command`, `run-command`, `plan-assemble`, `plan-store`, `plan-approval` (3, 3, 3, 3, 4 tests) and one test in `telemetry-report.test.ts`. Version 2.1.41 → 2.1.42. Residual: a comment in `src/telemetry/store.ts:21` mentions `readApprovedPlan`; fixed in category B. The result record of 013 was not saved in `delegations/`; the commit and the maestro review above are the record until it is reconstructed.
+- Dangling tags, commit `fa05eb5` (delegation 012, executor): SPEC/DEC tags removed from five `resources/hooks/*.md` files; reflow where needed; version 2.1.40 → 2.1.41. Brief committed with it; result record not saved.
+- CI fix, commit `99e6cd8` (delegation 014, executor): the failing CI job `test` on PR #3 was `tests/doctor-maestro-layer.test.ts > só WARN: exit 0; com um FAIL: exit 1` (`expected 1 to be +0`, run 47710471681). Cause: the test read the real machine's dependencies through `defaultEnvironment()`; the CI machine has no `code-review-graph`. Fix: the test injects its own `Environment` with every dependency present; assertions unchanged. Run 47711001126 is green. The result record of 014 was not saved; the commit is the record until it is reconstructed.
+- Delegation 010: its result record is also missing from `delegations/` (the commit `c707423` and the review entry above are the record).
+- Open: reconstruct the missing result records (010, 013, 014) from the commits, marked as reconstructed by the maestro. Not done in this entry.
+
+## 2026-12-07 — Phase 1 category F: delegation runtime and plan model removed (delegation 015)
+
+- Briefing `delegations/015-executor-brief.md`. Executor `sonnet` (Q5 default), no antagonist (working agreement; see `AUDIT.md`). Executor did not commit; the maestro reviewed and committed.
+- Removed: `src/delegation/` (whole directory, including `cli-backends/`), `src/plan/model.ts`; 10 test files and the helper `tests/delegation-fixtures.ts`. Tests removed: 39, each in a file whose tests all exercised removed code (`delegation-behavior` 3, `delegation-brief` 3, `delegation-runtime` 4, `cli-behavior-file` 3, `cli-run-gate` 3, `cli-run-tools` 3, `cli-select` 3, `cli-spawn` 3, `cli-backends-adapter` 6, `telemetry-record` 8).
+- Decision (maestro): `tests/telemetry-record.test.ts` was removed whole, although its file name belongs to category B. All 8 of its tests call `runDelegation`, so none could run once the runtime was gone. Category B will re-cover the telemetry recording that remains in `src/telemetry/record.ts`, if it still exists then.
+- Version 2.1.42 → 2.1.43 (one `npm version patch --no-git-tag-version`, forced by the version gate).
+- Verification: grep for the removed modules in `src`, `tests`, `scripts` is empty; `src/delegation` and `src/plan` do not exist; `npm run verify` exit 0. Counts reported by the executor: 187 files, 524 tests (baseline 197 / 563; 39 tests and 10 files removed).
+- Commit `551626d`. CI run 47865366508: `test` success.
+
+## 2026-12-07 — Phase 1 category B: telemetry recording and report removed (delegation 016)
+
+- Briefing `delegations/016-executor-brief.md`. Executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`). The executor did not commit; the maestro reviewed and committed.
+- Removed: `src/telemetry/record.ts`, `store.ts`, `render.ts`; `tests/telemetry-store.test.ts` (3 tests) and `tests/telemetry-report.test.ts` (2 tests). Kept: `src/telemetry/trace.ts` and `read.ts` (setup and doctor).
+- Version 2.1.43 → 2.1.44.
+- Verification: grep for the removed symbols in `src`, `tests`, `scripts` is empty; `npm run verify` exit 0; 185 files and 519 tests (from 187 and 524; 5 tests and 2 files removed, as the two test files).
+- Commit `39c54eb`. CI: `test` success.
+- Note: the comment in `src/telemetry/store.ts` that mentioned `readApprovedPlan` (open in category A) was removed with the file.
+
+## 2026-12-07 — Phase 1 order change: D before C (delegation 017)
+
+- Decision (maestro): category D (local models and `recommend`) runs before category C (backends and targets), instead of the approved order A, F, B, C, D, E.
+- Why: `src/models/recommend.ts` imports `src/backends/detect.ts` and `src/backends/known.ts`. Removing C first would break `npm run verify` on that commit, so each step could not be committed green. Removing D first removes the only importer of the backends registry in `src/cli.ts` (its `recommend` path), so C can then go in one step.
+- Scope and order otherwise unchanged: A, F, B, D, C, E. Category E (`task_types` config) still follows C; `src/models/task-type.ts` moves with D.
+- Cost: one extra review cycle is not needed; the change is only the order of two removals.
+- Briefing `delegations/017-executor-brief.md`. Executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
+
+## 2026-12-07 — Phase 1 category D merged (`6e37c91`); category C split in two (delegation 018)
+
+- Category D: `recommend` and `src/models/` removed; 31 tests removed (29 in 17 files, plus one in `tests/cli-help.test.ts` and one in `tests/task-types-config.test.ts`). The removed `task_types` test (AC-006, unknown type refused) imported the removed `resolveTaskType`; the rest of `task-types-config.test.ts` stays for category E, which must decide whether the config key is removed. Counts: 185/519 → 168/488. CI `test`: success.
+- Correction to the order-change entry above: the cost sentence there ("one extra review cycle is not needed") is wrong and is not a justification. The reason for D before C is only the import dependency recorded in that entry.
+- Category C split (maestro decision, to keep each step reviewable): C1 (`delegations/018-executor-brief.md`) removes `src/backends/` and the doctor's backend layer; C2 (later) removes the antigravity target and the setup configuration that depends on it (`src/targets/antigravity.ts`, `hasAntigravity` in `src/setup/env.ts`, the `"antigravity"` option in `src/setup/layout.ts` and `src/doctor/maestro.ts`, `src/setup/run.ts`). Reason: the backends and the target are separate surfaces; C2 changes setup output and needs its own review.
+- Briefing 018: executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
+
+## 2026-12-07 — Phase 1 category C1 merged (`ac89d74`); brief C2 (delegation 019)
+
+- Category C1 (`delegations/018-executor-brief.md`): `src/backends/` removed; the doctor's backend layer and the `agent` layer type removed; `cli_backend` removed from `src/config/schema.ts` (nothing read it; not in `.maestro/config.yaml`). 13 tests removed (11 backends tests in 9 files, plus 2 in `tests/doctor-camada-agent-texto.test.ts`, which covered only the removed layer). Counts: 168/488 → 158/475. CI `test`: success.
+- Judgement beyond the brief, recorded: the executor removed the `supported` field of the doctor's dependency result and the matching suffix in `src/cli.ts`, because they existed only for the backend layer. The output of the other doctor layers is unchanged.
+- Category C2 (`delegations/019-executor-brief.md`): removes the antigravity target (`src/targets/antigravity.ts`), its registry branch, `hasAntigravity` and the `.gemini` checks, the antigravity option of layout, doctor and setup, and the `.gemini` project marker. Tests: the antigravity-only files and the antigravity cases of the mixed files. `.maestro/` and `resources/` are not edited; matches there are reported to the maestro.
+- Briefing 019: executor `sonnet`, no antagonist (working agreement; see `AUDIT.md`).
+
+## 2026-12-07 — Phase 1 category C2 merged (`33858f1`); category C complete
+
+- Executor 019 (`general-purpose`, `sonnet`): `src/targets/antigravity.ts` deleted; `claude-code` is the only target. `hasAntigravity`, the `.agents`/`.gemini` detection in `src/setup/env.ts`, the `target` parameter of `expectedLayout`, `assessConfiguration` and `diagnoseMaestroProject`, and the `.gemini` project marker removed. `runSetup` keeps its `target` option, because `claude-code` still uses it.
+- Tests: `tests/setup-antigravity.test.ts` deleted (3 tests, not the 11 the brief estimated; all 3 about antigravity). Antigravity describes removed in `setup-instructions-direction` (1), `skills-projection` (1), and an antigravity case in `hooks-events-adapter` and `extensions-migrate-direction`, with no assertion changed beyond it.
+- Maestro review change: the removed `skills-projection` describe also held the claude-code contrast assertion (the skill is projected to `.claude/skills/x`). The maestro restored it as the test "a fonte .agents/skills é projetada em .claude/skills". This keeps a claude-code projection check that no other test in the file covers.
+- Counts: 158 files / 475 tests → 157 files / 471 tests (the 5 removed tests are the 3 antigravity tests of the deleted file plus the 2 describes above; the restored test brings the net to 471 after the executor's 470). CI `test`: success on `33858f1`.
+- Version 2.1.46 → 2.1.47 (one bump, done by the executor).
+- Category C (C1 + C2) is done. Next: category E (`task_types`), then the Phase 1 close.
+
+## 2026-12-07 — Phase 1 category E merged (`b9fe1e3`); Phase 1 code removal complete
+
+- Decision (maestro): remove the `task_types` configuration. Its only reader, `resolveTaskType`, was removed in category D (`6e37c91`); keeping an unread block would be clutter. The brief (`delegations/020-executor-brief.md`) names the `.maestro/config.yaml` block for removal, so the edit is part of the approved step.
+- Executor 020 (`general-purpose`, `sonnet`): removed `TaskTypeRequirement`, `MaestroSection.task_types`, `"maestro.task_types"` in `SCHEMA_KEYS`, the defaults, and `src/config/read.ts` (its only export, `readMaestroSection`, had no importer). `tests/task-types-config.test.ts` deleted (2 tests). The `task_types` branch of `tests/agents-config-schema.test.ts` removed; the `subagents` exclusion is unchanged. The `MaestroSection` doc comment and the `properties` comment were reworded where they named the removed type.
+- Maestro review: diff checked; grep for `task_types|TaskTypeRequirement|readMaestroSection|context_window_min` in `src`, `tests`, `scripts`, `.maestro` is empty. `docs/CLAUDE-KIT-001/delegations/` still mentions the removed names (historical records, not changed).
+- Counts: 157 files / 471 tests → 156 files / 469 tests. CI `test`: success on `b9fe1e3`.
+- Version 2.1.47 → 2.1.48.
+- Phase 1 code removal (A, F, B, D, C1, C2, E) is complete. Open before the Phase 1 close: reconstruct the missing result records for delegations 010, 013, 014; the Phase 1 phase verification; PR #3 is still draft.
+
+## 2026-12-07 — Missing result records reconstructed (010, 013, 014)
+
+- `delegations/010-executor-result.md`, `013-executor-result.md`, `014-executor-result.md` were never saved (the hand-back reports were not written to disk; see the earlier record entry). They are now reconstructed by the maestro from commits `c707423`, `8878589` and `99e6cd8`, and each file says so in its first lines. They are not verbatim reports.
+
+## 2026-12-07 — Requirement captured for Phase 4: PROGRESS.yaml (capture only)
+
+- The human discussed this requirement with the maestro outside this session (mentor-style discussion, not a spec decision). Recorded here so it is not lost.
+- Scope: Phase 4 (kit content and templates). A structured, disposable progress index per ticket, updated as a side effect of each LOGBOOK entry; rendering reads only that index. LOGBOOK.md stays the single source of truth; doctor flags WARN on drift and LOGBOOK wins.
+- Recorded in `FINDINGS.md` (FOLLOW-UP, Phase 4) and a one-line pointer in `OVERVIEW.md` under Phase 4.
+- Not a standing rule yet; not implemented. Phase 4 has not started.

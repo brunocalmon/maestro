@@ -1,0 +1,324 @@
+
+> @brunocalmon/maestro@2.1.36 verify
+> node scripts/cycle.mjs
+
+npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+
+added 202 packages, and audited 203 packages in 3s
+
+58 packages are looking for funding
+  run `npm fund` for details
+
+17 vulnerabilities (7 moderate, 8 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> @brunocalmon/maestro@2.1.36 prebuild
+> node scripts/check-version-checksum.mjs
+
+
+> @brunocalmon/maestro@2.1.36 build
+> tsc
+
+
+> @brunocalmon/maestro@2.1.36 test:tdd
+> vitest run
+
+
+ RUN  v5.0.1 /home/bcalmon/Projects/maestro-wt-claude-kit
+
+ ❯ tests/setup-readme-homepage.test.ts (8 tests | 2 failed) 20ms
+   ❯ AC-007 — a missing README gets a generic placeholder, never maestro's own content (2)
+     × does not mention maestro, its package name or its own commands 10ms
+     × still points to docs/README.md as the index and warns that title/description are pending 3ms
+Blocked: this deletes from the filesystem root.
+Blocked: this command would print credentials into the transcript, where they cannot be recalled. Read the file with an editor tool, or reference the variable without displaying it.
+Blocked: this deletes from the filesystem root.
+Using CPython 3.14.6
+Creating virtual environment at: .venv-crg
+Activate with: source .venv-crg/bin/activate
+Using Python 3.14.6 environment at: .venv-crg
+Resolved 76 packages in 846ms
+Downloading pygments (1.2MiB)
+Downloading beartype (1.5MiB)
+Downloading networkx (2.0MiB)
+Downloading cryptography (4.7MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading tree-sitter-language-pack (19.0MiB)
+ Downloaded pygments
+ Downloaded beartype
+ Downloaded networkx
+ Downloaded pydantic-core
+ Downloaded cryptography
+ Downloaded tree-sitter-language-pack
+Prepared 76 packages in 4.18s
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 76 packages in 160ms
+ + aiofile==3.12.3
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + authlib==1.9.11
+ + beartype==0.23.1
+ + cachetools==8.0.5
+ + caio==0.12.10
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + click==8.5.1
+ + code-review-graph==2.3.7
+ + cryptography==51.0.1
+ + cyclopts==5.7.3
+ + dnspython==2.9.2
+ + docstring-parser==0.18.0
+ + email-validator==2.4.0
+ + exceptiongroup==1.3.2
+ + fastmcp==3.4.13
+ + fastmcp-slim==3.4.13
+ + griffelib==2.4.1
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + httpx-sse==0.4.3
+ + idna==3.21
+ + jaraco-classes==3.4.0
+ + jaraco-context==6.1.2
+ + jaraco-functools==4.6.0
+ + jeepney==0.9.0
+ + joserfc==1.8.0
+ + jsonref==1.1.0
+ + jsonschema==4.26.0
+ + jsonschema-path==0.5.0
+ + jsonschema-specifications==2025.9.1
+ + keyring==25.7.0
+ + markdown-it-py==4.3.0
+ + mcp==1.30.0
+ + mdurl==0.1.2
+ + more-itertools==11.2.1
+ + networkx==3.7
+ + openapi-pydantic==0.6.0
+ + opentelemetry-api==1.46.1
+ + packaging==26.4
+ + pathable==0.6.0
+ + platformdirs==4.14.9
+ + py-key-value-aio==0.4.6
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pyjwt==2.15.1
+ + pyperclip==1.11.0
+ + python-dotenv==1.2.4
+ + python-multipart==0.0.34
+ + pyyaml==6.0.4
+ + referencing==0.37.0
+ + rich==15.0.0
+ + rich-rst==2.2.0
+ + rpds-py==2026.9.1
+ + secretstorage==3.5.0
+ + sse-starlette==3.7.1
+ + starlette==1.10.0
+ + tree-sitter==0.27.0
+ + tree-sitter-c-sharp==0.24.0
+ + tree-sitter-embedded-template==0.25.0
+ + tree-sitter-language-pack==0.13.0
+ + tree-sitter-yaml==0.7.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + uncalled-for==0.6.4
+ + uvicorn==0.55.0
+ + watchdog==6.0.0
+ + watchfiles==1.3.0
+ + websockets==17.4
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/setup-readme-homepage.test.ts > AC-007 — a missing README gets a generic placeholder, never maestro's own content > does not mention maestro, its package name or its own commands
+AssertionError: expected '# maestro (`@brunocalmon/maestro`)\n\…' not to contain 'maestro'
+
+- Expected
++ Received
+
+- maestro
++ # maestro (`@brunocalmon/maestro`)
++
++ [![typescript](https://img.shields.io/badge/typescript-7.0-blue.svg)](https://www.typescriptlang.org/)
++ [![node.js](https://img.shields.io/badge/node.js-%3e%3d20-green.svg)](https://nodejs.org/)
++ [![vitest](https://img.shields.io/badge/vitest-4.1-yellow.svg)](https://vitest.dev/)
++ [![mcp](https://img.shields.io/badge/mcp-1.30-purple.svg)](https://modelcontextprotocol.io/)
++
++ a lightweight command-line wrapper and model context protocol (mcp) server that orchestrates ai coding agents and development subsystems through a verifiable dependency contract.
++
++ package: `@brunocalmon/maestro` | cli binary: `maestro` | mcp binary: `maestro-mcp`
++
++ ---
++
++ ## technical documentation index
++
++ all primary technical documentation is maintained in [docs/readme.md](docs/readme.md) in english (`en_us`). use the index below to navigate the system design, architecture, schemas, and api contracts:
++
++ | document | description | key topics |
++ | --- | --- | --- |
++ | **[docs/readme.md](docs/readme.md)** | technical documentation portal | overview, system scope, reading roadmap |
++ | **[docs/architecture.md](docs/architecture.md)** | system design & architecture | 3-layer dependency model, mermaid system diagrams, security boundaries |
++ | **[docs/application.md](docs/application.md)** | application & source modules | domain mapping for all 45+ typescript modules in `src/` |
++ | **[docs/database.md](docs/database.md)** | data storage & file schemas | file-based storage (`.maestro/`), schemas, mermaid er diagram |
++ | **[docs/decisions.md](docs/decisions.md)** | architecture decision records (adrs) | key design decisions (`spec-0001` through `spec-0019`) and trade-offs |
++ | **[docs/flows.md](docs/flows.md)** | execution flows & sequence | mermaid sequence & state diagrams for `setup`, `plan`, `run`, and `repair` |
++ | **[docs/frontend.md](docs/frontend.md)** | cli & interface architecture | headless cli design, atomic tty reader, json stdin fallback |
++ | **[docs/integrations.md](docs/integrations.md)** | external agent & editor integrations | adapters (`pi`, `agy`, `claude`, `codex`, `goose`), ollama api, claude code hooks |
++ | **[docs/testing.md](docs/testing.md)** | test suite & quality assurance | vitest testing architecture, mock strategy, inventory of 200 test files |
++ | **[docs/packages.md](docs/packages.md)** | dependencies & package inventory | core production dependencies and complete npm package inventory |
++
++ ---
++
++ ## core features & commands
++
++ | command | description |
++ | --- | --- |
++ | `maestro --version` | prints the version declared in the package manifest. |
++ | `maestro doctor` | reports subsystem dependencies, detected agent backends, installed skill sets, and extension drift. |
++ | `maestro setup` | installs editor hooks, delivers skill sets, and maintains `.maestro/config.yaml` and root `readme.md`. |
++ | `maestro recommend` | recommends an available agent backend and the optimal local ollama model fitting free memory & context length. |
++ | `maestro plan --task "..."` | generates a multi-agent orchestration plan requiring explicit human approval before persisting. |
++ | `maestro run <execution-id>` | executes an approved plan by constructing briefs and spawning cli agent subprocesses under individual gate approval. |
++ | `maestro report <execution-id>` | renders structured telemetry metrics (duration, status, exit code) for an execution trace. |
++ | `maestro extension create` | creates a local override/extension artifact (hook, rule, or router) that survives reinstalls. |
++ | `maestro extension repair` | safely moves divergent extension content to `.maestro/quarantine/` and restores the registered version. |
++
++ ---
++
++ ## architecture principles
++
++ 1. **3-layer dependency hierarchy**:
++    - **local npm subsystems** (`context-mode`): pinned version, resolved from project local copy.
++    - **local python subsystems** (`code-review-graph`): isolated in local project `venv`, installed via `uv` upon explicit approval.
++    - **agent cli backends** (`pi`, `agy`, `claude`, `codex`, `goose`): detected dynamically in `path` by capability. never installed by maestro.
++ 2. **approval gate security**:
++    - every file modification or subprocess spawn requires prior explicit human approval (interactive tty or json batch stdin).
++    - re-executions with exact binary and `argv` match use automatic registry bypass.
++ 3. **offline & zero-leak telemetry**:
++    - deterministic model selection without remote network dependencies.
++    - telemetry records strictly capture metadata (`duration_ms`, `exit_code`, `status`) and **never** capture `stdout` or `stderr`.
++
++ ---
++
++ ## license & private status
++
++ this package is private (`"private": true` in `package.json`).
++
+
+ ❯ tests/setup-readme-homepage.test.ts:67:25
+     65|
+     66|     const content = readFileSync(join(root, "README.md"), "utf8").toLo…
+     67|     expect(content).not.toContain("maestro");
+       |                         ^
+     68|     expect(content).not.toContain("@brunocalmon");
+     69|     expect(content).not.toContain("framework");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/setup-readme-homepage.test.ts > AC-007 — a missing README gets a generic placeholder, never maestro's own content > still points to docs/README.md as the index and warns that title/description are pending
+AssertionError: expected '# maestro (`@brunocalmon/maestro`)\n\…' to match /fill in the (project )?(title|name) a…/
+
+- Expected:
+/fill in the (project )?(title|name) and description/
+
++ Received:
+"# maestro (`@brunocalmon/maestro`)
+
+[![typescript](https://img.shields.io/badge/typescript-7.0-blue.svg)](https://www.typescriptlang.org/)
+[![node.js](https://img.shields.io/badge/node.js-%3e%3d20-green.svg)](https://nodejs.org/)
+[![vitest](https://img.shields.io/badge/vitest-4.1-yellow.svg)](https://vitest.dev/)
+[![mcp](https://img.shields.io/badge/mcp-1.30-purple.svg)](https://modelcontextprotocol.io/)
+
+a lightweight command-line wrapper and model context protocol (mcp) server that orchestrates ai coding agents and development subsystems through a verifiable dependency contract.
+
+package: `@brunocalmon/maestro` | cli binary: `maestro` | mcp binary: `maestro-mcp`
+
+---
+
+## technical documentation index
+
+all primary technical documentation is maintained in [docs/readme.md](docs/readme.md) in english (`en_us`). use the index below to navigate the system design, architecture, schemas, and api contracts:
+
+| document | description | key topics |
+| --- | --- | --- |
+| **[docs/readme.md](docs/readme.md)** | technical documentation portal | overview, system scope, reading roadmap |
+| **[docs/architecture.md](docs/architecture.md)** | system design & architecture | 3-layer dependency model, mermaid system diagrams, security boundaries |
+| **[docs/application.md](docs/application.md)** | application & source modules | domain mapping for all 45+ typescript modules in `src/` |
+| **[docs/database.md](docs/database.md)** | data storage & file schemas | file-based storage (`.maestro/`), schemas, mermaid er diagram |
+| **[docs/decisions.md](docs/decisions.md)** | architecture decision records (adrs) | key design decisions (`spec-0001` through `spec-0019`) and trade-offs |
+| **[docs/flows.md](docs/flows.md)** | execution flows & sequence | mermaid sequence & state diagrams for `setup`, `plan`, `run`, and `repair` |
+| **[docs/frontend.md](docs/frontend.md)** | cli & interface architecture | headless cli design, atomic tty reader, json stdin fallback |
+| **[docs/integrations.md](docs/integrations.md)** | external agent & editor integrations | adapters (`pi`, `agy`, `claude`, `codex`, `goose`), ollama api, claude code hooks |
+| **[docs/testing.md](docs/testing.md)** | test suite & quality assurance | vitest testing architecture, mock strategy, inventory of 200 test files |
+| **[docs/packages.md](docs/packages.md)** | dependencies & package inventory | core production dependencies and complete npm package inventory |
+
+---
+
+## core features & commands
+
+| command | description |
+| --- | --- |
+| `maestro --version` | prints the version declared in the package manifest. |
+| `maestro doctor` | reports subsystem dependencies, detected agent backends, installed skill sets, and extension drift. |
+| `maestro setup` | installs editor hooks, delivers skill sets, and maintains `.maestro/config.yaml` and root `readme.md`. |
+| `maestro recommend` | recommends an available agent backend and the optimal local ollama model fitting free memory & context length. |
+| `maestro plan --task \"...\"` | generates a multi-agent orchestration plan requiring explicit human approval before persisting. |
+| `maestro run <execution-id>` | executes an approved plan by constructing briefs and spawning cli agent subprocesses under individual gate approval. |
+| `maestro report <execution-id>` | renders structured telemetry metrics (duration, status, exit code) for an execution trace. |
+| `maestro extension create` | creates a local override/extension artifact (hook, rule, or router) that survives reinstalls. |
+| `maestro extension repair` | safely moves divergent extension content to `.maestro/quarantine/` and restores the registered version. |
+
+---
+
+## architecture principles
+
+1. **3-layer dependency hierarchy**:
+   - **local npm subsystems** (`context-mode`): pinned version, resolved from project local copy.
+   - **local python subsystems** (`code-review-graph`): isolated in local project `venv`, installed via `uv` upon explicit approval.
+   - **agent cli backends** (`pi`, `agy`, `claude`, `codex`, `goose`): detected dynamically in `path` by capability. never installed by maestro.
+2. **approval gate security**:
+   - every file modification or subprocess spawn requires prior explicit human approval (interactive tty or json batch stdin).
+   - re-executions with exact binary and `argv` match use automatic registry bypass.
+3. **offline & zero-leak telemetry**:
+   - deterministic model selection without remote network dependencies.
+   - telemetry records strictly capture metadata (`duration_ms`, `exit_code`, `status`) and **never** capture `stdout` or `stderr`.
+
+---
+
+## license & private status
+
+this package is private (`\"private\": true` in `package.json`).
+"
+
+ ❯ tests/setup-readme-homepage.test.ts:81:35
+     79|     const content = readFileSync(join(root, "README.md"), "utf8");
+     80|     expect(content).toContain("docs/README.md");
+     81|     expect(content.toLowerCase()).toMatch(/fill in the (project )?(tit…
+       |                                   ^
+     82|   });
+     83| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 205 passed (206)
+      Tests  2 failed | 595 passed (597)
+   Start at  20:47:35
+   Duration  38.59s (tests 90%, import 7%, transform 2%, worker 1%)
+
+    Isolate  206 workers spawned · ~117ms startup each (spawn + environment, per file)
+             at least ~5.91s faster with isolate: false — reuses workers across files instead of one per file
+
+
+cycle interrupted: step test failed with code 1

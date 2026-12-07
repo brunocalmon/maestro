@@ -21,7 +21,7 @@ export interface CommandCandidate {
   pending: boolean;
 }
 
-/** Only pending candidates with a resolved command enter the plan (`AC-117`). */
+/** Only pending candidates with a resolved command enter the plan. */
 export function assembleDependencyCommands(candidates: readonly CommandCandidate[]): DependencyCommandItem[] {
   return candidates
     .filter((c): c is CommandCandidate & { command: { bin: string; args: string[] } } => c.pending && c.command !== null)

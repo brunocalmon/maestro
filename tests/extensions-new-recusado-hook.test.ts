@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createExtension } from "../src/extensions/create";
 import { checksumEnvFake, targetEnvFake } from "./extensions-fixtures";
 
-describe("AC-131 — category new is refused for the seven hooks", () => {
-  // TRACEABILITY: US-080 FR-080 FR-081 FR-082 AC-131
+describe("category new is refused for the seven hooks", () => {
   it("a request for category new on a managed hook is refused with a reason", () => {
     const r = createExtension({
       category: "new",

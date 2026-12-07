@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project, readSettings, entriesFor } from "./helpers-spec-0022";
-import { scriptFor, runScript, stateFile } from "./helpers-spec-0023";
+import { claudeEnv, project, readSettings, entriesFor } from "./helpers-hooks";
+import { scriptFor, runScript, stateFile } from "./helpers-shell-guards";
 
 const withGraph = (): string => {
   const root = project();
@@ -14,8 +14,7 @@ const withGraph = (): string => {
 const grep = (session: string, tool = "Grep") => ({ session_id: session, tool_name: tool, tool_input: { pattern: "x" } });
 const parse = (stdout: string) => JSON.parse(stdout) as { hookSpecificOutput: { hookEventName: string; additionalContext: string } };
 
-describe("AC-011 — dica do grafo aparece uma vez por sessão", () => {
-  // TRACEABILITY: US-003 FR-004 FR-007 NFR-001 AC-011
+describe("dica do grafo aparece uma vez por sessão", () => {
   it("primeiro Grep emite JSON; segundo fica em silêncio; marca gravada", () => {
     const root = withGraph();
     const script = scriptFor("graph-hint");
@@ -30,8 +29,7 @@ describe("AC-011 — dica do grafo aparece uma vez por sessão", () => {
   });
 });
 
-describe("AC-012 — sem grafo, silêncio", () => {
-  // TRACEABILITY: US-003 FR-004 NFR-001 AC-012
+describe("sem grafo, silêncio", () => {
   it("projeto sem .code-review-graph/ não recebe dica", () => {
     const root = project();
     mkdirSync(join(root, ".maestro", "state"), { recursive: true });
@@ -42,8 +40,7 @@ describe("AC-012 — sem grafo, silêncio", () => {
   });
 });
 
-describe("AC-013 — nova sessão recebe a dica de novo; Glob também conta", () => {
-  // TRACEABILITY: US-003 FR-004 FR-007 AC-013
+describe("nova sessão recebe a dica de novo; Glob também conta", () => {
   it("session_id diferente com Glob emite uma vez; matcher Grep|Glob no settings", () => {
     const root = withGraph();
     const script = scriptFor("graph-hint");
@@ -52,7 +49,7 @@ describe("AC-013 — nova sessão recebe a dica de novo; Glob também conta", ()
     expect(parse(r.stdout).hookSpecificOutput.additionalContext).toContain("code-review-graph");
     expect(runScript(script, grep("s2", "Glob"), root).stdout).toBe("");
     const setupRoot = project();
-    runSetup({ env: claudeEnv, root: setupRoot, write: true, upstream: { contextModeHooksJson: null } });
+    runSetup({ env: claudeEnv, root: setupRoot, write: true });
     const [entry] = entriesFor(readSettings(setupRoot), "PreToolUse", "graph-hint");
     expect(entry?.matcher).toBe("Grep|Glob");
   });

@@ -15,8 +15,7 @@ const hasUv = (): boolean => {
   }
 };
 
-describe("AC-116 — the Python bridge actually runs when approved", () => {
-  // TRACEABILITY: US-072 FR-074 NFR-072 AC-116
+describe("the Python bridge actually runs when approved", () => {
   it("with code-review-graph absent from both sources and uv available, .venv-crg is really created", () => {
     if (!hasUv()) return;
     const root = project();

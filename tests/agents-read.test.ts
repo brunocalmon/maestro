@@ -17,8 +17,7 @@ const MAESTRO_BASE = `  identity:
     behavior: { value: .maestro/subagents/maestro/behavior.md, mode: suggested }
 `;
 
-describe("AC-007 — o leitor carrega perfis válidos", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-001 AC-007
+describe("o leitor carrega perfis válidos", () => {
   it("devolve o subagent declarado com modelo e mode preservados, junto do maestro", async () => {
     const { readAgentConfig } = await import("../src/agents/read");
     const root = writeConfig(
@@ -39,8 +38,7 @@ describe("AC-007 — o leitor carrega perfis válidos", () => {
   });
 });
 
-describe("AC-008 — referência quebrada faz a leitura recusar em voz alta", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-002 AC-008
+describe("referência quebrada faz a leitura recusar em voz alta", () => {
   it("falha nomeando o perfil e o caminho quando o behavior não existe", async () => {
     const { readAgentConfig } = await import("../src/agents/read");
     const root = writeConfig(
@@ -56,8 +54,7 @@ describe("AC-008 — referência quebrada faz a leitura recusar em voz alta", ()
   });
 });
 
-describe("AC-009 — mode inválido é recusado", () => {
-  // TRACEABILITY: US-001 FR-003 NFR-002 AC-009
+describe("mode inválido é recusado", () => {
   it("falha nomeando a propriedade e o valor fora do domínio", async () => {
     const { readAgentConfig } = await import("../src/agents/read");
     const root = writeConfig(

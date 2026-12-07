@@ -3,8 +3,8 @@
 //
 // Exists because the budget assertion reads measurements already taken,
 // and doesn't take them itself: on a freshly obtained clone there's no
-// record at all, and the suite fails. This script is the step AC-009
-// describes as "the person runs the three steps in sequence," made repeatable.
+// record at all, and the suite fails. This script is the step
+// described as "the person runs the three steps in sequence," made repeatable.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

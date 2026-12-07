@@ -12,28 +12,6 @@ import { RECORD_PATH } from "./setup/record.js";
 import { realSkillsExecutor } from "./skills/executor.js";
 import { realBridgeEnvironment } from "./setup/bridge.js";
 import { readVersion } from "./version.js";
-import { detectBackends, realBackendEnvironment } from "./backends/detect.js";
-import { readAgentConfig } from "./agents/read.js";
-import { resolveTaskType, type ResolvedTaskType } from "./models/task-type.js";
-import { realContextWindowReader } from "./models/context-window.js";
-import { runDelegation } from "./delegation/run.js";
-import { spawnCliAgent } from "./delegation/cli-spawn.js";
-import { appendTelemetryEntry, readTelemetryRecord } from "./telemetry/store.js";
-import { renderTelemetry } from "./telemetry/render.js";
-import type { AgentTelemetryEntry } from "./telemetry/record.js";
-import { readApprovedPlan } from "./plan/store.js";
-import { AGENT_RESOURCES_DIR } from "./agents/seed.js";
-import { existsSync } from "node:fs";
-import { join as pathJoin } from "node:path";
-import { readMaestroSection } from "./config/read.js";
-import { assemblePlan } from "./plan/assemble.js";
-import { renderPlan } from "./plan/render.js";
-import { decidePlan } from "./plan/run.js";
-import { realSource as realTraceSource } from "./telemetry/trace.js";
-import { realSource as realDecisionSource } from "./approval/decide.js";
-import { listOllamaModels } from "./models/ollama.js";
-import { readCapacity } from "./models/capacity.js";
-import { recommend, type RecommendOverride } from "./models/recommend.js";
 import { realChecksumEnvironment, readExtensionRegistry } from "./extensions/registry.js";
 import { createExtension, realTargetFileEnvironment, resolveTargetPath, listPresentExtensionNames } from "./extensions/create.js";
 import { diagnoseExtensions } from "./extensions/diagnose.js";
@@ -80,46 +58,6 @@ const USAGE_SETUP =
   "nothing when none is found — that's a normal exit, not a failure.\n\n" +
   "Prompts for approval on a real terminal; reads a JSON document\n" +
   '({"approved": true}) from standard input otherwise.';
-const USAGE_PLAN =
-  "usage: maestro plan --task \"<description>\"\n\n" +
-  "Assembles an orchestration plan for the task and asks for approval before\n" +
-  "anything is delegated. The plan names the agent, the model and the runtime,\n" +
-  "and carries the profiles and backends detected, for an agent to refine.\n\n" +
-  "Approving writes the plan to .maestro/plans/<run>.json, which the execution\n" +
-  "commands read instead of planning again. Refusing writes nothing.\n\n" +
-  "  --task        what the plan is for. Required — without it the command\n" +
-  "                refuses rather than guessing what to plan.\n" +
-  "  --task-type   a type declared in .maestro/config.yaml, whose context\n" +
-  "                window requirement filters the models considered. Omitted,\n" +
-  "                no requirement is applied.";
-
-const USAGE_RUN =
-  "usage: maestro run <execution>\n\n" +
-  "Reads an approved plan and, per planned agent: emits the delegation brief\n" +
-  "for runtime \"native\"/\"auto\" (behavior, skills, tools, model — the host\n" +
-  "agent calls its own subagents from this), or actually spawns a real CLI\n" +
-  "subprocess for runtime \"cli\", asking for a fresh approval before each\n" +
-  "spawn and reporting its stdout/stderr/exit code back as text, uninterpreted.\n\n" +
-  "Refusing one \"cli\" agent (tools, backend, or that spawn's decision) never\n" +
-  "blocks the rest of the plan. Each spawn attempt is recorded to\n" +
-  ".maestro/telemetry/<execution>.json — readable with `maestro report`.\n\n" +
-  "  <execution>   the run identifier from an approved plan, i.e. the file\n" +
-  "                name under .maestro/plans/ without the .json suffix.";
-
-const USAGE_REPORT =
-  "usage: maestro report <execution>\n\n" +
-  "Reads and presents the telemetry recorded for an execution's \"cli\" agents\n" +
-  "— backend, model, outcome (refused or ran), reason or exit code, and\n" +
-  "duration, one block per agent. Never stdout/stderr content.\n\n" +
-  "Refuses, naming the execution, when nothing was recorded for it — either\n" +
-  "the trace doesn't exist, or no runtime \"cli\" agent was ever processed.\n\n" +
-  "  <execution>   the same identifier used with `maestro run`.";
-
-const USAGE_RECOMMEND =
-  "usage: maestro recommend [--backend <name>] [--local-model <name>]\n\n" +
-  "Recommends which agent backend and local model to use, based on what's\n" +
-  "installed and the machine's capacity. Both flags override detection by hand\n" +
-  "and are never revalidated against what's actually present.";
 const USAGE_EXTENSION_CREATE =
   "usage: maestro extension create --category <override|extension|new> --target <target> --name <name> --file <file-with-the-content>\n\n" +
   "Writes one extension artifact. The sole write path for this — never edit\n" +
@@ -141,10 +79,6 @@ const USAGE_TOP =
   "  version               Print the installed version.\n" +
   "  doctor                Report every dependency this project's layers need.\n" +
   "  setup [--target ...]  Configure this project: hooks and skills.\n" +
-  "  recommend [options]   Recommend an agent backend and local model.\n" +
-  "  plan --task \"...\"     Assemble an orchestration plan, pending approval.\n" +
-  "  run <execution>       Delegate an approved plan's agents.\n" +
-  "  report <execution>    Read the telemetry recorded for a run.\n" +
   "  extension <create|repair> ...   Manage one extension artifact.\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
@@ -152,23 +86,21 @@ const USAGE_TOP =
  * Formats one line per dependency, with layer, origin and version.
  *
  * Extracted from `formatReport()` to be exercisable with an injected
- * `Report` — fatia 1d needs to prove the `agent` layer's text without
- * depending on what's installed on the machine running the suite
- * (NFR-032, SPEC-0008).
+ * `Report` — the report's text can be proven without
+ * depending on what's installed on the machine running the suite.
  */
 export function renderReport(report: Report): string {
   const lines = report.results.map((d) => {
     const head = `${d.present ? "ok     " : "absent "} ${d.name}`;
     if (!d.present) return `${head}\n        ${d.hint ?? ""}`.trimEnd();
-    const supported = d.layer === "agent" ? `, ${d.supported ? "supported" : "not supported"}` : "";
-    return `${head} — layer ${d.layer}, origin ${d.origin}, version ${d.version}${supported}`;
+    return `${head} — layer ${d.layer}, origin ${d.origin}, version ${d.version}`;
   });
   const divergent = (report.divergentExtensions ?? []).map(
     (d) => `divergent extension "${d.name}" — target ${d.target}, ${d.reason}`,
   );
   // A divergência de perfil já entra no exitCode; sem esta linha o relatório
   // sairia silencioso sobre o motivo, e "sair com 1 sem dizer por quê" é
-  // justamente a falha silenciosa que o projeto trata como cara (`AC-010`).
+  // justamente a falha silenciosa que o projeto trata como cara.
   const agents = formatAgentProblems(report.divergentAgents ?? []);
   const subsystems = (report.subsystems ?? []).map((s) => {
     const status = s.status === "OK" ? "ok     " : s.status === "ABSENT" ? "absent " : "fail   ";
@@ -240,210 +172,6 @@ function formatSetup(args: readonly string[] = []): CommandOutcome {
   return { output: [r.report, ...lines].join("\n"), exitCode: r.exitCode };
 }
 
-/** `--backend <name>` and `--local-model <name>` — human override, never revalidated (FR-036, DEC-039). */
-function parseRecommendOverride(args: readonly string[]): RecommendOverride {
-  const override: RecommendOverride = {};
-  for (let i = 0; i < args.length; i++) {
-    const flag = args[i];
-    const value = args[i + 1];
-    if (flag === "--backend" && value !== undefined) {
-      override.backend = value;
-      i++;
-    } else if (flag === "--local-model" && value !== undefined) {
-      override.localModel = value;
-      i++;
-    }
-  }
-  return override;
-}
-
-/**
- * Resolves a `--task-type` against the project's configuration.
- *
- * Returns `undefined` when none was given: absence must not turn into an
- * invented requirement, and the recommendation stays exactly what it was
- * before this flag existed (`DEC-006`).
- */
-function parseTaskType(args: readonly string[], root: string): ResolvedTaskType | undefined {
-  const name = parseFlags(args)["task-type"];
-  if (name === undefined) return undefined;
-  return resolveTaskType(readMaestroSection(root).task_types ?? {}, name);
-}
-
-/** Resolves the three real sources and prints `recommendation.report` (FR-037). */
-function formatRecommend(args: readonly string[]): CommandOutcome {
-  if (hasHelp(args)) return { output: USAGE_RECOMMEND, exitCode: 0 };
-
-  let requirement: ResolvedTaskType | undefined;
-  try {
-    requirement = parseTaskType(args, process.cwd());
-  } catch (error) {
-    return { output: `${USAGE_RECOMMEND}\n\nrefused: ${(error as Error).message}`, exitCode: 2 };
-  }
-
-  const r = recommend(
-    detectBackends(realBackendEnvironment()),
-    listOllamaModels(),
-    readCapacity(),
-    parseRecommendOverride(args),
-    requirement,
-    // Only built when a type was given: without a requirement nothing is
-    // ever asked, so no subprocess is spawned (`AC-011`).
-    requirement === undefined ? undefined : realContextWindowReader(),
-  );
-  return { output: r.report, exitCode: r.backend === null ? 1 : 0 };
-}
-
-/** Flags `plan` recognizes; anything else is refused, not silently dropped. */
-const PLAN_FLAGS = new Set(["task", "task-type"]);
-
-/**
- * Assembles a plan, presents it, and writes it only on an explicit yes.
- *
- * The decision channel is the one `SPEC-0007` already built: interactive
- * when a terminal is there, a JSON document on stdin when it isn't, and a
- * refusal in every other case (`DEC-002`).
- */
-function formatPlan(args: readonly string[] = []): CommandOutcome {
-  if (hasHelp(args)) return { output: USAGE_PLAN, exitCode: 0 };
-
-  const flags = parseFlags(args);
-  const unknown = Object.keys(flags).filter((flag) => !PLAN_FLAGS.has(flag));
-  const bare = args.filter((arg) => arg.startsWith("--")).map((arg) => arg.slice(2)).filter((flag) => !PLAN_FLAGS.has(flag));
-  const rejected = [...new Set([...unknown, ...bare])];
-  if (rejected.length > 0) {
-    return { output: `${USAGE_PLAN}\n\nunrecognized: --${rejected.join(", --")}`, exitCode: 2 };
-  }
-
-  const task = flags.task ?? "";
-  if (task.trim() === "") {
-    return { output: `${USAGE_PLAN}\n\nrefused: --task is required, and no plan is assembled without it.`, exitCode: 2 };
-  }
-
-  const root = process.cwd();
-  const trace = realTraceSource();
-  const config = readAgentConfig(root);
-
-  let requirement: ResolvedTaskType | undefined;
-  try {
-    requirement = parseTaskType(args, root);
-  } catch (error) {
-    return { output: `${USAGE_PLAN}\n\nrefused: ${(error as Error).message}`, exitCode: 2 };
-  }
-
-  const recommendation = recommend(
-    detectBackends(realBackendEnvironment()),
-    listOllamaModels(),
-    readCapacity(),
-    {},
-    requirement,
-    requirement === undefined ? undefined : realContextWindowReader(),
-  );
-
-  const plan = assemblePlan({
-    profiles: [config.maestro, ...config.subagents],
-    backends: detectBackends(realBackendEnvironment()).filter((b) => b.present).map((b) => b.name),
-    recommendation,
-    task,
-    trace: trace.id(),
-    createdAt: trace.now(),
-  });
-
-  const rendered = renderPlan(plan);
-  const decision = decidePlan(root, plan, {
-    ask: () => realDecisionSource(process.stdin.isTTY ? "interactive" : "document").ask([], []),
-  });
-
-  if (!decision.approved) {
-    return { output: `${rendered}\n\nrefused: ${decision.reason ?? "no approval"}. Nothing was written.`, exitCode: 1 };
-  }
-  return { output: `${rendered}\n\napproved: written to ${decision.writtenTo}`, exitCode: 0 };
-}
-
-/**
- * Reads a base agent's factory behavior — the fallback `composeBehavior`
- * uses when a profile declares neither `behavior` nor `additional_behavior`.
- */
-function readBaseBehavior(agent = "maestro"): string {
-  const path = pathJoin(AGENT_RESOURCES_DIR, agent, "behavior.md");
-  return existsSync(path) ? readFileSync(path, "utf8") : "";
-}
-
-/**
- * Emits the delegation brief for an approved plan, or refuses naming why.
- *
- * The command is the thin shell over `runDelegation`: this is where the
- * plan and the profiles actually get read from disk, since the module
- * beneath stays pure and testable without a filesystem.
- */
-function formatRun(args: readonly string[] = []): CommandOutcome {
-  if (hasHelp(args)) return { output: USAGE_RUN, exitCode: 0 };
-
-  const positional = args.filter((arg) => !arg.startsWith("--"));
-  const traceId = positional[0];
-  if (traceId === undefined) {
-    return { output: `${USAGE_RUN}\n\nrefused: the execution identifier is required.`, exitCode: 2 };
-  }
-
-  const root = process.cwd();
-  const plan = readApprovedPlan(root, traceId);
-  if (plan === null) {
-    return { output: `${USAGE_RUN}\n\nrefused: no approved plan found for "${traceId}".`, exitCode: 2 };
-  }
-
-  let config;
-  try {
-    config = readAgentConfig(root);
-  } catch (error) {
-    return { output: `${USAGE_RUN}\n\nrefused: ${(error as Error).message}`, exitCode: 2 };
-  }
-
-  const needsCli = plan.agents.some((agent) => agent.runtime === "cli");
-  const cliRuntime = needsCli
-    ? {
-        root,
-        detected: detectBackends(realBackendEnvironment()),
-        // Same decision channel as the plan gate (`SPEC-0016`), one call per spawn (`FR-005`).
-        ask: () => realDecisionSource(process.stdin.isTTY ? "interactive" : "document").ask([], []),
-        spawn: spawnCliAgent,
-        // Records every spawn attempt for `maestro report` (`SPEC-0020`).
-        telemetry: { now: () => new Date().toISOString(), record: (entry: AgentTelemetryEntry) => appendTelemetryEntry(root, traceId, entry) },
-      }
-    : undefined;
-
-  const result = runDelegation(plan, config, (path) => {
-    const full = pathJoin(root, path);
-    return existsSync(full) ? readFileSync(full, "utf8") : null;
-  }, readBaseBehavior(), cliRuntime);
-
-  if (!result.ok) return { output: `${USAGE_RUN}\n\nrefused: ${result.reason}`, exitCode: 2 };
-  return { output: result.text, exitCode: 0 };
-}
-
-/**
- * Reads and presents the telemetry recorded for an execution's `cli` agents.
- *
- * A trace with no telemetry file is refused nomeada — either the trace
- * doesn't exist, or nothing `runtime: cli` was ever processed for it
- * (`SPEC-0020`, `FR-004`).
- */
-function formatTelemetryReport(args: readonly string[] = []): CommandOutcome {
-  if (hasHelp(args)) return { output: USAGE_REPORT, exitCode: 0 };
-
-  const positional = args.filter((arg) => !arg.startsWith("--"));
-  const traceId = positional[0];
-  if (traceId === undefined) {
-    return { output: `${USAGE_REPORT}\n\nrefused: the execution identifier is required.`, exitCode: 2 };
-  }
-
-  const root = process.cwd();
-  const record = readTelemetryRecord(root, traceId);
-  if (record === null) {
-    return { output: `${USAGE_REPORT}\n\nrefused: no telemetry recorded for "${traceId}".`, exitCode: 2 };
-  }
-  return { output: renderTelemetry(record), exitCode: 0 };
-}
-
 /** Reads `--flag value` from the command line; flags with no following value are ignored. */
 function parseFlags(args: readonly string[]): Record<string, string> {
   const flags: Record<string, string> = {};
@@ -458,7 +186,7 @@ function parseFlags(args: readonly string[]): Record<string, string> {
   return flags;
 }
 
-/** `maestro extension create` — sole write path for an extension artifact (FR-080, NFR-083). */
+/** `maestro extension create` — sole write path for an extension artifact. */
 function formatExtensionCreate(args: readonly string[]): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_EXTENSION_CREATE, exitCode: 0 };
 
@@ -485,7 +213,7 @@ function formatExtensionCreate(args: readonly string[]): CommandOutcome {
   return { output: `extension "${name}" created at ${resolveTargetPath(target)}`, exitCode: 0 };
 }
 
-/** `maestro extension repair` — quarantines the divergent one and restores the original, never deletes (FR-084, FR-085). */
+/** `maestro extension repair` — quarantines the divergent one and restores the original, never deletes. */
 function formatExtensionRepair(args: readonly string[]): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_EXTENSION_REPAIR, exitCode: 0 };
 
@@ -520,10 +248,6 @@ export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcom
   version: (args) => (hasHelp(args) ? { output: USAGE_VERSION, exitCode: 0 } : { output: readVersion(), exitCode: 0 }),
   doctor: formatReport,
   setup: formatSetup,
-  recommend: formatRecommend,
-  plan: formatPlan,
-  run: formatRun,
-  report: formatTelemetryReport,
   extension: formatExtension,
 };
 
@@ -533,10 +257,6 @@ const ALIASES: Record<string, string> = {
   version: "version",
   doctor: "doctor",
   setup: "setup",
-  recommend: "recommend",
-  plan: "plan",
-  run: "run",
-  report: "report",
   extension: "extension",
 };
 

@@ -2,13 +2,12 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project, readSettings, entriesFor } from "./helpers-spec-0022";
+import { claudeEnv, project, readSettings, entriesFor } from "./helpers-hooks";
 
 const THIRD_PARTY_PRE = { matcher: "Bash", hooks: [{ type: "command", command: "./meu-hook.sh" }] };
 const THIRD_PARTY_STOP = { matcher: "", hooks: [{ type: "command", command: "node outra-ferramenta/stop.mjs" }] };
 
-describe("AC-007 — entrada de terceiro no mesmo evento é preservada", () => {
-  // TRACEABILITY: US-002 FR-003 NFR-002 AC-007
+describe("entrada de terceiro no mesmo evento é preservada", () => {
   it("mantém hooks manuais em PreToolUse e Stop ao lado dos do maestro", () => {
     const root = project(JSON.stringify({ hooks: { PreToolUse: [THIRD_PARTY_PRE], Stop: [THIRD_PARTY_STOP] } }, null, 2));
     runSetup({ env: claudeEnv, root, write: true });
@@ -19,8 +18,7 @@ describe("AC-007 — entrada de terceiro no mesmo evento é preservada", () => {
   });
 });
 
-describe("AC-008 — segunda execução não duplica nem altera", () => {
-  // TRACEABILITY: US-002 FR-003 NFR-001 AC-008
+describe("segunda execução não duplica nem altera", () => {
   it("produz settings.json byte a byte idêntico", () => {
     const root = project(JSON.stringify({ hooks: { PreToolUse: [THIRD_PARTY_PRE] } }));
     runSetup({ env: claudeEnv, root, write: true });
@@ -36,8 +34,7 @@ describe("AC-008 — segunda execução não duplica nem altera", () => {
   });
 });
 
-describe("AC-011 — settings.json inválido é preservado em quarentena, nunca apagado", () => {
-  // TRACEABILITY: US-002 FR-003 FR-004 AC-011
+describe("settings.json inválido é preservado em quarentena, nunca apagado", () => {
   it("copia o original antes de escrever e relata", () => {
     const broken = '{ "hooks": { "PreToolUse": [ { "matcher": "Bash", ';
     const root = project(broken);
@@ -48,7 +45,7 @@ describe("AC-011 — settings.json inválido é preservado em quarentena, nunca 
     expect(files.length).toBeGreaterThan(0);
     expect(readFileSync(resolve(q, files[0]!), "utf8")).toBe(broken);
     const s = readSettings(root);
-    for (const entries of Object.values(s.hooks)) for (const e of entries) expect(e.hooks[0]!.command).toMatch(/\.maestro\/hooks\/|context-mode|code-review-graph/);
+    for (const entries of Object.values(s.hooks)) for (const e of entries) expect(e.hooks[0]!.command).toMatch(/\.maestro\/hooks\/|code-review-graph/);
     expect(result.report).toMatch(/ileg[ií]vel|unreadable|invalid/i);
   });
 });

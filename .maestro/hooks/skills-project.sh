@@ -23,11 +23,10 @@ fi
 
 HOOK_EVENT="after-tool"
 HOOK_TARGET_EVENT="PostToolUse"
-MAESTRO_BIN_context_mode='/home/bcalmon/Projects/maestro/node_modules/.bin/context-mode'
 
 # >>> hook fragment
 case "$HOOK_COMMAND" in
-  *"skills add"*|*"former tool skills"*) _hook_install=1 ;;
+  *"skills add"*) _hook_install=1 ;;
   *) _hook_install="" ;;
 esac
 if [ -n "$_hook_install" ] && [ -d "$PROJECT_DIR/.claude" ] && [ -d "$PROJECT_DIR/.agents/skills" ]; then

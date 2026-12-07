@@ -36,7 +36,7 @@ function parseSkillNames(stdout: string): string[] {
  *
  * Without `--list`, returns only the exit code. With `--list`, a run that
  * ends in zero but recognizes no skill at all is treated as a failure —
- * the same principle as `AC-028`: never report zero skills installed as
+ * the same principle: never report zero skills installed as
  * success, even when it's the parsing that failed and not the installer.
  */
 export function realSkillsExecutor(root: string = packageRoot()): Executor {
@@ -55,7 +55,7 @@ export function realSkillsExecutor(root: string = packageRoot()): Executor {
 
 /**
  * The command `realSkillsExecutor` would actually fire for `source`,
- * without running it — for the approval plan (fatia 1i, `PR-062`). `null`
+ * without running it — for the approval plan. `null`
  * when the binary doesn't exist, same convention as `Executor`.
  */
 export function describeSkillsCommand(source: string, root: string = packageRoot()): { bin: string; args: string[] } | null {

@@ -3,14 +3,11 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { runSetup } from "../src/setup/run";
-import { claudeEnv, project, readSettings, entriesFor } from "./helpers-spec-0022";
-import { scriptFor, runScript, shellEvent, CTX_EXECUTE } from "./helpers-spec-0023";
-import { skill, claudeSkill } from "./helpers-spec-0024";
+import { claudeEnv, project, readSettings, entriesFor } from "./helpers-hooks";
+import { scriptFor, runScript, shellEvent, MCP_SHELL } from "./helpers-shell-guards";
+import { skill, claudeSkill } from "./helpers-skills";
 
-const opts = { upstream: { contextModeHooksJson: null } };
-
-describe("AC-017 — hook de sessão copia o que falta", () => {
-  // TRACEABILITY: US-003 FR-007 NFR-001 AC-017
+describe("hook de sessão copia o que falta", () => {
   it("SessionStart copia b, preserva a, sem stdout", () => {
     const root = project();
     skill(root, ".agents/skills", "a", "fonte a\n");
@@ -24,8 +21,7 @@ describe("AC-017 — hook de sessão copia o que falta", () => {
   });
 });
 
-describe("AC-018 — hook pós-ferramenta copia após skills add ou former tool skills", () => {
-  // TRACEABILITY: US-003 FR-007 NFR-001 AC-018
+describe("hook pós-ferramenta copia após skills add", () => {
   it("copia após o comando de instalação e ignora comandos comuns", () => {
     const root = project();
     skill(root, ".agents/skills", "c", "fonte c\n");
@@ -36,16 +32,12 @@ describe("AC-018 — hook pós-ferramenta copia após skills add ou former tool 
     expect(r.status).toBe(0);
     expect(r.stdout).toBe("");
     expect(claudeSkill(root, "c")).toBe("fonte c\n");
-    skill(root, ".agents/skills", "d", "fonte d\n");
-    runScript(script, shellEvent(CTX_EXECUTE, "former tool skills install foo"), root);
-    expect(claudeSkill(root, "d")).toBe("fonte d\n");
   });
 });
 
-describe("AC-019 — hooks de projeção inertes sem .claude/ ou sem .agents/skills", () => {
-  // TRACEABILITY: US-003 FR-007 NFR-003 AC-019
+describe("hooks de projeção inertes sem .claude/ ou sem .agents/skills", () => {
   it("nada é criado e exit 0", () => {
-    const noClaude = mkdtempSync(join(tmpdir(), "spec0024-noclaude-"));
+    const noClaude = mkdtempSync(join(tmpdir(), "skills-noclaude-"));
     skill(noClaude, ".agents/skills", "x");
     const r1 = runScript(scriptFor("skills-project-session"), { session_id: "s" }, noClaude);
     expect(r1.status).toBe(0);
@@ -59,11 +51,10 @@ describe("AC-019 — hooks de projeção inertes sem .claude/ ou sem .agents/ski
   });
 });
 
-describe("AC-020 — hooks de projeção instalados com os matchers corretos", () => {
-  // TRACEABILITY: US-003 FR-007 FR-006 AC-020
+describe("hooks de projeção instalados com os matchers corretos", () => {
   it("SessionStart e PostToolUse referenciam os scripts", () => {
     const root = project();
-    runSetup({ env: claudeEnv, root, write: true, ...opts });
+    runSetup({ env: claudeEnv, root, write: true });
     const s = readSettings(root);
     expect(entriesFor(s, "SessionStart", "skills-project-session")).toHaveLength(1);
     const [post] = entriesFor(s, "PostToolUse", "skills-project");

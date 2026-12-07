@@ -14,8 +14,7 @@ self_check:
 
 A rule in CLAUDE.md saying "use the graph" costs context on every turn and is
 still ignored. A hook can say it exactly once, at the moment it matters — the
-first bulk search of a session — and say nothing otherwise (SPEC-0023,
-DEC-003). A missing or read-only state directory only means the hint may
+first bulk search of a session — and say nothing otherwise. A missing or read-only state directory only means the hint may
 repeat; it never blocks.
 
 ## Script

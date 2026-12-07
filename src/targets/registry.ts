@@ -1,10 +1,8 @@
 import type { TargetAdapter, TargetEnvironment, DetectionResult } from "./adapter.js";
 import { claudeCodeAdapter } from "./claude-code.js";
-import { antigravityAdapter } from "./antigravity.js";
 
 const ADAPTERS: Record<string, TargetAdapter> = {
   "claude-code": claudeCodeAdapter,
-  antigravity: antigravityAdapter,
 };
 
 export const DEFAULT_TARGET = "claude-code";
@@ -32,13 +30,9 @@ export function detectTarget(env: TargetEnvironment, explicitTarget?: string): D
     return { found: true, target: "claude-code", reason: "evidence found: .claude/" };
   }
 
-  if (antigravityAdapter.detectEvidence(env)) {
-    return { found: true, target: "antigravity", reason: "evidence found: .agents/ or .gemini/" };
-  }
-
   return {
     found: false,
     target: DEFAULT_TARGET,
-    reason: `no evidence of target use; none of .claude/, .agents/, .gemini/ is present`,
+    reason: `no evidence of target use; .claude/ is not present`,
   };
 }

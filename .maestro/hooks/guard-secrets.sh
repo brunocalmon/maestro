@@ -23,7 +23,6 @@ fi
 
 HOOK_EVENT="before-shell"
 HOOK_TARGET_EVENT="PreToolUse"
-MAESTRO_BIN_context_mode='/home/bcalmon/Projects/maestro/node_modules/.bin/context-mode'
 
 # >>> hook fragment
 reason='Blocked: this command would print credentials into the transcript, where they cannot be recalled. Read the file with an editor tool, or reference the variable without displaying it.'
@@ -31,7 +30,7 @@ reason='Blocked: this command would print credentials into the transcript, where
 # A display command whose target really is a credential file. The trailing
 # boundary matters: without it, ".env" also matches "notes.environment".
 # `;`, `&` and `|` count as boundaries too, so a batch like `cat .env; pwd`
-# (ctx_batch_execute joins its commands with `;`, SPEC-0023) is still caught.
+# (a batch tool joins its commands with `;`) is still caught.
 if printf '%s' "$HOOK_COMMAND" | grep -qE \
   '(^|[;&|]|&&|\|\|)[[:space:]]*(cat|less|more|head|tail|bat|xxd|od|strings)([[:space:]]+-[^[:space:]]+)*[[:space:]]+[^[:space:]]*(\.env([.[:space:];&|"'"'"']|$)|id_rsa|id_ed25519|id_ecdsa|\.pem([[:space:];&|"'"'"']|$)|\.p12|\.pfx|\.netrc|credentials|secrets?\.(ya?ml|json|toml))'
 then

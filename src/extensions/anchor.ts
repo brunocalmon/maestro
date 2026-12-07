@@ -29,7 +29,7 @@ export function insertAnchor(fileContent: string, category: string, name: string
 /**
  * Removes the block with the given marker, and the single blank line that
  * would otherwise be left behind. Content outside the block is untouched;
- * a file without the block is returned as is (SPEC-0024, FR-002).
+ * a file without the block is returned as is.
  */
 export function removeAnchor(fileContent: string, category: string, name: string): string {
   const { start, end } = anchorMarkers(category, name);
