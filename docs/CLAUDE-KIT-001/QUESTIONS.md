@@ -11,13 +11,20 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
+### Q9 — Where do ADRs live in the workflow the spec describes?
+
+- **Conflict:** spec §5.2 puts ADRs in `docs/<ticket>/adr/`. This repository decided one sequential series in `docs/adr/` (FIND-INT-009), and `docs/agents/domain.md` and the `domain-modeling` skill read `docs/adr/`.
+- **Recommended:** the spec follows `docs/adr/` by default, the ticket's `adr/000-index.md` links to the ADRs of that ticket, and `config.yaml` can change the location. In this repository 0010–0018 are moved, not copied.
+- **Answer:** pending.
+
+## Closed
+
 ### Q8 — In which language does the spec enter the repository?
 
 - **Conflict:** the spec `README.md` and the labels of its four SVGs are in Portuguese; `.maestro/config.yaml` has `language.default: en_US` with no exceptions.
 - **Recommended:** translate both the text and the SVG labels into English. The Portuguese original stays outside the repository, unchanged.
-- **Answer:** pending.
-
-## Closed
+- **Answer (human, 2026-12-07):** "A. E n, n precisa preservar nada em ptbr, a config do project é english então english, o portuguese foi uma limitação de uma tool (specsfy) que já foi removido."
+- **Consequence:** the spec text and SVG labels are translated into English, and no Portuguese version is kept in the repository. This includes names the spec fixes, such as the `## Plano de orquestração` heading. The external original is outside the repository and is not touched. Portuguese text elsewhere in the repository is filed as FIND-INT-017.
 
 ### Q7 — Is the antagonist mandatory in the workflow that `docs/workflow/spec.md` describes?
 

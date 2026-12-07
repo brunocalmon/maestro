@@ -515,3 +515,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The human chose A and added that the user of the kit must be able to make the antagonist optional in `config.yaml`. Recorded in `QUESTIONS.md`, Q7. ADR 0018 is unchanged: it still governs how this repository builds the kit.
 - Q8 (language of the spec in the repository) opened.
+
+## 2026-12-07 — Q8 answered: the spec enters the repository in English
+
+- The human chose A and said nothing has to be kept in Portuguese (`QUESTIONS.md`, Q8).
+- Portuguese text found elsewhere in the repository is outside this phase's scope: filed as FIND-INT-017, priority low.
+- Q9 (location of ADRs) opened.
