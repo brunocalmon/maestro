@@ -164,3 +164,9 @@ Out of scope: config keys, templates, skills, agents, hooks, `ticket` commands (
 **Commits:** small and separate (spec; visuals; ADR move; ADR content; matrix; wiki and findings).
 
 **Limitation:** `maestro.subagents` is empty, so the agents run as general-purpose agents and their constraints, including read-only for the antagonist, hold only through the brief.
+
+**Amendments after approval (2026-12-07)**
+
+- Scope 6: only FIND-INT-007 is closed. The comment in `src/extensions/router.ts` moves to Phase 4 and FIND-INT-009 stays open for it (`QUESTIONS.md`, Q15). `src/` is not changed in this phase.
+- AC1: differences in meaning trace to Q7–Q14. Q14 (gates when an optional antagonist is skipped) was answered after the plan was approved.
+- AC5: the ADR status is in four places, counting the table in `docs/adr/README.md`.

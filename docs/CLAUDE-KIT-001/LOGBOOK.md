@@ -570,3 +570,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-07 — Q15 answered: the router comment moves to Phase 4
 
 - The human chose A (`QUESTIONS.md`, Q15). No question is open.
+
+## 2026-12-07 — Delegation 023 reviewed
+
+- Executor 023 delivered the ADRs, `docs/adr/README.md`, the enforcement matrix, the wiki pages and the updates to FIND-INT-007 and FIND-INT-009.
+- Maestro review: read the matrix, ADRs 0010, 0014, 0018, 0019 and 0020, the ADR index and the wiki diff. ADRs 0011–0013 and 0015–0017 are left to the antagonist's review.
+- Maestro consolidation: Q14 added to ADR 0019; the ADR status rule in `METHODOLOGY.md` now names four places; amendments added to the Phase 3 plan in `AUDIT.md`.
+- The executor's candidate findings were checked against the code and filed as FIND-INT-020 to FIND-INT-023.
