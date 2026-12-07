@@ -298,3 +298,9 @@ The known gap of criterion 5 is fixed together with what the review finds.
 - Proposed to the human, not yet answered: fix the two FAILs and the clear WARNs; accept the rest (rule 14c).
 
 - Answer (Q28): fix 1 to 8, accept the other five points. Delegation 048 (executor, sonnet) replaces the link check, which becomes 050; review round 2 is 049.
+
+## Round 2 — Phase 5 delivery: the call (delegation 050, 2026-12-08)
+
+- Reason (rule 8): round 1 returned `CHANGES_REQUIRED`, and the fixes (048, 049) change how config values are validated and copied into agent files.
+- Estimate (rule 14b): 100k to 140k tokens, antagonist on sonnet. Last round of the two.
+- Numbering: this review is 050 and the link check 051, as in `LOGBOOK.md`.
