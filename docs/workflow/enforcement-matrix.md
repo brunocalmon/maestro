@@ -41,7 +41,7 @@ Planned hooks are inactive by default and act only on an active ticket.
 | RF-16 | Draft PR and babysitting until green | none | CI runs on the PR but checks no workflow rule | hook | 6 | Partial: `guard-pr-draft` forces `--draft`; babysitting is `ticket-verify` (4) |
 | RF-17 | Deployed version, no regressions, 3-layer E2E | none |  | skill | 4 | `ticket-verify` |
 | RF-18 | Unrelated log errors in their own `FINDINGS.md` section | none |  | skill | 4 | Skill rules and template |
-| RF-19 | PR leaves draft only with conformance and evidence | none |  | hook | 6 | Partial: `guard-pr-draft` checks status and `AUDIT.md` (or the local checklist), not the evidence |
+| RF-19 | PR leaves draft only with conformance and evidence | none |  | hook | 6 | Partial: `guard-pr-draft` checks status and `AUDIT.md` (or the local checklist), not the evidence; in `AUDIT.md` it accepts a skip of an optional antagonist recorded with its reason (spec §5.4) |
 | RF-20 | Review comments and decisions recorded | none |  | skill | 4 | Partial: `ticket-verify` includes review, under the common rule to update the Wiki |
 | RF-21 | Sentinel every 15 min after the merge | none |  | skill | 4, 8 | `ticket-verify` procedure and guide (ADR 0014) |
 | RF-22 | Closing comment on the ticket | none |  | skill | 4 | `ticket-verify` closing |
@@ -50,28 +50,28 @@ Planned hooks are inactive by default and act only on an active ticket.
 | RF-25 | Briefings and results recorded | none |  | check | 7 | Every brief has a result |
 | RF-26 | Antagonist read-only; verdict in `AUDIT.md` | none |  | check | 4, 7 | Read-only tools in the agent definition (mechanism to verify); Phase 7 checks the verdict records |
 | RF-27 | Agents registered from config to `.claude/agents/` | none | `.claude/settings.json` has no `"agent"` key, but nothing verifies it; no projection exists | check | 4, 5, 7 | Projection with checksum (4), config blocks (5), `doctor` validation (7) |
-| RF-28 | Approved orchestration plan before any delegation | guidance | `resources/agents/maestro/behavior.md` (plan and approval before execution) | check | 7 | `ticket check` and `doctor`; `delegate` skill (4). No phase delivers a blocking hook |
+| RF-28 | Approved orchestration plan before any delegation | none | `resources/agents/maestro/behavior.md` asks for a plan and approval before execution, but no session receives it: `setup` only copies it to `.maestro/subagents/maestro/` (`src/agents/seed.ts`) and `src/agents/read.ts` only checks that the configured path exists | check | 7 | `ticket check` and `doctor`; `delegate` skill (4). No phase delivers a blocking hook |
 | RNF-01 | No environment-specific dependency | none |  | not covered | — | The Claude-only search at the phase gates covers other tools, not this requirement |
 | RNF-02 | Rules in `CLAUDE.md`; subagents get them in the briefing | check | Partial: `src/setup/layout.ts`, reported through `src/doctor/maestro.ts`, verifies the current instruction blocks and the `CLAUDE.md` import. No workflow rules block exists | check | 4 | `workflow` block among the expected ones; `omitClaudeMd` in the agent definitions (to verify) |
-| RNF-03 | Secrets by reference, never printed | hook | Partial: `resources/hooks/guard-secrets.md` blocks shell commands that display common secret files or dump the environment; it does not cover `echo $VAR` or non-shell reads | skill | 4 | Runbooks use `${VAR}`; skill rule never to show secrets |
+| RNF-03 | Secrets by reference, never printed | hook | Partial: `resources/hooks/guard-secrets.md` blocks these shell commands: (1) `cat`, `less`, `more`, `head`, `tail`, `bat`, `xxd`, `od` or `strings`, at the start of a line or after `;`, `&` or `\|`, with any number of flags starting with `-`, when the first other argument has `.env` or `.pem` at its end (`.env` also before a `.`, as in `.env.local`) or contains `id_rsa`, `id_ed25519`, `id_ecdsa`, `.p12`, `.pfx`, `.netrc`, `credentials`, or `secret`/`secrets` followed by `.yaml`, `.yml`, `.json` or `.toml`; (2) `env` or `printenv` in the same position, with no argument, alone or piped. Other ways of printing a secret are allowed, such as `head -n 5 .env`, `grep . .env`, `sed -n p .env`, `base64 id_rsa`, `printenv API_KEY`, `export -p` and `echo $VAR` (FIND-INT-024). Non-shell reads are not covered | skill | 4 | Runbooks use `${VAR}`; skill rule never to show secrets |
 | RNF-04 | CLI and runbooks instead of heavy MCPs | none |  | skill | 4 | `how-to/` runbooks |
 | RNF-05 | State rebuilt from the Wiki alone | none |  | skill | 4 | Cold Start; completeness of the Wiki is not provable by a check |
 | RNF-06 | Every decision and result recorded with full evidence | none |  | check | 6, 7 | `stop-logbook` (6) and append-only `LOGBOOK.md` (7); completeness of evidence is not checked |
-| RNF-07 | No changes outside the approved scope | guidance | `resources/agents/maestro/behavior.md` (approval before execution) | check | 7 | Partial: `WARN` for files outside the declared scope; skill rules (4) |
+| RNF-07 | No changes outside the approved scope | none | `resources/agents/maestro/behavior.md` (approval before execution), but no session receives it (RF-28) | check | 7 | Partial: `WARN` for files outside the declared scope; skill rules (4) |
 | RNF-08 | No invented or partial data; real types | none |  | check | 7 | Partial: forbidden patterns in tests only; that data is real is not covered. No phase delivers a schema check |
 | RNF-09 | Binary gates | none |  | check | 7 | Status machine and verdict rules |
 | RNF-10 | Identical names across diagrams, rules, templates, commands | none |  | not covered | — | No phase delivers a consistency check |
-| RNF-11 | The human is the last gate | guidance | `resources/agents/maestro/behavior.md` (never start on an assumed yes) | skill | 4 | Human gate in `ticket-analyze`; no mechanism proves who changed the status |
+| RNF-11 | The human is the last gate | guidance | Partial: `.claude/skills/grilling/SKILL.md` leaves decisions to the user and says not to act before they confirm (grilling sessions only; nothing on answering for sources and ADRs). `resources/agents/maestro/behavior.md` (never start on an assumed yes) also says it, but no session receives it (RF-28) | skill | 4 | Human gate in `ticket-analyze`; no mechanism proves who changed the status |
 | RNF-12 | A minimal local mode that fits a short session | none |  | not covered | — | `mode: local` is delivered, but its cost was never sized (spec §10, L3) |
 | RNF-13 | No Executor or Antagonist session is reused | guidance | `.claude/agents/maestro.md` (this repository only) | hook | 6 | `guard-fresh-session`, feasibility to verify; if not possible it becomes a `check` |
 | RNF-14 | Executor and Antagonist independent | none |  | skill | 4 | `delegate` skill; definitions do not mention each other |
-| RNF-15 | Cheapest model that can handle the task | guidance | `resources/agents/maestro/behavior.md` (model sized to the slice, not the largest) | check | 7 | `FAIL` for a model above the default without approval; fit of the model is not checkable |
+| RNF-15 | Cheapest model that can handle the task | none | `resources/agents/maestro/behavior.md` (model sized to the slice, not the largest), but no session receives it (RF-28) | check | 7 | `FAIL` for a model above the default without approval; fit of the model is not checkable |
 
 ## Hooks that exist today
 
 | Hook | Effect | Requirement |
 | --- | --- | --- |
-| `resources/hooks/guard-secrets.md` | Blocks shell commands that display secrets | RNF-03, in part |
+| `resources/hooks/guard-secrets.md` | Blocks these shell commands: (1) `cat`, `less`, `more`, `head`, `tail`, `bat`, `xxd`, `od` or `strings`, at the start of a line or after `;`, `&` or `\|`, with any number of flags starting with `-`, when the first other argument has `.env` or `.pem` at its end (`.env` also before a `.`, as in `.env.local`) or contains `id_rsa`, `id_ed25519`, `id_ecdsa`, `.p12`, `.pfx`, `.netrc`, `credentials`, or `secret`/`secrets` followed by `.yaml`, `.yml`, `.json` or `.toml`; (2) `env` or `printenv` in the same position, with no argument, alone or piped. Other ways of printing a secret are allowed, such as `head -n 5 .env`, `grep . .env`, `sed -n p .env`, `base64 id_rsa`, `printenv API_KEY`, `export -p` and `echo $VAR` (FIND-INT-024) | RNF-03, in part |
 | `resources/hooks/guard-destructive.md` | Blocks or asks before destructive shell commands | None of the RF or RNF; it does not protect `main` |
 | `resources/hooks/protect-authorship.md` | Blocks commits with an AI co-author trailer | None of the RF or RNF |
 | The other files in `resources/hooks/` | Do not block | None |

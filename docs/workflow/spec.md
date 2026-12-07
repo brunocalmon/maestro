@@ -158,9 +158,9 @@ Each rule exists to neutralize a known failure mode of AI agents.
 | # | Principle | Operating rule | Failure it avoids |
 |---|---|---|---|
 | 1 | **The repository is the memory** | Per-ticket Wiki + Cold Start | Context loss between sessions; depending on chat history |
-| 2 | **Discover before executing** | No code before the double gate of Phase 2 | An agent that starts coding on ambiguous requirements |
+| 2 | **Discover before executing** | No code before the double gate of Phase 2 (if an optional Antagonist is skipped, the human gate remains, §5.4) | An agent that starts coding on ambiguous requirements |
 | 3 | **Adversarial review** | Antagonist (clean session, read-only; mandatory by default, §5.4) with the 9-criteria matrix (§5.4) and a round limit; the Maestro decides | Shallow self-approval of its own text |
-| 4 | **The human decides and answers for it** | Human gate after the Antagonist; review of the sources | Delegating responsibility for correctness |
+| 4 | **The human decides and answers for it** | Human gate after the Antagonist (if an optional one is skipped, the human gate remains, §5.4); review of the sources | Delegating responsibility for correctness |
 | 5 | **Non-proactivity** | Document, classify, stop if blocked | Scope change, silent fixes, hidden regressions |
 | 6 | **Real data, zero mock** | Testcontainers, WireMock, stubs; strict schema | Green tests that lie; `"id-test"` in place of a UUID |
 | 7 | **Isolation** | Worktree + branch per ticket | Contaminating `main` and other tasks |
