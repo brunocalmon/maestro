@@ -652,3 +652,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Agents are registered in config and projected with quarantine. Maestro reviewed the projection code, the diff of config, setup and doctor, and the two new agent texts; `npm run verify` exit 0.
 - Not verified: the tool restrictions in a live session. To be shown to the human before the PR is ready.
 - FIND-INT-025 fixed; FIND-INT-026 filed; cause of FIND-INT-010 recorded, decision left to the human.
+
+## 2026-12-07 — Delegation 032 reviewed
+
+- The five workflow skills are delivered additively. Maestro reviewed the source diff, `ticket-init` and `workflow-rules.md`; `npm run verify` exit 0, 500 tests. The other four skill texts wait for review 034.
+- FIND-INT-027 filed. The maestro `behavior.md` and the ADR index template go to delegation 033.

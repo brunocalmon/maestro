@@ -11,6 +11,12 @@ const RESOURCES = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "
 const DELIVERIES = [
   { source: "templates", target: "docs/_template" },
   { source: "how-to", target: "how-to" },
+  // Workflow skills are the person's to adapt, so they follow this policy and
+  // not the always-rewritten one of `BUNDLED_SKILLS`.
+  ...["delegate", "ticket-analyze", "ticket-init", "ticket-tdd", "ticket-verify"].map((name) => ({
+    source: `skills/${name}`,
+    target: `.claude/skills/${name}`,
+  })),
 ];
 
 export interface DeliverTemplatesResult {
@@ -26,7 +32,7 @@ const filesUnder = (dir: string, prefix = ""): string[] =>
   });
 
 /**
- * Writes the documentation templates and runbooks that are absent.
+ * Writes the documentation templates, runbooks and workflow skills that are absent.
  *
  * Never overwrites: a file already there belongs to the person, the same
  * policy as `seedAgentDefaults`. A recorded checksum is only replaced when

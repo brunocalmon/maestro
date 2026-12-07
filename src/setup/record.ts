@@ -27,7 +27,7 @@ export interface SkillsRecordEntry {
   installedAt: string;
 }
 
-/** A delivered documentation template or runbook, with the checksum of what was delivered. */
+/** A delivered documentation template, runbook or workflow skill file, with the checksum of what was delivered. */
 export interface TemplateRecordEntry {
   /** Path relative to the project. */
   path: string;
@@ -52,7 +52,7 @@ export interface InstallRecord {
   skills?: SkillsRecordEntry[];
   /** Skills copied from `.agents/skills` into the target's directory, with the checksum of each copy. */
   projections?: { name: string; checksum: string }[];
-  /** Documentation templates and runbooks delivered to the project. */
+  /** Documentation templates, runbooks and workflow skills delivered to the project. */
   templates?: TemplateRecordEntry[];
   /** Agent definitions projected from `config.yaml` into the target's directory. */
   agents?: AgentRecordEntry[];

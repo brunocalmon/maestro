@@ -26,7 +26,9 @@ const WIKI = [
   "delegations/000-README.md",
   "delegations/briefing.md",
 ];
-const DELIVERED = [...WIKI.map((f) => `docs/_template/${f}`), "how-to/local.md", "how-to/docker.md"].sort();
+const SKILL_NAMES = ["ticket-init", "ticket-analyze", "ticket-tdd", "ticket-verify", "delegate"];
+const SKILLS = [...SKILL_NAMES.map((n) => `.claude/skills/${n}/SKILL.md`), ".claude/skills/delegate/workflow-rules.md"];
+const DELIVERED = [...WIKI.map((f) => `docs/_template/${f}`), "how-to/local.md", "how-to/docker.md", ...SKILLS].sort();
 
 const blank = (): string => mkdtempSync(join(tmpdir(), "crs-tpl-"));
 
@@ -50,7 +52,7 @@ const snapshot = (root: string) => [
   recorded(root),
 ];
 
-describe("setup delivers the documentation templates and runbooks", () => {
+describe("setup delivers the documentation templates, runbooks and workflow skills", () => {
   it("a blank project receives every file, with its checksum recorded", () => {
     const root = blank();
     const result = setup(root);
@@ -92,6 +94,27 @@ describe("setup delivers the documentation templates and runbooks", () => {
 
     expect(read(root, "how-to/local.md")).toBe("# mine\n");
     expect(recorded(root)).toEqual(original);
+    expect(templateFindings(root)).toHaveLength(1);
+  });
+
+  it("an edited skill stays edited, also on the full path, and doctor reports it without writing", () => {
+    const root = blank();
+    setup(root);
+    const path = ".claude/skills/ticket-tdd/SKILL.md";
+    writeFileSync(join(root, path), "# mine\n");
+    const record = read(root, RECORD_PATH);
+
+    const findings = templateFindings(root);
+
+    expect(findings.map((f) => f.level)).toEqual(["WARN"]);
+    expect(findings[0]!.message).toContain(path);
+    expect(read(root, RECORD_PATH)).toBe(record);
+
+    setup(root);
+    // Without `previous`, the hooks shortcut is skipped.
+    runSetup({ env: detectEnvironment(root), root, write: true, approval: { source: fixedDecision(true) } });
+
+    expect(read(root, path)).toBe("# mine\n");
     expect(templateFindings(root)).toHaveLength(1);
   });
 
@@ -171,5 +194,19 @@ describe("template content follows the spec", () => {
     expect(headings).toEqual(
       ["Role", "Task", "Acceptance criteria", "Context", "Constraints", "Verification", "Expected output"].map((s) => `## ${s}`),
     );
+  });
+});
+
+describe("workflow skills", () => {
+  const dir = resolve(__dirname, "..", "resources/skills");
+
+  it.each(SKILL_NAMES)("%s states its contract and points to the shared rules and the closing blocks", (name) => {
+    const skill = readFileSync(join(dir, name, "SKILL.md"), "utf8");
+    expect(skill).toMatch(new RegExp(`^---\\nname: ${name}\\ndescription: .+\\n---\\n`));
+    const headings = skill.split("\n").filter((l) => l.startsWith("## "));
+    expect(headings).toEqual(["## When to use", "## Gates", "## Steps", "## Exit criterion", "## End"]);
+    expect(skill).toContain("workflow-rules.md");
+    expect(skill.slice(skill.indexOf("## End"))).toMatch(/Wayfinder.*next-session prompt/s);
+    expect(skill).not.toMatch(/maestro ticket|docs\/workflow\//);
   });
 });
