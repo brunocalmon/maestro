@@ -92,5 +92,6 @@ Under `METHODOLOGY.md` rule 8 (working agreement, 2026-12-07), the antagonist is
 | Phase 1 category D, `6e37c91` (delegation 017) | executor + maestro | not invoked | Default pair; removal of `src/models/` and `recommend`, checked by `npm run verify` and CI |
 | Phase 1 category C1, `ac89d74` (delegation 018) | executor + maestro | not invoked | Default pair; removal of backend detection, checked by `npm run verify` and CI |
 | Phase 1 category C2, `33858f1` (delegation 019) | executor + maestro | not invoked | Default pair; removal of the antigravity target. The maestro restored one claude-code projection assertion that the executor had removed with its describe; checked by `npm run verify` and CI |
+| Phase 1 category E, `b9fe1e3` (delegation 020) | executor + maestro | not invoked | Default pair; removal of the `task_types` key, whose only reader was removed in category D; checked by `npm run verify` and CI |
 
 **Limitação registrada:** sem registro (`maestro.subagents: []`), as chamadas usam o agente de uso geral com o modelo passado explicitamente; restrições valem só pelo briefing.

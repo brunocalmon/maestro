@@ -402,3 +402,12 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Counts: 158 files / 475 tests → 157 files / 471 tests (the 5 removed tests are the 3 antigravity tests of the deleted file plus the 2 describes above; the restored test brings the net to 471 after the executor's 470). CI `test`: success on `33858f1`.
 - Version 2.1.46 → 2.1.47 (one bump, done by the executor).
 - Category C (C1 + C2) is done. Next: category E (`task_types`), then the Phase 1 close.
+
+## 2026-12-07 — Phase 1 category E merged (`b9fe1e3`); Phase 1 code removal complete
+
+- Decision (maestro): remove the `task_types` configuration. Its only reader, `resolveTaskType`, was removed in category D (`6e37c91`); keeping an unread block would be clutter. The brief (`delegations/020-executor-brief.md`) names the `.maestro/config.yaml` block for removal, so the edit is part of the approved step.
+- Executor 020 (`general-purpose`, `sonnet`): removed `TaskTypeRequirement`, `MaestroSection.task_types`, `"maestro.task_types"` in `SCHEMA_KEYS`, the defaults, and `src/config/read.ts` (its only export, `readMaestroSection`, had no importer). `tests/task-types-config.test.ts` deleted (2 tests). The `task_types` branch of `tests/agents-config-schema.test.ts` removed; the `subagents` exclusion is unchanged. The `MaestroSection` doc comment and the `properties` comment were reworded where they named the removed type.
+- Maestro review: diff checked; grep for `task_types|TaskTypeRequirement|readMaestroSection|context_window_min` in `src`, `tests`, `scripts`, `.maestro` is empty. `docs/CLAUDE-KIT-001/delegations/` still mentions the removed names (historical records, not changed).
+- Counts: 157 files / 471 tests → 156 files / 469 tests. CI `test`: success on `b9fe1e3`.
+- Version 2.1.47 → 2.1.48.
+- Phase 1 code removal (A, F, B, D, C1, C2, E) is complete. Open before the Phase 1 close: reconstruct the missing result records for delegations 010, 013, 014; the Phase 1 phase verification; PR #3 is still draft.
