@@ -489,3 +489,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Reviewed the uncommitted diff (rule 13, FIND-INT-016) against the wiki. It agrees with rules 9–12 and the phase list. Committed unchanged as `7e6fe1f`.
 - Gap 1: FIND-INT-016 had a row in `FINDINGS.md` but no file in `findings/internal/`. File added.
 - Gap 2: ADR 0018 says it is updated when the working agreement changes; rule 13 was not in it. Added as decision point 5. The ADR stays `PROPOSED`.
+
+## 2026-12-07 — Phase 3 start: regression check on merged main (rule 10)
+
+- `origin/main` is `b426009` (merge of PR #4). CI run 47882871723 on `main`: success.
+- Worktree detached at `b426009`, then `npm ci` and `npm run verify`: exit 0; 156 test files and 469 tests pass, the same counts as in Phase 2. The worktree was then returned to `feat/claude-kit-phase3`. `npm ci` ran the repository's `install-git-hooks.mjs`, which installed the `pre-push` git hook.
+- Phase 2, five items: complete. (1) `OVERVIEW.md` marks the original item superseded and the "Wiki not committed" statement is gone; (2) `README.md` "Status" describes the transition; (3) FIND-INT-005 and FIND-EXT-001 are in `findings/archived/`; (4) FIND-INT-009 has updated evidence, FIND-INT-011 is archived, and "spec do maestro" is no longer in `findings/README.md`; (5) `.gitignore` has no `specs` entry.
+- Result: no blocking problem, and nothing new to queue. `OVERVIEW.md` "Working branch" still names the Phase 2 worktree; it is updated with this phase's scope. FIND-INT-014 and FIND-INT-015 stay open at low priority.
