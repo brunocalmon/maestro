@@ -463,3 +463,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `npm run verify` (maestro): exit 0, 156 test files, 469 tests.
 - Commit `98d33f1`. FIND-INT-013 archived as fixed. FIND-INT-015 filed (low). Antagonist skip marked in `FINDINGS.md`.
 - All five items of the redefined Phase 2 are done. FIND-INT-012, 014 and 015 stay open.
+
+## 2026-12-07 — Phase 2 ready for human review
+
+- CI run 47880558607 on `ceb8ac7`: `test` passed (`docker`, `release` skipped). PR #4 comments are from `github-actions` only.
+- PR #4 marked ready for review. The human reviews and merges; Phase 3 starts only after the merge, in a new worktree and session.
