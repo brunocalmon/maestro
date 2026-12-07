@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Audit — CLAUDE-KIT-001
@@ -311,3 +311,24 @@ The known gap of criterion 5 is fixed together with what the review finds.
 
 - Maestro check: the `Agent` item parsing in `toListed` and the RF-10 text are confirmed by reading; the other points are not reproduced.
 - The two rounds of the estimate are used. Proposed to the human, not yet answered: one more fix delegation with no third review; fix criteria 5, 6, 9, 2 and the missing payload; accept parallel `setup` and the three odd values.
+
+## Plano de orquestração — Phase 6
+
+**Scope:** Phase 6, enforcement hooks, with FIND-INT-024, 031 (Q30) and 038. Approved by the human on 2026-12-08 ("approved;").
+
+| Agente | Tarefa | Contexto estipulado | Modelo escolhido | Modelo recomendado | Justificativa |
+|---|---|---|---|---|---|
+| executor | 0: remove the migrations of older installs | Self-contained briefing, worktree paths | sonnet | sonnet | Code change |
+| executor | 1: verify hook inputs; test `guard-fresh-session` in a temporary project | Claude Code docs; installed CLI; temporary directories only | sonnet | sonnet | Its result settles the design |
+| executor | 2: `guard-ticket-branch`, `guard-approval-gate`, FIND-INT-038 | Result of step 1; `workflow` reader | sonnet | sonnet | Code |
+| executor | 3: `guard-pr-draft`, `stop-logbook` | Result of step 1; ticket state reading of step 2 | sonnet | sonnet | Code |
+| executor | 4: FIND-INT-024 | `guard-secrets` and its tests | sonnet | sonnet | Code |
+| executor | 5: `guard-fresh-session`, hook or recorded as `check` | Result of step 1 | sonnet | sonnet | Code or spec |
+| executor | 6: enforcement matrix, spec, ADR | Delivered diff | sonnet | sonnet | Spec and ADR |
+| executor | 7: self-check support and link check (rule 14a) | Delivered diff | haiku | haiku | Mechanical |
+| antagonist | 8: adversarial review | Delivery diff, requirements; no executor records | sonnet | sonnet | A wrong blocking hook can stall ordinary sessions |
+
+- Antagonist (rule 8): used, for the reason above and because FASE 6 requires it at the gate.
+- Cost estimate (rule 14b): about 150k tokens per round, at most 2 rounds. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
+- Approval also covers commits, pushes, version bumps and one draft PR, with no `Co-Authored-By` trailer. Ready and merge stay with the human.
+

@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Logbook — CLAUDE-KIT-001
@@ -779,3 +779,17 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - No broken links. Maestro corrected the wording of the two ADR edits (ADR 0019 now shows the real payload) and ran `npm run verify` again.
 - PR #7 is marked ready. Waiting for the human: review, merge and the status of the ADRs.
+
+## 2026-12-08 — PR #7 merged; Phase 6 opened
+
+- PR #7 (`feat/claude-kit-phase5`) merged into `main` as `84bfc3d` (2026-12-07T23:42:55Z, UTC); tag `2.1.67`. Local `main` and `origin/main` are both `84bfc3d`.
+- At session start the Phase 5 worktree was already removed and `feat/claude-kit-phase6` already had its own worktree (`maestro-wt-phase6`), at `84bfc3d` and clean.
+- Rule 10: `npm ci` and `npm run verify` on the merged `main` content: exit 0, 164 files, 890 tests. Phase 5 criteria (`REQUIREMENTS.md`): the review entries above cover them; the old-config reading of criterion 1 was dropped by Q24.
+- The ADRs of this ticket are still `PROPOSED`.
+- Human instruction for Phase 6: FIND-INT-024 and 038 are in scope, FIND-INT-031 is to be asked; `haiku` for mechanical tasks, `sonnet` for code, specs, ADRs and the antagonist; no `Co-Authored-By` trailer.
+
+## 2026-12-08 — Phase 6 plan approved; delegations 053 and 054 briefed
+
+- Q30: the migrations of older installs are removed. Plan approved (`AUDIT.md`).
+- 053 (step 0) and 054 (step 1) run in parallel; 054 writes only in temporary directories.
+

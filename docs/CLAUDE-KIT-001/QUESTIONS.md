@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Questions
@@ -14,6 +14,13 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 None.
 
 ## Closed
+
+### Q30 — Are the migrations of older installs removed (FIND-INT-031)?
+
+- **Recommended:** yes, as the first step of Phase 6. It extends Q24. Cost: a project set up by an old version can end up with duplicate hooks that `doctor` no longer reports.
+- **Alternative:** keep them.
+- **Answer (human, 2026-12-08):** "yes."
+- **Consequence:** FIND-INT-031 is in Phase 6 scope. The answer is not an approval of the plan.
 
 ### Q29 — How is Phase 5 closed after review round 2?
 
