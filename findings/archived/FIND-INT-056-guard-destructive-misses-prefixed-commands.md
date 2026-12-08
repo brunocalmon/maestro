@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-056 |
-| Status | open |
+| Status | fixed 2026-12-09 (065, 066, 2.1.78) |
 | Target | `resources/hooks/guard-destructive.md`, command position |
 | Evidence | 2026-12-08, maestro probe: a hard reset after `then`, `sudo` or `VAR=x` on one line is allowed; alone it is stopped. |
 | Local mitigation | None. |

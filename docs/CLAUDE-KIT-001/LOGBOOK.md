@@ -882,3 +882,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-08 — Delegation 064 blocked
 
 - Stopped on the FIND-INT-055 false positive before changing anything (`delegations/064-executor-blocked.md`).
+
+## 2026-12-09 — FIND-INT-055 and 056 fixed (delegations 065 and 066)
+
+- 2.1.78. `npm run verify`: exit 0, 176 files, 1414 tests. Review of 065 found dumps it no longer stopped; 066 restored them (Q47).
+- FIND-INT-058 filed (a batch is not judged when `awk` fails).
