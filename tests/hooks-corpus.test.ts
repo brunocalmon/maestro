@@ -8,14 +8,13 @@ const CORPUS = resolve(__dirname, "../resources/hooks");
 const names = () =>
   readdirSync(CORPUS).filter((f) => f.endsWith(".md") && f !== "README.md").map((f) => f.slice(0, -3));
 
-describe("the eight remaining hooks survive the round trip", () => {
+describe("the ten hooks survive the round trip", () => {
   it("finds exactly the ported hooks", () => {
-    // The corpus holds guard-docs, graph-hint, code-review-graph-stop, skills-project,
-    // skills-project-session, setup-gate and guard-defer-conversational.
-    expect(names()).toHaveLength(8);
+    // Eight general hooks and the two workflow guards.
+    expect(names()).toHaveLength(10);
   });
 
-  it("recovers the seven scripts identical to the originals", () => {
+  it("recovers the scripts identical to the originals", () => {
     // The settings entry now carries a reference to the script
     // file; the round trip is checked on the script body itself.
     for (const n of names()) {

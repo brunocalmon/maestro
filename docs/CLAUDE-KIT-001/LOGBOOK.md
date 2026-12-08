@@ -818,3 +818,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `guard-secrets` widened and odd `workflow` values refused (2.1.69). `npm run verify`: exit 0, 165 files, 982 tests.
 - FIND-INT-024 and 038 fixed and archived; FIND-INT-043 filed (reproduced by the maestro).
 - Delegation 056 (step 2) starts.
+
+## 2026-12-08 — Delegation 056 reviewed
+
+- `guard-ticket-branch` and `guard-approval-gate` delivered (2.1.70). `npm run verify`: exit 0, 168 files, 1045 tests. Probe on a real worktree as expected.
+- Q34 answered: FIND-INT-043 is fixed in this phase. It does not affect the two new hooks, contrary to what the maestro told the human when asking.
+- FIND-INT-044 to 046 filed. Delegation 057 starts.

@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q34 — Fix the `commands[]` cut (FIND-INT-043) in Phase 6?
+
+- **Recommended:** yes, as a small separate task after step 2 and before the next hooks. Phase 6 requires hooks to read `commands[]`.
+- **Answer (2026-12-08):** "yes".
+
 ### Q33 — Where does the logic of the new hooks live?
 
 - **Recommended:** each hook is a small shell script that calls `maestro`, with the logic in TypeScript and the same config reader as `setup` and `doctor`. Cost: when `maestro` is found neither at its recorded path nor on `PATH`, the guard lets the action through with a warning, and the enforcement matrix says so.

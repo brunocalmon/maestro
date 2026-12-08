@@ -16,6 +16,7 @@ import { realChecksumEnvironment, readExtensionRegistry } from "./extensions/reg
 import { createExtension, realTargetFileEnvironment, resolveTargetPath, listPresentExtensionNames } from "./extensions/create.js";
 import { diagnoseExtensions } from "./extensions/diagnose.js";
 import { repairExtension, realQuarantineEnvironment } from "./extensions/repair.js";
+import { GUARDS, runGuard, type GuardName } from "./guards/run.js";
 
 export interface CommandOutcome {
   output: string;
@@ -73,13 +74,18 @@ const USAGE_EXTENSION =
   "\n  repair   " +
   USAGE_EXTENSION_REPAIR.split("\n")[0]!.replace("usage: maestro extension repair ", "") +
   "\n\nRun `maestro extension <create|repair> --help` for either one's full usage.";
+const USAGE_GUARD =
+  "usage: maestro guard <" + GUARDS.join("|") + "> <project-dir>\n\n" +
+  "Called by the installed hooks: reads the hook event on standard input and\n" +
+  'prints "maestro-deny: <reason>" to refuse it, nothing to allow it.';
 const USAGE_TOP =
   "usage: maestro <command> [options]\n\n" +
   "Commands:\n" +
   "  version               Print the installed version.\n" +
   "  doctor                Report every dependency this project's layers need.\n" +
   "  setup [--target ...]  Configure this project: hooks and skills.\n" +
-  "  extension <create|repair> ...   Manage one extension artifact.\n\n" +
+  "  extension <create|repair> ...   Manage one extension artifact.\n" +
+  "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
 /**
@@ -244,11 +250,21 @@ function formatExtension(args: readonly string[]): CommandOutcome {
   return { output: USAGE_EXTENSION, exitCode: hasHelp(args) ? 0 : 2 };
 }
 
+/** `maestro guard` — a refusal is printed, not an exit code: any failure must read as "could not judge". */
+function formatGuard(args: readonly string[]): CommandOutcome {
+  if (hasHelp(args)) return { output: USAGE_GUARD, exitCode: 0 };
+  const [name, projectDir] = args;
+  if (!GUARDS.includes(name as GuardName) || !projectDir) return { output: USAGE_GUARD, exitCode: 2 };
+  const denial = runGuard(name as GuardName, readFileSync(0, "utf8"), projectDir);
+  return { output: denial === null ? "" : `maestro-deny: ${denial}`, exitCode: 0 };
+}
+
 export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcome> = {
   version: (args) => (hasHelp(args) ? { output: USAGE_VERSION, exitCode: 0 } : { output: readVersion(), exitCode: 0 }),
   doctor: formatReport,
   setup: formatSetup,
   extension: formatExtension,
+  guard: formatGuard,
 };
 
 const ALIASES: Record<string, string> = {
@@ -258,6 +274,7 @@ const ALIASES: Record<string, string> = {
   doctor: "doctor",
   setup: "setup",
   extension: "extension",
+  guard: "guard",
 };
 
 /** Resolves the received argument to a known command, or null. */
