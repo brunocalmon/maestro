@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q50 — What decides that a push is in `local` mode and needs confirmation (FIND-INT-052)?
+
+- **Recommended:** on a ticket branch, the `mode` of its `INDEX.md`; elsewhere, or when it cannot be read, `workflow.mode`, defaulting to `local`; only with `workflow.enabled`. The current branch is judged, not the one named in the command.
+- **Answer (2026-12-09):** "ok".
+
 ### Q49 — Should the real confirmation prompt be built on what delegation 067 established?
 
 - **Recommended:** yes; prompt in `default`, `acceptEdits`, `auto` and `dontAsk`; refuse in `bypassPermissions`, `plan` and a missing or unknown mode; document that software set up to answer prompts can approve; the human sees one prompt on screen before the gate, else back to refusing.
