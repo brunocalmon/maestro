@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q38 — In `mode: local`, where is the delivery checklist and when is it filled?
+
+- **Recommended:** a `## Delivery checklist` section in the ticket's `LOGBOOK.md`, one `- [x] <criterion> — <evidence>` line per criterion; filled with at least one item and every item ticked with evidence; the last such section counts. Status `VERIFYING` or `DONE` is required in both modes.
+- **Answer (2026-12-08):** "as recommendation".
+
 ### Q37 — What in `AUDIT.md` lets `gh pr ready` through (spec §10, L13)?
 
 - **Recommended:** `VERDICT: APPROVED` in the last verification round; or, only when the antagonist is optional, a `skip verification` or `override verification` row, with a reason, under "Skips and overrides". The template and the spec state the format.
