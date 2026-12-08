@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q47 — Should `guard-secrets` stop again the dumps that delegation 065 lets through, before 065 is committed?
+
+- **Recommended:** yes, with a narrow fix by a new executor: the old, stricter check applies only where the code can start a process.
+- **Answer (2026-12-08):** "yes".
+
 ### Q46 — Should the existing `ask` decisions become real prompts (FIND-INT-057)?
 
 - **Recommended:** yes; `ask` prompts and `deny` still refuses. Where a prompt cannot be relied on in the automatic permission modes, keep the refusal.
