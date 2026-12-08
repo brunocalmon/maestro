@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q52 — When should a hook refuse a delegation without an approved plan (RF-28, FIND-INT-053)?
+
+- **Recommended:** only with `workflow.enabled`, on a ticket branch, for the workflow's subagents, when `## Orchestration plan` in the ticket's `AUDIT.md` lacks a filled table row or a `**Decision:**` line starting with "approved". The model is not checked.
+- **Answer (2026-12-09):** "ok".
+
 ### Q51 — Should a push from a repository outside the project keep asking for confirmation (`guard-push`)?
 
 - **Recommended:** yes, keep it as built, with this project's mode.
