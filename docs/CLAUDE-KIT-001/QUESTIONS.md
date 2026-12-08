@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q37 — What in `AUDIT.md` lets `gh pr ready` through (spec §10, L13)?
+
+- **Recommended:** `VERDICT: APPROVED` in the last verification round; or, only when the antagonist is optional, a `skip verification` or `override verification` row, with a reason, under "Skips and overrides". The template and the spec state the format.
+- **Answer (2026-12-08):** "yes".
+
 ### Q36 — Fix the two reproduced batch gaps (FIND-INT-047, 048) in Phase 6?
 
 - **Recommended:** yes, both, in one small task after delegation 058; FIND-INT-049 (macOS, not verified) stays filed for later.
