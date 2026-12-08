@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q49 — Should the real confirmation prompt be built on what delegation 067 established?
+
+- **Recommended:** yes; prompt in `default`, `acceptEdits`, `auto` and `dontAsk`; refuse in `bypassPermissions`, `plan` and a missing or unknown mode; document that software set up to answer prompts can approve; the human sees one prompt on screen before the gate, else back to refusing.
+- **Answer (2026-12-09):** "yes, accepted".
+
 ### Q48 — Should FIND-INT-051 be closed as already fixed, and plan step 6 dropped?
 
 - **Recommended:** yes; step 3 of `ticket-init` has checked that the kit is committed on the default branch since 2.1.57.
