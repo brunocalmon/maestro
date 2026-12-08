@@ -863,3 +863,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Q40: the human confirmed the FIND-INT-051 to 054 edits. Finding files written.
 - Delegation 061 stopped on a `guard-secrets` refusal (`delegations/061-executor-blocked.md`); FIND-INT-050 stays open.
+
+## 2026-12-08 — Delegation 062 started; false positive confirmed
+
+- Q41: delegation 062 redoes FIND-INT-050 with the file edit tool.
+- FIND-INT-055 filed: the `guard-secrets` refusal of delegation 061 reproduced with synthetic events.

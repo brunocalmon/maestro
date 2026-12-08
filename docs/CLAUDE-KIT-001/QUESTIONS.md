@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q41 — How is the `guard-destructive` fix applied after `guard-secrets` refused it?
+
+- **Recommended:** a new clean executor edits the two files with the file edit tool; hooks stay on.
+- **Answer (2026-12-08):** "Yes".
+
 ### Q40 — Did you make or authorise the edits adding FIND-INT-051 to 054 to Phase 6?
 
 - **Recommended:** if so, commit them separately, write the missing finding files and follow the widened plan.
