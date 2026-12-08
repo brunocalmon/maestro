@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q42 — What does `guard-fresh-session` do with a message to a recipient it has no record of?
+
+- **Recommended:** allow it, and state in the enforcement matrix that a lost or unwritten record lets a reuse pass.
+- **Answer (2026-12-08):** "allow it".
+
 ### Q41 — How is the `guard-destructive` fix applied after `guard-secrets` refused it?
 
 - **Recommended:** a new clean executor edits the two files with the file edit tool; hooks stay on.
