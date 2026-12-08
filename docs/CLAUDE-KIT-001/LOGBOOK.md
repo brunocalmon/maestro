@@ -868,3 +868,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Q41: delegation 062 redoes FIND-INT-050 with the file edit tool.
 - FIND-INT-055 filed: the `guard-secrets` refusal of delegation 061 reproduced with synthetic events.
+
+## 2026-12-08 — FIND-INT-050 fixed (delegation 062)
+
+- 2.1.75. `npm run verify`: exit 0, 174 files, 1255 tests. Maestro probe: 11 stop and allow cases as expected.
+- FIND-INT-050 archived; FIND-INT-056 filed (reproduced).
