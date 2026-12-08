@@ -52,7 +52,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-043 | A `commands[]` list is cut at the first `]` | fixed 2026-12-08 (057, 2.1.71); archived | Phase 6, delegation 055 |
 | FIND-INT-044 | Configured projects keep the old hooks-fallback block | **priority low**, not blocking | Phase 6, delegation 056 |
 | FIND-INT-045 | The workflow hooks start node even with the workflow off | **priority low**, not blocking | Phase 6, delegation 056 |
-| FIND-INT-046 | `guard-ticket-branch` refuses edits during a rebase | open, fix in step 3 (Q35) | Phase 6, review 056 |
+| FIND-INT-046 | `guard-ticket-branch` refuses edits during a rebase | fixed 2026-12-08 (058, 2.1.72); archived | Phase 6, review 056 |
 | FIND-INT-047 | A list of command objects reaches the guards with its last command only | open, fix after step 3 (Q36) | Phase 6, delegation 057 |
 | FIND-INT-048 | A here-document in a batch hides the later commands from `guard-secrets` | open, fix after step 3 (Q36) | Phase 6, delegation 057 |
 | FIND-INT-049 | The shell guards may be inert with the macOS `sed` | open, not verified, for later (Q36) | Phase 6, delegation 057 |

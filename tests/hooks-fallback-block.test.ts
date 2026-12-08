@@ -6,7 +6,7 @@ import * as router from "../src/extensions/router";
 import { claudeEnv, project } from "./helpers-hooks";
 
 const build = (): string => (router as unknown as { buildHooksFallbackBlock?: () => string }).buildHooksFallbackBlock?.() ?? "";
-const HOOKS = ["guard-destructive", "guard-secrets", "protect-authorship", "code-review-graph-update", "graph-hint", "guard-ticket-branch", "guard-approval-gate"];
+const HOOKS = ["guard-destructive", "guard-secrets", "protect-authorship", "code-review-graph-update", "graph-hint", "guard-ticket-branch", "guard-approval-gate", "stop-logbook"];
 
 describe("bloco hooks-fallback com até três regras condicionais", () => {
   it("≤3 itens, cada um cita um hook e maestro doctor, nenhum descreve o comando", () => {

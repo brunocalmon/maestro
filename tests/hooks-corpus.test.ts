@@ -8,10 +8,10 @@ const CORPUS = resolve(__dirname, "../resources/hooks");
 const names = () =>
   readdirSync(CORPUS).filter((f) => f.endsWith(".md") && f !== "README.md").map((f) => f.slice(0, -3));
 
-describe("the ten hooks survive the round trip", () => {
+describe("the eleven hooks survive the round trip", () => {
   it("finds exactly the ported hooks", () => {
-    // Eight general hooks and the two workflow guards.
-    expect(names()).toHaveLength(10);
+    // Eight general hooks and the three workflow ones.
+    expect(names()).toHaveLength(11);
   });
 
   it("recovers the scripts identical to the originals", () => {

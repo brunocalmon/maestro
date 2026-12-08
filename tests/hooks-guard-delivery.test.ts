@@ -10,7 +10,8 @@ import { claudeEnv, entriesFor, readSettings } from "./helpers-hooks";
 import { runScript, scriptFor, MCP_SHELL, TERMINAL } from "./helpers-shell-guards";
 import { configuredProject, executableFile, installed, temporary } from "./helpers-workflow-guards";
 
-const GUARDS = ["guard-ticket-branch", "guard-approval-gate"];
+const EDIT_GUARDS = ["guard-ticket-branch", "guard-approval-gate"];
+const GUARDS = [...EDIT_GUARDS, "stop-logbook"];
 const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
 describe("setup delivers the workflow guards", () => {
@@ -23,7 +24,7 @@ describe("setup delivers the workflow guards", () => {
       const script = read(root, `.maestro/hooks/${name}.sh`);
       expect(statSync(installed(root, name)).mode & 0o111).not.toBe(0);
       expect(script).toContain(`MAESTRO_BIN_maestro='${resolve(__dirname, "..", "dist", "cli.js")}'`);
-      expect(entriesFor(settings, "PreToolUse", name)).toHaveLength(1);
+      expect(entriesFor(settings, name === "stop-logbook" ? "Stop" : "PreToolUse", name)).toHaveLength(1);
       expect(registry.artifacts.find((a) => a.name === `hook:${name}`)?.checksum).toBe(computeChecksum(script));
       expect(record.hooks.map((h) => h.name)).toContain(name);
     }
@@ -38,12 +39,12 @@ describe("setup delivers the workflow guards", () => {
     const settings = readSettings(configuredProject());
     const matches = (name: string, tool: string) =>
       new RegExp(`^(${entriesFor(settings, "PreToolUse", name)[0]!.matcher})$`).test(tool);
-    for (const tool of ["Edit", "Write", "MultiEdit", "NotebookEdit"]) for (const name of GUARDS) expect(matches(name, tool)).toBe(true);
+    for (const tool of ["Edit", "Write", "MultiEdit", "NotebookEdit"]) for (const name of EDIT_GUARDS) expect(matches(name, tool)).toBe(true);
     for (const tool of ["Bash", MCP_SHELL, TERMINAL]) expect(matches("guard-ticket-branch", tool)).toBe(true);
     expect(matches("guard-approval-gate", "Bash")).toBe(false);
   });
 
-  it("doctor reports a missing script, and the fallback block names both", () => {
+  it("doctor reports a missing script, and the fallback block names each", () => {
     const root = configuredProject();
     for (const name of GUARDS) expect(read(root, "AGENTS.md")).toContain(`\`${name}\``);
     for (const name of GUARDS) {
@@ -57,6 +58,7 @@ describe("setup delivers the workflow guards", () => {
 
 describe.each(GUARDS)("%s finds maestro", (name) => {
   const root = configuredProject();
+  // The warnings are the script's own, so any event reaches them.
   const event = { cwd: root, tool_name: "Write", tool_input: { file_path: join(root, "src", "a.ts") } };
   const basics = ["bash", "cat", "tr", "sed", "head", "node", "git"];
   /** A PATH with only what the script needs, so no `maestro` of this machine is found. */

@@ -835,3 +835,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Q35 answered: edits are allowed while a ticket branch is rebased.
 - 058 takes `stop-logbook` and FIND-INT-046. `guard-pr-draft` waits for two decisions: what counts as an approved `AUDIT.md` (spec §10, L13) and where the local delivery checklist lives.
+
+## 2026-12-08 — Delegation 058 reviewed
+
+- `stop-logbook` delivered and FIND-INT-046 fixed (2.1.72). `npm run verify`: exit 0, 171 files, 1088 tests.
+- Q36 answered. Delegation 059 starts (FIND-INT-047 and 048).

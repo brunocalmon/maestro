@@ -1,17 +1,19 @@
 /**
- * The rules behind the `guard-ticket-branch` and `guard-approval-gate` hooks.
+ * The rules behind the `guard-ticket-branch`, `guard-approval-gate` and
+ * `stop-logbook` hooks.
  * Each hook script hands the event it received to `maestro guard <name>`.
  */
-import { isAbsolute, join } from "node:path";
+import { existsSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow } from "../config/workflow.js";
 import { findCommits } from "./shell-commits.js";
 import {
-  belongsToProject, isDirectory, isInside, nearestDirectory, realLocations, repositoryAt, ticketOf, ticketState,
-  type Repository,
+  belongsToProject, committedAfter, follow, isDirectory, isInside, isNewerThan, nearestDirectory, realLocations,
+  rebasedBranch, repositoryAt, ticketOf, ticketState, uncommittedChanges, type Repository,
 } from "./ticket-state.js";
 
-export const GUARDS = ["ticket-branch", "approval-gate"] as const;
+export const GUARDS = ["ticket-branch", "approval-gate", "stop-logbook"] as const;
 export type GuardName = (typeof GUARDS)[number];
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -22,6 +24,7 @@ interface HookEvent {
   tool_name?: string;
   cwd?: string;
   tool_input?: Record<string, unknown>;
+  stop_hook_active?: boolean;
 }
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
@@ -53,6 +56,16 @@ function branchDenial(repository: Repository, settings: WorkflowSection, action:
   ].join("\n");
 }
 
+/**
+ * A rebase detaches HEAD; to edit the conflicts, a linked worktree rebasing a
+ * ticket branch is judged as being on it. Commits do not get this.
+ */
+function asRebasing(repository: Repository, settings: WorkflowSection): Repository {
+  if (repository.branch !== null || repository.gitDir === repository.commonDir) return repository;
+  const branch = rebasedBranch(repository);
+  return ticketOf(branch, settings) === null ? repository : { ...repository, branch };
+}
+
 function approvalDenial(repository: Repository, settings: WorkflowSection, file: string): string | null {
   const open = [settings.docs.root, "how-to"];
   if (open.some((folder) => isInside(file, join(repository.root, folder)))) return null;
@@ -67,6 +80,32 @@ function approvalDenial(repository: Repository, settings: WorkflowSection, file:
   ].join("\n");
 }
 
+function logbookDenial(repository: Repository, settings: WorkflowSection): string | null {
+  const state = ticketState(repository, settings);
+  if (state === null) return null;
+  const logbook = follow(join(state.folder, "LOGBOOK.md"));
+  const name = relative(repository.root, logbook);
+  const changes = uncommittedChanges(repository);
+  const others = changes.filter((change) => change.path !== name);
+  const missing = !existsSync(logbook);
+  let files = others.filter((change) => isNewerThan(repository, change, logbook)).map((change) => change.path);
+  let found = missing ? `${logbook} is missing, with uncommitted changes` : `uncommitted changes newer than ${logbook}`;
+  if (files.length === 0 && changes.length === others.length) {
+    files = committedAfter(repository, logbook);
+    found = `commits of ${repository.branch} changed files after the last one that touched ${logbook}`;
+  }
+  // A logbook that was deleted and not replaced is unrecorded by itself.
+  if (files.length === 0 && !(missing && changes.length > 0)) return null;
+  const shown = files.slice(0, 3).join(", ");
+  const rest = files.length > 3 ? ` and ${files.length - 3} more` : "";
+  return [
+    `stop-logbook: end of turn refused, once.`,
+    `Rule: with workflow.enabled, work on a ticket is recorded in its LOGBOOK.md before the turn ends.`,
+    `Found: ${found}${shown ? `: ${shown}${rest}` : ""} (repository ${repository.root}).`,
+    `Do: append what was done, with its results, to ${logbook}, then end the turn.`,
+  ].join("\n");
+}
+
 /** The reason to refuse the event, or `null` to allow it. */
 export function runGuard(name: GuardName, rawEvent: string, projectDir: string): string | null {
   const { settings } = readWorkflow(projectDir);
@@ -75,6 +114,12 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
   const input = event.tool_input ?? {};
   const cwd = text(input.cwd) ?? text(event.cwd) ?? process.cwd();
 
+  if (name === "stop-logbook") {
+    if (event.stop_hook_active === true || !isDirectory(cwd)) return null;
+    const repository = repositoryAt(cwd);
+    return repository === null || !belongsToProject(repository, projectDir) ? null : logbookDenial(repository, settings);
+  }
+
   if (EDIT_TOOLS.has(event.tool_name ?? "")) {
     const path = text(input.file_path) ?? text(input.notebook_path);
     if (path === null) return null;
@@ -82,7 +127,7 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
       const repository = repositoryAt(nearestDirectory(file));
       if (repository === null || !belongsToProject(repository, projectDir)) continue;
       const denial = name === "ticket-branch"
-        ? branchDenial(repository, settings, `edit of ${file}`)
+        ? branchDenial(asRebasing(repository, settings), settings, `edit of ${file}`)
         : approvalDenial(repository, settings, file);
       if (denial !== null) return denial;
     }

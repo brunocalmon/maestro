@@ -1,10 +1,11 @@
 /**
  * The one reader of the ticket state the workflow guards judge: which
  * repository holds a path, whether it belongs to the project, which ticket
- * its branch names and what that ticket's `INDEX.md` declares. Reads only.
+ * its branch names, what that ticket's `INDEX.md` declares and what changed in
+ * the working tree and in the branch. Reads only.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, readlinkSync, statSync } from "node:fs";
+import { lstatSync, readFileSync, readlinkSync, statSync, type BigIntStats } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parse } from "yaml";
 import type { WorkflowSection } from "../config/schema.js";
@@ -70,11 +71,18 @@ export function isInside(path: string, folder: string): boolean {
   return rest !== ".." && !rest.startsWith(`..${sep}`) && !isAbsolute(rest);
 }
 
-function git(dir: string, args: string[]): string | null {
+/** The output of `git` as it is; throws when the command fails. */
+function gitOutput(dir: string, args: string[]): string {
   const env = { ...process.env };
   for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"]) delete env[name];
+  return execFileSync("git", ["-C", dir, ...args], {
+    encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"],
+  });
+}
+
+function git(dir: string, args: string[]): string | null {
   try {
-    return execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", env, stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return gitOutput(dir, args).trim();
   } catch {
     return null;
   }
@@ -103,6 +111,90 @@ export function belongsToProject(repository: Repository, projectDir: string): bo
     repositoryAt(projectDir)?.commonDir === repository.commonDir ||
     isInside(repository.root, follow(resolve(projectDir)))
   );
+}
+
+/** The branch a stopped rebase will move, or `null` without one. */
+export function rebasedBranch(repository: Repository): string | null {
+  for (const state of ["rebase-merge", "rebase-apply"]) {
+    try {
+      const ref = readFileSync(join(repository.gitDir, state, "head-name"), "utf8").trim();
+      if (ref.startsWith("refs/heads/")) return ref.slice("refs/heads/".length);
+    } catch {
+      // No rebase of this kind.
+    }
+  }
+  return null;
+}
+
+export interface Change {
+  /** Relative to the top of the working tree. */
+  path: string;
+  /** The name it had, when renamed. */
+  from: string | null;
+}
+
+/** Every uncommitted or untracked file that is not ignored. */
+export function uncommittedChanges(repository: Repository): Change[] {
+  const fields = gitOutput(repository.root, ["--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all"]).split("\0");
+  const changes: Change[] = [];
+  for (let i = 0; i < fields.length; i++) {
+    const entry = fields[i]!;
+    if (entry === "") continue;
+    const code = entry.slice(0, 2);
+    // A rename or a copy is followed by the name it came from.
+    const origin = /[RC]/.test(code) ? fields[++i]! : null;
+    changes.push({ path: entry.slice(3), from: code.includes("R") ? origin : null });
+  }
+  return changes;
+}
+
+function statOf(path: string): BigIntStats | null {
+  try {
+    return lstatSync(path, { bigint: true });
+  } catch {
+    return null;
+  }
+}
+
+const latest = (...times: bigint[]): bigint => times.reduce((a, b) => (a > b ? a : b));
+
+/**
+ * Whether `change` happened after `file` was last written. A deletion or a
+ * rename leaves its time only on the folder; `file`'s change time counts
+ * there too, so that writing it by renaming over it is not read as older.
+ */
+export function isNewerThan(repository: Repository, change: Change, file: string): boolean {
+  const reference = statOf(file);
+  if (reference === null) return true;
+  const path = join(repository.root, change.path);
+  const own = statOf(path);
+  if (own !== null && own.mtimeNs > reference.mtimeNs) return true;
+  const gone = own === null ? [path] : [];
+  if (change.from !== null) gone.push(path, join(repository.root, change.from));
+  const written = latest(reference.mtimeNs, reference.ctimeNs);
+  return gone.some((name) => (statOf(nearestDirectory(dirname(name)))?.mtimeNs ?? 0n) > written);
+}
+
+/**
+ * The files other than `file` changed by commits of this branch made after the
+ * last one that touched `file`. A commit of this branch is one no default
+ * branch holds; merge commits are not read. Empty when git ignores `file`.
+ */
+export function committedAfter(repository: Repository, file: string): string[] {
+  const { root, defaultBranches } = repository;
+  const path = relative(root, file);
+  if (!isInside(file, root) || git(root, ["check-ignore", "-q", "--", path]) !== null) return [];
+  if (git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]) === null) return [];
+  const bases = defaultBranches
+    .flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])
+    .filter((ref) => git(root, ["rev-parse", "--verify", "--quiet", ref]) !== null);
+  const spec = `:(top,literal)${path}`;
+  const last = gitOutput(root, ["rev-list", "-1", "HEAD", "--not", ...bases, "--", spec]).trim();
+  const names = gitOutput(root, [
+    "log", "--no-merges", "--no-renames", "--name-only", "--format=", "-z", "HEAD",
+    "--not", ...bases, ...(last ? [last] : []), "--",
+  ]);
+  return [...new Set(names.split("\0").map((name) => name.replace(/^\n+/, "")))].filter((name) => name !== "" && name !== path);
 }
 
 /** The ticket id a branch names, or `null` when it is not a ticket branch. */
