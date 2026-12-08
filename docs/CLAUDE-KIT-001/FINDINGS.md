@@ -30,7 +30,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-021 | `protect-authorship` cites a `commit-msg` git hook that does not exist | open; the human decides: correct the text or ship the hook | Phase 3, delegation 023 |
 | FIND-INT-022 | The Phase 1 inventory file required by its acceptance criteria was never committed | **priority low**, not blocking. Carried over from phase verification | Phase 3, delegation 023 |
 | FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | closed 2026-12-07: the file stays tracked (Q18); archived | Phase 3, delegation 023 |
-| FIND-INT-024 | `guard-secrets` allows common ways to print a secret | open, Phase 6 | Phase 3, delegation 024 |
+| FIND-INT-024 | `guard-secrets` allows common ways to print a secret | fixed 2026-12-08 (055, 2.1.69), gaps stated in the matrix; archived | Phase 3, delegation 024 |
 | FIND-INT-025 | A repeated `setup` drops fields from `.maestro/install.json` | fixed 2026-12-07 (delegation 031); archived | Phase 4, delegation 030 |
 | FIND-INT-026 | The config backfill throws on an empty or scalar block | fixed 2026-12-07 (delegation 043, 2.1.61); archived | Phase 4, delegation 031 |
 | FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
@@ -44,11 +44,12 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-035 | Projects already set up keep the old agent texts | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-036 | Some wrong-typed agent values are ignored without a warning | **priority low**, not blocking | Phase 5, delegation 049 |
 | FIND-INT-037 | Parallel `setup` runs on one project can crash | **priority low**, accepted (Q29) | Phase 5, review 050 |
-| FIND-INT-038 | Some odd `workflow` values are accepted | **priority low**, accepted (Q29) | Phase 5, review 050 |
+| FIND-INT-038 | Some odd `workflow` values are accepted | fixed 2026-12-08 (055, 2.1.69); archived | Phase 5, review 050 |
 | FIND-INT-039 | A read-only config with missing keys makes `setup` throw | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-040 | A bare `*` in the maestro tools is not narrowed | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-041 | Unused imports in `src/setup/run.ts` | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-042 | A `settings.json` holding `null` makes `setup` throw | **priority low**, not blocking | Phase 6, delegation 053 |
+| FIND-INT-043 | A `commands[]` list is cut at the first `]` | open, awaiting a decision | Phase 6, delegation 055 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

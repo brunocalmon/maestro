@@ -807,3 +807,14 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Q31 and Q32 answered (`QUESTIONS.md`).
 - Delegation 055 takes FIND-INT-024 (step 4) and FIND-INT-038 (moved from step 2): both are independent of the open hook design.
 
+
+## 2026-12-08 — Delegation 055 stopped by the spend limit and run again
+
+- Q33 answered (`QUESTIONS.md`); briefing 056 (step 2) is written and waits for 055.
+- 055 ended with a 429 after writing tests only (`delegations/055-executor-blocked.md`). The human said "resume"; the same briefing runs again, clean session, same number.
+
+## 2026-12-08 — Delegation 055 reviewed
+
+- `guard-secrets` widened and odd `workflow` values refused (2.1.69). `npm run verify`: exit 0, 165 files, 982 tests.
+- FIND-INT-024 and 038 fixed and archived; FIND-INT-043 filed (reproduced by the maestro).
+- Delegation 056 (step 2) starts.

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-038 |
-| Status | open, priority low, accepted by the human (Q29) |
+| Status | fixed 2026-12-08 (055, 2.1.69) |
 | Target | `src/config/workflow.ts` |
 | Evidence | 2026-12-08, review 050: `ticket.pattern: ''` (matches anything), `ticket.branch_prefix: a//.b.lock/` (not a valid git ref) and `docs.root: .git/hooks` are accepted. |
 | Local mitigation | None. |

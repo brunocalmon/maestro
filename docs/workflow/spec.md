@@ -484,11 +484,11 @@ workflow:
 |---|---|---|---|
 | `enabled` | `true` or `false` | Whether the project uses the workflow | Nothing |
 | `mode` | `full` or `local` | Default mode offered for a ticket (RF-23) | The skills' text |
-| `ticket.pattern` | A regular expression that compiles | Shape of a ticket id | The skills' text |
-| `ticket.branch_prefix` | Letters, digits, `.`, `_`, `/` and `-`; no `..`; not starting with `-` or `/`; may be empty | Prefix of the ticket branch (RF-01) | The skills' text |
+| `ticket.pattern` | A regular expression that compiles and matches neither an empty nor a blank text | Shape of a ticket id | The skills' text |
+| `ticket.branch_prefix` | Letters, digits, `.`, `_`, `/` and `-`; no `..` or `//`; no segment starting with `.`, none ending in `.lock` before a `/`; not starting with `-` or `/`; may be empty | Prefix of the ticket branch (RF-01) | The skills' text |
 | `ticket.split_prs` | `true` or `false` | Several sequential PRs per ticket (§5.1) | The skills' text |
-| `docs.root` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` segment; not starting with `-`; not empty | Folder of the ticket Wikis | The skills' text |
-| `docs.adr` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` segment; not starting with `-`; not empty | Folder of the ADRs (§5.3) | The skills' text |
+| `docs.root` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` or `.git` segment; not starting with `-` or `/`; not empty | Folder of the ticket Wikis | The skills' text |
+| `docs.adr` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` or `.git` segment; not starting with `-` or `/`; not empty | Folder of the ADRs (§5.3) | The skills' text |
 | `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the generated maestro definition (§5.11); the skills' text |
 | `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | Nothing |
 | `test_lint.paths` | A list of globs | Where those patterns are forbidden | Nothing |

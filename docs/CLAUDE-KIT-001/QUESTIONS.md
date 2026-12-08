@@ -15,6 +15,13 @@ None.
 
 ## Closed
 
+### Q33 — Where does the logic of the new hooks live?
+
+- **Recommended:** each hook is a small shell script that calls `maestro`, with the logic in TypeScript and the same config reader as `setup` and `doctor`. Cost: when `maestro` is found neither at its recorded path nor on `PATH`, the guard lets the action through with a warning, and the enforcement matrix says so.
+- **Alternative:** everything in shell, with fragile parsing of YAML and front matter.
+- **Answer (human, 2026-12-08):** "Suggestions approved."
+- **Consequence:** the recommendation applies to steps 2, 3 and 5; step 6 records it in an ADR.
+
 ### Q32 — What do the hooks do when a ticket is active but its status cannot be read?
 
 - **Recommended:** `guard-approval-gate` and `guard-pr-draft` block and name the file and the problem; edits under `docs/` and `how-to/` stay allowed. With the workflow off, no ticket folder or an unreadable config, the hooks do nothing.

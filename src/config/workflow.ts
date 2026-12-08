@@ -18,18 +18,29 @@ const isRegExp: Check = (v) => {
   }
 };
 
+/** A ticket pattern that matches an empty or a blank text tells no ticket id apart. */
+const isTicketPattern: Check = (v) => isRegExp(v) && isFilled(v) && !["", " "].some((text) => new RegExp(v as string).test(text));
+
 /** Text that is safe as part of a branch name or of a path inside the project. */
 const isPlain = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9._/-]*$/.test(v) && !/^[-/]/.test(v);
-const isPrefix: Check = (v) => isPlain(v) && !v.includes("..");
-const isFolder: Check = (v) => isPlain(v) && v !== "" && !v.split("/").includes("..");
-const FOLDER = "a relative path of letters, digits, '.', '_', '/' and '-', with no '..' segment, not starting with '-'";
+/** git's rules for a branch name; the last segment is still open, as the ticket id completes it. */
+const isPrefix: Check = (v) =>
+  isPlain(v) &&
+  !v.includes("..") &&
+  v.split("/").every((part, i, parts) => !part.startsWith(".") && (i === parts.length - 1 || (part !== "" && !part.endsWith(".lock"))));
+/** No `.git` in any letter case, as some file systems ignore case. */
+const isFolder: Check = (v) => isPlain(v) && v !== "" && !v.split("/").some((part) => part === ".." || part.toLowerCase() === ".git");
+const FOLDER = "a relative path of letters, digits, '.', '_', '/' and '-', with no '..' or '.git' segment, not starting with '-' or '/'";
 
 /** What each `workflow` key accepts, by its path inside the block. */
 const RULES: Record<string, [Check, string]> = {
   enabled: [isBoolean, "true or false"],
   mode: [(v) => v === "full" || v === "local", "full or local"],
-  "ticket.pattern": [isRegExp, "a regular expression that compiles"],
-  "ticket.branch_prefix": [isPrefix, "a text of letters, digits, '.', '_', '/' and '-', with no '..', not starting with '-' or '/'"],
+  "ticket.pattern": [isTicketPattern, "a regular expression that compiles and matches neither an empty nor a blank text"],
+  "ticket.branch_prefix": [
+    isPrefix,
+    "a start of a git branch name: letters, digits, '.', '_', '/' and '-', not starting with '-' or '/', with no '..' or '//', no segment starting with '.', none ending in '.lock' before a '/'",
+  ],
   "ticket.split_prs": [isBoolean, "true or false"],
   "docs.root": [isFolder, FOLDER],
   "docs.adr": [isFolder, FOLDER],
