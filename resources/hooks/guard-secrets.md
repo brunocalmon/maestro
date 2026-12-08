@@ -31,8 +31,8 @@ reason='Blocked: this command would print credentials into the transcript, where
 
 # A display command whose target really is a credential file. The trailing
 # boundary matters: without it, ".env" also matches "notes.environment".
-# `;`, `&` and `|` count as boundaries too, so a batch like `cat .env; pwd`
-# (a batch tool joins its commands with `;`) is still caught.
+# `;`, `&` and `|` count as boundaries too, so `cat .env; pwd` is still caught.
+# A batch tool puts each of its commands on its own line.
 if printf '%s' "$HOOK_COMMAND" | grep -qE \
   '(^|[;&|]|&&|\|\|)[[:space:]]*(cat|less|more|head|tail|bat|xxd|od|strings)([[:space:]]+-[^[:space:]]+)*[[:space:]]+[^[:space:]]*(\.env([.[:space:];&|"'"'"']|$)|id_rsa|id_ed25519|id_ecdsa|\.pem([[:space:];&|"'"'"']|$)|\.p12|\.pfx|\.netrc|credentials|secrets?\.(ya?ml|json|toml))'
 then
@@ -130,8 +130,12 @@ function judge(    s, k, w, cmd, names, nul, prints, other) {
     for (k = 1; k <= inputs; k++) file(input[k])
   }
 }
-{ raw = raw $0 }
-END {
+# Each line is one whole command: a batch gives several, and nothing left open
+# by one (quote, here-document, subshell) carries into the next.
+{
+  raw = $0
+  text = delim = quote = word = redir = fd = ""
+  has = expands = depth = argc = inputs = hidden = 0
   # The command arrives still escaped as a JSON string.
   gsub(/\\\\/, "\001", raw); gsub(/\\n/, "\n", raw); gsub(/\\t/, "\t", raw); gsub(/\\r/, "", raw)
   gsub(/\\"/, "\"", raw); gsub(/\001/, "\\", raw)
@@ -157,7 +161,7 @@ END {
     }
     if (quote == "\"") { if (c == quote) quote = ""; else word = word c; continue }
     if (c == "\047" || c == "\"") { quote = c; has = 1; continue }
-    # A comment also ends at ";", which is how a batch tool joins commands.
+    # A comment also ends at ";", so nothing written after one is skipped.
     if (c == "#" && !has) { while (i < n && substr(text, i + 1, 1) !~ /[;\n]/) i++; continue }
     if (c == " " || c == "\t") { flush(); continue }
     if (c == ">" || c == "<" || (c == "&" && d == ">")) {
@@ -177,8 +181,8 @@ END {
     word = word c; has = 1
   }
   finish()
-  if (leak) print "leak"
-}')" = leak ]
+}
+END { if (leak) print "leak" }')" = leak ]
 then
   decision=deny
   message="$reason"

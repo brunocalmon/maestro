@@ -52,8 +52,9 @@ elif printf '%s' "$cmd" | grep -qE "${POS}git[[:space:]]+(reset[[:space:]]+--har
   decision=ask
   message="This discards uncommitted work permanently. Confirm nothing in the working tree is worth keeping."
 
-elif printf '%s' "$cmd" | grep -qiE '(psql|mysql|mariadb|sqlite3|mongo|mongosh|redis-cli|clickhouse)' \
-  && printf '%s' "$cmd" | grep -qiE '(drop[[:space:]]+(table|database|schema)|truncate[[:space:]]+table|delete[[:space:]]+from[^;]*$)'; then
+# Both on one line: a batch puts each command on its own.
+elif printf '%s' "$cmd" | grep -iE '(psql|mysql|mariadb|sqlite3|mongo|mongosh|redis-cli|clickhouse)' \
+  | grep -qiE '(drop[[:space:]]+(table|database|schema)|truncate[[:space:]]+table|delete[[:space:]]+from[^;]*$)'; then
   decision=ask
   message="Destructive database statement. Confirm the target is not production and that a backup exists."
 fi

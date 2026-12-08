@@ -17,8 +17,8 @@ const batch = (commands: string[], after: Record<string, unknown> = {}) => ({
   tool_input: { commands, ...after },
 });
 
-/** What the preamble hands to a fragment: each string still JSON-escaped, joined as a shell sequence. */
-const joined = (commands: string[]) => commands.map((c) => JSON.stringify(c).slice(1, -1)).join("; ");
+/** What the preamble hands to a fragment: each string still JSON-escaped, one per line. */
+const joined = (commands: string[]) => commands.map((c) => JSON.stringify(c).slice(1, -1)).join("\n");
 
 function extracted(event: unknown): string {
   expect(runScript(probe, event, root).status).toBe(0);

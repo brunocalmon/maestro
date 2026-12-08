@@ -840,3 +840,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - `stop-logbook` delivered and FIND-INT-046 fixed (2.1.72). `npm run verify`: exit 0, 171 files, 1088 tests.
 - Q36 answered. Delegation 059 starts (FIND-INT-047 and 048).
+
+## 2026-12-08 — Delegation 059 reviewed
+
+- FIND-INT-047 and 048 fixed and archived (2.1.73). `npm run verify`: exit 0, 172 files, 1121 tests.
+- FIND-INT-050 filed (reproduced by the maestro).
+- `guard-pr-draft` waits for the human's answer on what counts as an approved `AUDIT.md`.
