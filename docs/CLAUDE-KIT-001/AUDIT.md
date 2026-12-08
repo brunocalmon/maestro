@@ -337,4 +337,5 @@ The known gap of criterion 5 is fixed together with what the review finds.
 - Approval also covers commits, pushes, version bumps and one draft PR, with no `Co-Authored-By` trailer. Ready and merge stay with the human.
 - Steps 6–9 do not block steps 3 (already past `guard-ticket-branch`/`guard-approval-gate`) or 5; step 7 depends on step 3's `guard-pr-draft` landing first.
 - Added by Q43: FIND-INT-055 and 056 as one task (executor, sonnet: code) after step 5; the adversarial review covers it too.
+- Added by Q46: FIND-INT-057 is done with step 7 (Q44), which needs the same real prompt; its behaviour in the automatic permission modes is verified first.
 

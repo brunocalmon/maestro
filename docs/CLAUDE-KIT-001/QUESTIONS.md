@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q46 — Should the existing `ask` decisions become real prompts (FIND-INT-057)?
+
+- **Recommended:** yes; `ask` prompts and `deny` still refuses. Where a prompt cannot be relied on in the automatic permission modes, keep the refusal.
+- **Answer (2026-12-08):** "yes".
+
 ### Q45 — Restart the FIND-INT-055 and 056 task with a new executor?
 
 - **Recommended:** yes, all file changes with the file edit tool from the start; hooks stay on; any other block stops it.
