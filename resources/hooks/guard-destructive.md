@@ -18,7 +18,10 @@ matters: confirming one costs a moment, and running one by mistake costs work
 that no longer exists anywhere.
 
 It asks rather than denies. A hook that makes a legitimate operation impossible
-gets disabled, and then it protects nothing at all.
+gets disabled, and then it protects nothing at all. In a permission mode where
+the question is not put (`plan`, `bypassPermissions`, or one it cannot read) it
+refuses, with the same message. Deleting from the filesystem root is always
+refused.
 
 Every pattern is anchored to **command position** — the start of the command, or
 just after a `;`, `|`, `&&` or `||`. Matching anywhere in the string would flag
@@ -229,21 +232,21 @@ if hit "rm[[:space:]]+(-[a-zA-Z]*[[:space:]]+)*-?[a-zA-Z]*[rRf][a-zA-Z]*[[:space
 
 elif hit "rm[[:space:]]+-[a-zA-Z]*(rf|fr|Rf|fR)"; then
   decision=ask
-  message="Recursive force delete. Confirm the path is what you intend before continuing."
+  message="Recursive force delete: what it removes cannot be recovered. A person has to check the path before it runs."
 
 elif hit "git[[:space:]]+push([[:space:]]+[^;&|]*)?[[:space:]]+(--force|-f)([[:space:]]|${END_})"; then
   decision=ask
-  message="Force push rewrites published history and can discard commits other people have. Confirm the branch and that nobody else is on it."
+  message="Force push rewrites published history and can discard commits other people have. A person has to check the branch, and that nobody else is on it, before it runs."
 
 elif hit "git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f|checkout[[:space:]]+\\.[[:space:]]*${END_})"; then
   decision=ask
-  message="This discards uncommitted work permanently. Confirm nothing in the working tree is worth keeping."
+  message="This discards uncommitted work permanently. A person has to check that nothing in the working tree is worth keeping before it runs."
 
 # Both on one line: a batch puts each command on its own. The text as it arrived
 # keeps a here-document with its client; the split one finds a later line.
 elif printf '%s\n%s' "$HOOK_COMMAND" "$cmd" | grep -iE '(psql|mysql|mariadb|sqlite3|mongo|mongosh|redis-cli|clickhouse)' \
   | grep -qiE '(drop[[:space:]]+(table|database|schema)|truncate[[:space:]]+table|delete[[:space:]]+from[^;]*$)'; then
   decision=ask
-  message="Destructive database statement. Confirm the target is not production and that a backup exists."
+  message="Destructive database statement. A person has to check that the target is not production and that a backup exists before it runs."
 fi
 ```

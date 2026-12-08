@@ -110,6 +110,10 @@ export function translateForClaudeCode(hook: Hook, bins: DependencyResolution = 
  * would never block.
  */
 function wrap(hook: Hook, bins: DependencyResolution = {}): string {
+  // Stdout carries the decision as JSON, and any other text on it turns an
+  // `ask` into an allowed call. A `PreToolUse` fragment that uses `decision`
+  // therefore writes to stderr.
+  const guarded = EVENT_MAP[hook.event] === "PreToolUse" && /\bdecision=/.test(hook.script);
   return [
     PREAMBLE,
     `HOOK_EVENT=${JSON.stringify(hook.event)}`,
@@ -118,8 +122,10 @@ function wrap(hook: Hook, bins: DependencyResolution = {}): string {
     // the fragment as variables — a fragment that needs a CLI reads
     // `MAESTRO_BIN_<name>` first and falls back to PATH.
     ...binVariables(bins),
+    ...(guarded ? ["exec 7>&1 1>&2"] : []),
     "",
     FRAGMENT_START + hook.script + FRAGMENT_END,
+    ...(guarded ? ["exec 1>&7 7>&-"] : []),
     POSTAMBLE,
   ].join("\n");
 }
@@ -216,12 +222,72 @@ const PREAMBLE = [
   "",
 ].join("\n");
 
+/**
+ * Permission modes in which an `ask` goes out as a prompt request. In any
+ * other mode, known or not, it is a refusal.
+ */
+const ASK_MODES = ["default", "acceptEdits", "auto", "dontAsk"];
+
 const POSTAMBLE = [
+  "",
+  // Prints the top-level `permission_mode` string of the event. The command and
+  // the rest of the tool input are caller's text, so the field is found by
+  // nesting depth, not by name alone. Nothing is printed for an event that is
+  // not one balanced object, or that carries the field twice.
+  "_hook_mode() { printf '%s' \"$HOOK_INPUT\" | tr '\\n' ' ' | LC_ALL=C awk '",
+  "  {",
+  "    n = split($0, part, \"\\\"\")",
+  "    for (i = 1; i <= n; i++) {",
+  "      len = length(part[i])",
+  "      for (j = 1; j <= len; j++) {",
+  "        c = substr(part[i], j, 1)",
+  "        if (c == \"{\" || c == \"[\") { if (!depth && (opened++ || c != \"{\")) bad = 1; depth++ }",
+  "        else if (c == \"}\" || c == \"]\") { if (--depth < 0) bad = 1 }",
+  "        else if (!depth && c != \" \" && c != \"\\t\" && c != \"\\r\") bad = 1",
+  "      }",
+  "      if (i == n) break",
+  "      first = ++i",
+  "      while (i < n) {",
+  "        len = length(part[i]); slashes = 0",
+  "        while (slashes < len && substr(part[i], len - slashes, 1) == \"\\\\\") slashes++",
+  "        if (slashes % 2 == 0) break",
+  "        i++",
+  "      }",
+  "      if (i == n || !depth) { bad = 1; break }",
+  "      if (value) { if (first == i) mode = part[i]; value = 0 }",
+  "      else if (depth == 1 && first == i && part[i] == \"permission_mode\" && part[i + 1] ~ /^[ \\t\\r]*:[ \\t\\r]*$/) { found++; value = 1 }",
+  "    }",
+  "  }",
+  "  END { if (!bad && !depth && found == 1) print mode }'; }",
+  // The message as the inside of a JSON string.
+  "_hook_json() { LC_ALL=C awk '",
+  "  BEGIN { for (i = 1; i < 32; i++) code[sprintf(\"%c\", i)] = sprintf(\"\\\\u%04x\", i) }",
+  "  {",
+  "    if (NR > 1) printf \"\\\\n\"",
+  "    len = length($0)",
+  "    for (i = 1; i <= len; i++) {",
+  "      c = substr($0, i, 1)",
+  "      if (c == \"\\\\\" || c == \"\\\"\") printf \"\\\\%s\", c",
+  "      else if (c in code) printf \"%s\", code[c]",
+  "      else printf \"%s\", c",
+  "    }",
+  "  }'; }",
   "",
   "# Emits the decision the fragment set. Without this, the fragment doesn't block.",
   "case \"$decision\" in",
   "  deny) printf '%s\\n' \"$message\" >&2; exit 2 ;;",
-  "  ask)  printf '%s\\n' \"$message\" >&2; exit 2 ;;",
+  // Only `PreToolUse` has a decision that prompts. Whatever fails on the way to
+  // it ends in the refusal below, never in a silent exit 0.
+  "  ask)",
+  "    if [ \"$HOOK_TARGET_EVENT\" = PreToolUse ]; then",
+  "      case \"$(_hook_mode)\" in",
+  `        ${ASK_MODES.join("|")})`,
+  "          _hook_why=$(printf '%s' \"$message\" | _hook_json) &&",
+  "            printf '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"%s\"}}\\n' \"$_hook_why\" &&",
+  "            exit 0 ;;",
+  "      esac",
+  "    fi",
+  "    printf '%s\\n' \"$message\" >&2; exit 2 ;;",
   "esac",
   // Additional context is the one thing a hook may put on stdout, and only
   // as the JSON the target expects. Silence otherwise.
