@@ -237,7 +237,7 @@ function readIndex(index: string): Pick<TicketState, "status" | "problem" | "mod
     const data = parse(block[1]!);
     const status: unknown = data?.status;
     const mode: string | null = typeof data?.mode === "string" ? data.mode : null;
-    return typeof status === "string" ? { status, problem: null, mode } : none("the front matter has no status");
+    return typeof status === "string" ? { status, problem: null, mode } : { ...none("the front matter has no status"), mode };
   } catch {
     return none("the front matter is not valid YAML");
   }

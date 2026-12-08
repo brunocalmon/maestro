@@ -1,8 +1,9 @@
 /**
- * Finds the calls the guards judge in a shell command line, `git commit` and
- * `gh pr`, and the directory each one runs in. It reads the text the way a
- * shell splits it, so a call that is only quoted is not one; it does not run anything, so a directory it cannot
- * work out from the text is left unjudged.
+ * Finds the calls the guards judge in a shell command line, `git commit`,
+ * `git push` and `gh pr`, and the directory each one runs in. It reads the text
+ * the way a shell splits it, so a call that is only quoted is not one; it does
+ * not run anything, so a directory it cannot work out from the text is unknown:
+ * a commit or a `gh pr` call there is left unjudged, a push is still reported.
  */
 import { basename, resolve } from "node:path";
 
@@ -204,8 +205,8 @@ function expand(word: Word, shell: Shell): string | null {
 const into = (dir: string | null, path: string | null): string | null =>
   dir === null || path === null ? null : resolve(dir, path);
 
-/** The `git` call in `args`, when its subcommand is `commit`. */
-function commitCall(args: (string | null)[], shell: Shell, environment: Map<string, string | null>): CommitCall | null {
+/** The subcommand of a `git` call, its arguments, and where it runs: `at` is `null` when the text does not say. */
+function gitCall(args: (string | null)[], shell: Shell, environment: Map<string, string | null>) {
   let dir = shell.dir;
   let gitDir = environment.get("GIT_DIR");
   let workTree = environment.get("GIT_WORK_TREE");
@@ -220,11 +221,38 @@ function commitCall(args: (string | null)[], shell: Shell, environment: Map<stri
     else if (option === "--work-tree") workTree = value();
     else if (arg === "-c" || arg === "--namespace" || arg === "--config-env") i++;
   }
-  if (args[i] !== "commit" || dir === null || gitDir === null || workTree === null) return null;
-  return {
+  const at: CommitCall | null = dir === null || gitDir === null || workTree === null ? null : {
     dir,
     flags: [...(gitDir ? [`--git-dir=${gitDir}`] : []), ...(workTree ? [`--work-tree=${workTree}`] : [])],
   };
+  return { subcommand: args[i], rest: args.slice(i + 1), at };
+}
+
+/** The long options of `git push` that take a value, so that a value is not read as an option. */
+const PUSH_VALUES = new Set(["--push-option", "--receive-pack", "--exec", "--repo"]);
+
+/** Whether the arguments of a `git push` make it send nothing: a dry run or the help. */
+function sendsNothing(args: (string | null)[]): boolean {
+  let dryRun = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--") break;
+    if (arg == null || !arg.startsWith("-")) continue;
+    if (arg === "--help") return true;
+    if (arg === "--dry-run" || arg === "--no-dry-run") dryRun = arg === "--dry-run";
+    else if (PUSH_VALUES.has(arg)) i++;
+    else if (!arg.startsWith("--")) {
+      for (let j = 1; j < arg.length; j++) {
+        if (arg[j] === "o") {
+          if (j === arg.length - 1) i++;
+          break;
+        }
+        if (arg[j] === "h") return true;
+        if (arg[j] === "n") dryRun = true;
+      }
+    }
+  }
+  return dryRun;
 }
 
 /** Told of every program a command line calls, other than the ones `walk` follows itself. */
@@ -302,8 +330,18 @@ function visitCalls(command: string, dir: string, variables: Record<string, stri
 export function findCommits(command: string, dir: string, variables: Record<string, string> = {}): CommitCall[] {
   const found: CommitCall[] = [];
   visitCalls(command, dir, variables, (name, args, shell, environment) => {
-    const call = name === "git" ? commitCall(args, shell, environment) : null;
-    if (call) found.push(call);
+    const call = name === "git" ? gitCall(args, shell, environment) : null;
+    if (call?.subcommand === "commit" && call.at) found.push(call.at);
+  });
+  return found;
+}
+
+/** Every `git push` that would send something; `null` stands for one whose directory the text does not give. */
+export function findPushes(command: string, dir: string, variables: Record<string, string> = {}): (CommitCall | null)[] {
+  const found: (CommitCall | null)[] = [];
+  visitCalls(command, dir, variables, (name, args, shell, environment) => {
+    const call = name === "git" ? gitCall(args, shell, environment) : null;
+    if (call?.subcommand === "push" && !sendsNothing(call.rest)) found.push(call.at);
   });
   return found;
 }

@@ -11,7 +11,7 @@ import { runScript, scriptFor, MCP_SHELL, TERMINAL } from "./helpers-shell-guard
 import { configuredProject, executableFile, installed, temporary } from "./helpers-workflow-guards";
 
 const EDIT_GUARDS = ["guard-ticket-branch", "guard-approval-gate"];
-const GUARDS = [...EDIT_GUARDS, "guard-pr-draft", "stop-logbook"];
+const GUARDS = [...EDIT_GUARDS, "guard-pr-draft", "guard-push", "stop-logbook"];
 const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
 describe("setup delivers the workflow guards", () => {
@@ -44,6 +44,8 @@ describe("setup delivers the workflow guards", () => {
     expect(matches("guard-approval-gate", "Bash")).toBe(false);
     for (const tool of ["Bash", MCP_SHELL, TERMINAL]) expect(matches("guard-pr-draft", tool)).toBe(true);
     expect(matches("guard-pr-draft", "Edit")).toBe(false);
+    for (const tool of ["Bash", MCP_SHELL, TERMINAL]) expect(matches("guard-push", tool)).toBe(true);
+    expect(matches("guard-push", "Edit")).toBe(false);
   });
 
   it("doctor reports a missing script, and the fallback block names each", () => {
@@ -73,6 +75,8 @@ describe.each(GUARDS)("%s finds maestro", (name) => {
     return [...extra, bin].join(":");
   };
   const run = (bins: Record<string, string | null>, PATH: string) => runScript(scriptFor(name, bins), event, root, { PATH });
+  // `guard-push` asks instead of denying; the event has no permission mode, so its ask is a refusal too.
+  const refusal = name === "guard-push" ? "maestro-ask" : "maestro-deny";
 
   it("allows with a warning when there is none", () => {
     const r = run({}, path());
@@ -81,15 +85,15 @@ describe.each(GUARDS)("%s finds maestro", (name) => {
   });
 
   it("falls back to PATH when the recorded path is gone", () => {
-    const fake = executableFile("maestro", "echo 'maestro-deny: from PATH'");
+    const fake = executableFile("maestro", `echo '${refusal}: from PATH'`);
     const r = run({ maestro: "/nonexistent/dist/cli.js" }, path(dirname(fake)));
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("from PATH");
   });
 
   it("prefers the recorded path", () => {
-    const recorded = executableFile("recorded", "echo 'maestro-deny: from record'");
-    const fake = executableFile("maestro", "echo 'maestro-deny: from PATH'");
+    const recorded = executableFile("recorded", `echo '${refusal}: from record'`);
+    const fake = executableFile("maestro", `echo '${refusal}: from PATH'`);
     const r = run({ maestro: recorded }, path(dirname(fake)));
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("from record");

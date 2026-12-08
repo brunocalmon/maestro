@@ -1,7 +1,7 @@
 /**
  * The rules behind the `guard-ticket-branch`, `guard-approval-gate`,
- * `guard-pr-draft` and `stop-logbook` hooks, and the entry to those of
- * `guard-fresh-session` (`fresh-session.ts`).
+ * `guard-pr-draft`, `guard-push` and `stop-logbook` hooks, and the entry to
+ * those of `guard-fresh-session` (`fresh-session.ts`).
  * Each hook script hands the event it received to `maestro guard <name>`.
  */
 import { existsSync } from "node:fs";
@@ -9,14 +9,14 @@ import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow } from "../config/workflow.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
-import { findCommits, findPullRequestCalls, type PullRequestCall } from "./shell-commits.js";
+import { findCommits, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
   belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
   lastVerification, nearestDirectory, readRecord, realLocations, rebasedBranch, recordsVerificationSkip, repositoryAt,
   ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
 
-export const GUARDS = ["ticket-branch", "approval-gate", "pr-draft", "stop-logbook", "fresh-session"] as const;
+export const GUARDS = ["ticket-branch", "approval-gate", "pr-draft", "push", "stop-logbook", "fresh-session"] as const;
 export type GuardName = (typeof GUARDS)[number];
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -157,6 +157,25 @@ function pullRequestDenial(repository: Repository, settings: WorkflowSection, ac
   ].join("\n");
 }
 
+/**
+ * Why a person has to confirm a push, or `null` in mode full. Any repository is
+ * judged: the mode is its ticket's, else the project's `workflow.mode`.
+ */
+function pushQuestion(call: CommitCall | null, settings: WorkflowSection, projectDir: string): string | null {
+  const repository = call !== null && isDirectory(call.dir) ? repositoryAt(call.dir, call.flags) : null;
+  const state = repository === null ? null : ticketState(repository, settings);
+  const declared = state?.mode === "full" || state?.mode === "local" ? state.mode : null;
+  if ((declared ?? settings.mode) !== "local") return null;
+  const source = declared !== null ? state!.index
+    : `workflow.mode in ${join(projectDir, ".maestro", "config.yaml")} (local when not set)`;
+  return [
+    "guard-push: git push in mode local: a person has to confirm it.",
+    "Rule: with workflow.enabled, nothing is pushed in mode local without a person's confirmation.",
+    `Found: mode local, from ${source}.`,
+    "Do: confirm only a push you want. Where no confirmation can be given, the push stays with the person to run.",
+  ].join("\n");
+}
+
 function logbookDenial(repository: Repository, settings: WorkflowSection): string | null {
   const state = ticketState(repository, settings);
   if (state === null) return null;
@@ -183,7 +202,7 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
   ].join("\n");
 }
 
-/** The reason to refuse the event, or `null` to allow it. */
+/** The reason to refuse the event (for `push`, to ask about it), or `null` to allow it. */
 export function runGuard(name: GuardName, rawEvent: string, projectDir: string): string | null {
   const { settings } = readWorkflow(projectDir);
   if (!settings.enabled) return null;
@@ -225,6 +244,16 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
         if (repository === null || !belongsToProject(repository, projectDir)) continue;
         const denial = pullRequestDenial(repository, settings, action);
         if (denial !== null) return denial;
+      }
+    }
+    return null;
+  }
+
+  if (name === "push") {
+    for (const line of commandLines(input)) {
+      for (const call of findPushes(line, cwd, { CLAUDE_PROJECT_DIR: projectDir })) {
+        const question = pushQuestion(call, settings, projectDir);
+        if (question !== null) return question;
       }
     }
     return null;

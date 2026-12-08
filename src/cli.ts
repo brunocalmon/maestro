@@ -77,7 +77,8 @@ const USAGE_EXTENSION =
 const USAGE_GUARD =
   "usage: maestro guard <" + GUARDS.join("|") + "> <project-dir>\n\n" +
   "Called by the installed hooks: reads the hook event on standard input and\n" +
-  'prints "maestro-deny: <reason>" to refuse it, nothing to allow it.';
+  'prints "maestro-deny: <reason>" to refuse it, nothing to allow it; `push`\n' +
+  'prints "maestro-ask: <reason>" when a person has to confirm it.';
 const USAGE_TOP =
   "usage: maestro <command> [options]\n\n" +
   "Commands:\n" +
@@ -255,8 +256,9 @@ function formatGuard(args: readonly string[]): CommandOutcome {
   if (hasHelp(args)) return { output: USAGE_GUARD, exitCode: 0 };
   const [name, projectDir] = args;
   if (!GUARDS.includes(name as GuardName) || !projectDir) return { output: USAGE_GUARD, exitCode: 2 };
-  const denial = runGuard(name as GuardName, readFileSync(0, "utf8"), projectDir);
-  return { output: denial === null ? "" : `maestro-deny: ${denial}`, exitCode: 0 };
+  const reason = runGuard(name as GuardName, readFileSync(0, "utf8"), projectDir);
+  const answer = name === "push" ? "maestro-ask" : "maestro-deny";
+  return { output: reason === null ? "" : `${answer}: ${reason}`, exitCode: 0 };
 }
 
 export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcome> = {
