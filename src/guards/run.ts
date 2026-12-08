@@ -9,7 +9,7 @@ import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow } from "../config/workflow.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
-import { findCommits,findPullRequestCalls, type PullRequestCall } from "./shell-commits.js";
+import { findCommits, findPullRequestCalls, type PullRequestCall } from "./shell-commits.js";
 import {
   belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
   lastVerification, nearestDirectory, readRecord, realLocations, rebasedBranch, recordsVerificationSkip, repositoryAt,

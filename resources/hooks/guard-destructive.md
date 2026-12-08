@@ -25,6 +25,9 @@ just after a `;`, `|`, `&&` or `||`. Matching anywhere in the string would flag
 `git commit -m "remove rm -rf from the docs"`, which runs nothing dangerous. A
 guard that trips on ordinary work is a guard that gets switched off.
 
+Shell keywords (`then`, `do`, `{`, `!`), `VAR=value` assignments and wrappers
+such as `sudo`, `env` or `timeout` do not move a command out of that position.
+
 Destructive SQL is the exception: it lives inside a quoted argument by nature,
 so it is matched only when the command also invokes a database client.
 
@@ -36,9 +39,12 @@ unless a shell reads it. It is not a shell interpreter.
 ## Script
 
 ```sh
-# A command without a line break is judged exactly as it arrived.
+# A command without a line break is judged exactly as it arrived. With mask=1 it
+# is always rewritten, and separators inside quotes are blanked.
 # No apostrophe may appear inside the awk program.
-cmd=$(printf '%s\n' "$HOOK_COMMAND" | LC_ALL=C awk '
+split_commands() {
+  printf '%s\n' "$HOOK_COMMAND" | LC_ALL=C awk -v mask="$1" '
+function out(c) { printf "%s", (mask && c ~ /^[;&|]$/) ? "_" : c }
 function base(w) { sub(/.*\//, "", w); return w }
 function isname(w) { return w ~ /^(sh|bash|zsh|dash|ksh|ash|fish|csh|tcsh)$/ }
 # Do the words a[i..n] run a shell that reads its standard input?
@@ -98,16 +104,16 @@ function scan(L, from, to,    top0, d0, delim, dash, owner, docs, k, l, s, n, i,
     for (i = 1; i <= n; i++) {
       c = substr(s, i, 1); e = substr(s, i + 1, 1); q = ctx[top]
       p = i > 1 ? substr(s, i - 1, 1) : ""
-      if (q == "\047") { printf "%s", c; if (c == q) close_(); else add(c); continue }
+      if (q == "\047") { out(c); if (c == q) close_(); else add(c); continue }
       if (c == "\\") {
         if (i == n) { joined = 1; continue }
-        printf "%s", c e; if (q != "A") add(e); i++; continue
+        printf "%s", c; if (q == "\"" || q == "A") out(e); else printf "%s", e; if (q != "A") add(e); i++; continue
       }
-      if (q == "A") { printf "%s", c; if (c == "\047") close_(); else add(c); continue }
+      if (q == "A") { out(c); if (c == "\047") close_(); else add(c); continue }
       if (c == "$" && e == "(") { printf "%s", c; add(c); continue }
       if (c == "`") { printf "%s", c; if (q == c) close_(); else open(c); continue }
       if (q == "\"") {
-        printf "%s", c
+        out(c)
         if (c == q) close_()
         else if (c == "(" && p == "$") { if (e == "(") { open("a"); open("a"); printf "%s", e; i++ } else open("(") }
         else add(c)
@@ -174,29 +180,62 @@ function scan(L, from, to,    top0, d0, delim, dash, owner, docs, k, l, s, n, i,
 {
   t = $0
   gsub(/\\\\/, "\001", t)
-  if (t !~ /\\n/) { print; next }
+  if (!mask && t !~ /\\n/) { print; next }
   gsub(/\\r/, "", t); gsub(/\\t/, "\t", t); gsub(/\\"/, "\"", t); gsub(/\\\//, "/", t)
   m = split(t, L, /\\n/)
   for (j = 1; j <= m; j++) gsub(/\001/, "\\", L[j])
   scan(L, 1, m)
-}')
+}'
+}
+# If awk fails, the command is judged as it arrived.
+cmd=$(split_commands 0) || cmd=$HOOK_COMMAND
+bare=$(split_commands 1) || bare=$HOOK_COMMAND
 
 # Command position: start of string, or immediately after a separator.
 POS='(^|[;&|]|&&|\|\|)[[:space:]]*'
 
-if printf '%s' "$cmd" | grep -qE "${POS}rm[[:space:]]+(-[a-zA-Z]*[[:space:]]+)*-?[a-zA-Z]*[rRf][a-zA-Z]*[[:space:]]+/[[:space:]]*$"; then
+# What may stand between that position and the command: shell keywords,
+# assignments, and wrappers with their options.
+Q="'"
+S='[[:space:]]+'
+CHAR='([^[:space:];&|"\\'"$Q"']|\\[^"]|\\"[^"]*\\"|"[^"]*"|'"$Q[^$Q]*$Q"'|\$\([^()]*\))'
+ARG="${S}${CHAR}+"
+FLAG="${S}-[^[:space:];&|]*"
+KEY="(if|then|elif|else|while|until|do|coproc|!|\\{)${S}|\\([[:space:]]*"
+# A case arm and a function body.
+KEY="${KEY}|(case${ARG}${S}in${S})?[A-Za-z0-9_*?.-]+\\)[[:space:]]*"
+KEY="${KEY}|(function${S})?[A-Za-z_][A-Za-z0-9_-]*[[:space:]]*\\(\\)[[:space:]]*\\{${S}|function${ARG}${S}\\{${S}"
+SET="[A-Za-z_][A-Za-z0-9_]*(\\[[^]]*\\])?\\+?=${CHAR}*${S}"
+WRAP="(sudo|doas)(${S}(-[A-Za-z]*[ugCDhprtURT]|--(user|group|chdir|host|prompt|role|type|other-user|chroot|command-timeout))${ARG}|${FLAG})*"
+WRAP="${WRAP}|env(${S}(-[A-Za-z]*[uCS]|--(unset|chdir))${ARG}|${FLAG})*"
+WRAP="${WRAP}|(nice|ionice)(${S}(-[ncp]|--adjustment)${ARG}|${FLAG})*"
+WRAP="${WRAP}|timeout(${S}(-[A-Za-z]*[ks]|--(signal|kill-after))${ARG}|${FLAG})*${ARG}"
+WRAP="${WRAP}|stdbuf(${S}-[ioe]${ARG}|${FLAG})*"
+WRAP="${WRAP}|exec(${S}-a${ARG}|${FLAG})*"
+WRAP="${WRAP}|time(${S}(-[of]|--(output|format))${ARG}|${FLAG})*"
+WRAP="${WRAP}|xargs(${S}(-[IELPadns]|--(max-args|max-procs|arg-file|delimiter))${ARG}|${FLAG})*"
+WRAP="${WRAP}|(command|builtin|nohup|setsid)(${FLAG})*"
+PRE="(${KEY}|${SET}|([^[:space:];&|=]*/)?(${WRAP})${S})+"
+END_='($|[;&|)])'
+
+# Quoted text is read without a prefix only, as it always was.
+hit() {
+  printf '%s' "$cmd" | grep -qE "${POS}$1" || printf '%s' "$bare" | grep -qE "${POS}${PRE}$1"
+}
+
+if hit "rm[[:space:]]+(-[a-zA-Z]*[[:space:]]+)*-?[a-zA-Z]*[rRf][a-zA-Z]*[[:space:]]+/[[:space:]]*${END_}"; then
   decision=deny
   message="Blocked: this deletes from the filesystem root."
 
-elif printf '%s' "$cmd" | grep -qE "${POS}rm[[:space:]]+-[a-zA-Z]*(rf|fr|Rf|fR)"; then
+elif hit "rm[[:space:]]+-[a-zA-Z]*(rf|fr|Rf|fR)"; then
   decision=ask
   message="Recursive force delete. Confirm the path is what you intend before continuing."
 
-elif printf '%s' "$cmd" | grep -qE "${POS}git[[:space:]]+push([[:space:]]+[^;&|]*)?[[:space:]]+(--force([[:space:]]|$)|-f([[:space:]]|$))"; then
+elif hit "git[[:space:]]+push([[:space:]]+[^;&|]*)?[[:space:]]+(--force|-f)([[:space:]]|${END_})"; then
   decision=ask
   message="Force push rewrites published history and can discard commits other people have. Confirm the branch and that nobody else is on it."
 
-elif printf '%s' "$cmd" | grep -qE "${POS}git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f|checkout[[:space:]]+\.[[:space:]]*$)"; then
+elif hit "git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f|checkout[[:space:]]+\\.[[:space:]]*${END_})"; then
   decision=ask
   message="This discards uncommitted work permanently. Confirm nothing in the working tree is worth keeping."
 

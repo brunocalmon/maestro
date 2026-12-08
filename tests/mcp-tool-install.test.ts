@@ -6,7 +6,7 @@ import { executeSetup } from "../src/mcp/tool";
 import { disposableProject } from "./mcp-fixtures";
 
 describe("with a valid root the tool installs and reports", () => {
-  it("lists the seven hooks with their events", async () => {
+  it("lists the installed hooks with their events", async () => {
     const r = await executeSetup({ project_root: disposableProject() });
     expect(r.isError ?? false).toBe(false);
     expect(r.structuredContent?.hooks).toHaveLength(installedHookCount());
