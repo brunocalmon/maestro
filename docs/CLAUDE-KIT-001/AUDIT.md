@@ -336,4 +336,5 @@ The known gap of criterion 5 is fixed together with what the review finds.
 - Cost estimate (rule 14b): about 150k tokens per round, at most 2 rounds — widened from the original estimate since the antagonist now also reviews steps 6–9. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
 - Approval also covers commits, pushes, version bumps and one draft PR, with no `Co-Authored-By` trailer. Ready and merge stay with the human.
 - Steps 6–9 do not block steps 3 (already past `guard-ticket-branch`/`guard-approval-gate`) or 5; step 7 depends on step 3's `guard-pr-draft` landing first.
+- Added by Q43: FIND-INT-055 and 056 as one task (executor, sonnet: code) after step 5; the adversarial review covers it too.
 

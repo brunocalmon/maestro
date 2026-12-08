@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q43 — Fix FIND-INT-055 and 056 in Phase 6?
+
+- **Recommended:** yes, both, as one small task after `guard-fresh-session`.
+- **Answer (2026-12-08):** "yes both".
+
 ### Q42 — What does `guard-fresh-session` do with a message to a recipient it has no record of?
 
 - **Recommended:** allow it, and state in the enforcement matrix that a lost or unwritten record lets a reuse pass.

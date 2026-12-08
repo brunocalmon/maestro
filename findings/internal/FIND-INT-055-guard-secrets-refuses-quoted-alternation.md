@@ -8,5 +8,5 @@
 | Evidence | 2026-12-08, delegation 061 was refused; maestro probe with synthetic events: a quoted pattern or a here-document body with `env` between two `|` is refused, the same text without that word is allowed. |
 | Local mitigation | Write such text with the file edit tool from the start. |
 | Definitive fix | Judge only text that a shell would run as a command. |
-| New ticket? | To be decided. |
-| Before/after merge | To be decided. |
+| New ticket? | No. |
+| Before/after merge | Before the Phase 6 merge (Q43). |
