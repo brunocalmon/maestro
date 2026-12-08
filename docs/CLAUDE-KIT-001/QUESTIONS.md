@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q48 — Should FIND-INT-051 be closed as already fixed, and plan step 6 dropped?
+
+- **Recommended:** yes; step 3 of `ticket-init` has checked that the kit is committed on the default branch since 2.1.57.
+- **Answer (2026-12-09):** "yes".
+
 ### Q47 — Should `guard-secrets` stop again the dumps that delegation 065 lets through, before 065 is committed?
 
 - **Recommended:** yes, with a narrow fix by a new executor: the old, stricter check applies only where the code can start a process.

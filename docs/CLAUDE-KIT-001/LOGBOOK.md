@@ -887,3 +887,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - 2.1.78. `npm run verify`: exit 0, 176 files, 1414 tests. Review of 065 found dumps it no longer stopped; 066 restored them (Q47).
 - FIND-INT-058 filed (a batch is not judged when `awk` fails).
+
+## 2026-12-09 — FIND-INT-051 closed without a delegation (Q48)
+
+- `git log -S` on `resources/skills/ticket-init/SKILL.md`: the kit check entered in df450ea (2.1.57) and is on `main`. Plan step 6 is dropped. Not established: which kit version the reporting clone had, or whether `ticket-init` made its worktree.
+- Delegation 067 started (can a hook `ask` be relied on, per permission mode).
