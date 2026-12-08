@@ -11,7 +11,7 @@ import { runScript, scriptFor, MCP_SHELL, TERMINAL } from "./helpers-shell-guard
 import { configuredProject, executableFile, installed, temporary } from "./helpers-workflow-guards";
 
 const EDIT_GUARDS = ["guard-ticket-branch", "guard-approval-gate"];
-const GUARDS = [...EDIT_GUARDS, "guard-pr-draft", "guard-push", "stop-logbook"];
+const GUARDS = [...EDIT_GUARDS, "guard-pr-draft", "guard-push", "stop-logbook", "guard-delegation-plan"];
 const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
 describe("setup delivers the workflow guards", () => {

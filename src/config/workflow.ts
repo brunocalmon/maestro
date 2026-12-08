@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { defaultWorkflowSettings, type WorkflowSection } from "./schema.js";
+import { defaultWorkflowSettings, SUBAGENT_ROLES, type WorkflowSection } from "./schema.js";
 import { CONFIG_PATH } from "./write.js";
 import { loadConfigFile, type ConfigFiles } from "./yaml.js";
 
@@ -85,6 +85,19 @@ function resolve(declared: unknown): Workflow {
 /** The one reader of the `workflow` block: every absent or invalid key takes its default. Reads only. */
 export function readWorkflow(root: string, env?: ConfigFiles): Workflow {
   return resolve(readData(root, env)?.workflow);
+}
+
+/**
+ * The agent types the workflow delegates to: the names of a non-empty
+ * `maestro.subagents` list, which replaces `executor` and `antagonist`. Reads only.
+ */
+export function workflowSubagents(root: string): string[] {
+  const list: unknown = readData(root)?.maestro?.subagents;
+  if (!Array.isArray(list) || list.length === 0) return [...SUBAGENT_ROLES];
+  return list.flatMap((entry) => {
+    const name: unknown = entry?.identity?.name?.value;
+    return typeof name === "string" ? [name] : [];
+  });
 }
 
 /** The lines `setup` and `doctor` print about the workflow settings. Reads only. */

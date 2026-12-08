@@ -309,6 +309,33 @@ export function lastVerification(audit: string): { heading: string; end: string 
   return { heading: round.heading, end: round.lines.map((line) => line.trim()).filter(Boolean).at(-1) ?? "" };
 }
 
+const cellsOf = (line: string): string[] => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+
+/**
+ * What the last `## Orchestration plan` section of an `AUDIT.md` records, or
+ * `null` without one: whether a table has a filled row under its header, and
+ * the value of its last `**Decision:**` line. A row with a cell that is still a
+ * `<placeholder>` is not filled.
+ */
+export function orchestrationPlan(audit: string): { filled: boolean; decision: string | null } | null {
+  const plan = sections(audit, /^Orchestration plan\b/i).at(-1);
+  if (!plan) return null;
+  let filled = false;
+  let header = true;
+  let decision: string | null = null;
+  for (const line of plan.lines.map((each) => each.trim())) {
+    decision = /^\*\*Decision:\*\*(.*)$/i.exec(line)?.[1]?.trim() ?? decision;
+    if (!line.startsWith("|")) {
+      header = true;
+      continue;
+    }
+    const cells = cellsOf(line);
+    if (!header && cells.some(isFilled) && !cells.some((cell) => /^<[^<>]*>$/.test(cell))) filled = true;
+    header = false;
+  }
+  return { filled, decision };
+}
+
 /** Whether a table under `## Skips and overrides` records, with a reason, a skip or override of the verification. */
 export function recordsVerificationSkip(audit: string): boolean {
   return sections(audit, /^Skips and overrides$/i).some(({ lines }) => {
@@ -318,7 +345,7 @@ export function recordsVerificationSkip(audit: string): boolean {
         columns = null;
         return false;
       }
-      const cells = line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+      const cells = cellsOf(line);
       if (columns === null) {
         const names = cells.map((cell) => cell.toLowerCase());
         columns = { what: names.indexOf("skip or override"), reason: names.indexOf("reason") };

@@ -1,22 +1,24 @@
 /**
  * The rules behind the `guard-ticket-branch`, `guard-approval-gate`,
- * `guard-pr-draft`, `guard-push` and `stop-logbook` hooks, and the entry to
- * those of `guard-fresh-session` (`fresh-session.ts`).
+ * `guard-pr-draft`, `guard-push`, `guard-delegation-plan` and `stop-logbook`
+ * hooks, and the entry to those of `guard-fresh-session` (`fresh-session.ts`).
  * Each hook script hands the event it received to `maestro guard <name>`.
  */
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
-import { readWorkflow } from "../config/workflow.js";
+import { readWorkflow, workflowSubagents } from "../config/workflow.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
 import { findCommits, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
   belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
-  lastVerification, nearestDirectory, readRecord, realLocations, rebasedBranch, recordsVerificationSkip, repositoryAt,
-  ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
+  lastVerification, nearestDirectory, orchestrationPlan, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
+  repositoryAt, ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
 
-export const GUARDS = ["ticket-branch", "approval-gate", "pr-draft", "push", "stop-logbook", "fresh-session"] as const;
+export const GUARDS = [
+  "ticket-branch", "approval-gate", "pr-draft", "push", "stop-logbook", "fresh-session", "delegation-plan",
+] as const;
 export type GuardName = (typeof GUARDS)[number];
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -202,6 +204,33 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
   ].join("\n");
 }
 
+/** What the ticket's `AUDIT.md` lacks to show an approved plan, or `null` when it shows one. */
+function planObstacle(file: string): string | null {
+  const audit = readRecord(file);
+  if (audit === null) return "the file is missing or cannot be read";
+  const plan = orchestrationPlan(audit);
+  if (plan === null) return "there is no \"## Orchestration plan\" section";
+  if (!plan.filled) return "the \"## Orchestration plan\" section has no filled row in its table";
+  if (plan.decision === null) return "the \"## Orchestration plan\" section has no \"**Decision:**\" line";
+  return /^approved\b/i.test(plan.decision) ? null : `the line "**Decision:** ${plan.decision}" does not start with "approved"`;
+}
+
+/** A ticket branch without its folder has no `AUDIT.md`, so it has no approved plan either. */
+function delegationDenial(repository: Repository, settings: WorkflowSection, type: string): string | null {
+  const ticket = ticketOf(repository.branch, settings);
+  if (ticket === null) return null;
+  const file = join(repository.root, settings.docs.root, ticket, "AUDIT.md");
+  const found = planObstacle(file);
+  if (found === null) return null;
+  return [
+    `guard-delegation-plan: delegation to ${type} refused.`,
+    "Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: " +
+      "under \"## Orchestration plan\", a filled table row and a \"**Decision:**\" line starting with \"approved\".",
+    `Found: ${file}: ${found}.`,
+    `Do: present the orchestration plan to the person and record their decision in ${file}; write "approved" only when they approve it.`,
+  ].join("\n");
+}
+
 /** The reason to refuse the event (for `push`, to ask about it), or `null` to allow it. */
 export function runGuard(name: GuardName, rawEvent: string, projectDir: string): string | null {
   const { settings } = readWorkflow(projectDir);
@@ -214,6 +243,15 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
     // The project's repository, not the current directory's: it is the same for the whole session.
     const repository = repositoryAt(projectDir);
     return repository === null ? null : freshSession(event as SessionEvent, repository.commonDir);
+  }
+
+  if (name === "delegation-plan") {
+    const type = text(input.subagent_type);
+    if (event.tool_name !== "Agent" || type === null || !workflowSubagents(projectDir).includes(type)) return null;
+    const session = text(event.cwd) ?? process.cwd();
+    if (!isDirectory(session)) return null;
+    const repository = repositoryAt(session);
+    return repository === null || !belongsToProject(repository, projectDir) ? null : delegationDenial(repository, settings, type);
   }
 
   if (name === "stop-logbook") {
