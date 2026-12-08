@@ -9,4 +9,4 @@
 | Local mitigation | None. |
 | Definitive fix | Read an escaped line break as a command start, without matching quoted text. |
 | New ticket? | No. |
-| Before/after merge | Waits for the human's decision. |
+| Before/after merge | Before the Phase 6 merge (Q39). |
