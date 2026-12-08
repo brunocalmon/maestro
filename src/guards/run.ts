@@ -1,20 +1,22 @@
 /**
  * The rules behind the `guard-ticket-branch`, `guard-approval-gate`,
- * `guard-pr-draft` and `stop-logbook` hooks.
+ * `guard-pr-draft` and `stop-logbook` hooks, and the entry to those of
+ * `guard-fresh-session` (`fresh-session.ts`).
  * Each hook script hands the event it received to `maestro guard <name>`.
  */
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow } from "../config/workflow.js";
-import { findCommits, findPullRequestCalls, type PullRequestCall } from "./shell-commits.js";
+import { freshSession, type SessionEvent } from "./fresh-session.js";
+import { findCommits,findPullRequestCalls, type PullRequestCall } from "./shell-commits.js";
 import {
   belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
   lastVerification, nearestDirectory, readRecord, realLocations, rebasedBranch, recordsVerificationSkip, repositoryAt,
   ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
 
-export const GUARDS = ["ticket-branch", "approval-gate", "pr-draft", "stop-logbook"] as const;
+export const GUARDS = ["ticket-branch", "approval-gate", "pr-draft", "stop-logbook", "fresh-session"] as const;
 export type GuardName = (typeof GUARDS)[number];
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -188,6 +190,12 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
   const event = JSON.parse(rawEvent) as HookEvent;
   const input = event.tool_input ?? {};
   const cwd = text(input.cwd) ?? text(event.cwd) ?? process.cwd();
+
+  if (name === "fresh-session") {
+    // The project's repository, not the current directory's: it is the same for the whole session.
+    const repository = repositoryAt(projectDir);
+    return repository === null ? null : freshSession(event as SessionEvent, repository.commonDir);
+  }
 
   if (name === "stop-logbook") {
     if (event.stop_hook_active === true || !isDirectory(cwd)) return null;

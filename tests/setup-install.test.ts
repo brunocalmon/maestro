@@ -20,7 +20,7 @@ describe("the four integration hooks end up installed", () => {
   });
 
   it("places each one under the event the hook declares", () => {
-    for (const h of run().installed) expect(h.event).toMatch(/^(PreToolUse|PostToolUse|Stop|SessionStart|PreCompact|UserPromptSubmit)$/);
+    for (const h of run().installed) expect(h.event).toMatch(/^(PreToolUse|PostToolUse|Stop|SessionStart|PreCompact|UserPromptSubmit|SubagentStart)$/);
   });
 
   it("creates the installation record inside the project", () => {

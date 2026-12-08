@@ -2,7 +2,8 @@ import type { CanonicalEvent, Hook, HookKind } from "./source.js";
 import { binVariables, type DependencyResolution } from "./resolve.js";
 
 /** Event name in the format the target uses. */
-export type TargetEvent = "PreToolUse" | "PostToolUse" | "Stop" | "SessionStart" | "PreCompact" | "UserPromptSubmit";
+export type TargetEvent =
+  | "PreToolUse" | "PostToolUse" | "Stop" | "SessionStart" | "PreCompact" | "UserPromptSubmit" | "SubagentStart";
 
 /** Where the setup writes each hook's script, relative to the project root. */
 export const HOOKS_DIR = ".maestro/hooks";
@@ -53,6 +54,7 @@ const EVENT_MAP: Record<CanonicalEvent, TargetEvent> = {
   "session-start": "SessionStart",
   "before-compact": "PreCompact",
   "on-prompt": "UserPromptSubmit",
+  "subagent-start": "SubagentStart",
 };
 
 /** Default matcher per canonical event; `tools:` in the hook overrides it. */
@@ -259,7 +261,7 @@ export function renderSettings(hooks: readonly TranslatedHook[]): Settings {
 
 /** Recovers the scripts in the order they were inserted, to check the round trip. */
 export function extractScripts(settings: Settings): string[] {
-  const order: TargetEvent[] = ["PreToolUse", "PostToolUse", "Stop", "SessionStart", "PreCompact", "UserPromptSubmit"];
+  const order: TargetEvent[] = ["PreToolUse", "PostToolUse", "Stop", "SessionStart", "PreCompact", "UserPromptSubmit", "SubagentStart"];
   const out: string[] = [];
   for (const event of order) {
     for (const entry of settings.hooks[event] ?? []) {
