@@ -904,3 +904,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — Session runbook delivered (delegations 070 and 071)
 
 - 2.1.82. `npm run verify`: exit 0, 178 files, 1519 tests. FIND-INT-054 archived; FIND-INT-061 filed.
+
+## 2026-12-09 — `guard-delegation-plan` delivered (delegation 072)
+
+- 2.1.83. `npm run verify`: exit 0, 179 files, 1562 tests. FIND-INT-053 archived; live check pending.
