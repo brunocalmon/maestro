@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q45 — Restart the FIND-INT-055 and 056 task with a new executor?
+
+- **Recommended:** yes, all file changes with the file edit tool from the start; hooks stay on; any other block stops it.
+- **Answer (2026-12-08):** "yes".
+
 ### Q44 — How is a push handled in `local` mode (FIND-INT-052)?
 
 - **Recommended:** a real confirmation prompt for each push; if it cannot be relied on in the automatic permission modes, ask again.
