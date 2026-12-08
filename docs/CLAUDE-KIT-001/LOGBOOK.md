@@ -824,3 +824,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `guard-ticket-branch` and `guard-approval-gate` delivered (2.1.70). `npm run verify`: exit 0, 168 files, 1045 tests. Probe on a real worktree as expected.
 - Q34 answered: FIND-INT-043 is fixed in this phase. It does not affect the two new hooks, contrary to what the maestro told the human when asking.
 - FIND-INT-044 to 046 filed. Delegation 057 starts.
+
+## 2026-12-08 — Delegation 057 reviewed
+
+- FIND-INT-043 fixed and archived (2.1.71). `npm run verify`: exit 0, 169 files, 1063 tests.
+- FIND-INT-047 to 049 filed (047 and 048 reproduced by the maestro).
+- Step 3 waits for the human's answer on FIND-INT-046.

@@ -163,8 +163,28 @@ const PREAMBLE = [
   "  case \"${_hook_lang:-shell}\" in shell|bash|sh|zsh) HOOK_COMMAND=$(_hook_str code) ;; esac",
   "fi",
   "if [ -z \"$HOOK_COMMAND\" ]; then",
-  "  _hook_arr=$(printf '%s' \"$_hook_flat\" | sed -n 's/.*\"commands\"[[:space:]]*:[[:space:]]*\\[\\(\\([^]]\\|\\\\.\\)*\\)\\].*/\\1/p')",
-  "  [ -n \"$_hook_arr\" ] && HOOK_COMMAND=$(printf '%s' \"$_hook_arr\" | sed 's/\"[[:space:]]*,[[:space:]]*\"/; /g; s/^[[:space:]]*\"//; s/\"[[:space:]]*$//')",
+  // A `]` may appear inside any command, so the list is read string by
+  // string. Splitting on `"` keeps this linear: a quote preceded by an odd
+  // number of backslashes belongs to the string. Each string stays
+  // JSON-escaped, as `command` does.
+  "  HOOK_COMMAND=$(printf '%s' \"$_hook_flat\" | LC_ALL=C awk '",
+  "  {",
+  "    n = split($0, part, \"\\\"\")",
+  "    for (i = 2; i <= n; i += 2) {",
+  "      key = part[i]; whole = 1",
+  "      if (list) { printf \"%s%s\", sep, part[i]; sep = \"; \" }",
+  "      while (i < n) {",
+  "        len = length(part[i]); slashes = 0",
+  "        while (slashes < len && substr(part[i], len - slashes, 1) == \"\\\\\") slashes++",
+  "        if (slashes % 2 == 0) break",
+  "        i++; whole = 0",
+  "        if (list) printf \"\\\"%s\", part[i]",
+  "      }",
+  "      after = part[i + 1]",
+  "      if (list) { if (index(after, \"]\")) list = 0 }",
+  "      else if (whole && key == \"commands\" && after ~ /^[ \\t\\r]*:[ \\t\\r]*\\[/) list = !index(after, \"]\")",
+  "    }",
+  "  }')",
   "fi",
   "",
 ].join("\n");

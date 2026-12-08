@@ -49,10 +49,13 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-040 | A bare `*` in the maestro tools is not narrowed | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-041 | Unused imports in `src/setup/run.ts` | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-042 | A `settings.json` holding `null` makes `setup` throw | **priority low**, not blocking | Phase 6, delegation 053 |
-| FIND-INT-043 | A `commands[]` list is cut at the first `]` | open, fix after step 2 (Q34) | Phase 6, delegation 055 |
+| FIND-INT-043 | A `commands[]` list is cut at the first `]` | fixed 2026-12-08 (057, 2.1.71); archived | Phase 6, delegation 055 |
 | FIND-INT-044 | Configured projects keep the old hooks-fallback block | **priority low**, not blocking | Phase 6, delegation 056 |
 | FIND-INT-045 | The workflow hooks start node even with the workflow off | **priority low**, not blocking | Phase 6, delegation 056 |
 | FIND-INT-046 | `guard-ticket-branch` refuses edits during a rebase | open, awaiting a decision | Phase 6, review 056 |
+| FIND-INT-047 | A list of command objects reaches the guards with its last command only | open, awaiting a decision | Phase 6, delegation 057 |
+| FIND-INT-048 | A here-document in a batch hides the later commands from `guard-secrets` | open, awaiting a decision | Phase 6, delegation 057 |
+| FIND-INT-049 | The shell guards may be inert with the macOS `sed` | open, not verified | Phase 6, delegation 057 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

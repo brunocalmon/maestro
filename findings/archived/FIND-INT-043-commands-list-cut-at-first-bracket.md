@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-043 |
-| Status | open |
+| Status | fixed 2026-12-08 (057, 2.1.71) |
 | Target | `src/hooks/claude-code.ts` (`PREAMBLE`) |
 | Evidence | 2026-12-08, delegation 055 and maestro probe: a batch holding `[ -d x ]` and then `cat` of an env file is allowed by `guard-secrets`; without the first command it is denied. The extraction serves the shell-script guards; the guards that call `maestro guard` parse the event themselves. |
 | Local mitigation | None. |
