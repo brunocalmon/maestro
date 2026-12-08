@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-052 |
-| Status | open |
+| Status | fixed 2026-12-09 (069, 2.1.80) |
 | Target | Workflow guards in `src/guards/` |
 | Evidence | 2026-12-08, reported from a test of a real clone outside this session (the Interview project); not reproduced by the maestro. No hook or check refuses `git push` with `workflow.mode: local`. |
 | Local mitigation | None. |
