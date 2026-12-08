@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-057 |
-| Status | open |
+| Status | fixed 2026-12-09 (068, 2.1.79) |
 | Target | `src/hooks/claude-code.ts`, `POSTAMBLE` |
 | Evidence | 2026-12-08, read by the maestro: a hook that sets `decision=ask` exits 2, the same as `deny`, so the person is never prompted. `guard-destructive` messages that say "Confirm" are plain refusals. |
 | Local mitigation | The person runs the command in their own terminal. |

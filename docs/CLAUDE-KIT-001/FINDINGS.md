@@ -63,8 +63,10 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-054 | Moving the session's working directory mid-session needs a directory-change tool, not a shell `cd`: a plain `cd` changes relative paths but not which directory's `.claude/settings.json` the session loads from, so hooks/skills installed after silently never fire. Undocumented; not a hook, a `how-to/` runbook gap | open, doc-only, Phase 4 category but filed here since found during Phase 6 testing | Phase 6, external test outside this session (Interview project) |
 | FIND-INT-055 | `guard-secrets` refuses quoted text read as an environment dump | fixed 2026-12-09 (065, 066, 2.1.78) | Phase 6, delegation 061 |
 | FIND-INT-056 | `guard-destructive` misses a prefixed destructive command | fixed 2026-12-09 (065, 066, 2.1.78) | Phase 6, delegation 062 |
-| FIND-INT-057 | A hook's `ask` decision refuses instead of asking | open, in scope for Phase 6 (Q46) | Phase 6, maestro |
+| FIND-INT-057 | A hook's `ask` decision refuses instead of asking | fixed 2026-12-09 (068, 2.1.79); prompt not yet seen on screen | Phase 6, maestro |
 | FIND-INT-058 | A batch of commands is not judged when `awk` fails | open, scope not decided | Phase 6, maestro |
+| FIND-INT-059 | Added context with a tab or control character can produce invalid JSON | open, scope not decided | Phase 6, delegation 068 |
+| FIND-INT-060 | Tool input can override event fields read by `_hook_str` | open, scope not decided | Phase 6, delegation 068 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

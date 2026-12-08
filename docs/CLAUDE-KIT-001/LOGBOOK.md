@@ -892,3 +892,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - `git log -S` on `resources/skills/ticket-init/SKILL.md`: the kit check entered in df450ea (2.1.57) and is on `main`. Plan step 6 is dropped. Not established: which kit version the reporting clone had, or whether `ticket-init` made its worktree.
 - Delegation 067 started (can a hook `ask` be relied on, per permission mode).
+
+## 2026-12-09 — `ask` asks (delegation 068)
+
+- 2.1.79. `npm run verify`: exit 0, 177 files, 1474 tests. FIND-INT-057 archived; the on-screen check stays pending (Q49). FIND-INT-059 and 060 filed.
