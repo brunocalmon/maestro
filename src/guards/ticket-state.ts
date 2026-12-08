@@ -1,8 +1,9 @@
 /**
  * The one reader of the ticket state the workflow guards judge: which
  * repository holds a path, whether it belongs to the project, which ticket
- * its branch names, what that ticket's `INDEX.md` declares and what changed in
- * the working tree and in the branch. Reads only.
+ * its branch names, what that ticket's `INDEX.md` declares, what its records
+ * say about verification and what changed in the working tree and in the
+ * branch. Reads only.
  */
 import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync, readlinkSync, statSync, type BigIntStats } from "node:fs";
@@ -213,21 +214,30 @@ export interface TicketState {
   /** `status` of the front matter of `INDEX.md`, or `null` with the reason in `problem`. */
   status: string | null;
   problem: string | null;
+  /** `mode` of the same front matter, or `null` without one. */
+  mode: string | null;
 }
 
-function readStatus(index: string): Pick<TicketState, "status" | "problem"> {
-  const none = (problem: string) => ({ status: null, problem });
-  let text: string;
+/** The text of a record of the ticket, or `null` when it is missing or cannot be read. */
+export function readRecord(path: string): string | null {
   try {
-    text = readFileSync(index, "utf8");
+    return readFileSync(path, "utf8");
   } catch {
-    return none("the file is missing or cannot be read");
+    return null;
   }
+}
+
+function readIndex(index: string): Pick<TicketState, "status" | "problem" | "mode"> {
+  const none = (problem: string) => ({ status: null, problem, mode: null });
+  const text = readRecord(index);
+  if (text === null) return none("the file is missing or cannot be read");
   const block = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/.exec(text);
   if (!block) return none("there is no front matter");
   try {
-    const status: unknown = parse(block[1]!)?.status;
-    return typeof status === "string" ? { status, problem: null } : none("the front matter has no status");
+    const data = parse(block[1]!);
+    const status: unknown = data?.status;
+    const mode: string | null = typeof data?.mode === "string" ? data.mode : null;
+    return typeof status === "string" ? { status, problem: null, mode } : none("the front matter has no status");
   } catch {
     return none("the front matter is not valid YAML");
   }
@@ -240,5 +250,89 @@ export function ticketState(repository: Repository, settings: WorkflowSection): 
   const folder = join(repository.root, settings.docs.root, ticket);
   if (!isDirectory(folder)) return null;
   const index = join(folder, "INDEX.md");
-  return { ticket, folder, index, ...readStatus(index) };
+  return { ticket, folder, index, ...readIndex(index) };
+}
+
+/**
+ * The lines of a Markdown text as the record readers see them: a comment is
+ * blank, and a line of a fenced block keeps its place but is neither a heading
+ * nor a list item.
+ */
+function markdownLines(text: string): string[] {
+  let fence: string | null = null;
+  let comment = false;
+  return text.split(/\r?\n/).map((line) => {
+    if (fence !== null) {
+      const end = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line)?.[1];
+      if (end?.startsWith(fence)) fence = null;
+      return "(fenced)";
+    }
+    if (comment) {
+      comment = !line.includes("-->");
+      return "";
+    }
+    const open = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (open !== undefined) {
+      fence = open;
+      return "(fenced)";
+    }
+    const shown = line.replace(/<!--.*?-->/g, "");
+    if (!/^\s*<!--/.test(shown)) return shown.trimEnd();
+    comment = true;
+    return "";
+  });
+}
+
+/** The sections whose `##` heading matches, each up to the next heading of its level or above. */
+function sections(text: string, heading: RegExp): { heading: string; lines: string[] }[] {
+  const found: { heading: string; lines: string[] }[] = [];
+  let current: string[] | null = null;
+  for (const line of markdownLines(text)) {
+    if (/^ {0,3}#{1,2}(\s|$)/.test(line)) {
+      const title = /^ {0,3}##\s+(.*)$/.exec(line)?.[1];
+      current = null;
+      if (title !== undefined && heading.test(title)) found.push({ heading: line.trim(), lines: (current = []) });
+    } else current?.push(line);
+  }
+  return found;
+}
+
+/** Whether a value says something: the `<placeholder>` of a template and bare punctuation do not. */
+export function isFilled(value: string): boolean {
+  return /[\p{L}\p{N}]/u.test(value.replace(/<[^<>]*>/g, ""));
+}
+
+/** The last `## Round N — verification` section of an `AUDIT.md` and its last line, or `null` without one. */
+export function lastVerification(audit: string): { heading: string; end: string } | null {
+  const round = sections(audit, /^Round\s+\d+\s*[—–-]\s*verification\b/i).at(-1);
+  if (!round) return null;
+  return { heading: round.heading, end: round.lines.map((line) => line.trim()).filter(Boolean).at(-1) ?? "" };
+}
+
+/** Whether a table under `## Skips and overrides` records, with a reason, a skip or override of the verification. */
+export function recordsVerificationSkip(audit: string): boolean {
+  return sections(audit, /^Skips and overrides$/i).some(({ lines }) => {
+    let columns: { what: number; reason: number } | null = null;
+    return lines.some((line) => {
+      if (!line.trim().startsWith("|")) {
+        columns = null;
+        return false;
+      }
+      const cells = line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+      if (columns === null) {
+        const names = cells.map((cell) => cell.toLowerCase());
+        columns = { what: names.indexOf("skip or override"), reason: names.indexOf("reason") };
+        return false;
+      }
+      return /^(skip|override) verification\b/i.test(cells[columns.what] ?? "") && isFilled(cells[columns.reason] ?? "");
+    });
+  });
+}
+
+/** The list items of the last `## Delivery checklist` section of a `LOGBOOK.md`, or `null` without one. */
+export function deliveryChecklist(logbook: string): string[] | null {
+  const checklist = sections(logbook, /^Delivery checklist\b/i).at(-1);
+  if (!checklist) return null;
+  // A nested line without a box is detail of the item above it.
+  return checklist.lines.filter((line) => /^ ?([-*+]|\d+[.)])\s|^\s*([-*+]|\d+[.)])\s+\[.?\]/.test(line)).map((line) => line.trim());
 }

@@ -16,6 +16,7 @@
 ## Round <N> — <analysis | implementation | verification>
 
 > One section per round, at most 3 rounds per delivery; then escalate to the human.
+> `gh pr ready` reads the verification round: head it exactly `## Round <N> — verification` (a number for `<N>`) and make `VERDICT: APPROVED`, with nothing after it in the section, its last line when approved.
 > The criteria below are the default set for analysis/Wiki deliveries. For implementation or E2E verification, use the set of 9 declared in that briefing's `Acceptance criteria`.
 
 | # | Criterion | Result | Evidence |
@@ -35,6 +36,7 @@ VERDICT: <APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN>
 ## Skips and overrides
 
 > Only for an optional Antagonist: record each skip, or each verdict the human overrode, with its reason.
+> In "Skip or override", start with `skip` or `override` and then the delivery (`analysis`, `implementation` or `verification`). In `full` mode with an optional Antagonist, `gh pr ready` accepts, in place of an approved verification round, a row starting `skip verification` or `override verification` with its reason filled.
 
 | Date | Skip or override | Reason |
 |---|---|---|

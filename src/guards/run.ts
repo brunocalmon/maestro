@@ -1,24 +1,27 @@
 /**
- * The rules behind the `guard-ticket-branch`, `guard-approval-gate` and
- * `stop-logbook` hooks.
+ * The rules behind the `guard-ticket-branch`, `guard-approval-gate`,
+ * `guard-pr-draft` and `stop-logbook` hooks.
  * Each hook script hands the event it received to `maestro guard <name>`.
  */
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow } from "../config/workflow.js";
-import { findCommits } from "./shell-commits.js";
+import { findCommits, findPullRequestCalls, type PullRequestCall } from "./shell-commits.js";
 import {
-  belongsToProject, committedAfter, follow, isDirectory, isInside, isNewerThan, nearestDirectory, realLocations,
-  rebasedBranch, repositoryAt, ticketOf, ticketState, uncommittedChanges, type Repository,
+  belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
+  lastVerification, nearestDirectory, readRecord, realLocations, rebasedBranch, recordsVerificationSkip, repositoryAt,
+  ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
 
-export const GUARDS = ["ticket-branch", "approval-gate", "stop-logbook"] as const;
+export const GUARDS = ["ticket-branch", "approval-gate", "pr-draft", "stop-logbook"] as const;
 export type GuardName = (typeof GUARDS)[number];
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 const SHELL_LANGUAGES = new Set(["shell", "bash", "sh", "zsh"]);
 const APPROVED = ["APPROVED", "IMPLEMENTING", "VERIFYING", "DONE"];
+const DELIVERABLE = ["VERIFYING", "DONE"];
+const ITEM = /^- \[[xX]\] (.*?) — (.*)$/;
 
 interface HookEvent {
   tool_name?: string;
@@ -80,6 +83,78 @@ function approvalDenial(repository: Repository, settings: WorkflowSection, file:
   ].join("\n");
 }
 
+interface Obstacle {
+  rule: string;
+  file: string;
+  value: string;
+  todo: string;
+}
+
+function fullObstacle(state: TicketState, settings: WorkflowSection): Obstacle | null {
+  const file = join(state.folder, "AUDIT.md");
+  const { mandatory } = settings.antagonist;
+  const rule = "in mode full, the last \"## Round N — verification\" section of AUDIT.md ends in the line \"VERDICT: APPROVED\"" +
+    (mandatory ? "" : ", or its \"Skips and overrides\" table has a \"skip verification\" or \"override verification\" row with its reason");
+  const todo = "have the antagonist verify the delivery and record its round in AUDIT.md" +
+    (mandatory ? "" : ", or, only on the person's decision, record the skip or override with its reason") + ".";
+  const audit = readRecord(file);
+  if (audit === null) return { rule, file, value: "the file is missing or cannot be read", todo };
+  const round = lastVerification(audit);
+  if (round?.end === "VERDICT: APPROVED" || (!mandatory && recordsVerificationSkip(audit))) return null;
+  const value = round === null ? "there is no \"## Round N — verification\" section" : `"${round.heading}" ends in "${round.end}"`;
+  return { rule, file, value, todo };
+}
+
+function localObstacle(state: TicketState): Obstacle | null {
+  const file = join(state.folder, "LOGBOOK.md");
+  const rule = "in mode local, the last \"## Delivery checklist\" section of LOGBOOK.md has at least one item and every item is \"- [x] <criterion> — <evidence>\", both filled";
+  const todo = "append to LOGBOOK.md a \"## Delivery checklist\" section with each criterion checked and its evidence.";
+  const logbook = readRecord(file);
+  if (logbook === null) return { rule, file, value: "the file is missing or cannot be read", todo };
+  const items = deliveryChecklist(logbook);
+  if (items === null) return { rule, file, value: "there is no \"## Delivery checklist\" section", todo };
+  if (items.length === 0) return { rule, file, value: "the last \"## Delivery checklist\" section has no item", todo };
+  const open = items.find((item) => {
+    const parts = ITEM.exec(item);
+    return !parts || !isFilled(parts[1]!) || !isFilled(parts[2]!);
+  });
+  return open === undefined ? null : { rule, file, value: `the item "${open}"`, todo };
+}
+
+/** What keeps the ticket's pull request in draft, or `null` when it may leave it. */
+function draftObstacle(state: TicketState, settings: WorkflowSection): Obstacle | null {
+  const index = { file: state.index, todo: `finish the verification of ${state.ticket} (skill ticket-verify) and record it in INDEX.md.` };
+  if (!DELIVERABLE.includes(state.status ?? "")) {
+    const value = state.status === null ? state.problem! : `status is ${state.status}`;
+    return { ...index, rule: `status must be ${DELIVERABLE.join(" or ")}`, value };
+  }
+  if (state.mode === "full") return fullObstacle(state, settings);
+  if (state.mode === "local") return localObstacle(state);
+  const value = state.mode === null ? "the front matter has no mode" : `mode is ${state.mode}`;
+  return { ...index, rule: "mode must be full or local", value };
+}
+
+function pullRequestDenial(repository: Repository, settings: WorkflowSection, action: PullRequestCall["action"]): string | null {
+  const state = ticketState(repository, settings);
+  if (state === null) return null;
+  if (action === "create") {
+    return [
+      "guard-pr-draft: gh pr create refused.",
+      "Rule: with workflow.enabled, the pull request of a ticket is opened as a draft.",
+      `Found: ${join(repository.gitDir, "HEAD")}: branch ${repository.branch} of ticket ${state.ticket}, and the command has no --draft.`,
+      "Do: run gh pr create again with --draft.",
+    ].join("\n");
+  }
+  const obstacle = draftObstacle(state, settings);
+  if (obstacle === null) return null;
+  return [
+    "guard-pr-draft: gh pr ready refused.",
+    `Rule: the pull request leaves draft only when the ticket may: ${obstacle.rule}.`,
+    `Found: ${obstacle.file}: ${obstacle.value}.`,
+    `Do: ${obstacle.todo}`,
+  ].join("\n");
+}
+
 function logbookDenial(repository: Repository, settings: WorkflowSection): string | null {
   const state = ticketState(repository, settings);
   if (state === null) return null;
@@ -130,6 +205,19 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
         ? branchDenial(asRebasing(repository, settings), settings, `edit of ${file}`)
         : approvalDenial(repository, settings, file);
       if (denial !== null) return denial;
+    }
+    return null;
+  }
+
+  if (name === "pr-draft") {
+    for (const line of commandLines(input)) {
+      for (const { dir, action } of findPullRequestCalls(line, cwd, { CLAUDE_PROJECT_DIR: projectDir })) {
+        if (!isDirectory(dir)) continue;
+        const repository = repositoryAt(dir);
+        if (repository === null || !belongsToProject(repository, projectDir)) continue;
+        const denial = pullRequestDenial(repository, settings, action);
+        if (denial !== null) return denial;
+      }
     }
     return null;
   }

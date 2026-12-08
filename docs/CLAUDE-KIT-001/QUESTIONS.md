@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q39 — Fix `guard-destructive` on later lines (FIND-INT-050) in Phase 6?
+
+- **Recommended:** yes, as a small task after `guard-pr-draft`.
+- **Answer (2026-12-08):** "yes".
+
 ### Q38 — In `mode: local`, where is the delivery checklist and when is it filled?
 
 - **Recommended:** a `## Delivery checklist` section in the ticket's `LOGBOOK.md`, one `- [x] <criterion> — <evidence>` line per criterion; filled with at least one item and every item ticked with evidence; the last such section counts. Status `VERIFYING` or `DONE` is required in both modes.

@@ -60,7 +60,7 @@ export function buildHooksFallbackBlock(): string {
     "",
     "- `guard-destructive`, `guard-secrets` and `protect-authorship` guard shell commands in any tool; if `maestro doctor` reports one of them absent or inert, review destructive commands, credential reads and commit trailers yourself before running them.",
     "- `code-review-graph-update` keeps the code graph current after any edit and `graph-hint` points at it once per session; if `maestro doctor` reports them absent or inert, refresh the graph yourself after editing and prefer it over bulk Grep.",
-    "- `guard-ticket-branch`, `guard-approval-gate` and `stop-logbook` act only with `workflow.enabled`; if `maestro doctor` reports one of them absent or inert, edit and commit only in the ticket's linked worktree, and nothing outside the docs folder and `how-to/` before the ticket is approved, and update the ticket's `LOGBOOK.md` before ending a turn that changed something.",
+    "- `guard-ticket-branch`, `guard-approval-gate`, `guard-pr-draft` and `stop-logbook` act only with `workflow.enabled`; if `maestro doctor` reports one of them absent or inert, edit and commit only in the ticket's linked worktree, and nothing outside the docs folder and `how-to/` before the ticket is approved, open its PR with `--draft` and take it out of draft only once its verification is recorded, and update the ticket's `LOGBOOK.md` before ending a turn that changed something.",
   ].join("\n");
 }
 

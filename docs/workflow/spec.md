@@ -671,6 +671,13 @@ flowchart TD
     K -->|no| F
 ```
 
+**Records that let a PR leave draft.** The PR is opened with `--draft`. It may leave draft when the `status` of `INDEX.md` is `VERIFYING` or `DONE` and, according to the `mode` of the same front matter:
+
+- `full`: the last `## Round N — verification` section of `AUDIT.md` ends in the line `VERDICT: APPROVED`. Only with an optional Antagonist (§5.4), a row of the table under `## Skips and overrides` (`| Date | Skip or override | Reason |`) does instead, when its "Skip or override" cell starts with `skip verification` or `override verification` and its reason is filled.
+- `local`: the last `## Delivery checklist` section of `LOGBOOK.md` has at least one item and every item is `- [x] <criterion> — <evidence>`, on one line, with both parts filled. `AUDIT.md` is not read.
+
+A `<placeholder>` left from a template is not filled. A skip or override of another delivery is recorded the same way, naming it (`skip analysis`, `override implementation`). What the `guard-pr-draft` hook really guarantees is in [`enforcement-matrix.md`](enforcement-matrix.md).
+
 ### 7.7 Review, merge, sentinel and closing
 
 - **Review:** each comment goes through analysis, clarification and, if confirmed, correction. Everything is recorded in `QUESTIONS.md` and `LOGBOOK.md` with the why.
@@ -761,5 +768,5 @@ Things the conversation **did not resolve**, listed for the next analysis step. 
 | L10 | **Feasibility of the `guard-fresh-session` hook** (§7.9; the only gap about it): to be verified in the Claude Code documentation whether a hook can block resuming/continuing an agent session; otherwise, downgrade it to `ticket check`. | Enforcement of context isolation (RNF-13) |
 | L11 | **To be verified against the installed Claude Code:** default models (`sonnet`/`haiku`/`inherit`) and aliases; exact tool names (`Read`, `Grep`, `Glob`, `Bash`, `Agent(...)`); the `guard-fresh-session` hook (handled only in L10); `omitClaudeMd: true` in `executor`/`antagonist` and the absence of `memory`; `Agent(executor, antagonist)` and `AskUserQuestion` in the `maestro`'s `tools`; `Bash` in the `antagonist`'s `tools`; and the mechanism that keeps the Antagonist read-only when running `Verification` (only commands that do not modify the repository). | Avoid a nonexistent name in the agent registry (§5.11) and enforcement that is only apparent |
 | L12 | *Decided (D16):* the Maestro is the main agent (`claude --agent maestro`). To be verified: that `Agent(executor, antagonist)` restricts delegation in the main agent and that `guard-fresh-session` (L10) is feasible. | Defines where the Maestro's rules actually take effect |
-| L13 | **Format of a recorded skip or override:** the record in `AUDIT.md` of a skipped optional Antagonist, or of an overridden verdict of an optional one (§5.4), has no defined format, although a planned hook and a planned check must read it. | The hook and the check cannot recognize the record deterministically |
+| L13 | *Resolved:* a skip or override is a row under `## Skips and overrides` in `AUDIT.md` whose "Skip or override" cell starts with `skip` or `override` and the delivery, with its reason (§7.6). | The hook and the check recognize the record deterministically |
 | L14 | **ADR number collisions:** ADR numbers form one sequential series (§5.3) while tickets work in parallel worktrees, and no rule says how a collision is detected or who renumbers. | Two tickets can take the same number |

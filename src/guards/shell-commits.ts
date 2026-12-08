@@ -1,7 +1,7 @@
 /**
- * Finds the `git commit` calls of a shell command line and the directory each
- * one runs in. It reads the text the way a shell splits it, so a commit that is
- * only quoted is not one; it does not run anything, so a directory it cannot
+ * Finds the calls the guards judge in a shell command line, `git commit` and
+ * `gh pr`, and the directory each one runs in. It reads the text the way a
+ * shell splits it, so a call that is only quoted is not one; it does not run anything, so a directory it cannot
  * work out from the text is left unjudged.
  */
 import { basename, resolve } from "node:path";
@@ -25,14 +25,42 @@ interface Command {
   end: string;
 }
 
-/** Index of the `)` that closes the `(` just before `from`, skipping quoted text. */
+/** Index after the body of the here-document that ends at `delimiter`, starting at `from`. */
+function afterHeredoc(text: string, from: number, delimiter: string, tabs: boolean, body: string[] = []): number {
+  let i = from;
+  while (i < text.length) {
+    const end = text.indexOf("\n", i);
+    const line = text.slice(i, end < 0 ? undefined : end);
+    i = end < 0 ? text.length : end + 1;
+    if ((tabs ? line.replace(/^\t+/, "") : line) === delimiter) break;
+    body.push(line);
+  }
+  return i;
+}
+
+const HEREDOC = /^<<(-?)[ \t]*\\?(['"]?)([^\s'"<>;&|()]+)\2/;
+
+/** Index of the `)` that closes the `(` just before `from`, skipping quoted text and here-documents. */
 function closing(text: string, from: number): number {
   let depth = 1;
+  let pending: RegExpExecArray[] = [];
   for (let i = from; i < text.length; i++) {
     const c = text[i];
     if (c === "\\") i++;
     else if (c === "'" || c === '"') {
       while (++i < text.length && text[i] !== c) if (c === '"' && text[i] === "\\") i++;
+    } else if (c === "<" && text[i + 1] === "<" && text[i + 2] !== "<" && text[i - 1] !== "<") {
+      const here = HEREDOC.exec(text.slice(i));
+      // `$((1<<2))` is a shift, not a here-document.
+      if (here && !/^\d/.test(here[3]!)) {
+        pending.push(here);
+        i += here[0].length - 1;
+      }
+    } else if (c === "\n" && pending.length > 0) {
+      let next = i + 1;
+      for (const here of pending) next = afterHeredoc(text, next, here[3]!, here[1] === "-");
+      pending = [];
+      i = next - 1;
     } else if (c === "(") depth++;
     else if (c === ")" && --depth === 0) return i;
   }
@@ -88,13 +116,7 @@ function split(text: string): Command[] {
   const heredocBodies = () => {
     for (const { delimiter, tabs, owner } of pending) {
       const lines: string[] = [];
-      while (i < text.length) {
-        const end = text.indexOf("\n", i);
-        const line = text.slice(i, end < 0 ? undefined : end);
-        i = end < 0 ? text.length : end + 1;
-        if ((tabs ? line.replace(/^\t+/, "") : line) === delimiter) break;
-        lines.push(line);
-      }
+      i = afterHeredoc(text, i, delimiter, tabs, lines);
       owner.heredocs.push(lines.join("\n"));
     }
     pending = [];
@@ -130,7 +152,7 @@ function split(text: string): Command[] {
       i++;
     } else if (c === "<" && text[i + 1] === "<" && text[i + 2] !== "<") {
       endWord();
-      const here = /^<<(-?)[ \t]*\\?(['"]?)([^\s'"<>;&|()]+)\2/.exec(text.slice(i));
+      const here = HEREDOC.exec(text.slice(i));
       if (here) pending.push({ delimiter: here[3]!, tabs: here[1] === "-", owner: command });
       i += here ? here[0].length : 2;
     } else if (c === "<" || c === ">") {
@@ -205,10 +227,13 @@ function commitCall(args: (string | null)[], shell: Shell, environment: Map<stri
   };
 }
 
-function walk(text: string, shell: Shell, found: CommitCall[], depth: number): void {
+/** Told of every program a command line calls, other than the ones `walk` follows itself. */
+type Visit = (name: string, args: (string | null)[], shell: Shell, environment: Map<string, string | null>) => void;
+
+function walk(text: string, shell: Shell, visit: Visit, depth: number): void {
   if (depth > 5) return;
   const subshells: Shell[] = [];
-  const inside = (script: string) => walk(script, { dir: shell.dir, variables: new Map(shell.variables) }, found, depth + 1);
+  const inside = (script: string) => walk(script, { dir: shell.dir, variables: new Map(shell.variables) }, visit, depth + 1);
 
   for (const command of split(text)) {
     command.nested.forEach(inside);
@@ -241,9 +266,6 @@ function walk(text: string, shell: Shell, found: CommitCall[], depth: number): v
       }
     } else if (name === "popd") {
       shell.dir = null;
-    } else if (name === "git") {
-      const call = commitCall(rest, shell, environment);
-      if (call) found.push(call);
     } else if (name === "eval") {
       inside(rest.map((a) => a ?? "").join(" "));
     } else if (SHELLS.has(name)) {
@@ -254,6 +276,8 @@ function walk(text: string, shell: Shell, found: CommitCall[], depth: number): v
       } else if (rest.every((a) => a?.startsWith("-"))) {
         command.heredocs.forEach(inside);
       }
+    } else {
+      visit(name, rest, shell, environment);
     }
 
     if (command.end === "(") subshells.push({ dir: shell.dir, variables: new Map(shell.variables) });
@@ -271,8 +295,71 @@ function literalHead(word: Word | undefined): string {
   return head;
 }
 
+function visitCalls(command: string, dir: string, variables: Record<string, string>, visit: Visit): void {
+  walk(command, { dir, variables: new Map(Object.entries(variables)) }, visit, 0);
+}
+
 export function findCommits(command: string, dir: string, variables: Record<string, string> = {}): CommitCall[] {
   const found: CommitCall[] = [];
-  walk(command, { dir, variables: new Map(Object.entries(variables)) }, found, 0);
+  visitCalls(command, dir, variables, (name, args, shell, environment) => {
+    const call = name === "git" ? commitCall(args, shell, environment) : null;
+    if (call) found.push(call);
+  });
+  return found;
+}
+
+export interface PullRequestCall {
+  /** Directory `gh` runs in. */
+  dir: string;
+  /** `create` is one that opens no draft; `ready` is one that takes a pull request out of draft. */
+  action: "create" | "ready";
+}
+
+/** The options of `gh pr create` and `gh pr ready` that take a value, so that a value is not read as an option. */
+const GH_SHORT_VALUES = "aBbFHlmprtTR";
+const GH_LONG_VALUES = new Set(
+  ["assignee", "base", "body", "body-file", "head", "label", "milestone", "project", "recover", "reviewer", "title", "template", "repo"],
+);
+
+/** The words and the switches of a `gh` call; of a repeated switch, the last one counts. */
+function ghArguments(args: (string | null)[]): { words: (string | null)[]; on: (...names: string[]) => boolean } {
+  const words: (string | null)[] = [];
+  const switches: [string, boolean][] = [];
+  const set = (name: string, value?: string) => void switches.push([name, !/^(0|f|false)$/i.test(value ?? "")]);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] ?? null;
+    if (arg === "--") break;
+    if (arg === null || !arg.startsWith("-") || arg === "-") words.push(arg);
+    else if (arg.startsWith("--")) {
+      const [name, ...value] = arg.slice(2).split("=");
+      if (!GH_LONG_VALUES.has(name!)) set(name!, value.length > 0 ? value.join("=") : undefined);
+      else if (value.length === 0) i++;
+    } else {
+      for (let j = 1; j < arg.length; j++) {
+        if (GH_SHORT_VALUES.includes(arg[j]!)) {
+          if (j === arg.length - 1) i++;
+          break;
+        }
+        if (arg[j + 1] === "=") {
+          set(arg[j]!, arg.slice(j + 2));
+          break;
+        }
+        set(arg[j]!);
+      }
+    }
+  }
+  return { words, on: (...names) => switches.findLast(([name]) => names.includes(name))?.[1] ?? false };
+}
+
+export function findPullRequestCalls(command: string, dir: string, variables: Record<string, string> = {}): PullRequestCall[] {
+  const found: PullRequestCall[] = [];
+  visitCalls(command, dir, variables, (name, args, shell) => {
+    if (name !== "gh" || shell.dir === null) return;
+    const { words, on } = ghArguments(args);
+    const [group, verb] = words;
+    if (group !== "pr" || on("help", "h")) return;
+    if ((verb === "create" || verb === "new") && !on("draft", "d")) found.push({ dir: shell.dir, action: "create" });
+    if (verb === "ready" && !on("undo")) found.push({ dir: shell.dir, action: "ready" });
+  });
   return found;
 }

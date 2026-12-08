@@ -15,6 +15,9 @@ The tests are green with evidence, and the ticket is to be verified, delivered o
 
 - First the health of the deploy, then the targeted test.
 - The PR leaves draft only with 100% conformance, evidence in the wiki and the antagonist's `APPROVED` (or a skip or override as in the rules).
+- `gh pr create` takes `--draft`. `gh pr ready` needs `status: VERIFYING` or `DONE` and the record of the ticket's `mode`, in these formats (with `workflow.enabled`, a hook reads them):
+  - `full`: the last `## Round <N> — verification` section of `AUDIT.md` ends in the line `VERDICT: APPROVED`. Only with an optional antagonist, a row under `## Skips and overrides` whose "Skip or override" starts with `skip verification` or `override verification`, with its reason, does instead.
+  - `local`: the last `## Delivery checklist` section of `LOGBOOK.md` has at least one item, and every item is `- [x] <criterion> — <evidence>` on one line, both parts filled.
 - Merge only with peer approval.
 - A conformance failure is a finding: set `status: IMPLEMENTING` and go back to `ticket-tdd`.
 
@@ -31,7 +34,7 @@ The tests are green with evidence, and the ticket is to be verified, delivered o
    - Errors in logs unrelated to the PR go to their own section of `FINDINGS.md`.
 
    **`local`**
-   - Delivery checklist: each acceptance criterion and ADR validation criterion, with its evidence.
+   - Delivery checklist: each acceptance criterion and ADR validation criterion, with its evidence, recorded in `LOGBOOK.md` in the format of Gates.
    - Local demonstration: request/response, logs and local database.
 
 3. Record the evidence in `LOGBOOK.md`.
