@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q44 — How is a push handled in `local` mode (FIND-INT-052)?
+
+- **Recommended:** a real confirmation prompt for each push; if it cannot be relied on in the automatic permission modes, ask again.
+- **Answer (2026-12-08):** "The recommendation is exactly what I have in mind, agent acts but human stays in control."
+
 ### Q43 — Fix FIND-INT-055 and 056 in Phase 6?
 
 - **Recommended:** yes, both, as one small task after `guard-fresh-session`.
