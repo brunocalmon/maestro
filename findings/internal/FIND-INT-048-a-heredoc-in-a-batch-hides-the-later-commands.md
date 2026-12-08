@@ -9,4 +9,4 @@
 | Local mitigation | None. |
 | Definitive fix | Join the commands of a batch with a line break. |
 | New ticket? | No. |
-| Before/after merge | Waits for the human's decision. |
+| Before/after merge | Before the Phase 6 merge (Q36). |

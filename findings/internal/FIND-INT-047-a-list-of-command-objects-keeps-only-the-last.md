@@ -9,4 +9,4 @@
 | Local mitigation | None. |
 | Definitive fix | Read the `command` of every object of the list. |
 | New ticket? | No. |
-| Before/after merge | Waits for the human's decision. |
+| Before/after merge | Before the Phase 6 merge (Q36). |

@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q36 — Fix the two reproduced batch gaps (FIND-INT-047, 048) in Phase 6?
+
+- **Recommended:** yes, both, in one small task after delegation 058; FIND-INT-049 (macOS, not verified) stays filed for later.
+- **Answer (2026-12-08):** "yes".
+
 ### Q35 — Allow file edits while a ticket branch is being rebased (FIND-INT-046)?
 
 - **Recommended:** yes, only in the ticket's linked worktree while its ticket branch is the one being rebased; any other detached HEAD stays blocked.

@@ -9,4 +9,4 @@
 | Local mitigation | None. |
 | Definitive fix | Extract the fields without the extension, and test with a POSIX `sed`. |
 | New ticket? | No. |
-| Before/after merge | Waits for the human's decision. |
+| Before/after merge | Not blocking; for later (Q36). |

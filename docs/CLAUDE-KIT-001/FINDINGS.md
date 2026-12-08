@@ -53,9 +53,9 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-044 | Configured projects keep the old hooks-fallback block | **priority low**, not blocking | Phase 6, delegation 056 |
 | FIND-INT-045 | The workflow hooks start node even with the workflow off | **priority low**, not blocking | Phase 6, delegation 056 |
 | FIND-INT-046 | `guard-ticket-branch` refuses edits during a rebase | open, fix in step 3 (Q35) | Phase 6, review 056 |
-| FIND-INT-047 | A list of command objects reaches the guards with its last command only | open, awaiting a decision | Phase 6, delegation 057 |
-| FIND-INT-048 | A here-document in a batch hides the later commands from `guard-secrets` | open, awaiting a decision | Phase 6, delegation 057 |
-| FIND-INT-049 | The shell guards may be inert with the macOS `sed` | open, not verified | Phase 6, delegation 057 |
+| FIND-INT-047 | A list of command objects reaches the guards with its last command only | open, fix after step 3 (Q36) | Phase 6, delegation 057 |
+| FIND-INT-048 | A here-document in a batch hides the later commands from `guard-secrets` | open, fix after step 3 (Q36) | Phase 6, delegation 057 |
+| FIND-INT-049 | The shell guards may be inert with the macOS `sed` | open, not verified, for later (Q36) | Phase 6, delegation 057 |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
