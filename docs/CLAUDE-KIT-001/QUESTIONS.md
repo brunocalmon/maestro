@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q35 — Allow file edits while a ticket branch is being rebased (FIND-INT-046)?
+
+- **Recommended:** yes, only in the ticket's linked worktree while its ticket branch is the one being rebased; any other detached HEAD stays blocked.
+- **Answer (2026-12-08):** "yes".
+
 ### Q34 — Fix the `commands[]` cut (FIND-INT-043) in Phase 6?
 
 - **Recommended:** yes, as a small separate task after step 2 and before the next hooks. Phase 6 requires hooks to read `commands[]`.

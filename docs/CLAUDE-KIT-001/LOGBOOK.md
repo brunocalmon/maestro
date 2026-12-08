@@ -830,3 +830,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - FIND-INT-043 fixed and archived (2.1.71). `npm run verify`: exit 0, 169 files, 1063 tests.
 - FIND-INT-047 to 049 filed (047 and 048 reproduced by the maestro).
 - Step 3 waits for the human's answer on FIND-INT-046.
+
+## 2026-12-08 — Step 3 split, delegation 058 starts
+
+- Q35 answered: edits are allowed while a ticket branch is rebased.
+- 058 takes `stop-logbook` and FIND-INT-046. `guard-pr-draft` waits for two decisions: what counts as an approved `AUDIT.md` (spec §10, L13) and where the local delivery checklist lives.
