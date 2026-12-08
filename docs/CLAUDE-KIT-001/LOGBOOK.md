@@ -846,3 +846,20 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - FIND-INT-047 and 048 fixed and archived (2.1.73). `npm run verify`: exit 0, 172 files, 1121 tests.
 - FIND-INT-050 filed (reproduced by the maestro).
 - `guard-pr-draft` waits for the human's answer on what counts as an approved `AUDIT.md`.
+
+## 2026-12-08 — FIND-INT-051 to 054 filed; Phase 6 plan widened
+
+- Testing a real clone outside this session (the Interview project, a separate Claude Code session) surfaced four gaps while using the maestro kit manually, ahead of the hooks this phase delivers: (1) a worktree created before the kit is committed on the default branch loses hooks/skills silently; (2) nothing stops a `git push` under `workflow.mode: local`; (3) RF-28's blocking-hook feasibility (approved plan before delegation) was never verified, unlike `guard-fresh-session`; (4) moving a session's working directory needs the directory-change tool, not a shell `cd`, undocumented.
+- The human put all four in scope for Phase 6 directly, outside the usual grilling — same pattern as FIND-INT-016 to 018 in Phase 3 ("mentor discussion outside this session"). `AUDIT.md`'s Phase 6 plan is widened: new steps 6–9 (FIND-INT-051 to 054), the former steps 6–8 renumbered to 10–12 (docs/spec/ADR, self-check/link, antagonist). Steps 0–5 are untouched; nothing already delivered (0–4) or in flight (step 3's `guard-pr-draft`, FIND-INT-050) is renumbered or reopened.
+- FIND-INT-051 to 054 filed, open, in scope for Phase 6.
+
+## 2026-12-08 — `guard-pr-draft` delivered (delegation 060)
+
+- 2.1.74. `npm run verify`: exit 0, 173 files, 1187 tests. Maestro probe on a temporary repository with a linked worktree: 15 cases as expected.
+- A first probe run allowed everything because its branch name did not match the ticket pattern; the guard was not at fault.
+- The `AUDIT.md`, `LOGBOOK.md` and `FINDINGS.md` entries about FIND-INT-051 to 054 were not written by this session; they stay uncommitted until the human confirms them.
+
+## 2026-12-08 — Widened plan confirmed; delegation 061 blocked
+
+- Q40: the human confirmed the FIND-INT-051 to 054 edits. Finding files written.
+- Delegation 061 stopped on a `guard-secrets` refusal (`delegations/061-executor-blocked.md`); FIND-INT-050 stays open.

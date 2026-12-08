@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q40 — Did you make or authorise the edits adding FIND-INT-051 to 054 to Phase 6?
+
+- **Recommended:** if so, commit them separately, write the missing finding files and follow the widened plan.
+- **Answer (2026-12-08):** "yes".
+
 ### Q39 — Fix `guard-destructive` on later lines (FIND-INT-050) in Phase 6?
 
 - **Recommended:** yes, as a small task after `guard-pr-draft`.

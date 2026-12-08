@@ -314,7 +314,7 @@ The known gap of criterion 5 is fixed together with what the review finds.
 
 ## Plano de orquestração — Phase 6
 
-**Scope:** Phase 6, enforcement hooks, with FIND-INT-024, 031 (Q30) and 038. Approved by the human on 2026-12-08 ("approved;").
+**Scope:** Phase 6, enforcement hooks, with FIND-INT-024, 031 (Q30) and 038. Approved by the human on 2026-12-08 ("approved;"). Widened 2026-12-08 to also cover FIND-INT-051 to 054, found testing a real clone outside this session (the Interview project) and put in scope by the human directly, not through the usual grilling — mirroring how FIND-INT-016 to 018 entered Phase 3 as a "mentor discussion outside this session".
 
 | Agente | Tarefa | Contexto estipulado | Modelo escolhido | Modelo recomendado | Justificativa |
 |---|---|---|---|---|---|
@@ -324,11 +324,16 @@ The known gap of criterion 5 is fixed together with what the review finds.
 | executor | 3: `guard-pr-draft`, `stop-logbook` | Result of step 1; ticket state reading of step 2 | sonnet | sonnet | Code |
 | executor | 4: FIND-INT-024 | `guard-secrets` and its tests | sonnet | sonnet | Code |
 | executor | 5: `guard-fresh-session`, hook or recorded as `check` | Result of step 1 | sonnet | sonnet | Code or spec |
-| executor | 6: enforcement matrix, spec, ADR | Delivered diff | sonnet | sonnet | Spec and ADR |
-| executor | 7: self-check support and link check (rule 14a) | Delivered diff | haiku | haiku | Mechanical |
-| antagonist | 8: adversarial review | Delivery diff, requirements; no executor records | sonnet | sonnet | A wrong blocking hook can stall ordinary sessions |
+| executor | 6: FIND-INT-051, a pre-flight check in `ticket-init`'s worktree creation that the maestro kit is committed on the default branch first | `ticket-init` worktree step; FIND-INT-016/017 precedent | sonnet | sonnet | Code; worktrees don't carry uncommitted files |
+| executor | 7: FIND-INT-052, fold a no-push stance into the open `guard-pr-draft` decision (step 3) for `workflow.mode: local`: no remote PR exists to leave draft, so "approved" reads off `AUDIT.md`/the local checklist alone, and nothing pushes on the ticket's or the default branch without the human asking by name | Result of step 3's `guard-pr-draft`; RF-01's "human merges the branch" in local mode | sonnet | sonnet | Code; same hook family as step 3, decided together |
+| executor | 8: FIND-INT-053, verify feasibility of a blocking hook for RF-28 (approved plan before any delegation) the same way delegation 054 verified `guard-fresh-session` (L10-style); deliver as hook if feasible, otherwise keep it an explicit `check` in the matrix, not an assumed gap | Claude Code docs; installed CLI; temporary directories only, same method as step 1 | sonnet | sonnet | Its result settles the design, like step 1; do not promise a hook before verifying it is possible |
+| executor | 9: FIND-INT-054, a `how-to/` runbook entry on moving a session's working directory mid-session with the directory-change tool, not a shell `cd` | Existing `how-to/` runbook conventions (Phase 4) | haiku | haiku | Docs only, mechanical; not a hook |
+| executor | 10: enforcement matrix, spec, ADR | Delivered diff, including steps 6–9 | sonnet | sonnet | Spec and ADR |
+| executor | 11: self-check support and link check (rule 14a) | Delivered diff | haiku | haiku | Mechanical |
+| antagonist | 12: adversarial review | Delivery diff, requirements; no executor records | sonnet | sonnet | A wrong blocking hook can stall ordinary sessions |
 
 - Antagonist (rule 8): used, for the reason above and because FASE 6 requires it at the gate.
-- Cost estimate (rule 14b): about 150k tokens per round, at most 2 rounds. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
+- Cost estimate (rule 14b): about 150k tokens per round, at most 2 rounds — widened from the original estimate since the antagonist now also reviews steps 6–9. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
 - Approval also covers commits, pushes, version bumps and one draft PR, with no `Co-Authored-By` trailer. Ready and merge stay with the human.
+- Steps 6–9 do not block steps 3 (already past `guard-ticket-branch`/`guard-approval-gate`) or 5; step 7 depends on step 3's `guard-pr-draft` landing first.
 
