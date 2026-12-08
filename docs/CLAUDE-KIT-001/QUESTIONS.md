@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q51 — Should a push from a repository outside the project keep asking for confirmation (`guard-push`)?
+
+- **Recommended:** yes, keep it as built, with this project's mode.
+- **Answer (2026-12-09):** "ok", read as accepting the recommendation.
+
 ### Q50 — What decides that a push is in `local` mode and needs confirmation (FIND-INT-052)?
 
 - **Recommended:** on a ticket branch, the `mode` of its `INDEX.md`; elsewhere, or when it cannot be read, `workflow.mode`, defaulting to `local`; only with `workflow.enabled`. The current branch is judged, not the one named in the command.
