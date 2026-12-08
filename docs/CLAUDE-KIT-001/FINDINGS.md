@@ -63,6 +63,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-054 | Moving the session's working directory mid-session needs a directory-change tool, not a shell `cd`: a plain `cd` changes relative paths but not which directory's `.claude/settings.json` the session loads from, so hooks/skills installed after silently never fire. Undocumented; not a hook, a `how-to/` runbook gap | open, doc-only, Phase 4 category but filed here since found during Phase 6 testing | Phase 6, external test outside this session (Interview project) |
 | FIND-INT-055 | `guard-secrets` refuses quoted text read as an environment dump | open, in scope for Phase 6 (Q43) | Phase 6, delegation 061 |
 | FIND-INT-056 | `guard-destructive` misses a prefixed destructive command | open, in scope for Phase 6 (Q43) | Phase 6, delegation 062 |
+| FIND-INT-057 | A hook's `ask` decision refuses instead of asking | open, awaiting a decision | Phase 6, maestro |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
