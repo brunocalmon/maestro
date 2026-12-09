@@ -90,6 +90,22 @@ describe("the workflow block", () => {
     ["ticket.pattern", "("],
     ["ticket.pattern", 3],
     ["ticket.branch_prefix", false],
+    ["ticket.pattern", ""],
+    ["ticket.pattern", "   "],
+    ["ticket.pattern", ".*"],
+    ["ticket.pattern", ".+"],
+    ["ticket.pattern", "^"],
+    ["ticket.pattern", "(ABC)?"],
+    ["ticket.branch_prefix", "a//.b.lock/"],
+    ["ticket.branch_prefix", "a//"],
+    ["ticket.branch_prefix", ".hidden/"],
+    ["ticket.branch_prefix", "a/."],
+    ["ticket.branch_prefix", "a.lock/"],
+    ["docs.root", ".git/hooks"],
+    ["docs.root", ".git"],
+    ["docs.adr", ".git/hooks"],
+    ["docs.adr", "docs/../.git"],
+    ["docs.adr", "./.GIT/info"],
     ["ticket.split_prs", 1],
     ["docs.root", ""],
     ["docs.adr", ["docs"]],
@@ -117,6 +133,24 @@ describe("the workflow block", () => {
     expect(result.exitCode).toBe(0);
     expect(result.report).toContain(configMessages(root)[0]);
     expect(read(root)).toBe(before);
+  });
+
+  it.each([
+    ["ticket.pattern", "^JIRA-\\d+$"],
+    ["ticket.pattern", "[A-Z]+-[0-9]+"],
+    ["ticket.branch_prefix", ""],
+    ["ticket.branch_prefix", "feature/team.a/"],
+    ["ticket.branch_prefix", "release-1."],
+    ["ticket.branch_prefix", "x.lock"],
+    ["docs.root", "."],
+    ["docs.root", ".github/docs"],
+    ["docs.adr", "docs/.gitkept/adr"],
+  ])("accepts %s (%j)", (key, value) => {
+    const root = project();
+    setup(root);
+    setConfig(root, `workflow.${key}`, value);
+
+    expect(readWorkflow(root).problems).toEqual([]);
   });
 
   it.each(["workflow", "agents"])("doctor warns when an existing config file lacks %s", (block) => {

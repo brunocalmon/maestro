@@ -18,8 +18,7 @@ export type TraceRead =
 /**
  * Reads the identifier of the last recorded run, without writing.
  *
- * Accepts records written before this fatia, which lack the field and
- * whose entries carry the epoch instant. Nothing is rewritten on read:
+ * A record without the field reads as unidentified. Nothing is rewritten on read:
  * reporting and repairing are distinct operations in this product.
  */
 export function readTrace(root: string): TraceRead {

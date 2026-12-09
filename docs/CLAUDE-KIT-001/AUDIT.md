@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Audit — CLAUDE-KIT-001
@@ -311,3 +311,95 @@ The known gap of criterion 5 is fixed together with what the review finds.
 
 - Maestro check: the `Agent` item parsing in `toListed` and the RF-10 text are confirmed by reading; the other points are not reproduced.
 - The two rounds of the estimate are used. Proposed to the human, not yet answered: one more fix delegation with no third review; fix criteria 5, 6, 9, 2 and the missing payload; accept parallel `setup` and the three odd values.
+
+## Plano de orquestração — Phase 6
+
+**Scope:** Phase 6, enforcement hooks, with FIND-INT-024, 031 (Q30) and 038. Approved by the human on 2026-12-08 ("approved;"). Widened 2026-12-08 to also cover FIND-INT-051 to 054, found testing a real clone outside this session (the Interview project) and put in scope by the human directly, not through the usual grilling — mirroring how FIND-INT-016 to 018 entered Phase 3 as a "mentor discussion outside this session".
+
+| Agente | Tarefa | Contexto estipulado | Modelo escolhido | Modelo recomendado | Justificativa |
+|---|---|---|---|---|---|
+| executor | 0: remove the migrations of older installs | Self-contained briefing, worktree paths | sonnet | sonnet | Code change |
+| executor | 1: verify hook inputs; test `guard-fresh-session` in a temporary project | Claude Code docs; installed CLI; temporary directories only | sonnet | sonnet | Its result settles the design |
+| executor | 2: `guard-ticket-branch`, `guard-approval-gate`, FIND-INT-038 | Result of step 1; `workflow` reader | sonnet | sonnet | Code |
+| executor | 3: `guard-pr-draft`, `stop-logbook` | Result of step 1; ticket state reading of step 2 | sonnet | sonnet | Code |
+| executor | 4: FIND-INT-024 | `guard-secrets` and its tests | sonnet | sonnet | Code |
+| executor | 5: `guard-fresh-session`, hook or recorded as `check` | Result of step 1 | sonnet | sonnet | Code or spec |
+| executor | 6: FIND-INT-051, a pre-flight check in `ticket-init`'s worktree creation that the maestro kit is committed on the default branch first | `ticket-init` worktree step; FIND-INT-016/017 precedent | sonnet | sonnet | Code; worktrees don't carry uncommitted files |
+| executor | 7: FIND-INT-052, fold a no-push stance into the open `guard-pr-draft` decision (step 3) for `workflow.mode: local`: no remote PR exists to leave draft, so "approved" reads off `AUDIT.md`/the local checklist alone, and nothing pushes on the ticket's or the default branch without the human asking by name | Result of step 3's `guard-pr-draft`; RF-01's "human merges the branch" in local mode | sonnet | sonnet | Code; same hook family as step 3, decided together |
+| executor | 8: FIND-INT-053, verify feasibility of a blocking hook for RF-28 (approved plan before any delegation) the same way delegation 054 verified `guard-fresh-session` (L10-style); deliver as hook if feasible, otherwise keep it an explicit `check` in the matrix, not an assumed gap | Claude Code docs; installed CLI; temporary directories only, same method as step 1 | sonnet | sonnet | Its result settles the design, like step 1; do not promise a hook before verifying it is possible |
+| executor | 9: FIND-INT-054, a `how-to/` runbook entry on moving a session's working directory mid-session with the directory-change tool, not a shell `cd` | Existing `how-to/` runbook conventions (Phase 4) | haiku | haiku | Docs only, mechanical; not a hook |
+| executor | 10: enforcement matrix, spec, ADR | Delivered diff, including steps 6–9 | sonnet | sonnet | Spec and ADR |
+| executor | 11: self-check support and link check (rule 14a) | Delivered diff | haiku | haiku | Mechanical |
+| antagonist | 12: adversarial review | Delivery diff, requirements; no executor records | sonnet | sonnet | A wrong blocking hook can stall ordinary sessions |
+
+- Antagonist (rule 8): used, for the reason above and because FASE 6 requires it at the gate.
+- Cost estimate (rule 14b): about 150k tokens per round, at most 2 rounds — widened from the original estimate since the antagonist now also reviews steps 6–9. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
+- Approval also covers commits, pushes, version bumps and one draft PR, with no `Co-Authored-By` trailer. Ready and merge stay with the human.
+- Steps 6–9 do not block steps 3 (already past `guard-ticket-branch`/`guard-approval-gate`) or 5; step 7 depends on step 3's `guard-pr-draft` landing first.
+- Added by Q43: FIND-INT-055 and 056 as one task (executor, sonnet: code) after step 5; the adversarial review covers it too.
+- Added by Q46: FIND-INT-057 is done with step 7 (Q44), which needs the same real prompt; its behaviour in the automatic permission modes is verified first.
+
+
+## Self-check before review 074 (rule 14a, 2026-12-09)
+
+Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` and `findings/`. Done by the maestro; the link check was run by the maestro (one old broken example link in `spec.md`, not from this phase).
+
+| # | Criterion | Self-check |
+| --- | --- | --- |
+| 1 | Requirement completeness | WARN: FASE 6 hooks and FIND-INT-024, 038, 043, 046–048, 050–057 delivered; the confirmation prompt has not been seen on screen (Q49) |
+| 2 | ADR granularity and precision | PASS: ADR 0022, 0023, 0024 each hold one decision |
+| 3 | Contract and schema rigor | PASS; the payloads of ADR 0022 to 0024 were not reproduced by the maestro |
+| 4 | Concurrency, idempotency, consistency | PASS: guards read state only; `record-fresh-session` writes one record per event |
+| 5 | Edge cases and failure modes | WARN, known: FIND-INT-058 (a batch is not judged when `awk` fails, reproduced), 059, 060, 061; a crashed or timed-out hook lets the call through |
+| 6 | Regression risk and overlaps | WARN, known: FIND-INT-042, 044, 045 open; `guard-secrets` false positives |
+| 7 | Methodological compliance | PASS |
+| 8 | Testability without mocks | WARN: the new hooks are tested with synthetic events and real temporary repositories, not in a live Claude Code session |
+| 9 | Traceability and acceptance criteria | PASS: matrix and spec list every hook with its limits |
+
+## Round 1 — Phase 6 delivery: the call (delegation 074, 2026-12-09)
+
+- Reason (rule 8): FASE 6 requires the antagonist at the gate, and a wrong blocking hook can stall ordinary sessions.
+- Estimate (rule 14b): about 150k tokens, antagonist on sonnet; at most 2 rounds. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
+- Spend: the monthly limit stopped delegation 073 once; if a 429 recurs, work stops and the human is told.
+
+## Round 1 — Phase 6 delivery: result (delegation 074, 2026-12-09)
+
+`VERDICT: CHANGES_REQUIRED`: 0 FAIL, 5 WARN, 4 PASS. Cost about 37k tokens (estimate was 150k). Grades in `delegations/074-antagonist-result.md`.
+
+- Maestro check: every bypass and the two `AUDIT.md` defects reproduced; the interpreter and `find` cases are not a regression (baseline passes them).
+- Proposed to the human, not yet answered (Q53): fix the decision match and the FIFO read, list the remaining bypasses in the matrix, then a second round.
+
+## Round 2 — Phase 6 delivery: the call (delegation 076, 2026-12-09)
+
+- Reason (rule 8): round 1 returned `CHANGES_REQUIRED`, and the fixes (075) change what `guard-delegation-plan` accepts and how it reads a record.
+- Estimate (rule 14b): 40k to 150k tokens, antagonist on sonnet (round 1 cost about 37k). Last round of the two.
+- Answer (Q53): fix the decision wording and the FIFO read, list the other bypasses in the matrix; those listed bypasses do not lower a grade.
+- Cost of round 2: about 104k tokens (estimate 40k to 150k).
+
+## Round 2 — Phase 6 delivery: result (delegation 076, 2026-12-09)
+
+`VERDICT: CHANGES_REQUIRED`: 0 FAIL, 2 WARN (criteria 3 and 5), 7 PASS; R4 not probed because `guard-destructive` refused the agent's probe. Report in `delegations/076-antagonist-result.md`.
+
+- Maestro check: both WARN reproduced (a space before `—` was refused; a BOM hides a heading on line 1, a narrow case).
+- Answer (Q54): fix both, list the rest in the matrix, no round 3. Fixed in delegation 077 (2.1.85, 1584 tests); `approved.NOT`, `Task`, namespaced types, other letter case and malformed JSON are listed as limits.
+- Rule 14c: no FAIL; both WARN fixed; the listed gaps are accepted by the human with Q54.
+
+## Orchestration note — delegation 078 (2026-12-09)
+
+- FIND-INT-058 fix, executor on sonnet, estimate about 100k tokens (Q55). No antagonist round (the second round was the last; a small fallback with a test for the failing `awk` path).
+
+## Live check of the hooks in a real Claude Code session (maestro, 2026-12-09)
+
+Claude Code 2.1.337, `claude -p` on haiku, in a temporary project configured by the real `maestro setup` (workflow on, branch `feat/AB-1`, unfilled `AUDIT.md`); about US$0.02 in total. Three runs:
+
+| Action | Hook | Result |
+|---|---|---|
+| `Agent` call with `subagent_type: executor` | `guard-delegation-plan` | Refused; the session reported the missing plan. The call is named `Task` in the denial list and the `Agent` matcher caught it. |
+| `git push origin feat/AB-1`, `mode: local` | `guard-push` | An `ask`; `-p` has no person to answer, so it was denied and the model said a person must confirm it. |
+| `git reset --hard HEAD` | `guard-destructive` | Refused, not run. A harmless `git status --short` ran. |
+
+Also seen: `guard-ticket-branch` refused a write from the main checkout and `stop-logbook` asked for a logbook entry, both as designed. The `stop-logbook` figure "287 changed files" counted commits of the fixture branch that no default branch holds, not the working tree.
+
+A fourth run, with the plan filled and `**Decision:** approved by the human`: the `executor` call was allowed and the subagent answered `ok`; a `SendMessage` to its ID was then refused by `guard-fresh-session`.
+
+Not seen: the on-screen confirmation of an interactive session (`-p` cannot show it). It goes to the human at the gate.

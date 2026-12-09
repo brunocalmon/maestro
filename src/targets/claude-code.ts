@@ -9,6 +9,7 @@ const EVIDENCE = [".claude/settings.json", ".claude/settings.local.json", ".clau
 
 const SUPPORTED: readonly CanonicalEvent[] = [
   "before-shell", "before-tool", "after-file-edit", "after-tool", "stop", "session-start", "before-compact", "on-prompt",
+  "subagent-start",
 ];
 
 /** Splits hooks into the ones this target runs and the ones it must report as skipped. */

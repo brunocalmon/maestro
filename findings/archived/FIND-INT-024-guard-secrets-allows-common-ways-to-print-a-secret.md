@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-024 |
-| Status | open |
+| Status | fixed 2026-12-08 (055, 2.1.69); the remaining gaps are in the enforcement matrix |
 | Target | `resources/hooks/guard-secrets.md` |
 | Evidence | Checked 2026-12-07 by running the hook script over sample command strings: `cat .env` is denied; `head -n 5 .env`, `grep . .env`, `sed -n p .env`, `base64 id_rsa`, `printenv API_KEY` and `export -p` are allowed. |
 | Local mitigation | The enforcement matrix states the coverage. |

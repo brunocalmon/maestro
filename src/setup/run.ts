@@ -29,7 +29,7 @@ import {
   type CommandCandidate,
 } from "../approval/plan.js";
 import { readApprovalRegistry, writeApprovalRegistry, realRegistryEnvironment, type RegistryEnvironment } from "../approval/registry.js";
-import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasLegacyEntries, hookScriptPath, type WriteHookScriptsResult } from "./write.js";
+import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasUnreadableSettings, hookScriptPath, type WriteHookScriptsResult } from "./write.js";
 import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile, describeInvalidBlock } from "../config/write.js";
@@ -93,8 +93,6 @@ export interface SetupResult {
   installed: TranslatedHook[];
   /** Hooks the target adapter refused, with the reason. */
   skipped: SkippedHook[];
-  /** Legacy inline entries replaced in the settings file. */
-  migrated: number;
   /** Files copied to `.maestro/quarantine/` this run: divergent scripts and an unparsable settings file. */
   quarantined: string[];
   planned: { name: string; target: string; event: string }[];
@@ -217,13 +215,10 @@ function projectionNotes(r: ReturnType<typeof projectSkills>): string[] {
   return notes;
 }
 
-/** Report lines for what the instruction migration did. */
+/** Report lines for what installing the instructions did. */
 function instructionNotes(result: ReturnType<TargetAdapter["ensureInstructions"]>): string[] {
   if (!result) return [];
   const notes: string[] = [];
-  if (result.migration.migrated.length > 0) notes.push(`instructions migrated to AGENTS.md: ${result.migration.migrated.join(", ")}`);
-  if (result.migration.removed.length > 0) notes.push(`obsolete pointers removed: ${result.migration.removed.join(", ")}`);
-  for (const q of result.migration.quarantined) notes.push(`block ${q.name} diverged: moved to .maestro/quarantine/${q.quarantinePath} and restored`);
   if (result.importAlreadyPresent) notes.push("CLAUDE.md already imports AGENTS.md outside a maestro block: no import block added");
   const f = result.foreign;
   if (f.moved.length > 0) notes.push(`third-party sections moved from CLAUDE.md to AGENTS.md: ${f.moved.join(", ")}`);
@@ -254,7 +249,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
   const version = readVersion();
   const detection = detectTarget(opts.env, opts.target);
   const empty: SetupResult = {
-    installed: [], skipped: [], migrated: 0, quarantined: [], planned: [], written: [], settings: null, record: null,
+    installed: [], skipped: [], quarantined: [], planned: [], written: [], settings: null, record: null,
     recordPath: RECORD_PATH, report: "", bridged: false, exitCode: 0,
   };
 
@@ -313,12 +308,11 @@ export function runSetup(opts: SetupOptions): SetupResult {
   // are cheap — filesystem, no subprocess — because calling the real
   // installers on every run just to find out whether there's anything to
   // do would pay an unnecessary cost in the common case, where nothing changed.
-  // Matching names and version isn't enough once the settings can carry
-  // the previous inline format or lack a script file: both mean the disk
-  // doesn't yet reflect the record.
+  // Matching names and version isn't enough when the settings don't parse
+  // or a script file is gone: both mean the disk doesn't reflect the record.
   const hooksAlreadyDone =
     matches(opts.previous ?? null, hookNames, version) &&
-    !(adapter.settingsPath && hasLegacyEntries(root, adapter.settingsPath, hookNames)) &&
+    !(adapter.settingsPath && hasUnreadableSettings(root, adapter.settingsPath)) &&
     !missingScripts();
 
   // Hooks matching is the only fast path. The skills installer runs on
@@ -494,7 +488,6 @@ export function runSetup(opts: SetupOptions): SetupResult {
   const written: string[] = [];
   const previousProjections = knownProjections(root, opts.previous ?? null);
   const previousAgents = knownAgents(root, opts.previous ?? null);
-  let migrated = 0;
   const quarantined: string[] = [];
   const notes: string[] = [];
   let nextNote: string | null = null;
@@ -508,10 +501,8 @@ export function runSetup(opts: SetupOptions): SetupResult {
       notes.push(`hook ${q.name} diverged: moved to .maestro/quarantine/${q.quarantinePath} and restored`);
     }
     if (adapter.settingsPath && settings !== null) {
-      const result = writeSettings(root, adapter.settingsPath, settings, hookNames);
+      const result = writeSettings(root, adapter.settingsPath, settings);
       written.push(result.path);
-      migrated = result.migrated;
-      if (result.migrated > 0) notes.push(`${result.migrated} legacy inline entries migrated`);
       if (result.quarantined) {
         quarantined.push(result.quarantined);
         notes.push(`${adapter.settingsPath} was unreadable (invalid JSON): original kept in .maestro/quarantine/${result.quarantined}`);
@@ -559,7 +550,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
   }
 
   return {
-    installed: translated, skipped, migrated, quarantined, planned, written, settings, record, recordPath: RECORD_PATH,
+    installed: translated, skipped, quarantined, planned, written, settings, record, recordPath: RECORD_PATH,
     report: [
       `${translated.length} hooks installed in ${targetSettings}`,
       ...notes,

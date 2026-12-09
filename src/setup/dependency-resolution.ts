@@ -1,11 +1,14 @@
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { packageRoot, VENV_DIR, PYTHON_SUBSYSTEM, type BridgeEnvironment } from "./bridge.js";
 import type { DependencyResolution } from "../hooks/resolve.js";
 
 /**
- * Resolves the dependency hooks embed a command for, to an absolute path
+ * Resolves the dependencies hooks call, to an absolute path
  * whenever one is knowable — never by guessing, only from what `setup`
  * itself already knows about its own installation.
+ *
+ * `maestro` is the command line of this very package, when it has been built.
  *
  * `code-review-graph` is bridged lazily, on demand, only when neither a
  * local nor a global copy exists (`bridge.ts`).
@@ -22,7 +25,10 @@ export function buildDependencyResolution(opts: {
   const root = opts.root ?? packageRoot();
   const codeReviewGraphBin = resolve(root, VENV_DIR, "bin", PYTHON_SUBSYSTEM);
 
+  const cli = resolve(root, "dist", "cli.js");
+
   return {
+    maestro: existsSync(cli) ? cli : null,
     [PYTHON_SUBSYSTEM]: opts.codeReviewGraphLocal ? codeReviewGraphBin : null,
   };
 }

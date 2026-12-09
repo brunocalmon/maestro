@@ -30,24 +30,46 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-021 | `protect-authorship` cites a `commit-msg` git hook that does not exist | open; the human decides: correct the text or ship the hook | Phase 3, delegation 023 |
 | FIND-INT-022 | The Phase 1 inventory file required by its acceptance criteria was never committed | **priority low**, not blocking. Carried over from phase verification | Phase 3, delegation 023 |
 | FIND-INT-023 | The bootstrap `maestro.md` is tracked, with no recorded decision to commit it early | closed 2026-12-07: the file stays tracked (Q18); archived | Phase 3, delegation 023 |
-| FIND-INT-024 | `guard-secrets` allows common ways to print a secret | open, Phase 6 | Phase 3, delegation 024 |
+| FIND-INT-024 | `guard-secrets` allows common ways to print a secret | fixed 2026-12-08 (055, 2.1.69), gaps stated in the matrix; archived | Phase 3, delegation 024 |
 | FIND-INT-025 | A repeated `setup` drops fields from `.maestro/install.json` | fixed 2026-12-07 (delegation 031); archived | Phase 4, delegation 030 |
 | FIND-INT-026 | The config backfill throws on an empty or scalar block | fixed 2026-12-07 (delegation 043, 2.1.61); archived | Phase 4, delegation 031 |
 | FIND-INT-027 | `setup` rewrites the bundled skill on every run | **priority low**, not blocking | Phase 4, delegation 032 |
 | FIND-INT-028 | The maestro agent lists no `Skill` tool | closed, fixed in 2.1.60 (`findings/archived/`) | Phase 4, delegations 035, 036, 041 |
 | FIND-INT-029 | `setup` rewrites `install.json` on every run | **priority low**, not blocking | Phase 4, delegation 039 |
 | FIND-INT-030 | The test suite leaves temporary projects behind and can fill `/tmp` | fixed 2026-12-07 (delegation 042); archived | Phase 4, delegation 041 |
-| FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | open; the human decides | Phase 5, Q24 |
+| FIND-INT-031 | `setup` and `doctor` still carry migrations of older installs | fixed 2026-12-08 (053, 2.1.68); archived | Phase 5, Q24 |
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
 | FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | fixed 2026-12-08 (048, 049, 051, 2.1.67); a read-only file is FIND-INT-039; archived | Phase 5, delegation 043 |
 | FIND-INT-034 | Enforcement matrix rows still say the Phase 4 kit is not delivered | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-035 | Projects already set up keep the old agent texts | **priority low**, not blocking | Phase 5, delegation 046 |
 | FIND-INT-036 | Some wrong-typed agent values are ignored without a warning | **priority low**, not blocking | Phase 5, delegation 049 |
 | FIND-INT-037 | Parallel `setup` runs on one project can crash | **priority low**, accepted (Q29) | Phase 5, review 050 |
-| FIND-INT-038 | Some odd `workflow` values are accepted | **priority low**, accepted (Q29) | Phase 5, review 050 |
+| FIND-INT-038 | Some odd `workflow` values are accepted | fixed 2026-12-08 (055, 2.1.69); archived | Phase 5, review 050 |
 | FIND-INT-039 | A read-only config with missing keys makes `setup` throw | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-040 | A bare `*` in the maestro tools is not narrowed | **priority low**, not blocking | Phase 5, delegation 051 |
 | FIND-INT-041 | Unused imports in `src/setup/run.ts` | **priority low**, not blocking | Phase 5, delegation 051 |
+| FIND-INT-042 | A `settings.json` holding `null` makes `setup` throw | **priority low**, not blocking | Phase 6, delegation 053 |
+| FIND-INT-043 | A `commands[]` list is cut at the first `]` | fixed 2026-12-08 (057, 2.1.71); archived | Phase 6, delegation 055 |
+| FIND-INT-044 | Configured projects keep the old hooks-fallback block | **priority low**, not blocking | Phase 6, delegation 056 |
+| FIND-INT-045 | The workflow hooks start node even with the workflow off | **priority low**, not blocking | Phase 6, delegation 056 |
+| FIND-INT-046 | `guard-ticket-branch` refuses edits during a rebase | fixed 2026-12-08 (058, 2.1.72); archived | Phase 6, review 056 |
+| FIND-INT-047 | A list of command objects reaches the guards with its last command only | fixed 2026-12-08 (059, 2.1.73); archived | Phase 6, delegation 057 |
+| FIND-INT-048 | A here-document in a batch hides the later commands from `guard-secrets` | fixed 2026-12-08 (059, 2.1.73); archived | Phase 6, delegation 057 |
+| FIND-INT-049 | The shell guards may be inert with the macOS `sed` | open, not verified, for later (Q36) | Phase 6, delegation 057 |
+| FIND-INT-050 | `guard-destructive` misses a destructive command on a second line | fixed (062, 2.1.75), archived | Phase 6, delegation 059 |
+| FIND-INT-051 | `ticket-init` can create a worktree before the maestro kit (`.claude/`, `.maestro/`, `AGENTS.md`/`CLAUDE.md`) is committed on the default branch; a `git worktree` does not carry uncommitted files, so hooks/skills silently never fire in the new worktree | closed 2026-12-09, already fixed in 2.1.57 (Q48) | Phase 6, external test outside this session (Interview project) |
+| FIND-INT-052 | No hook or check stops a `git push` when `workflow.mode: local`; RF-01 already implies "the human merges the branch" in local mode, but nothing enforces no-push today. Reinforces the open `guard-pr-draft` decision on what counts as approved without a remote PR | fixed 2026-12-09 (069, 2.1.80) | Phase 6, external test outside this session (Interview project) |
+| FIND-INT-053 | RF-28 (approved plan before any delegation) is scoped as `check` only, never `hook` — feasibility of a blocking hook here was never verified, unlike `guard-fresh-session` (delegation 054). Before Phase 6 closes, verify feasibility the same way (L10-style); if feasible, deliver as hook, if not, keep `check` and say so explicitly rather than leave it assumed | fixed 2026-12-09 (072, 2.1.83), live check 2026-12-09: refused in a real session (Task call matched by the `Agent` matcher); archived | Phase 6, external test outside this session (Interview project) |
+| FIND-INT-054 | Moving the session's working directory mid-session needs a directory-change tool, not a shell `cd`: a plain `cd` changes relative paths but not which directory's `.claude/settings.json` the session loads from, so hooks/skills installed after silently never fire. Undocumented; not a hook, a `how-to/` runbook gap | fixed 2026-12-09 (070, 071, 2.1.82) | Phase 6, external test outside this session (Interview project) |
+| FIND-INT-055 | `guard-secrets` refuses quoted text read as an environment dump | fixed 2026-12-09 (065, 066, 2.1.78) | Phase 6, delegation 061 |
+| FIND-INT-056 | `guard-destructive` misses a prefixed destructive command | fixed 2026-12-09 (065, 066, 2.1.78) | Phase 6, delegation 062 |
+| FIND-INT-057 | A hook's `ask` decision refuses instead of asking | fixed 2026-12-09 (068, 2.1.79); live check 2026-12-09 in `claude -p`: asked, no person to answer, so denied; the on-screen prompt of an interactive session not yet seen | Phase 6, maestro |
+| FIND-INT-058 | A batch of commands is not judged when `awk` fails | fixed 2026-12-09 (078, 2.1.86); archived | Phase 6, maestro |
+| FIND-INT-059 | Added context with a tab or control character can produce invalid JSON | open, scope not decided | Phase 6, delegation 068 |
+| FIND-INT-060 | Tool input can override event fields read by `_hook_str` | open, scope not decided | Phase 6, delegation 068 |
+| FIND-INT-061 | After `/cd`, maestro hooks still run from the start directory | open, scope not decided | Phase 6, delegation 070 review |
+| FIND-INT-062 | The `docs/` root does not define the wiki structure (`findings/` outside `docs/`, a ticket and loose folders at its root); the structure must come from the tool and its guards, not from manual moves | open, next phase | Phase 6, human |
+| FIND-INT-063 | Nothing tells an agent, or checks, what may live outside the repository: briefings send logs and clones to `mktemp -d` and drafts and probes ended in `/tmp` and the session scratchpad; working agreement 15 covers it by hand only | open, next phase | Phase 6, human |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

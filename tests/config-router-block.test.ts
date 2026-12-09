@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createExtension, realTargetFileEnvironment } from "../src/extensions/create";
 import { realChecksumEnvironment } from "../src/extensions/registry";
-import { buildConfigLanguageBlock, buildConfigLanguagePointer } from "../src/extensions/router";
+import { buildConfigLanguageBlock } from "../src/extensions/router";
 
 function mktemp(): string {
   return mkdtempSync(join(tmpdir(), "maestro-config-router-"));
@@ -27,25 +27,6 @@ describe("the router receives the language/config.yaml instruction", () => {
     expect(content).toMatch(/config\.yaml/);
     expect(content).toMatch(/language\.default/);
     expect(content).toMatch(/language\.exceptions/);
-  });
-});
-
-describe("AGENTS.md receives the matching pointer", () => {
-  it("delivers a pointer into AGENTS.md", () => {
-    const root = mktemp();
-    const registryEnv = realChecksumEnvironment(root);
-    const targetEnv = realTargetFileEnvironment(root);
-    createExtension({
-      category: "extension",
-      name: "config-language-pointer",
-      target: "AGENTS.md",
-      content: buildConfigLanguagePointer(),
-      registryEnv,
-      targetEnv,
-    });
-    const content = readFileSync(join(root, "AGENTS.md"), "utf8");
-    expect(content).toMatch(/CLAUDE\.md/);
-    expect(content.toLowerCase()).toMatch(/idioma|language/);
   });
 });
 

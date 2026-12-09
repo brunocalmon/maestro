@@ -28,7 +28,8 @@ cmd="$HOOK_COMMAND"
 
 case "$cmd" in
   *"git commit"*)
-    trailer=$(printf '%s' "$cmd" | grep -io 'co-authored-by:[^"]*' || printf '')
+    # Each line is one command of a batch: only a commit's own trailer counts.
+    trailer=$(printf '%s' "$cmd" | grep -F 'git commit' | grep -io 'co-authored-by:[^"]*' || printf '')
     case "$trailer" in
       *[Cc]laude*|*[Aa]nthropic*|*[Cc]ursor*|*[Cc]opilot*|*[Gg]emini*|*[Aa]ntigravity*|*noreply@*)
         decision=deny

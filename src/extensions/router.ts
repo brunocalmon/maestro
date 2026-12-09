@@ -21,19 +21,10 @@ export function buildRouterBlock(): string {
 /**
  * The one line the maestro leaves in CLAUDE.md: the Claude Code import of
  * AGENTS.md, where every instruction lives. Its own
- * anchored block, so a migration can tell it apart from a hand-written
- * import.
+ * anchored block, apart from any hand-written import.
  */
 export function buildAgentsImport(): string {
   return "@AGENTS.md";
-}
-
-/**
- * @deprecated The content itself lives in AGENTS.md; kept only
- * so older registered pointers can be recognized and removed on migration.
- */
-export function buildAgentsPointer(): string {
-  return "For the `maestro` router, read the `maestro` section in `CLAUDE.md`.";
 }
 
 /**
@@ -54,11 +45,6 @@ export function buildConfigLanguageBlock(): string {
   ].join("\n");
 }
 
-/** Minimal pointer, without duplicating the block's text — points at CLAUDE.md. */
-export function buildConfigLanguagePointer(): string {
-  return "For the `maestro` language rule, read the `maestro: language` section in `CLAUDE.md`.";
-}
-
 /**
  * Fallback rules for the hooks — a block of its own, for the same reason
  * `buildConfigLanguageBlock` is, and deliberately
@@ -74,12 +60,8 @@ export function buildHooksFallbackBlock(): string {
     "",
     "- `guard-destructive`, `guard-secrets` and `protect-authorship` guard shell commands in any tool; if `maestro doctor` reports one of them absent or inert, review destructive commands, credential reads and commit trailers yourself before running them.",
     "- `code-review-graph-update` keeps the code graph current after any edit and `graph-hint` points at it once per session; if `maestro doctor` reports them absent or inert, refresh the graph yourself after editing and prefer it over bulk Grep.",
+    "- `guard-ticket-branch`, `guard-approval-gate`, `guard-pr-draft`, `guard-push`, `stop-logbook`, `guard-delegation-plan`, `guard-fresh-session` and `record-fresh-session` act only with `workflow.enabled`; if `maestro doctor` reports one of them absent or inert, edit and commit only in the ticket's linked worktree, and nothing outside the docs folder and `how-to/` before the ticket is approved, open its PR with `--draft` and take it out of draft only once its verification is recorded, in mode `local` push only after the person confirms it, update the ticket's `LOGBOOK.md` before ending a turn that changed something, delegate to a workflow subagent only after the person approved the orchestration plan recorded in `AUDIT.md`, and never message an `executor` or `antagonist` subagent again but delegate to a new one with a new briefing.",
   ].join("\n");
-}
-
-/** Minimal pointer, without duplicating the block's text — points at CLAUDE.md. */
-export function buildHooksFallbackPointer(): string {
-  return "For the `maestro` hooks fallback rules, read the `maestro: hooks fallback` section in `CLAUDE.md`.";
 }
 
 /**

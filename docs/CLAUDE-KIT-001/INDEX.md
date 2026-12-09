@@ -1,8 +1,8 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: IMPLEMENTING
-updated: 2026-12-07
+status: VERIFYING
+updated: 2026-12-09
 ---
 
 # CLAUDE-KIT-001 — Claude-only workflow kit

@@ -47,14 +47,6 @@ export function executable(name: string, content: string): string {
   return path;
 }
 
-/** Entrada no formato inline anterior (matcher = nome do hook, comando com fragmento). */
-export function legacyEntry(name: string, fragment: string): SettingsEntry {
-  return {
-    matcher: name,
-    hooks: [{ type: "command", command: `#!/usr/bin/env bash\nHOOK_INPUT=$(cat)\ndecision=allow\n\n# >>> hook fragment\n${fragment}\n# <<< hook fragment\n\nexit 0` }],
-  };
-}
-
 /**
  * How many hooks a real `runSetup` installs on this checkout: the canonical
  * Markdown hooks.

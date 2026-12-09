@@ -1,15 +1,15 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
-updated: 2026-12-07
+status: ACCEPTED
+updated: 2026-12-09
 ---
 
 # ADR 0012 — `AUDIT.md` and delegation records, written by the Maestro
 
 ## Status
 
-PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+ACCEPTED on 2026-12-09, by the human, at the Phase 6 gate.
 
 ## Context
 

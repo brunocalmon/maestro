@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Questions
@@ -14,6 +14,155 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 None.
 
 ## Closed
+
+### Q57 — Does the human accept ADRs 0010–0024 at the Phase 6 gate?
+
+- **Recommended:** accept all fifteen; the open points are findings, not ADR defects.
+- **Answer (2026-12-09):** "aceito"
+
+### Q56 — When is the wiki structure of `docs/` (FIND-INT-062) handled?
+
+- **Recommended:** register it as a finding and handle it in the next phase as its own ticket, after a design discussion and an ADR.
+- **Answer (2026-12-09):** "Exato, proxima fase, não vamos criar problemas, mas lembre isso que eu to falando eu não quero que vc simplesmente pare e manualmente mova coisas, isso tudo é determinisco e garantido pela ferramenta estamos construindo e guards."
+
+### Q55 — What is done with FIND-INT-058..061 and the live test before the merge?
+
+- **Recommended:** fix FIND-INT-058 only (about 100k tokens), then the live test and the merge; 059–061 stay documented.
+- **Answer (2026-12-09):** "1"
+
+### Q54 — How are the 2 WARN of round 2 of review 076 handled?
+
+- **Recommended:** fix both (space before `—`, BOM), list the other gaps in the matrix, no round 3.
+- **Answer (2026-12-09):** "Corrigir os 2 + documentar o resto (Recomendado)"
+
+### Q53 — Which points of round 1 of review 074 are fixed before round 2?
+
+- **Recommended:** fix two defects (`guard-delegation-plan` counting "approved-not" and "approved? no" as approved; a FIFO `AUDIT.md` hanging it) and list the remaining bypasses in the enforcement matrix as still getting through.
+- **Answer (2026-12-09):** "Corrigir 2 defeitos + documentar o resto (Recomendado)".
+
+### Q52 — When should a hook refuse a delegation without an approved plan (RF-28, FIND-INT-053)?
+
+- **Recommended:** only with `workflow.enabled`, on a ticket branch, for the workflow's subagents, when `## Orchestration plan` in the ticket's `AUDIT.md` lacks a filled table row or a `**Decision:**` line starting with "approved". The model is not checked.
+- **Answer (2026-12-09):** "ok".
+
+### Q51 — Should a push from a repository outside the project keep asking for confirmation (`guard-push`)?
+
+- **Recommended:** yes, keep it as built, with this project's mode.
+- **Answer (2026-12-09):** "ok", read as accepting the recommendation.
+
+### Q50 — What decides that a push is in `local` mode and needs confirmation (FIND-INT-052)?
+
+- **Recommended:** on a ticket branch, the `mode` of its `INDEX.md`; elsewhere, or when it cannot be read, `workflow.mode`, defaulting to `local`; only with `workflow.enabled`. The current branch is judged, not the one named in the command.
+- **Answer (2026-12-09):** "ok".
+
+### Q49 — Should the real confirmation prompt be built on what delegation 067 established?
+
+- **Recommended:** yes; prompt in `default`, `acceptEdits`, `auto` and `dontAsk`; refuse in `bypassPermissions`, `plan` and a missing or unknown mode; document that software set up to answer prompts can approve; the human sees one prompt on screen before the gate, else back to refusing.
+- **Answer (2026-12-09):** "yes, accepted".
+
+### Q48 — Should FIND-INT-051 be closed as already fixed, and plan step 6 dropped?
+
+- **Recommended:** yes; step 3 of `ticket-init` has checked that the kit is committed on the default branch since 2.1.57.
+- **Answer (2026-12-09):** "yes".
+
+### Q47 — Should `guard-secrets` stop again the dumps that delegation 065 lets through, before 065 is committed?
+
+- **Recommended:** yes, with a narrow fix by a new executor: the old, stricter check applies only where the code can start a process.
+- **Answer (2026-12-08):** "yes".
+
+### Q46 — Should the existing `ask` decisions become real prompts (FIND-INT-057)?
+
+- **Recommended:** yes; `ask` prompts and `deny` still refuses. Where a prompt cannot be relied on in the automatic permission modes, keep the refusal.
+- **Answer (2026-12-08):** "yes".
+
+### Q45 — Restart the FIND-INT-055 and 056 task with a new executor?
+
+- **Recommended:** yes, all file changes with the file edit tool from the start; hooks stay on; any other block stops it.
+- **Answer (2026-12-08):** "yes".
+
+### Q44 — How is a push handled in `local` mode (FIND-INT-052)?
+
+- **Recommended:** a real confirmation prompt for each push; if it cannot be relied on in the automatic permission modes, ask again.
+- **Answer (2026-12-08):** "The recommendation is exactly what I have in mind, agent acts but human stays in control."
+
+### Q43 — Fix FIND-INT-055 and 056 in Phase 6?
+
+- **Recommended:** yes, both, as one small task after `guard-fresh-session`.
+- **Answer (2026-12-08):** "yes both".
+
+### Q42 — What does `guard-fresh-session` do with a message to a recipient it has no record of?
+
+- **Recommended:** allow it, and state in the enforcement matrix that a lost or unwritten record lets a reuse pass.
+- **Answer (2026-12-08):** "allow it".
+
+### Q41 — How is the `guard-destructive` fix applied after `guard-secrets` refused it?
+
+- **Recommended:** a new clean executor edits the two files with the file edit tool; hooks stay on.
+- **Answer (2026-12-08):** "Yes".
+
+### Q40 — Did you make or authorise the edits adding FIND-INT-051 to 054 to Phase 6?
+
+- **Recommended:** if so, commit them separately, write the missing finding files and follow the widened plan.
+- **Answer (2026-12-08):** "yes".
+
+### Q39 — Fix `guard-destructive` on later lines (FIND-INT-050) in Phase 6?
+
+- **Recommended:** yes, as a small task after `guard-pr-draft`.
+- **Answer (2026-12-08):** "yes".
+
+### Q38 — In `mode: local`, where is the delivery checklist and when is it filled?
+
+- **Recommended:** a `## Delivery checklist` section in the ticket's `LOGBOOK.md`, one `- [x] <criterion> — <evidence>` line per criterion; filled with at least one item and every item ticked with evidence; the last such section counts. Status `VERIFYING` or `DONE` is required in both modes.
+- **Answer (2026-12-08):** "as recommendation".
+
+### Q37 — What in `AUDIT.md` lets `gh pr ready` through (spec §10, L13)?
+
+- **Recommended:** `VERDICT: APPROVED` in the last verification round; or, only when the antagonist is optional, a `skip verification` or `override verification` row, with a reason, under "Skips and overrides". The template and the spec state the format.
+- **Answer (2026-12-08):** "yes".
+
+### Q36 — Fix the two reproduced batch gaps (FIND-INT-047, 048) in Phase 6?
+
+- **Recommended:** yes, both, in one small task after delegation 058; FIND-INT-049 (macOS, not verified) stays filed for later.
+- **Answer (2026-12-08):** "yes".
+
+### Q35 — Allow file edits while a ticket branch is being rebased (FIND-INT-046)?
+
+- **Recommended:** yes, only in the ticket's linked worktree while its ticket branch is the one being rebased; any other detached HEAD stays blocked.
+- **Answer (2026-12-08):** "yes".
+
+### Q34 — Fix the `commands[]` cut (FIND-INT-043) in Phase 6?
+
+- **Recommended:** yes, as a small separate task after step 2 and before the next hooks. Phase 6 requires hooks to read `commands[]`.
+- **Answer (2026-12-08):** "yes".
+
+### Q33 — Where does the logic of the new hooks live?
+
+- **Recommended:** each hook is a small shell script that calls `maestro`, with the logic in TypeScript and the same config reader as `setup` and `doctor`. Cost: when `maestro` is found neither at its recorded path nor on `PATH`, the guard lets the action through with a warning, and the enforcement matrix says so.
+- **Alternative:** everything in shell, with fragile parsing of YAML and front matter.
+- **Answer (human, 2026-12-08):** "Suggestions approved."
+- **Consequence:** the recommendation applies to steps 2, 3 and 5; step 6 records it in an ADR.
+
+### Q32 — What do the hooks do when a ticket is active but its status cannot be read?
+
+- **Recommended:** `guard-approval-gate` and `guard-pr-draft` block and name the file and the problem; edits under `docs/` and `how-to/` stay allowed. With the workflow off, no ticket folder or an unreadable config, the hooks do nothing.
+- **Alternative:** allow with a warning, so a misspelled `status` silently switches off the approval gate.
+- **Answer (human, 2026-12-08):** "ok".
+- **Consequence:** read as the recommendation, which applies in steps 2 and 3.
+
+### Q31 — Does `guard-ticket-branch` block when there is no ticket folder?
+
+- **Gap:** FASE 6 says every hook is a no-op without a `docs/<ticket>/` for the current branch, and also that this hook blocks on the default branch and outside a ticket worktree, where that folder normally does not exist.
+- **Recommended:** this hook is the exception: `workflow.enabled: true` alone activates it. It blocks only file edits inside the repository and `git commit`. The other hooks still need the ticket folder.
+- **Alternative:** follow the no-op rule strictly, which leaves the default branch unprotected.
+- **Answer (human, 2026-12-08):** "Yes, I accept recomendation".
+- **Consequence:** the recommendation applies, in step 2.
+
+### Q30 — Are the migrations of older installs removed (FIND-INT-031)?
+
+- **Recommended:** yes, as the first step of Phase 6. It extends Q24. Cost: a project set up by an old version can end up with duplicate hooks that `doctor` no longer reports.
+- **Alternative:** keep them.
+- **Answer (human, 2026-12-08):** "yes."
+- **Consequence:** FIND-INT-031 is in Phase 6 scope. The answer is not an approval of the plan.
 
 ### Q29 — How is Phase 5 closed after review round 2?
 

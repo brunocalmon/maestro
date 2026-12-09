@@ -2,7 +2,8 @@ import type { CanonicalEvent, Hook, HookKind } from "./source.js";
 import { binVariables, type DependencyResolution } from "./resolve.js";
 
 /** Event name in the format the target uses. */
-export type TargetEvent = "PreToolUse" | "PostToolUse" | "Stop" | "SessionStart" | "PreCompact" | "UserPromptSubmit";
+export type TargetEvent =
+  | "PreToolUse" | "PostToolUse" | "Stop" | "SessionStart" | "PreCompact" | "UserPromptSubmit" | "SubagentStart";
 
 /** Where the setup writes each hook's script, relative to the project root. */
 export const HOOKS_DIR = ".maestro/hooks";
@@ -53,6 +54,7 @@ const EVENT_MAP: Record<CanonicalEvent, TargetEvent> = {
   "session-start": "SessionStart",
   "before-compact": "PreCompact",
   "on-prompt": "UserPromptSubmit",
+  "subagent-start": "SubagentStart",
 };
 
 /** Default matcher per canonical event; `tools:` in the hook overrides it. */
@@ -108,6 +110,10 @@ export function translateForClaudeCode(hook: Hook, bins: DependencyResolution = 
  * would never block.
  */
 function wrap(hook: Hook, bins: DependencyResolution = {}): string {
+  // Stdout carries the decision as JSON, and any other text on it turns an
+  // `ask` into an allowed call. A `PreToolUse` fragment that uses `decision`
+  // therefore writes to stderr.
+  const guarded = EVENT_MAP[hook.event] === "PreToolUse" && /\bdecision=/.test(hook.script);
   return [
     PREAMBLE,
     `HOOK_EVENT=${JSON.stringify(hook.event)}`,
@@ -116,8 +122,10 @@ function wrap(hook: Hook, bins: DependencyResolution = {}): string {
     // the fragment as variables — a fragment that needs a CLI reads
     // `MAESTRO_BIN_<name>` first and falls back to PATH.
     ...binVariables(bins),
+    ...(guarded ? ["exec 7>&1 1>&2"] : []),
     "",
     FRAGMENT_START + hook.script + FRAGMENT_END,
+    ...(guarded ? ["exec 1>&7 7>&-"] : []),
     POSTAMBLE,
   ].join("\n");
 }
@@ -156,25 +164,133 @@ const PREAMBLE = [
   "[ -n \"$HOOK_FILE\" ] || HOOK_FILE=$(_hook_str path)",
   // The command reaches a hook in different fields depending on the tool:
   // `command` (Bash, terminal), `code` + `language`
-  // (MCP shell tools — only shell counts), `commands[]` (MCP batch shell tools).
+  // (MCP shell tools — only shell counts), `commands[]` (MCP batch shell
+  // tools: strings, or objects whose `command` is read).
+  //
+  // A `]` or a brace may appear inside any string, so the list is read string
+  // by string. Splitting on `"` keeps this linear: a quote preceded by an odd
+  // number of backslashes belongs to the string. Each command stays
+  // JSON-escaped, as `command` does, so it holds no line break: the commands
+  // are joined with one, and a guard judges each line on its own.
+  // `list` prints the commands; `rest` prints the event without them, so a
+  // field of a list object is not taken for the top-level one.
+  "_hook_commands() { printf '%s' \"$_hook_flat\" | LC_ALL=C awk -v mode=\"$1\" '",
+  "  function item(s) { if (mode == \"list\") printf \"%s\", s }",
+  "  function rest(s) { if (mode == \"rest\") printf \"%s\", s }",
+  "  {",
+  "    n = split($0, part, \"\\\"\")",
+  "    rest(part[1])",
+  "    for (i = 2; i <= n; i += 2) {",
+  "      key = part[i]; whole = 1",
+  "      take = depth == 1 || value",
+  "      if (take) { item(sep part[i]); sep = \"\\n\" }",
+  "      if (!depth) rest(\"\\\"\" part[i])",
+  "      while (i < n) {",
+  "        len = length(part[i]); slashes = 0",
+  "        while (slashes < len && substr(part[i], len - slashes, 1) == \"\\\\\") slashes++",
+  "        if (slashes % 2 == 0) break",
+  "        i++; whole = 0",
+  "        if (take) item(\"\\\"\" part[i])",
+  "        if (!depth) rest(\"\\\"\" part[i])",
+  "      }",
+  "      if (!depth && i < n) rest(\"\\\"\")",
+  "      after = part[i + 1]",
+  "      value = depth == 2 && kind == \"{\" && whole && key == \"command\" && after ~ /^[ \\t\\r]*:[ \\t\\r]*$/",
+  "      if (!depth && whole && key == \"commands\" && match(after, /^[ \\t\\r]*:[ \\t\\r]*\\[/)) {",
+  "        rest(substr(after, 1, RLENGTH)); after = substr(after, RLENGTH + 1); depth = 1",
+  "      }",
+  "      if (!depth) { rest(after); continue }",
+  "      len = length(after)",
+  "      for (j = 1; j <= len && depth; j++) {",
+  "        c = substr(after, j, 1)",
+  "        if (c == \"[\" || c == \"{\") { if (++depth == 2) kind = c }",
+  "        else if (c == \"]\" || c == \"}\") depth--",
+  "      }",
+  "      if (!depth) rest(substr(after, j - 1))",
+  "    }",
+  "  }'; }",
+  "_hook_list=''",
+  "case \"$_hook_flat\" in",
+  "  *'\"commands\"'*)",
+  "    # When awk fails, the raw event is judged, one string per line, as a batch is.",
+  "    if _hook_list=$(_hook_commands list) && _hook_rest=$(_hook_commands rest); then _hook_flat=$_hook_rest",
+  "    else _hook_list=$(printf '%s' \"$HOOK_INPUT\" | tr '\"' '\\n'); _hook_flat=$HOOK_INPUT; fi ;;",
+  "esac",
   "HOOK_COMMAND=$(_hook_str command)",
   "if [ -z \"$HOOK_COMMAND\" ]; then",
   "  _hook_lang=$(_hook_str language)",
   "  case \"${_hook_lang:-shell}\" in shell|bash|sh|zsh) HOOK_COMMAND=$(_hook_str code) ;; esac",
   "fi",
-  "if [ -z \"$HOOK_COMMAND\" ]; then",
-  "  _hook_arr=$(printf '%s' \"$_hook_flat\" | sed -n 's/.*\"commands\"[[:space:]]*:[[:space:]]*\\[\\(\\([^]]\\|\\\\.\\)*\\)\\].*/\\1/p')",
-  "  [ -n \"$_hook_arr\" ] && HOOK_COMMAND=$(printf '%s' \"$_hook_arr\" | sed 's/\"[[:space:]]*,[[:space:]]*\"/; /g; s/^[[:space:]]*\"//; s/\"[[:space:]]*$//')",
-  "fi",
+  "[ -n \"$HOOK_COMMAND\" ] || HOOK_COMMAND=$_hook_list",
   "",
 ].join("\n");
 
+/**
+ * Permission modes in which an `ask` goes out as a prompt request. In any
+ * other mode, known or not, it is a refusal.
+ */
+const ASK_MODES = ["default", "acceptEdits", "auto", "dontAsk"];
+
 const POSTAMBLE = [
+  "",
+  // Prints the top-level `permission_mode` string of the event. The command and
+  // the rest of the tool input are caller's text, so the field is found by
+  // nesting depth, not by name alone. Nothing is printed for an event that is
+  // not one balanced object, or that carries the field twice.
+  "_hook_mode() { printf '%s' \"$HOOK_INPUT\" | tr '\\n' ' ' | LC_ALL=C awk '",
+  "  {",
+  "    n = split($0, part, \"\\\"\")",
+  "    for (i = 1; i <= n; i++) {",
+  "      len = length(part[i])",
+  "      for (j = 1; j <= len; j++) {",
+  "        c = substr(part[i], j, 1)",
+  "        if (c == \"{\" || c == \"[\") { if (!depth && (opened++ || c != \"{\")) bad = 1; depth++ }",
+  "        else if (c == \"}\" || c == \"]\") { if (--depth < 0) bad = 1 }",
+  "        else if (!depth && c != \" \" && c != \"\\t\" && c != \"\\r\") bad = 1",
+  "      }",
+  "      if (i == n) break",
+  "      first = ++i",
+  "      while (i < n) {",
+  "        len = length(part[i]); slashes = 0",
+  "        while (slashes < len && substr(part[i], len - slashes, 1) == \"\\\\\") slashes++",
+  "        if (slashes % 2 == 0) break",
+  "        i++",
+  "      }",
+  "      if (i == n || !depth) { bad = 1; break }",
+  "      if (value) { if (first == i) mode = part[i]; value = 0 }",
+  "      else if (depth == 1 && first == i && part[i] == \"permission_mode\" && part[i + 1] ~ /^[ \\t\\r]*:[ \\t\\r]*$/) { found++; value = 1 }",
+  "    }",
+  "  }",
+  "  END { if (!bad && !depth && found == 1) print mode }'; }",
+  // The message as the inside of a JSON string.
+  "_hook_json() { LC_ALL=C awk '",
+  "  BEGIN { for (i = 1; i < 32; i++) code[sprintf(\"%c\", i)] = sprintf(\"\\\\u%04x\", i) }",
+  "  {",
+  "    if (NR > 1) printf \"\\\\n\"",
+  "    len = length($0)",
+  "    for (i = 1; i <= len; i++) {",
+  "      c = substr($0, i, 1)",
+  "      if (c == \"\\\\\" || c == \"\\\"\") printf \"\\\\%s\", c",
+  "      else if (c in code) printf \"%s\", code[c]",
+  "      else printf \"%s\", c",
+  "    }",
+  "  }'; }",
   "",
   "# Emits the decision the fragment set. Without this, the fragment doesn't block.",
   "case \"$decision\" in",
   "  deny) printf '%s\\n' \"$message\" >&2; exit 2 ;;",
-  "  ask)  printf '%s\\n' \"$message\" >&2; exit 2 ;;",
+  // Only `PreToolUse` has a decision that prompts. Whatever fails on the way to
+  // it ends in the refusal below, never in a silent exit 0.
+  "  ask)",
+  "    if [ \"$HOOK_TARGET_EVENT\" = PreToolUse ]; then",
+  "      case \"$(_hook_mode)\" in",
+  `        ${ASK_MODES.join("|")})`,
+  "          _hook_why=$(printf '%s' \"$message\" | _hook_json) &&",
+  "            printf '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"%s\"}}\\n' \"$_hook_why\" &&",
+  "            exit 0 ;;",
+  "      esac",
+  "    fi",
+  "    printf '%s\\n' \"$message\" >&2; exit 2 ;;",
   "esac",
   // Additional context is the one thing a hook may put on stdout, and only
   // as the JSON the target expects. Silence otherwise.
@@ -214,7 +330,7 @@ export function renderSettings(hooks: readonly TranslatedHook[]): Settings {
 
 /** Recovers the scripts in the order they were inserted, to check the round trip. */
 export function extractScripts(settings: Settings): string[] {
-  const order: TargetEvent[] = ["PreToolUse", "PostToolUse", "Stop", "SessionStart", "PreCompact", "UserPromptSubmit"];
+  const order: TargetEvent[] = ["PreToolUse", "PostToolUse", "Stop", "SessionStart", "PreCompact", "UserPromptSubmit", "SubagentStart"];
   const out: string[] = [];
   for (const event of order) {
     for (const entry of settings.hooks[event] ?? []) {

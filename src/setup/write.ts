@@ -2,7 +2,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { dirname, join, resolve } from "node:path";
 import type { Settings, SettingsEntry, TranslatedHook } from "../hooks/claude-code.js";
 import { HOOKS_DIR } from "../hooks/claude-code.js";
-import { isLegacyEntry, isMaestroEntry } from "../hooks/identity.js";
+import { isMaestroEntry } from "../hooks/identity.js";
 import type { InstallRecord } from "./record.js";
 import { readExtensionRegistry, writeExtensionRegistry, type ChecksumEnvironment, type ExtensionArtifact } from "../extensions/registry.js";
 import { computeChecksum } from "../extensions/anchor.js";
@@ -12,8 +12,6 @@ export interface WriteSettingsResult {
   path: string;
   /** Entries that were not ours and survived untouched. */
   preserved: number;
-  /** Inline-format entries (v0.3.x) replaced by the new reference entries. */
-  migrated: number;
   /** Quarantine file name when the previous settings could not be parsed. */
   quarantined?: string;
 }
@@ -24,17 +22,15 @@ const stamp = (now: () => string): string => now().replace(/[:.]/g, "-");
  * Writes the target's configuration, preserving what isn't ours.
  *
  * Third-party keys in the file survive, and within `hooks` only the
- * entries recognized as ours — by the script path in the command, or by
- * the inline legacy format — get replaced. Everything else stays where it
- * is, in every event. A file that doesn't
- * parse is copied to quarantine before anything is written: the previous
+ * entries recognized as ours, by the script path in the command, get
+ * replaced. Everything else stays where it is, in every event. A file that
+ * doesn't parse is copied to quarantine before anything is written: the previous
  * version treated it as absent and, in practice, erased it (FIND-ARCH-001).
  */
 export function writeSettings(
   root: string,
   relPath: string,
   settings: Settings,
-  names: readonly string[] = [],
   opts: { quarantineEnv?: QuarantineEnvironment; now?: () => string } = {},
 ): WriteSettingsResult {
   const target = resolve(root, relPath);
@@ -60,13 +56,11 @@ export function writeSettings(
   const events = new Set([...Object.keys(currentHooks), ...Object.keys(settings.hooks)]);
   const merged: Record<string, SettingsEntry[]> = {};
   let preserved = 0;
-  let migrated = 0;
   for (const event of events) {
     const existing = Array.isArray(currentHooks[event]) ? currentHooks[event] : [];
     const kept: SettingsEntry[] = [];
     for (const entry of existing) {
       if (!entry || !Array.isArray(entry.hooks)) { kept.push(entry); continue; }
-      if (isLegacyEntry(entry, names)) { migrated += 1; continue; }
       if (isMaestroEntry(entry) !== null) continue;
       kept.push(entry);
       preserved += 1;
@@ -77,16 +71,16 @@ export function writeSettings(
   }
 
   writeFileSync(target, `${JSON.stringify({ ...current, hooks: merged }, null, 2)}\n`);
-  return { path: relPath, preserved, migrated, ...(quarantined ? { quarantined } : {}) };
+  return { path: relPath, preserved, ...(quarantined ? { quarantined } : {}) };
 }
 
-/** True when the file still carries entries in the inline format, so a setup that otherwise matches must still run. */
-export function hasLegacyEntries(root: string, relPath: string, names: readonly string[]): boolean {
+/** True when the file does not parse, so a setup that otherwise matches must still run and quarantine it. */
+export function hasUnreadableSettings(root: string, relPath: string): boolean {
   const target = resolve(root, relPath);
   if (!existsSync(target)) return false;
   try {
-    const parsed = JSON.parse(readFileSync(target, "utf8")) as { hooks?: Record<string, SettingsEntry[]> };
-    return Object.values(parsed.hooks ?? {}).some((list) => Array.isArray(list) && list.some((e) => e && Array.isArray(e.hooks) && isLegacyEntry(e, names)));
+    JSON.parse(readFileSync(target, "utf8"));
+    return false;
   } catch {
     return true;
   }

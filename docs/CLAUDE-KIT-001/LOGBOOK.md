@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: IMPLEMENTING
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Logbook — CLAUDE-KIT-001
@@ -779,3 +779,177 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - No broken links. Maestro corrected the wording of the two ADR edits (ADR 0019 now shows the real payload) and ran `npm run verify` again.
 - PR #7 is marked ready. Waiting for the human: review, merge and the status of the ADRs.
+
+## 2026-12-08 — PR #7 merged; Phase 6 opened
+
+- PR #7 (`feat/claude-kit-phase5`) merged into `main` as `84bfc3d` (2026-12-07T23:42:55Z, UTC); tag `2.1.67`. Local `main` and `origin/main` are both `84bfc3d`.
+- At session start the Phase 5 worktree was already removed and `feat/claude-kit-phase6` already had its own worktree (`maestro-wt-phase6`), at `84bfc3d` and clean.
+- Rule 10: `npm ci` and `npm run verify` on the merged `main` content: exit 0, 164 files, 890 tests. Phase 5 criteria (`REQUIREMENTS.md`): the review entries above cover them; the old-config reading of criterion 1 was dropped by Q24.
+- The ADRs of this ticket are still `PROPOSED`.
+- Human instruction for Phase 6: FIND-INT-024 and 038 are in scope, FIND-INT-031 is to be asked; `haiku` for mechanical tasks, `sonnet` for code, specs, ADRs and the antagonist; no `Co-Authored-By` trailer.
+
+## 2026-12-08 — Phase 6 plan approved; delegations 053 and 054 briefed
+
+- Q30: the migrations of older installs are removed. Plan approved (`AUDIT.md`).
+- 053 (step 0) and 054 (step 1) run in parallel; 054 writes only in temporary directories.
+
+## 2026-12-08 — Delegation 054 returned: hook capabilities
+
+- Verified for FASE 6: input and blocking of `PreToolUse`, `Stop` (loop protection by `stop_hook_active`) and `SubagentStart`; details and sources in `delegations/054-executor-result.md`.
+- `guard-fresh-session` is feasible as a hook, so Phase 6 delivers five hooks.
+- Maestro check: the captured event file of the test exists and holds the reported event kinds; the test was not repeated.
+- The hook adapter (`src/hooks/claude-code.ts`) has no `SubagentStart` event today; step 5 adds it.
+
+## 2026-12-08 — Delegation 053 reviewed
+
+- The migrations of older installs are removed (2.1.68). Maestro reviewed the source diff and ran `npm run verify`: exit 0, 164 files, 887 tests. Code graph: 20 changed functions, 0 affected flows, risk 0.40.
+- FIND-INT-031 fixed and archived; FIND-INT-042 filed (reproduced by the maestro).
+- Q31 and Q32 answered (`QUESTIONS.md`).
+- Delegation 055 takes FIND-INT-024 (step 4) and FIND-INT-038 (moved from step 2): both are independent of the open hook design.
+
+
+## 2026-12-08 — Delegation 055 stopped by the spend limit and run again
+
+- Q33 answered (`QUESTIONS.md`); briefing 056 (step 2) is written and waits for 055.
+- 055 ended with a 429 after writing tests only (`delegations/055-executor-blocked.md`). The human said "resume"; the same briefing runs again, clean session, same number.
+
+## 2026-12-08 — Delegation 055 reviewed
+
+- `guard-secrets` widened and odd `workflow` values refused (2.1.69). `npm run verify`: exit 0, 165 files, 982 tests.
+- FIND-INT-024 and 038 fixed and archived; FIND-INT-043 filed (reproduced by the maestro).
+- Delegation 056 (step 2) starts.
+
+## 2026-12-08 — Delegation 056 reviewed
+
+- `guard-ticket-branch` and `guard-approval-gate` delivered (2.1.70). `npm run verify`: exit 0, 168 files, 1045 tests. Probe on a real worktree as expected.
+- Q34 answered: FIND-INT-043 is fixed in this phase. It does not affect the two new hooks, contrary to what the maestro told the human when asking.
+- FIND-INT-044 to 046 filed. Delegation 057 starts.
+
+## 2026-12-08 — Delegation 057 reviewed
+
+- FIND-INT-043 fixed and archived (2.1.71). `npm run verify`: exit 0, 169 files, 1063 tests.
+- FIND-INT-047 to 049 filed (047 and 048 reproduced by the maestro).
+- Step 3 waits for the human's answer on FIND-INT-046.
+
+## 2026-12-08 — Step 3 split, delegation 058 starts
+
+- Q35 answered: edits are allowed while a ticket branch is rebased.
+- 058 takes `stop-logbook` and FIND-INT-046. `guard-pr-draft` waits for two decisions: what counts as an approved `AUDIT.md` (spec §10, L13) and where the local delivery checklist lives.
+
+## 2026-12-08 — Delegation 058 reviewed
+
+- `stop-logbook` delivered and FIND-INT-046 fixed (2.1.72). `npm run verify`: exit 0, 171 files, 1088 tests.
+- Q36 answered. Delegation 059 starts (FIND-INT-047 and 048).
+
+## 2026-12-08 — Delegation 059 reviewed
+
+- FIND-INT-047 and 048 fixed and archived (2.1.73). `npm run verify`: exit 0, 172 files, 1121 tests.
+- FIND-INT-050 filed (reproduced by the maestro).
+- `guard-pr-draft` waits for the human's answer on what counts as an approved `AUDIT.md`.
+
+## 2026-12-08 — FIND-INT-051 to 054 filed; Phase 6 plan widened
+
+- Testing a real clone outside this session (the Interview project, a separate Claude Code session) surfaced four gaps while using the maestro kit manually, ahead of the hooks this phase delivers: (1) a worktree created before the kit is committed on the default branch loses hooks/skills silently; (2) nothing stops a `git push` under `workflow.mode: local`; (3) RF-28's blocking-hook feasibility (approved plan before delegation) was never verified, unlike `guard-fresh-session`; (4) moving a session's working directory needs the directory-change tool, not a shell `cd`, undocumented.
+- The human put all four in scope for Phase 6 directly, outside the usual grilling — same pattern as FIND-INT-016 to 018 in Phase 3 ("mentor discussion outside this session"). `AUDIT.md`'s Phase 6 plan is widened: new steps 6–9 (FIND-INT-051 to 054), the former steps 6–8 renumbered to 10–12 (docs/spec/ADR, self-check/link, antagonist). Steps 0–5 are untouched; nothing already delivered (0–4) or in flight (step 3's `guard-pr-draft`, FIND-INT-050) is renumbered or reopened.
+- FIND-INT-051 to 054 filed, open, in scope for Phase 6.
+
+## 2026-12-08 — `guard-pr-draft` delivered (delegation 060)
+
+- 2.1.74. `npm run verify`: exit 0, 173 files, 1187 tests. Maestro probe on a temporary repository with a linked worktree: 15 cases as expected.
+- A first probe run allowed everything because its branch name did not match the ticket pattern; the guard was not at fault.
+- The `AUDIT.md`, `LOGBOOK.md` and `FINDINGS.md` entries about FIND-INT-051 to 054 were not written by this session; they stay uncommitted until the human confirms them.
+
+## 2026-12-08 — Widened plan confirmed; delegation 061 blocked
+
+- Q40: the human confirmed the FIND-INT-051 to 054 edits. Finding files written.
+- Delegation 061 stopped on a `guard-secrets` refusal (`delegations/061-executor-blocked.md`); FIND-INT-050 stays open.
+
+## 2026-12-08 — Delegation 062 started; false positive confirmed
+
+- Q41: delegation 062 redoes FIND-INT-050 with the file edit tool.
+- FIND-INT-055 filed: the `guard-secrets` refusal of delegation 061 reproduced with synthetic events.
+
+## 2026-12-08 — FIND-INT-050 fixed (delegation 062)
+
+- 2.1.75. `npm run verify`: exit 0, 174 files, 1255 tests. Maestro probe: 11 stop and allow cases as expected.
+- FIND-INT-050 archived; FIND-INT-056 filed (reproduced).
+
+## 2026-12-08 — `guard-fresh-session` delivered (delegation 063)
+
+- 2.1.76. `npm run verify`: exit 0, 175 files, 1287 tests. Maestro probe on a temporary repository with a linked worktree: as expected.
+- Delegation 064 started for FIND-INT-055 and 056 (Q43).
+
+## 2026-12-08 — Delegation 064 blocked
+
+- Stopped on the FIND-INT-055 false positive before changing anything (`delegations/064-executor-blocked.md`).
+
+## 2026-12-09 — FIND-INT-055 and 056 fixed (delegations 065 and 066)
+
+- 2.1.78. `npm run verify`: exit 0, 176 files, 1414 tests. Review of 065 found dumps it no longer stopped; 066 restored them (Q47).
+- FIND-INT-058 filed (a batch is not judged when `awk` fails).
+
+## 2026-12-09 — FIND-INT-051 closed without a delegation (Q48)
+
+- `git log -S` on `resources/skills/ticket-init/SKILL.md`: the kit check entered in df450ea (2.1.57) and is on `main`. Plan step 6 is dropped. Not established: which kit version the reporting clone had, or whether `ticket-init` made its worktree.
+- Delegation 067 started (can a hook `ask` be relied on, per permission mode).
+
+## 2026-12-09 — `ask` asks (delegation 068)
+
+- 2.1.79. `npm run verify`: exit 0, 177 files, 1474 tests. FIND-INT-057 archived; the on-screen check stays pending (Q49). FIND-INT-059 and 060 filed.
+
+## 2026-12-09 — `guard-push` delivered (delegation 069)
+
+- 2.1.80. `npm run verify`: exit 0, 178 files, 1519 tests. FIND-INT-052 archived. Q51 open.
+
+## 2026-12-09 — Session runbook delivered (delegations 070 and 071)
+
+- 2.1.82. `npm run verify`: exit 0, 178 files, 1519 tests. FIND-INT-054 archived; FIND-INT-061 filed.
+
+## 2026-12-09 — `guard-delegation-plan` delivered (delegation 072)
+
+- 2.1.83. `npm run verify`: exit 0, 179 files, 1562 tests. FIND-INT-053 archived; live check pending.
+
+## 2026-12-09 — Docs, matrix and ADRs 0022–0024 (delegation 073)
+
+- The executor stopped on a spend limit; maestro reviewed and kept its files (`073-executor-blocked.md`). `npm run verify`: exit 0, 179 files, 1562 tests. ADRs 0022–0024 added as `PROPOSED`.
+
+## 2026-12-09 — Review 074 round 1, fixes (delegation 075)
+
+- 2.1.84. `npm run verify`: exit 0, 179 files, 1576 tests. Round 1 of review 074: CHANGES_REQUIRED (0 FAIL, 5 WARN). Decision wording and FIFO `AUDIT.md` fixed; remaining bypasses listed in the matrix (Q53).
+
+## 2026-12-09 — Idea kept for later: local search index over the ticket records
+
+- Not in scope of Phase 6; a new feature the human wants to explore later. Goal: cut the tokens an agent spends rereading `LOGBOOK.md`, `AUDIT.md`, `QUESTIONS.md` and the wiki. Sketch: a deterministic tool with a local SQLite reverse (inverted) index; a word query returns the top N summaries, each with file and line, and the agent opens the full passage only when needed; a fixed, renewed digest as the cold-start read. Trade-offs open (index freshness, which files, summary source, size of the digest). To triage as a feature issue after the gate.
+
+## 2026-12-09 — Review 076 round 2, fixes (delegation 077)
+
+- 2.1.85. `npm run verify`: exit 0, 179 files, 1584 tests. Round 2: CHANGES_REQUIRED (0 FAIL, 2 WARN); space before `—` accepted, BOM stripped, other gaps listed in the matrix (Q54).
+
+## 2026-12-09 — FIND-INT-058 fixed (delegation 078)
+
+- 2.1.86. `npm run verify`: exit 0, 179 files, 1585 tests. With a failing `awk` a batch is judged from the raw event, one string per line (Q55).
+
+## 2026-12-09 — FIND-INT-062 registered: wiki structure of `docs/`
+
+- Found by the human. Handled next phase as its own ticket (Q56); the structure comes from the tool and its guards, never from moving files by hand. Nothing moved now.
+
+## 2026-12-09 — Truth kept in the repository (working agreement 15, FIND-INT-063)
+
+- The draft issue for a local search index over the ticket records now lives in `ISSUE-DRAFT-records-index.md` (to open at the gate). Working agreement 15 added; FIND-INT-063 registered for a deterministic check, next phase.
+- Probes of the scratchpad were not turned into tests: what mattered is already tested (075, 077, 078); the rest shows limits that the enforcement matrix lists, and a test that pins a bypass as passing would make a later hardening look like a regression.
+
+## 2026-12-09 — Live check of the hooks (maestro)
+
+- Real Claude Code 2.1.337 in a project set up by the real `maestro setup`: `guard-delegation-plan` refused an `executor` call (tool name `Task`, caught by the `Agent` matcher), `guard-push` asked, `guard-destructive` refused a hard reset. Details in `AUDIT.md`. An approved plan let the delegation through and `guard-fresh-session` refused the `SendMessage` to it. Not seen: the on-screen prompt of an interactive session.
+
+## 2026-12-09 — ADRs 0010–0024 accepted (Q57)
+
+- The human accepted the fifteen ADRs at the Phase 6 gate; status `ACCEPTED` in each file, `docs/adr/README.md` and the ticket's ADR index. PR #8 ready and merge stay with the human.
+
+## 2026-12-09 — Phase 6 ready for review
+
+- Status of the ticket `VERIFYING`. The human asked the maestro to mark PR #8 ready, then read it and discuss the merge. `gh` is not logged in in this session, so the PR is still a draft until the human logs in.
+
+## 2026-12-09 — PR #8 ready, issue #9 opened
+
+- After the human logged in to `gh`: PR #8 marked ready for review and its description rewritten. Issue #9 (local search index over the ticket records) opened with label `enhancement`; the repository has no `needs-triage` label, and none was created. Merge is for the human to discuss.

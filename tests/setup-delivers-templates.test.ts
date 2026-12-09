@@ -28,7 +28,7 @@ const WIKI = [
 ];
 const SKILL_NAMES = ["ticket-init", "ticket-analyze", "ticket-tdd", "ticket-verify", "delegate"];
 const SKILLS = [...SKILL_NAMES.map((n) => `.claude/skills/${n}/SKILL.md`), ".claude/skills/delegate/workflow-rules.md"];
-const DELIVERED = [...WIKI.map((f) => `docs/_template/${f}`), "how-to/local.md", "how-to/docker.md", ...SKILLS].sort();
+const DELIVERED = [...WIKI.map((f) => `docs/_template/${f}`), "how-to/local.md", "how-to/docker.md", "how-to/session-directory.md", ...SKILLS].sort();
 
 const blank = (): string => mkdtempSync(join(tmpdir(), "crs-tpl-"));
 

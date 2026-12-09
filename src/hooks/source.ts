@@ -2,8 +2,8 @@
  * Canonical event a hook declares, before any translation.
  *
  * The first four are the original vocabulary; the generic ones
- * (`before-tool`, `after-tool`, `before-compact`, `on-prompt`) exist
- * because hooks need events the narrow set never
+ * (`before-tool`, `after-tool`, `before-compact`, `on-prompt`,
+ * `subagent-start`) exist because hooks need events the narrow set never
  * expressed. Each target adapter declares which of
  * these it supports; the rest are reported as skipped, never silenced.
  */
@@ -15,7 +15,8 @@ export type CanonicalEvent =
   | "before-tool"
   | "after-tool"
   | "before-compact"
-  | "on-prompt";
+  | "on-prompt"
+  | "subagent-start";
 
 /**
  * `script`: a fragment that sets `decision`/`message` and needs the
@@ -45,6 +46,7 @@ const EVENTS: readonly CanonicalEvent[] = [
   "after-tool",
   "before-compact",
   "on-prompt",
+  "subagent-start",
 ];
 
 /** Extracts a frontmatter key's scalar value, ignoring the YAML block. */
