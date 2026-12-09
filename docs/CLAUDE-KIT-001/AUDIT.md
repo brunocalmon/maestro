@@ -425,3 +425,16 @@ Approved by the human ("pronto, aprovo") after the plan was shown in chat. Scope
 - Rule 14b, rough cost: one round, a sonnet antagonist, about 150k tokens; budget of 2 rounds. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.
 - Result 082: `CHANGES_REQUIRED`, 2 FAIL (criteria 4 and 5), 6 WARN, 1 PASS. Six real defects (F1 to F6), two of them break R3 (a worktree of another branch removed; the `.claude/worktrees/` guard bypassed by a symlink). All confirmed by probes, none by the maestro yet; fixed in delegation 084 and re-judged in round 2 (085). Clone and probe directories left in `/tmp` for the human to remove.
 - Round 2 (antagonist 085): reason: the fixes touch the code that removes worktrees; budget: the second and last round of the estimate in rule 14b. Self-check (14a): `npm run verify` re-run by the maestro, exit 0, 181 files, 1630 tests; Q58 (squash merge) open for the human, not a reason to withhold the round.
+- Result 085: `CHANGES_REQUIRED`, 0 FAIL, 7 WARN, 2 PASS. Seven new defects (D1 to D7, none dangerous: nothing is removed wrongly), the six of round 1 are fixed. Rule 14c bar: no FAIL; every WARN to be fixed in delegation 086 (tests first). The budget of two rounds is spent: a round 3 is the human's call at the gate, otherwise this deliverable is marked "antagonist skipped after fixes" in `FINDINGS.md`.
+
+## Orchestration plan — Phase 7, additions (2026-12-09)
+
+Approved by the human: "faz as duas, tenta o rm primeiro" (FIND-INT-065, test and fix) and the round 2 fixes follow the same scope. Executors as generic agents.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 086 | Fix D1 to D7 of round 2, tests first | executor, sonnet | none (budget spent; human decides at the gate) |
+| 087 | FIND-INT-065: a temporary root per project and a deterministic cleanup (`maestro task tmp new` and `clean`), called by `task close`; briefing templates use it | executor, sonnet | call at the gate if the human asks |
+| 083 | Link checks and counts | executor, haiku | skip |
+
+**Decision:** approved by the human on 2026-12-09.
