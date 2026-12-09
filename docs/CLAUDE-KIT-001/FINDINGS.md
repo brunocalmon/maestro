@@ -72,7 +72,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-063 | Nothing tells an agent, or checks, what may live outside the repository: briefings send logs and clones to `mktemp -d` and drafts and probes ended in `/tmp` and the session scratchpad; working agreement 15 covers it by hand only | open, next phase | Phase 6, human |
 | FIND-INT-064 | The task life cycle (open from a healthy `main`, close back to a healthy `main`, defects on `main` recorded) is manual and was run in the wrong order; it must be a deterministic step of the tool with rigid diagrams in the docs | open, being designed in Phase 7 | Phase 7 start, human |
 | FIND-INT-065 | Temporary files created by the cycle (review clones, probes) have no owner and no deterministic cleanup; the agent cannot remove them because `guard-destructive` stops any `rm -rf` | fixed pending review (brief 087) | Phase 7, human |
-| FIND-INT-066 | A ticket created before `maestro ticket` (CLAUDE-KIT-001 itself) cannot adopt the tool: `progress set` needs `PROGRESS.yaml`, `init` refuses an existing folder; found by dogfooding on 2026-12-09 | open, fix planned (brief 096, `init --adopt`) | Phase 7, dogfooding |
+| FIND-INT-066 | A ticket created before `maestro ticket` (CLAUDE-KIT-001 itself) cannot adopt the tool: `progress set` needs `PROGRESS.yaml`, `init` refuses an existing folder; found by dogfooding on 2026-12-09 | fixed pending review (brief 096, `init --adopt`) | Phase 7, dogfooding |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

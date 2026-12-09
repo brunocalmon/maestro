@@ -51,6 +51,10 @@ chose, B the alternative.
     cons: it mixes the long `verify` and the worktree creation of ADR 0025 with
     a file copy, so a failed copy is entangled with a created worktree and
     branch; the `.env` check and the grilling sit between the two in the skill.
+  - **Amendment (FIND-INT-066, human choice A on 2026-12-09)**: a ticket folder
+    that predates the command has no `PROGRESS.yaml` and `init` refuses it, so
+    `init --adopt` completes an existing folder (see "`maestro ticket init
+    --ticket <id> --adopt`" below). Still one job, still no git side effect.
 - **Q60, who writes `PROGRESS.yaml`.**
   - **A (chosen)**: only the tool, by `ticket progress set`. Pros: the format
     cannot drift by hand, `ticket check` can validate it strictly / cons: the
@@ -165,6 +169,31 @@ nothing is written before every refusal below was checked):
   `<docs-root>/<id>/NEXT-SESSION.md` (below).
 - **I7** print `OK I7 created <docs-root>/<id>/` and the line `next: fill the
   placeholders of INDEX.md, then run maestro ticket status`.
+
+### `maestro ticket init --ticket <id> --adopt`
+
+For a ticket folder that predates the tool. `--adopt` is a switch (no value);
+`--mode` is refused (exit 2, the mode is read from `INDEX.md`), `--ticket` is
+required, and any unknown flag, repeated flag or stray value is exit 2. Steps
+(stop at the first FAIL; every check runs before any write):
+
+- **A1** `<docs-root>/<id>/` exists and is a folder of its own (not a file, not a
+  symlink). Else `FAIL A1 ...`, exit 1, saying to run `init` without `--adopt`.
+- **A2** `INDEX.md` exists with front matter `ticket: <id>` and `mode: full` or
+  `local`. Else `FAIL A2` naming what is missing or wrong. `INDEX.md` is never edited.
+- **A3** `PROGRESS.yaml`: missing, it will be created empty (same text as `init`);
+  present, it is left untouched and not validated (`check` does that).
+- **A4** `NEXT-SESSION.md`: missing, it will be created as `init` does, with the
+  mode of `INDEX.md`; present with both markers, left untouched; present with
+  neither, an empty delimited block is appended at the end and nothing else
+  changes; present with only one marker, `FAIL A4` (ambiguous, nothing changed).
+- **A5** the writes: each file goes to a temporary sibling and is renamed, and
+  only that temporary file is removed on an error. With nothing missing it prints
+  `OK A5 nothing to adopt: nothing was written`, exit 0.
+
+Nothing is overwritten or deleted; git, `LOGBOOK.md` and every other file are
+untouched. The output ends with `next: run maestro ticket progress set for each
+phase, then fill the block of <docs-root>/<id>/NEXT-SESSION.md`.
 
 Files created by I6:
 
@@ -500,6 +529,14 @@ Choices the executor of 092 made where this ADR was silent (see
 6. `docs/_template` is read from the git top-level, and `init` creates the docs root if it is missing.
 7. In `status`, `Done` joins phases with ", " and several `Now` phases are joined with "; ".
 
+`init --adopt` (brief 096), where the brief was silent:
+
+8. The writes are a step of their own, `A5`, after the checks `A1` to `A4`, so a failure in any check leaves the folder byte-identical; all temporary files are written before any rename.
+9. A symlink at `<docs-root>/<id>` is refused even when it points to a folder (A1); an existing `PROGRESS.yaml` or `NEXT-SESSION.md` counts as present whatever it holds, except that an unreadable `NEXT-SESSION.md` (not a file) is `FAIL A4`.
+10. Markers are counted as `status` reads them (a line equal to the marker after trimming); one of each, in any number or order, is "both markers" and left to `check` (T4).
+11. The appended block is preceded by one newline, plus a second when the file did not end with one; a missing `INDEX.md` key `mode` is `FAIL A2`.
+12. The `next:` line is printed also when there was nothing to adopt.
+
 ## Validation criteria
 
 - `maestro ticket init --ticket X --mode full` in a worktree with
@@ -511,6 +548,13 @@ Choices the executor of 092 made where this ADR was silent (see
   `<docs-root>/X/`, an id that does not match the pattern, a mode other than
   `full` or `local`, a missing `--ticket` or `--mode`, and a missing template
   (message says `maestro setup`).
+- `init --adopt` on an existing folder creates only the missing `PROGRESS.yaml`
+  and `NEXT-SESSION.md` (or appends an empty block to one without markers),
+  leaves every other file and every present file byte for byte, refuses with
+  nothing written a missing or non-folder target, an `INDEX.md` that is missing
+  or has another ticket or a bad mode, and a `NEXT-SESSION.md` with one marker,
+  refuses `--mode` with it (exit 2), and is idempotent (second run: nothing to
+  adopt, exit 0).
 - `progress set` writes the exact format above, replaces an existing
   (`phase`, `category`) entry, keeps the order, refuses an invalid or missing
   file, a bad phase, category or status, leaves the old file on a failed write.
@@ -528,6 +572,7 @@ Command line:
 
 ```text
 maestro ticket init --ticket <id> --mode full|local
+maestro ticket init --ticket <id> --adopt
 maestro ticket progress set --phase <n> --category <name> --status pending|in-progress|done [--ticket <id>]
 maestro ticket status [--ticket <id>]
 maestro ticket check [--ticket <id>]

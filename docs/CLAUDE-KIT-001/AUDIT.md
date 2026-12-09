@@ -526,3 +526,4 @@ Approved by the human in chat on 2026-12-09 (answer "A" to the adoption gap, FIN
 
 - Rule 14b: no extra round; 094 (already planned, one round, budget 2) covers `--adopt`. Bar 14c unchanged.
 - Temporary files only through `maestro task tmp new`.
+- Result 096: `init --adopt` delivered, `npm run verify` re-run by the maestro: exit 0, 188 files, version 2.1.98. Red run: 12 of 15 red, 3 vacuous passes. See `delegations/096-executor-result.md`.

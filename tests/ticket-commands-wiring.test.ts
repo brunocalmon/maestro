@@ -11,6 +11,8 @@ describe("the ticket commands are wired into the instructions", () => {
     expect(s).toMatch(/stop at a `FAIL`/);
     expect(s).toMatch(/\.env/);
     expect(s).not.toMatch(/copy `docs\/_template\/` to/);
+    expect(s).toMatch(/maestro ticket init --ticket <ticket-id> --adopt/);
+    expect(s).toMatch(/no `PROGRESS\.yaml`/);
   });
 
   it("ticket-verify checks before the PR is ready and records the phase state", () => {
