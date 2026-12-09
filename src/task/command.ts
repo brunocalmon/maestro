@@ -12,11 +12,11 @@ export const USAGE_TASK_OPEN =
   "Without --verify, `npm run verify` is used when package.json has that script.";
 export const USAGE_TASK_CLOSE =
   'usage: maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
-  "Run in the primary repository. Steps F1-F6, stopping at the first FAIL: branch merged (and checked\n" +
+  "Run in the primary repository. Steps F1, F1b (preflight), F2-F6, stopping at the first FAIL: branch merged (and checked\n" +
   "out in --worktree), a preflight of the checks that do not depend on the merge (worktree clean and\n" +
-  "pushed, primary clean, path guards), default branch fast-forwarded, verify passes, branch merged into\n" +
-  "the local default, then removes the worktree and branch (never forced), and confirms a single\n" +
-  "healthy default branch, then F6 removes the project's temporary files. A worktree under .claude/worktrees/ (even through a symlink) is never removed.";
+  "pushed with no ignored files, primary clean, path guards, merged into origin), default branch fast-forwarded, verify passes, branch merged into\n" +
+  "origin, then removes the worktree and branch (never forced), and confirms a single\n" +
+  "healthy default branch, then F6 removes the temporary directories labelled with the branch. A worktree under .claude/worktrees/ (even through a symlink) is never removed.";
 export const USAGE_TASK =
   "usage: maestro task <open|close|tmp> ...\n\n" +
   "  open    Start a task: verified default branch, then a new worktree.\n" +

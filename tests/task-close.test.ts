@@ -3,11 +3,13 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, wr
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { readdirSync, realpathSync } from "node:fs";
-import { tmpNew } from "../src/task/tmp";
+import { taskLabel, tmpNew } from "../src/task/tmp";
 import { run } from "../src/cli";
 import { closeTask, confirmSingleHealthy } from "../src/task/close";
 import { openTask } from "../src/task/open";
 import { commitFile, git, makeTaskRepo, withEnv, withGhSayingMerged, type TaskRepo } from "./task-fixtures";
+
+const lastLineOf = (s: string): string => s.split("\n").at(-1) ?? "";
 
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
@@ -63,6 +65,27 @@ describe("maestro task close", () => {
     expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
   });
 
+  it("R3-9: an F3 failure never reaches F6 and the temporary directory survives", () => {
+    mergedTask();
+    const tmp = join(repo.base, "tmp");
+    mkdirSync(tmp);
+    const dir = withEnv({ TMPDIR: tmp }, () => lastLineOf(tmpNew(repo.project, "feat-x").output));
+    const r = withEnv({ TMPDIR: tmp }, () => close("false"));
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F3 /m);
+    expect(r.output).not.toMatch(/F6/);
+    expect(existsSync(dir)).toBe(true);
+  });
+
+  it("R3-9: the step ids are printed in order, F1, F1b, F2, F3, F4, F5, F6", () => {
+    mergedTask();
+    const r = close();
+    expect(r.exitCode).toBe(0);
+    const ids = r.output.split("\n").map((l) => l.split(" ")[1]);
+    expect([...new Set(ids)]).toEqual(["F1", "F1b", "F2", "F3", "F4", "F5", "F6"]);
+    expect(ids).toEqual([...ids].sort());
+  });
+
   it("F2 fails on a diverged local main and cleans nothing", () => {
     mergedTask();
     commitFile(repo.project, "diverge.txt");
@@ -72,24 +95,24 @@ describe("maestro task close", () => {
     expect(existsSync(repo.worktree)).toBe(true);
   });
 
-  it("F4 refuses a dirty worktree", () => {
+  it("F1b refuses a dirty worktree", () => {
     mergedTask();
     writeFileSync(join(repo.worktree, "dirty.txt"), "x");
     const r = close();
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*dirty/m);
+    expect(r.output).toMatch(/^FAIL F1b .*dirty/m);
     expect(existsSync(repo.worktree)).toBe(true);
     expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
   });
 
-  it("F4 refuses a worktree under .claude/worktrees/", () => {
+  it("F1b refuses a worktree under .claude/worktrees/", () => {
     repo = makeTaskRepo();
     const wt = join(repo.project, ".claude", "worktrees", "w");
     mkdirSync(join(repo.project, ".claude", "worktrees"), { recursive: true });
     git(repo.project, "worktree", "add", wt, "-b", "feat/x", "main");
     const r = close("true", { worktree: wt });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*\.claude\/worktrees/m);
+    expect(r.output).toMatch(/^FAIL F1b .*\.claude\/worktrees/m);
     expect(existsSync(wt)).toBe(true);
   });
 
@@ -141,23 +164,23 @@ describe("maestro task close: the preflight removes nothing on a refusal", () =>
     expectNothingRemoved();
   });
 
-  it("F4 refuses unpushed commits (gh says MERGED, the local commit is on no remote) and says nothing was removed", () => {
+  it("F1b refuses unpushed commits (gh says MERGED, the local commit is on no remote) and says nothing was removed", () => {
     mergedTask();
     git(repo.worktree, "config", "user.email", "t@example.com");
     commitFile(repo.worktree, "local-only.txt");
     const r = withGhSayingMerged(repo.base, () => close());
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 worktree has 1 unpushed commit\(s\).*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b worktree has 1 unpushed commit\(s\).*nothing was removed/m);
     expectNothingRemoved();
   });
 
-  it("F4 says so, with the git error, when git cannot count the unpushed commits", () => {
+  it("F1b says so, with the git error, when git cannot count the unpushed commits", () => {
     repo = makeTaskRepo();
     openTask({ cwd: repo.project, branch: "feat/x", worktree: repo.worktree, verify: "true", defaultBranch: "main" });
     commitFile(repo.worktree, "w.txt");
     git(repo.worktree, "push", "-u", "origin", "feat/x");
     // git cannot prove the merge, so F1 asks gh; this gh stand-in answers MERGED and, after the fetch, plants a remote ref to a missing object:
-    // only `git rev-list HEAD --not --remotes` in the F4 preflight trips on it
+    // only `git rev-list HEAD --not --remotes` in the F1b preflight trips on it
     const bin = join(repo.base, "plant-bin");
     mkdirSync(bin);
     const broken = join(repo.project, ".git", "refs", "remotes", "elsewhere");
@@ -165,50 +188,53 @@ describe("maestro task close: the preflight removes nothing on a refusal", () =>
     chmodSync(join(bin, "gh"), 0o755);
     const r = withEnv({ PATH: `${bin}:${process.env.PATH ?? ""}` }, () => close());
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 cannot count unpushed commits: git failed \([\s\S]+\)[\s\S]*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b cannot count unpushed commits: git failed \([\s\S]+\)[\s\S]*nothing was removed/m);
     expect(r.output).not.toMatch(/has\s+unpushed/);
     expectNothingRemoved();
   });
 
-  it("F4 refuses the primary repository itself", () => {
+  it("F1b refuses the primary repository itself", () => {
     repo = makeTaskRepo();
     const r = close("true", { branch: "main", worktree: repo.project });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*primary repository.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b .*primary repository.*nothing was removed/m);
     expect(git(repo.project, "branch", "--list", "main")).not.toBe("");
   });
 
-  it("F4 refuses a path that is a parent of the primary repository", () => {
+  it("F1b refuses a path that is a parent of the primary repository", () => {
     repo = makeTaskRepo();
     git(repo.base, "init", "-b", "feat/x");
     git(repo.base, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "--allow-empty", "-m", "root");
     git(repo.project, "branch", "feat/x");
     const r = close("true", { worktree: repo.base });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*parent of the primary repository.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b .*parent of the primary repository.*nothing was removed/m);
     expect(existsSync(repo.project)).toBe(true);
     expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
   });
 
-  it("F4 refuses a dirty primary repository before removing anything", () => {
+  it("F1b refuses a dirty primary repository before removing anything", () => {
     mergedTask();
     writeFileSync(join(repo.project, "dirty-primary.txt"), "x");
     const r = close();
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 primary repository is not clean.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b primary repository is not clean.*nothing was removed/m);
     expectNothingRemoved();
   });
 
-  it("F4 refuses a branch that is not merged into the local default (a squash merge accepted by gh) and removes nothing", () => {
+  it("F1b refuses a branch that is not merged into the local default (a squash merge accepted by gh) and removes nothing", () => {
     mergedTask();
     // replace the real merge by a squash merge: origin/main has the content, not the commits
     git(repo.other, "reset", "--hard", "HEAD~1");
     git(repo.other, "merge", "--squash", "origin/feat/x");
     git(repo.other, "commit", "-m", "squash feat/x");
     git(repo.other, "push", "--force", "origin", "main");
+    const before = git(repo.project, "rev-parse", "main");
     const r = withGhSayingMerged(repo.base, () => close());
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*not an ancestor of main.*git branch -d would refuse.*nothing was removed/m);
+    expect(r.output).not.toMatch(/F2|F3/); // R3-8: decided in the preflight, before F2 moves the default branch
+    expect(git(repo.project, "rev-parse", "main")).toBe(before);
+    expect(r.output).toMatch(/^FAIL F1b .*not an ancestor of origin\/main.*nothing was removed/m);
     expectNothingRemoved();
   });
 
@@ -221,7 +247,7 @@ describe("maestro task close: the preflight removes nothing on a refusal", () =>
     symlinkSync(real, link);
     const r = close("true", { worktree: link });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*\.claude\/worktrees.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b .*\.claude\/worktrees.*nothing was removed/m);
     expectNothingRemoved(real);
   });
 
@@ -234,7 +260,7 @@ describe("maestro task close: the preflight removes nothing on a refusal", () =>
     symlinkSync(dir, linkDir);
     const r = close("true", { worktree: join(linkDir, "w") });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*\.claude\/worktrees.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b .*\.claude\/worktrees.*nothing was removed/m);
     expectNothingRemoved(join(dir, "w"));
   });
 
@@ -313,7 +339,7 @@ describe("maestro task close: defects of round 2 (D3, D4, D6)", () => {
     rmSync(stale, { recursive: true, force: true });
     const r = close("true", { worktree: join(repo.base, "wt-typo") });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*no such worktree registered/m);
+    expect(r.output).toMatch(/^FAIL F1b .*no such worktree registered/m);
     expect(r.output).not.toMatch(/already gone/);
     expect(git(repo.project, "worktree", "list", "--porcelain")).toMatch(/prunable/);
     expect(existsSync(repo.worktree)).toBe(true);
@@ -327,7 +353,7 @@ describe("maestro task close: defects of round 2 (D3, D4, D6)", () => {
     rmSync(wt2, { recursive: true, force: true });
     const r = close("true", { worktree: wt2 });
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*no such worktree registered/m);
+    expect(r.output).toMatch(/^FAIL F1b .*no such worktree registered/m);
     expect(git(repo.project, "worktree", "list", "--porcelain")).toContain(wt2);
   });
 
@@ -372,7 +398,7 @@ describe("maestro task close: defects of round 2 (D3, D4, D6)", () => {
     writeFileSync(join(repo.worktree, "dirty.txt"), "x\n");
     const r = close();
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*dirty.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b .*dirty.*nothing was removed/m);
     expect(r.output).not.toMatch(/F2/);
     expect(git(repo.project, "rev-parse", "main")).toBe(before);
     expectNothingRemoved();
@@ -394,7 +420,7 @@ describe("maestro task close: defects of round 2 (D3, D4, D6)", () => {
     writeFileSync(join(repo.project, "untracked.txt"), "x\n");
     const r = close();
     expect(r.exitCode).toBe(1);
-    expect(r.output).toMatch(/^FAIL F4 .*primary repository is not clean.*nothing was removed/m);
+    expect(r.output).toMatch(/^FAIL F1b .*primary repository is not clean.*nothing was removed/m);
     expect(git(repo.project, "rev-parse", "main")).toBe(before);
   });
 
@@ -413,7 +439,7 @@ describe("maestro task close: F6 temporary files", () => {
     const tmp = join(repo.base, "tmp");
     mkdirSync(tmp);
     const r = withEnv({ TMPDIR: tmp }, () => {
-      const n = tmpNew(repo.project, "probe");
+      const n = tmpNew(repo.project, "feat-x");
       expect(n.exitCode).toBe(0);
       return close();
     });
@@ -427,12 +453,12 @@ describe("maestro task close: F6 temporary files", () => {
     mkdirSync(tmp);
     const r = withEnv({ TMPDIR: tmp }, () => {
       const root = join(tmp, `maestro-${process.getuid?.() ?? 0}`);
-      mkdirSync(root, { recursive: true });
+      mkdirSync(root, { recursive: true, mode: 0o700 });
       const sub = readdirSync(root);
       expect(sub).toEqual([]);
       const dir = realpathSync(repo.project);
-      const id = createHash("sha1").update(dir).digest("hex").slice(0, 8);
-      mkdirSync(join(root, id));
+      const id = createHash("sha1").update(join(dir, ".git")).digest("hex").slice(0, 8);
+      mkdirSync(join(root, id), { mode: 0o700 });
       writeFileSync(join(root, id, "keep"), "k"); // a root with no marker
       return close();
     });
@@ -441,5 +467,62 @@ describe("maestro task close: F6 temporary files", () => {
     expect(r.output).toMatch(/^FAIL F6 .*marker.*remains/m);
     expect(existsSync(repo.worktree)).toBe(false);
     expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+  });
+});
+
+describe("maestro task close: defects of round 3 (R3-1, R3-4, R3-7)", () => {
+  it("R3-1: a worktree holding an ignored file is refused, lists it, says nothing was removed, and keeps it", () => {
+    mergedTask();
+    writeFileSync(join(repo.project, ".git", "info", "exclude"), ".env\n");
+    writeFileSync(join(repo.worktree, ".env"), "SECRET=1\n");
+    const before = git(repo.project, "rev-parse", "main");
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1b .*ignored.*\.env.*nothing was removed/m);
+    expect(git(repo.project, "rev-parse", "main")).toBe(before);
+    expect(readFileSync(join(repo.worktree, ".env"), "utf8")).toBe("SECRET=1\n");
+    expectNothingRemoved();
+  });
+
+  it("R3-4: another stale registration makes a gone worktree a refusal and is never pruned", () => {
+    mergedTask();
+    const stale = join(repo.base, "stale");
+    git(repo.project, "worktree", "add", stale, "-b", "feat/stale", "main");
+    rmSync(stale, { recursive: true, force: true });
+    rmSync(repo.worktree, { recursive: true, force: true });
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1b .*other stale registration.*nothing was removed/m);
+    const list = git(repo.project, "worktree", "list", "--porcelain");
+    expect(list).toContain(stale);
+    expect(list).toContain(repo.worktree);
+    expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
+  });
+
+  it("R3-4: closing an existing worktree leaves another stale registration in place", () => {
+    mergedTask();
+    const stale = join(repo.base, "stale");
+    git(repo.project, "worktree", "add", stale, "-b", "feat/stale", "main");
+    rmSync(stale, { recursive: true, force: true });
+    close();
+    expect(existsSync(repo.worktree)).toBe(false);
+    expect(git(repo.project, "worktree", "list", "--porcelain")).toContain(stale);
+  });
+
+  it("R3-7: F6 removes only the directories labelled with the branch, not those of another task", () => {
+    mergedTask();
+    const tmp = join(repo.base, "tmp");
+    mkdirSync(tmp);
+    const [mine, other] = withEnv({ TMPDIR: tmp }, () => [lastLineOf(tmpNew(repo.project, taskLabel("feat/x")).output), lastLineOf(tmpNew(repo.project, "feat-y").output)]);
+    const r = withEnv({ TMPDIR: tmp }, () => close());
+    expect(r.exitCode).toBe(0);
+    expect(r.output.split("\n").at(-1)).toBe("OK F6 temporary files removed (1)");
+    expect(existsSync(mine)).toBe(false);
+    expect(existsSync(other)).toBe(true);
+  });
+
+  it("R3-7: the label is the branch lowercased with every character outside [a-z0-9-] turned into -", () => {
+    expect(taskLabel("feat/x")).toBe("feat-x");
+    expect(taskLabel("Fix/Bug_1.2")).toBe("fix-bug-1-2");
   });
 });

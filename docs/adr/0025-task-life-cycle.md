@@ -51,8 +51,8 @@ checks that each step happened, or in which order.
 
 ## Decision
 
-`maestro task open` runs steps A1 to A6 and `maestro task close` runs steps F1 to
-F6, each step prints `OK <id>` or `FAIL <id>`, the command stops at the first
+`maestro task open` runs steps A1 to A6 and `maestro task close` runs steps F1,
+F1b (the preflight), F2 to F6, each step prints `OK <id>` or `FAIL <id>`, the command stops at the first
 `FAIL`, and the maestro runs them and states each step, with the rules block and
 the skills `ticket-init` and `ticket-verify` saying so.
 
@@ -76,20 +76,23 @@ What the commands do (`src/task/open.ts`, `src/task/close.ts`):
   F1 the branch exists, the worktree (if it exists) has that branch checked out,
   and the branch is an ancestor of `origin/<default>` or `gh pr view` says
   `MERGED`; F2 the default branch is fast-forwarded to `origin/<default>`; F3
-  `verify` is green on the updated default branch; F4 is a preflight and then the
-  removal. The checks that do not depend on the merge run right after F1, before
-  F2 and F3, so a refusal leaves the default branch untouched: the worktree is
+  `verify` is green on the updated default branch; F1b is a preflight and F4 the
+  removal. The checks that do not depend on the fast-forward run right after F1
+  (F1b), before F2 and F3, so a refusal leaves the default branch untouched: the worktree is
   not the primary repository nor a parent of it, and (after resolving symlinks)
   not under `<primary>/.claude/worktrees/`; a worktree path that does not exist
   must have a prunable registration in `git worktree list --porcelain` for
   exactly that path and branch, else "no such worktree registered" and nothing
-  is pruned; the worktree is on the branch, clean, with nothing unpushed (a git
-  failure is reported with git's error); the primary repository is clean. After
-  F2 and F3, the branch must be an ancestor of the local default branch, so
-  `git branch -d` will succeed. Only when every check passes does it run
-  `git worktree remove`, `git branch -d` and `git worktree prune` (global, but it
-  only drops registrations whose directory is already missing). A refusal
-  removes nothing and says so. F5 the branch and the path are
+  is pruned, and no other prunable registration may exist (the global prune would
+  drop it); the worktree is on the branch, clean, holds no ignored file (`git
+  status --porcelain --ignored`; the refusal lists the first ones, never
+  `--force`), with nothing unpushed (a git failure is reported with git's error);
+  the primary repository is clean; the branch is an ancestor of
+  `origin/<default>`, so after F2 `git branch -d` will succeed (a squash merge
+  accepted by `gh` is refused here, before anything moved). Only when every check
+  passes and F2 and F3 are done does F4 run `git worktree remove` and
+  `git branch -d`, and `git worktree prune` only when the directory was already
+  gone. A refusal removes nothing and says so. F5 the branch and the path are
   gone, no prunable registration remains, the default branch equals `origin` and
   its tree is clean.
 - A failed F3 prints that no cleanup was made and to find out whether the defect
@@ -100,7 +103,7 @@ What the commands do (`src/task/open.ts`, `src/task/close.ts`):
   script; otherwise A4 and F3 fail.
 - A worktree under `.claude/worktrees/` (compared by resolved path, so a
   symlink into it is refused), the primary repository itself, or a parent of it,
-  is refused in F4 and never removed.
+  is refused in F1b and never removed.
 - Every `git` and `gh` call, and the verify command, runs without `GIT_DIR`,
   `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE` and `GIT_PREFIX` in its
   environment.
@@ -134,17 +137,16 @@ Close:
 
 ```mermaid
 flowchart TD
-  F1["F1: merged, worktree on the branch"] --> P["F4 preflight: checks that do not depend on the merge"]
+  F1["F1: merged, worktree on the branch"] --> P["F1b preflight: checks that do not depend on the fast-forward"]
   P --> F2["F2: default branch fast-forwarded"]
   F2 --> F3["F3: verify green on the updated default branch"]
-  F3 --> F4["F4: ancestor check, remove worktree, branch, registration"]
+  F3 --> F4["F4: remove worktree and branch"]
   F4 --> F5["F5: single healthy default branch"]
-  F5 --> F6["F6: temporary files of the project removed (tool-owned, fs.rm)"]
+  F5 --> F6["F6: temporary directories of this task removed (tool-owned, fs.rm)"]
   F1 -- FAIL --> S["Stop: nothing removed"]
   P -- refusal --> S
   F2 -- FAIL --> S
   F3 -- FAIL --> D["Defect branch"]
-  F4 -- refusal at the ancestor check --> S
   F4 -- FAIL after the worktree was removed --> H["Stop: partly removed; the message says what"]
   F5 -- FAIL --> K["Stop: cleanup was made, the check failed"]
   F6 -- FAIL --> T["Reports what remains; nothing is undone"]
@@ -165,7 +167,7 @@ Known limits, paid by this decision (from
 `docs/CLAUDE-KIT-001/delegations/080-executor-result.md`):
 
 - A squash-merged branch passes F1 through `gh` (`MERGED`) but is not an
-  ancestor of the local default branch, so the F4 preflight refuses it with
+  ancestor of `origin/<default>`, so the F1b preflight refuses it with
   "nothing was removed" and says why; `-D` is never used, and the worktree and
   the branch are removed by hand after the human confirms the work is in.
 - A second `close` after a success fails at F1 with exit 1: the branch no
@@ -173,9 +175,10 @@ Known limits, paid by this decision (from
 - There is no automatic rollback of `open` after A5: a failure at A6 leaves the
   worktree and branch, and the message gives the commands to remove them. Only a
   failed `git worktree add` removes the branch it created.
-- `git worktree prune` is global, but it only drops registrations whose
-  directory is already missing; `close` runs it only for a registration of the
-  exact path and branch it was given.
+- `git worktree prune` is global: `close` runs it only when the worktree
+  directory is already gone and that registration is the only prunable one
+  (otherwise the preflight refuses); after a normal close another stale
+  registration stays and F5 reports it.
 - If `git worktree remove` succeeds and `git branch -d` then fails, the cleanup
   is half done; the preflight makes this unlikely and the message says what was
   removed.
@@ -183,13 +186,19 @@ Known limits, paid by this decision (from
   falsely when the remote branch was deleted after a squash merge.
 - `--verify` runs through `sh -c`.
 - The real `gh` is not tested: the test fixtures have no GitHub remote; a stand-in `gh` answering `MERGED` covers the branch that trusts it.
-- F6 (FIND-INT-065) removes the project's temporary root, `<tmpdir>/maestro-<uid>/<8 hex of sha1 of the
-  primary repository>`, through `maestro task tmp clean`'s code: Node `fs.rm`, only after the root is
-  proven to be a real directory of the current user with this repository's marker, a symlink removed as
-  a link and never followed. It runs after F5 so a cleanup problem never blocks the branch and worktree
-  cleanup; an F6 failure undoes nothing and prints what remains. Trade-offs: the agent still cannot be
-  forced to create its temporary files there or to call `maestro task tmp clean`; `guard-destructive` is
-  untouched (no exception for `rm -rf`), the tool owns the deletion instead.
+- F6 (FIND-INT-065) removes the temporary directories of its own task from the project's root,
+  `<tmpdir>/maestro-<uid>/<8 hex of sha1 of the realpath of the git common dir>`: the ones created
+  with the label of the branch (the branch lowercased, every character outside `[a-z0-9-]` turned into
+  `-`; `tmp new --label` prefixes the directory with it), never the directories of another task of the
+  project. `maestro task tmp clean` with no `--path` stays the explicit way to clear the whole root.
+  It uses Node `fs.rm`, only after the root and its parent are proven to be real directories of the
+  current user, closed to group and others (`mode & 0o077`), with this repository's marker, a symlink
+  removed as a link and never followed, also for `--path`. `TMPDIR` is resolved to a real path; a
+  relative one is refused. It runs after F5 so a cleanup problem never blocks the branch and worktree
+  cleanup; an F6 failure undoes nothing and prints what remains. Trade-offs: two branches that differ
+  only in characters outside `[a-z0-9-]` share a label; the agent still cannot be forced to create its
+  temporary files with the label or to call `maestro task tmp clean`; `guard-destructive` is untouched
+  (no exception for `rm -rf`), the tool owns the deletion instead.
 - The tool cannot force an agent to run it. A guard that refuses a task branch
   or a phase start without the check is a follow-up and is not built.
 
@@ -201,12 +210,13 @@ Known limits, paid by this decision (from
   its branch), D2 (path inside the primary), D4 (verify without the location
   variables), D5 (`@`, `refs/`).
 - `tests/task-tmp.test.ts`: `tmp new` and `tmp clean` (label, `--path` inside and outside, symlinks, root
-  that is a symlink, no marker, another repository's marker, missing root, not a git repository);
+  that is a symlink, root mode, relative and symlink `TMPDIR`, marker as a directory or a symlink,
+  two bare repositories in one parent, no marker, another repository's marker, missing root, not a git repository);
   `tests/task-close.test.ts` also covers F6.
 - `tests/task-close.test.ts`: F1 to F6, each failure stopping the run, the
   preflight removing nothing (P1 another branch, P5 symlink into
   `.claude/worktrees/`, P7, dirty primary, primary and parent-of-primary,
-  unpushed, squash), the cleanup, and each F5 failure through
+  unpushed, ignored files, squash before F2, another stale registration), the cleanup, and each F5 failure through
   `confirmSingleHealthy`; D3 (typo path, other branch, real prunable case), D4
   (verify and `gh` without the location variables), D6 (a refusal leaves the
   default branch untouched).

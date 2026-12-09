@@ -465,3 +465,4 @@ Approved by the human in chat on 2026-12-09 ("certo, prossiga"), including my re
 | 089 | Fix R3-1 to R3-9 of result 088, tests first (red seen, then green), docs and ADR 0025 updated, `npm run verify` | executor, sonnet | a short read-only check of R3-1 to R3-9 (090), the human decides |
 
 **Decision:** approved by the human on 2026-12-09.
+- Result 089: R3-1 to R3-9 fixed, `npm run verify` re-run by the maestro: exit 0, 182 files, 1680 tests, version 2.1.92. Executor admits the red runs were partly clean (see `delegations/089-executor-result.md`). A short read-only check (090) is proposed to the human; the deliverable stays "round 3 fixed, not re-judged" until then.

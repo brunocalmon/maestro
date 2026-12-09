@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { formatTask } from "../src/task/command";
-import { cleanProjectRoot, tmpClean, tmpNew } from "../src/task/tmp";
+import { cleanTaskDirectories, tmpClean, tmpNew } from "../src/task/tmp";
 import { git, makeTaskRepo, withEnv, type TaskRepo } from "./task-fixtures";
 
 let repo: TaskRepo;
@@ -16,8 +16,15 @@ beforeEach(() => {
 });
 afterEach(() => repo.cleanup());
 
+const lstatOrNull = (p: string) => {
+  try {
+    return lstatSync(p);
+  } catch {
+    return null;
+  }
+};
 const uid = process.getuid?.() ?? 0;
-const rootOf = (): string => join(tmpBase, `maestro-${uid}`, createHash("sha1").update(realpathSync(repo.project)).digest("hex").slice(0, 8));
+const rootOf = (): string => join(tmpBase, `maestro-${uid}`, createHash("sha1").update(join(realpathSync(repo.project), ".git")).digest("hex").slice(0, 8));
 const inTmp = <T>(fn: () => T): T => withEnv({ TMPDIR: tmpBase }, fn);
 const lastLine = (s: string): string => s.split("\n").at(-1) ?? "";
 const mk = (label?: string): string => {
@@ -32,7 +39,7 @@ describe("maestro task tmp new", () => {
     expect(dir.startsWith(rootOf() + "/clone-x-")).toBe(true);
     expect(lstatSync(dir).isDirectory()).toBe(true);
     expect(lstatSync(rootOf()).mode & 0o777).toBe(0o700);
-    expect(readFileSync(join(rootOf(), ".maestro-tmp-root"), "utf8").trim()).toBe(realpathSync(repo.project));
+    expect(readFileSync(join(rootOf(), ".maestro-tmp-root"), "utf8").trim()).toBe(join(realpathSync(repo.project), ".git"));
   });
 
   it("defaults the label to tmp and works from a linked worktree (same root)", () => {
@@ -60,7 +67,7 @@ describe("maestro task tmp new", () => {
   });
 
   it("refuses a root without a marker, a root that is a symlink, and a marker of another repository", () => {
-    mkdirSync(rootOf(), { recursive: true });
+    mkdirSync(rootOf(), { recursive: true, mode: 0o700 });
     expect(inTmp(() => tmpNew(repo.project)).output).toMatch(/^FAIL .*marker/m);
     writeFileSync(join(rootOf(), ".maestro-tmp-root"), "/somewhere/else\n");
     expect(inTmp(() => tmpNew(repo.project)).output).toMatch(/^FAIL .*another repository/m);
@@ -134,14 +141,15 @@ describe("maestro task tmp clean", () => {
     expect(existsSync(join(rootOf(), "toplink"))).toBe(false);
   });
 
-  it("--path that is a symlink inside the root to outside is refused", () => {
+  it("--path that is a symlink inside the root to outside removes the link only", () => {
     mk("a");
     const outside = join(repo.base, "outside");
     mkdirSync(outside);
     writeFileSync(join(outside, "keep"), "k");
     symlinkSync(outside, join(rootOf(), "lnk"));
     const r = inTmp(() => tmpClean(repo.project, join(rootOf(), "lnk")));
-    expect(r.exitCode).toBe(1);
+    expect(r.exitCode).toBe(0);
+    expect(lstatOrNull(join(rootOf(), "lnk"))).toBeNull();
     expect(existsSync(join(outside, "keep"))).toBe(true);
   });
 
@@ -149,8 +157,8 @@ describe("maestro task tmp clean", () => {
     const elsewhere = join(repo.base, "elsewhere");
     mkdirSync(elsewhere);
     writeFileSync(join(elsewhere, "keep"), "k");
-    writeFileSync(join(elsewhere, ".maestro-tmp-root"), realpathSync(repo.project) + "\n");
-    mkdirSync(join(tmpBase, `maestro-${uid}`), { recursive: true });
+    writeFileSync(join(elsewhere, ".maestro-tmp-root"), join(realpathSync(repo.project), ".git") + "\n");
+    mkdirSync(join(tmpBase, `maestro-${uid}`), { recursive: true, mode: 0o700 });
     symlinkSync(elsewhere, rootOf());
     const r = inTmp(() => tmpClean(repo.project));
     expect(r.exitCode).toBe(1);
@@ -159,7 +167,7 @@ describe("maestro task tmp clean", () => {
   });
 
   it("a root without marker is refused and keeps its content", () => {
-    mkdirSync(rootOf(), { recursive: true });
+    mkdirSync(rootOf(), { recursive: true, mode: 0o700 });
     writeFileSync(join(rootOf(), "keep"), "k");
     const r = inTmp(() => tmpClean(repo.project));
     expect(r.exitCode).toBe(1);
@@ -168,7 +176,7 @@ describe("maestro task tmp clean", () => {
   });
 
   it("a marker of another repository is refused and keeps its content", () => {
-    mkdirSync(rootOf(), { recursive: true });
+    mkdirSync(rootOf(), { recursive: true, mode: 0o700 });
     writeFileSync(join(rootOf(), ".maestro-tmp-root"), "/other/repo\n");
     writeFileSync(join(rootOf(), "keep"), "k");
     const r = inTmp(() => tmpClean(repo.project));
@@ -177,10 +185,89 @@ describe("maestro task tmp clean", () => {
     expect(existsSync(join(rootOf(), "keep"))).toBe(true);
   });
 
-  it("cleanProjectRoot reports the count for close", () => {
+  it("cleanTaskDirectories reports the count for close", () => {
     mk("a");
-    const s = inTmp(() => cleanProjectRoot(repo.project));
+    const s = inTmp(() => cleanTaskDirectories(repo.project, "a"));
     expect(s).toEqual({ ok: true, count: 1 });
+  });
+});
+
+describe("maestro task tmp: defects of round 3 (R3-2, R3-3, R3-5, R3-6, R3-9)", () => {
+  it("R3-2: --path that is a symlink to a sibling in the root removes the link and keeps the sibling", () => {
+    const a = mk("a");
+    const b = mk("b");
+    writeFileSync(join(b, "keep"), "k");
+    symlinkSync(b, join(rootOf(), "lnk"));
+    const r = inTmp(() => tmpClean(repo.project, join(rootOf(), "lnk")));
+    expect(r.exitCode).toBe(0);
+    expect(lstatOrNull(join(rootOf(), "lnk"))).toBeNull();
+    expect(existsSync(join(b, "keep"))).toBe(true);
+    expect(existsSync(a)).toBe(true);
+  });
+
+  it("R3-3: two bare repositories in one parent get two roots, and cleaning one keeps the other", () => {
+    const bare = (name: string): string => {
+      const dir = join(repo.base, name);
+      mkdirSync(dir);
+      git(dir, "init", "--bare");
+      return dir;
+    };
+    const x = bare("x.git");
+    const y = bare("y.git");
+    const dx = lastLine(inTmp(() => tmpNew(x)).output);
+    const dy = lastLine(inTmp(() => tmpNew(y)).output);
+    expect(dirname(dx)).not.toBe(dirname(dy));
+    expect(inTmp(() => tmpClean(x)).exitCode).toBe(0);
+    expect(existsSync(dx)).toBe(false);
+    expect(existsSync(dy)).toBe(true);
+  });
+
+  it("R3-5: a root or a parent open to group or others is refused, with the chmod to run, and nothing is removed", () => {
+    const a = mk("a");
+    for (const dir of [rootOf(), dirname(rootOf())]) {
+      chmodSync(dir, 0o777);
+      for (const r of [inTmp(() => tmpNew(repo.project)), inTmp(() => tmpClean(repo.project))]) {
+        expect(r.exitCode).toBe(1);
+        expect(r.output).toMatch(/^FAIL tmp .*mode.*chmod 700/m);
+      }
+      chmodSync(dir, 0o700);
+    }
+    expect(existsSync(a)).toBe(true);
+  });
+
+  it("R3-6: a relative TMPDIR is refused and creates nothing inside the repository", () => {
+    const r = withEnv({ TMPDIR: "rel" }, () => withCwd(repo.project, () => tmpNew(repo.project)));
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL tmp .*TMPDIR.*absolute/m);
+    expect(existsSync(join(repo.project, "rel"))).toBe(false);
+    expect(git(repo.project, "status", "--porcelain")).toBe("");
+  });
+
+  it("R3-6: a TMPDIR that is a symlink is resolved, and the printed path is the real one", () => {
+    const link = join(repo.base, "tmp-link");
+    symlinkSync(tmpBase, link);
+    const r = withEnv({ TMPDIR: link }, () => tmpNew(repo.project));
+    expect(r.exitCode).toBe(0);
+    expect(lastLine(r.output).startsWith(realpathSync(tmpBase) + "/")).toBe(true);
+    expect(lastLine(r.output).startsWith(link)).toBe(false);
+  });
+
+  it("R3-9: a marker that is a directory, or a symlink to a file with the right text, is refused", () => {
+    mkdirSync(join(rootOf(), ".maestro-tmp-root"), { recursive: true, mode: 0o700 });
+    writeFileSync(join(rootOf(), "keep"), "k");
+    for (const r of [inTmp(() => tmpNew(repo.project)), inTmp(() => tmpClean(repo.project))]) {
+      expect(r.exitCode).toBe(1);
+      expect(r.output).toMatch(/^FAIL tmp .*marker/m);
+    }
+    rmSync(join(rootOf(), ".maestro-tmp-root"), { recursive: true });
+    const real = join(repo.base, "marker-target");
+    writeFileSync(real, join(realpathSync(repo.project), ".git") + "\n");
+    symlinkSync(real, join(rootOf(), ".maestro-tmp-root"));
+    for (const r of [inTmp(() => tmpNew(repo.project)), inTmp(() => tmpClean(repo.project))]) {
+      expect(r.exitCode).toBe(1);
+      expect(r.output).toMatch(/^FAIL tmp .*marker/m);
+    }
+    expect(existsSync(join(rootOf(), "keep"))).toBe(true);
   });
 });
 
