@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { run } from "../src/cli";
 import { openTask } from "../src/task/open";
-import { commitFile, git, makeTaskRepo, type TaskRepo } from "./task-fixtures";
+import { commitFile, git, makeTaskRepo, withEnv, type TaskRepo } from "./task-fixtures";
 
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
@@ -95,6 +96,64 @@ describe("maestro task open", () => {
     expect(r.exitCode).toBe(1);
     expect(r.output).toMatch(/^FAIL A5 .*path/m);
     expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+  });
+});
+
+describe("maestro task open: failures after a partial effect, bad input and the environment", () => {
+  it("A2 fails with the git error when the fetch fails", () => {
+    repo = makeTaskRepo();
+    git(repo.project, "remote", "set-url", "origin", join(repo.base, "does-not-exist.git"));
+    const r = open();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A2 git fetch failed \([\s\S]+\)/m);
+    expect(existsSync(repo.worktree)).toBe(false);
+  });
+
+  it("A2 fails when origin has no default branch to compare with", () => {
+    repo = makeTaskRepo();
+    const empty = join(repo.base, "empty.git");
+    mkdirSync(empty);
+    git(empty, "init", "--bare", "-b", "main");
+    git(repo.project, "remote", "set-url", "origin", empty);
+    git(repo.project, "update-ref", "-d", "refs/remotes/origin/main");
+    const r = open();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A2 cannot compare main with origin\/main/m);
+  });
+
+  it("A6 fails honestly: it says the worktree and branch were created, how to remove them, and removes nothing", () => {
+    repo = makeTaskRepo();
+    const hook = join(repo.project, ".git", "hooks", "post-checkout");
+    writeFileSync(hook, '#!/bin/sh\necho stray > stray.txt\n', { mode: 0o755 });
+    const r = open();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A6 .*not clean/m);
+    expect(r.output).toContain(`git worktree remove ${repo.worktree}`);
+    expect(r.output).toContain("git branch -d feat/x");
+    expect(r.output).toMatch(/created and remain/);
+    expect(existsSync(repo.worktree)).toBe(true);
+    expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
+  });
+
+  it.each(["a b", "-x", "a..b"])("an invalid branch name %j fails before verify runs, without git's usage text", (name) => {
+    repo = makeTaskRepo();
+    const marker = join(repo.base, "verify-ran");
+    const r = open(`touch ${marker}`, { branch: name });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A0 .*not a valid branch name/m);
+    expect(r.output).not.toMatch(/usage:/i);
+    expect(r.output).not.toMatch(/A4/);
+    expect(existsSync(marker)).toBe(false);
+    expect(existsSync(repo.worktree)).toBe(false);
+  });
+
+  it("P7: an inherited GIT_DIR pointing to another repository does not redirect the worktree", () => {
+    repo = makeTaskRepo();
+    const r = withEnv({ GIT_DIR: join(repo.other, ".git"), GIT_WORK_TREE: repo.other }, () => open());
+    expect(r.exitCode).toBe(0);
+    expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
+    expect(git(repo.other, "branch", "--list", "feat/x")).toBe("");
+    expect(git(repo.worktree, "rev-parse", "--abbrev-ref", "HEAD")).toBe("feat/x");
   });
 });
 

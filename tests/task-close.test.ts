@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "../src/cli";
-import { closeTask } from "../src/task/close";
+import { closeTask, confirmSingleHealthy } from "../src/task/close";
 import { openTask } from "../src/task/open";
-import { commitFile, git, makeTaskRepo, type TaskRepo } from "./task-fixtures";
+import { commitFile, git, makeTaskRepo, withEnv, withGhSayingMerged, type TaskRepo } from "./task-fixtures";
 
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
@@ -98,6 +98,190 @@ describe("maestro task close", () => {
     expect(r.output).toMatch(/^OK F5 single healthy main$/m);
     expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
     expect(git(repo.project, "worktree", "list", "--porcelain")).not.toMatch(/prunable/);
+  });
+});
+
+/** Nothing was removed: the worktree, the branch and the registration are all still there. */
+function expectNothingRemoved(wt = repo.worktree, branch = "feat/x"): void {
+  expect(existsSync(wt)).toBe(true);
+  expect(git(repo.project, "branch", "--list", branch)).not.toBe("");
+  expect(git(repo.project, "worktree", "list", "--porcelain")).toContain(wt);
+}
+
+describe("maestro task close: the preflight removes nothing on a refusal", () => {
+  it("F1 fetch failure fails with the git error and touches nothing", () => {
+    mergedTask();
+    git(repo.project, "remote", "set-url", "origin", join(repo.base, "does-not-exist.git"));
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1 git fetch failed \([\s\S]+\)/m);
+    expectNothingRemoved();
+  });
+
+  it("P1: a worktree on another branch is refused at F1 and neither worktree is removed", () => {
+    mergedTask();
+    const wt2 = join(repo.base, "wt2");
+    git(repo.project, "worktree", "add", wt2, "-b", "feat/y", "main");
+    const r = close("true", { worktree: wt2 });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1 .*feat\/y.*feat\/x/m);
+    expectNothingRemoved(wt2, "feat/y");
+    expectNothingRemoved(repo.worktree, "feat/x");
+  });
+
+  it("F3 without a verify command asks for --verify", () => {
+    mergedTask();
+    const r = close(undefined, { verify: undefined });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F3 .*--verify/m);
+    expectNothingRemoved();
+  });
+
+  it("F4 refuses unpushed commits (gh says MERGED, the local commit is on no remote) and says nothing was removed", () => {
+    mergedTask();
+    git(repo.worktree, "config", "user.email", "t@example.com");
+    commitFile(repo.worktree, "local-only.txt");
+    const r = withGhSayingMerged(repo.base, () => close());
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 worktree has 1 unpushed commit\(s\).*nothing was removed/m);
+    expectNothingRemoved();
+  });
+
+  it("F4 says so, with the git error, when git cannot count the unpushed commits", () => {
+    mergedTask();
+    // the verify step (F3) plants a remote ref to a missing object: only `git rev-list HEAD --not --remotes` in F4 trips on it
+    const plant = `printf '%s\\n' ${"1".repeat(40)} > .git/refs/remotes/origin/broken`;
+    const r = close(plant);
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 cannot count unpushed commits: git failed \([\s\S]+\)[\s\S]*nothing was removed/m);
+    expect(r.output).not.toMatch(/has\s+unpushed/);
+    expectNothingRemoved();
+  });
+
+  it("F4 refuses the primary repository itself", () => {
+    repo = makeTaskRepo();
+    const r = close("true", { branch: "main", worktree: repo.project });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*primary repository.*nothing was removed/m);
+    expect(git(repo.project, "branch", "--list", "main")).not.toBe("");
+  });
+
+  it("F4 refuses a path that is a parent of the primary repository", () => {
+    repo = makeTaskRepo();
+    git(repo.base, "init", "-b", "feat/x");
+    git(repo.base, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "--allow-empty", "-m", "root");
+    git(repo.project, "branch", "feat/x");
+    const r = close("true", { worktree: repo.base });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*parent of the primary repository.*nothing was removed/m);
+    expect(existsSync(repo.project)).toBe(true);
+    expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
+  });
+
+  it("F4 refuses a dirty primary repository before removing anything", () => {
+    mergedTask();
+    writeFileSync(join(repo.project, "dirty-primary.txt"), "x");
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 primary repository is not clean.*nothing was removed/m);
+    expectNothingRemoved();
+  });
+
+  it("F4 refuses a branch that is not merged into the local default (a squash merge accepted by gh) and removes nothing", () => {
+    mergedTask();
+    // replace the real merge by a squash merge: origin/main has the content, not the commits
+    git(repo.other, "reset", "--hard", "HEAD~1");
+    git(repo.other, "merge", "--squash", "origin/feat/x");
+    git(repo.other, "commit", "-m", "squash feat/x");
+    git(repo.other, "push", "--force", "origin", "main");
+    const r = withGhSayingMerged(repo.base, () => close());
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*not an ancestor of main.*git branch -d would refuse.*nothing was removed/m);
+    expectNothingRemoved();
+  });
+
+  it("P5: a symlink to a worktree under .claude/worktrees/ is refused and the worktree stays", () => {
+    repo = makeTaskRepo();
+    const real = join(repo.project, ".claude", "worktrees", "w");
+    mkdirSync(join(repo.project, ".claude", "worktrees"), { recursive: true });
+    git(repo.project, "worktree", "add", real, "-b", "feat/x", "main");
+    const link = join(repo.base, "link");
+    symlinkSync(real, link);
+    const r = close("true", { worktree: link });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*\.claude\/worktrees.*nothing was removed/m);
+    expectNothingRemoved(real);
+  });
+
+  it("F5: a path below a symlink to .claude/worktrees/ is refused too", () => {
+    repo = makeTaskRepo();
+    const dir = join(repo.project, ".claude", "worktrees");
+    mkdirSync(dir, { recursive: true });
+    git(repo.project, "worktree", "add", join(dir, "w"), "-b", "feat/x", "main");
+    const linkDir = join(repo.base, "linkdir");
+    symlinkSync(dir, linkDir);
+    const r = close("true", { worktree: join(linkDir, "w") });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*\.claude\/worktrees.*nothing was removed/m);
+    expectNothingRemoved(join(dir, "w"));
+  });
+
+  it("P7: an inherited GIT_DIR pointing to another repository does not redirect the close", () => {
+    mergedTask();
+    const r = withEnv({ GIT_DIR: join(repo.other, ".git"), GIT_WORK_TREE: repo.other }, () => close());
+    expect(r.exitCode).toBe(0);
+    expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+  });
+
+  it("a second close after success exits 1 at F1: the branch no longer exists", () => {
+    mergedTask();
+    expect(close().exitCode).toBe(0);
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1 branch "feat\/x" does not exist locally/m);
+  });
+});
+
+describe("maestro task close: F5 confirmation, each way it can fail", () => {
+  const confirm = () => confirmSingleHealthy(repo.project, "feat/x", repo.worktree, "main");
+
+  it("fails while the branch still exists", () => {
+    mergedTask();
+    rmSync(repo.worktree, { recursive: true, force: true });
+    git(repo.project, "worktree", "prune");
+    expect(confirm().line).toMatch(/^FAIL F5 branch feat\/x still exists/);
+  });
+
+  it("fails while the path still exists", () => {
+    mergedTask();
+    git(repo.worktree, "checkout", "--detach");
+    git(repo.project, "branch", "-D", "feat/x");
+    expect(confirm().line).toMatch(/^FAIL F5 path .* still exists/);
+  });
+
+  it("fails while a prunable registration remains", () => {
+    mergedTask();
+    git(repo.worktree, "checkout", "--detach");
+    git(repo.project, "branch", "-D", "feat/x");
+    rmSync(repo.worktree, { recursive: true, force: true });
+    expect(confirm().line).toMatch(/^FAIL F5 a prunable worktree registration remains/);
+  });
+
+  it("fails when the default branch differs from origin", () => {
+    repo = makeTaskRepo();
+    commitFile(repo.project, "ahead.txt");
+    expect(confirm().line).toMatch(/^FAIL F5 main does not equal origin\/main/);
+  });
+
+  it("fails when the primary working tree is not clean", () => {
+    repo = makeTaskRepo();
+    writeFileSync(join(repo.project, "stray.txt"), "x");
+    expect(confirm().line).toMatch(/^FAIL F5 working tree is not clean/);
+  });
+
+  it("passes on a single healthy default branch", () => {
+    repo = makeTaskRepo();
+    expect(confirm().line).toBe("OK F5 single healthy main");
   });
 });
 

@@ -108,6 +108,24 @@ configured location (`QUESTIONS.md`, Q7, Q9, Q14, Q17).
 5. The PR description is prepared and the PR is not opened. Overridden by `QUESTIONS.md`, Q1 and Q2: the maestro opens the PR.
 6. The final report is delivered; the gate includes the antagonist verdict and `AUDIT.md` of all phases.
 
+## Task life cycle (`maestro task open|close`)
+
+Decision: [ADR 0025](../adr/0025-task-life-cycle.md); guide:
+[task life cycle](../workflow/task-life-cycle.md). Tests: `tests/task-open.test.ts`,
+`tests/task-close.test.ts`.
+
+| Id | Requirement | ADR 0025 | Tests |
+| --- | --- | --- | --- |
+| R1 | `open`: default branch, equal to origin, clean, verify green, only then `git worktree add` and a confirmation; stops at the first FAIL; never rewrites history | Decision, `open` (A0-A6) | `opens the worktree on a healthy main`, `A1 fails off the default branch`, `A2 fails when main is behind`, `A2 fails when main is ahead`, `A2 fails with the git error when the fetch fails`, `A2 fails when origin has no default branch`, `A3 fails on a dirty tree`, `A4 failing verify`, `A4 without --verify`, `A5 refuses an existing branch`, `A5 refuses an existing path`, `A6 fails honestly`, `an invalid branch name`, `P7` (open) |
+| R2 | `close`: branch merged, default fast-forwarded, verify green, only then removal; a failing verify removes nothing and prints the origin-and-issue instruction | Decision, `close` (F1-F3) | `fast-forwards, verifies, cleans up`, `F1 fails when the branch is not merged`, `F1 fetch failure`, `P1`, `F2 fails on a diverged local main`, `F3 failing verify`, `F3 without a verify command` |
+| R3 | removal never uses `--force`, `-D` or `rm -rf`; refuses a dirty worktree, unpushed commits, a dirty primary, the primary, a parent of it, any path under `.claude/worktrees/` (resolved), a branch not merged into the local default; handles a worktree already gone; a refusal removes nothing | Decision, `close` F4 preflight | `F4 refuses a dirty worktree`, `F4 refuses a worktree under .claude/worktrees/`, `F4 refuses unpushed commits`, `F4 says so ... when git cannot count`, `F4 refuses the primary repository itself`, `F4 refuses a path that is a parent`, `F4 refuses a dirty primary repository`, `F4 refuses a branch that is not merged into the local default`, `P5`, `F5: a path below a symlink`, `is idempotent when the worktree directory is already gone` |
+| R4 | each step prints `OK <id>` or `FAIL <id>`; `--help`, unknown flags exit 2, a failed step exits 1 | Contracts and payloads | `--help prints usage and exits 0` (open and close), `an unknown flag or a missing required flag`, `a second close after success exits 1 at F1` |
+| R5 | tests use real git repositories, no mocks, one fresh temporary directory per run; every FAIL path covered | Validation criteria | all of the above; F5 failures: the six `maestro task close: F5 confirmation` tests; the only stand-in is a `gh` executable answering `MERGED` |
+| R6 | ADR, workflow doc, rules block, agent behavior and skills agree with the code and list the known limits | Consequences, Known limits | not a test: checked by the antagonist (`AUDIT.md`) |
+
+Known limits the requirements accept (ADR 0025): a second `close` fails at F1; a
+squash merge is refused by the preflight; `open` has no automatic rollback.
+
 ## Global acceptance criteria
 
 1. No mention of another IDE or agent runtime, external agent, local model or `recommend` in files maintained by Maestro (except `docs/archive/**`); the Phase 1 search also covers `recommend`.

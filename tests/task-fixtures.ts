@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -53,4 +53,32 @@ export function commitFile(dir: string, name: string): void {
   writeFileSync(join(dir, name), `${name}\n`);
   git(dir, "add", ".");
   git(dir, "commit", "-m", `add ${name}`);
+}
+
+/** Runs `fn` with the given environment variables set (undefined unsets), then restores them. */
+export function withEnv<T>(patch: Record<string, string | undefined>, fn: () => T): T {
+  const before: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(patch)) {
+    before[k] = process.env[k];
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+  try {
+    return fn();
+  } finally {
+    for (const [k, v] of Object.entries(before)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+}
+
+/** Runs `fn` with a `gh` executable on PATH that always answers that the pull request is MERGED (the network service stand-in; git stays real). */
+export function withGhSayingMerged<T>(base: string, fn: () => T): T {
+  const bin = join(base, "fake-bin");
+  mkdirSync(bin, { recursive: true });
+  const gh = join(bin, "gh");
+  writeFileSync(gh, '#!/bin/sh\necho \'{"state":"MERGED"}\'\n');
+  chmodSync(gh, 0o755);
+  return withEnv({ PATH: `${bin}:${process.env.PATH ?? ""}` }, fn);
 }

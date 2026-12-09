@@ -61,27 +61,42 @@ the skills `ticket-init` and `ticket-verify` saying so.
 What the commands do (`src/task/open.ts`, `src/task/close.ts`):
 
 - `open --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]`:
+  A0 the branch name is valid (`git check-ref-format --branch`) and the path is
+  not the primary repository or a parent of it, checked before the long `verify`;
   A1 on the default branch, A2 `git fetch origin` and the default branch equals
   `origin/<default>` (0 ahead, 0 behind), A3 working tree clean, A4 `verify`
   green on the default branch, A5 the branch and the path do not exist and
   `git worktree add <path> -b <branch> <default>` succeeds, A6 the worktree is on
   the branch, its HEAD equals the default branch and its tree is clean.
 - `close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]`:
-  F1 the branch is an ancestor of `origin/<default>`, or `gh pr view` says
+  F1 the branch exists, the worktree (if it exists) has that branch checked out,
+  and the branch is an ancestor of `origin/<default>` or `gh pr view` says
   `MERGED`; F2 the default branch is fast-forwarded to `origin/<default>`; F3
-  `verify` is green on the updated default branch; F4 the worktree is clean with
-  nothing unpushed and is removed, the branch is deleted with `git branch -d`
-  (never `-D`) and registrations are pruned; F5 the branch and the path are gone,
-  no prunable registration remains, the default branch equals `origin` and its
-  tree is clean.
+  `verify` is green on the updated default branch; F4 is a preflight and then the
+  removal. The preflight checks all of: the worktree is not the primary
+  repository nor a parent of it, and (after resolving symlinks) not under
+  `<primary>/.claude/worktrees/`; the worktree is on the branch, clean, with
+  nothing unpushed (a git failure is reported with git's error); the primary
+  repository is clean; the branch is an ancestor of the local default branch, so
+  `git branch -d` will succeed. Only when every check passes does it run
+  `git worktree remove`, `git branch -d` and `git worktree prune`. A refusal in
+  the preflight removes nothing and says so. F5 the branch and the path are
+  gone, no prunable registration remains, the default branch equals `origin` and
+  its tree is clean.
 - A failed F3 prints that no cleanup was made and to find out whether the defect
   came from this branch or from elsewhere, open an issue (`gh issue create`) and
   record the origin and the priority. The command does not open the issue and
   does not decide the priority; the maestro does, and runs `close` again.
 - Without `--verify`, `npm run verify` is used when `package.json` has that
   script; otherwise A4 and F3 fail.
-- A worktree under `.claude/worktrees/`, or the primary repository itself, is
-  refused in F4 and never removed.
+- A worktree under `.claude/worktrees/` (compared by resolved path, so a
+  symlink into it is refused), the primary repository itself, or a parent of it,
+  is refused in F4 and never removed.
+- Every `git` call runs without `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
+  `GIT_INDEX_FILE` and `GIT_PREFIX` in its environment.
+- When `open` fails at A6 the worktree and the branch exist and stay: the
+  message says so and prints `git worktree remove <path>` then
+  `git branch -d <name>`. There is no automatic rollback.
 
 Diagrams (the same ones are in
 [the workflow docs](../workflow/task-life-cycle.md)).
@@ -95,27 +110,31 @@ flowchart TD
   A3 --> A4["A4: verify green on the default branch"]
   A4 --> A5["A5: create worktree and branch"]
   A5 --> A6["A6: confirm"]
-  A1 -- FAIL --> S["Stop: nothing created"]
+  V["A0: branch name and path valid"] -- FAIL --> S["Stop: nothing created"]
+  V --> A1
+  A1 -- FAIL --> S
   A2 -- FAIL --> S
   A3 -- FAIL --> S
   A4 -- FAIL --> S
   A5 -- FAIL --> S
-  A6 -- FAIL --> S
+  A6 -- FAIL --> L["Stop: worktree and branch REMAIN; message gives the two commands to remove them"]
 ```
 
 Close:
 
 ```mermaid
 flowchart TD
-  F1["F1: merged"] --> F2["F2: default branch fast-forwarded"]
+  F1["F1: merged, worktree on the branch"] --> F2["F2: default branch fast-forwarded"]
   F2 --> F3["F3: verify green on the updated default branch"]
-  F3 --> F4["F4: remove worktree, branch, registration"]
+  F3 --> P["F4 preflight: all checks, nothing removed yet"]
+  P --> F4["F4: remove worktree, branch, registration"]
   F4 --> F5["F5: single healthy default branch"]
-  F1 -- FAIL --> S["Stop: nothing cleaned"]
+  F1 -- FAIL --> S["Stop: nothing removed"]
   F2 -- FAIL --> S
   F3 -- FAIL --> D["Defect branch"]
-  F4 -- FAIL --> S
-  F5 -- FAIL --> S
+  P -- refusal --> S
+  F4 -- FAIL after the worktree was removed --> H["Stop: partly removed; the message says what"]
+  F5 -- FAIL --> K["Stop: cleanup was made, the check failed"]
 ```
 
 Defect found on the updated default branch:
@@ -132,21 +151,36 @@ flowchart TD
 Known limits, paid by this decision (from
 `docs/CLAUDE-KIT-001/delegations/080-executor-result.md`):
 
-- A squash-merged branch passes F1 through `gh` (`MERGED`) but `git branch -d`
-  refuses it, so F4 fails; `-D` is never used.
+- A squash-merged branch passes F1 through `gh` (`MERGED`) but is not an
+  ancestor of the local default branch, so the F4 preflight refuses it with
+  "nothing was removed" and says why; `-D` is never used, and the worktree and
+  the branch are removed by hand after the human confirms the work is in.
+- A second `close` after a success fails at F1 with exit 1: the branch no
+  longer exists locally.
+- There is no automatic rollback of `open`: a failure at A6 leaves the worktree
+  and branch, and the message gives the commands to remove them.
+- If `git worktree remove` succeeds and `git branch -d` then fails, the cleanup
+  is half done; the preflight makes this unlikely and the message says what was
+  removed.
 - The unpushed check counts commits that are on no remote ref, so it can fail
   falsely when the remote branch was deleted after a squash merge.
 - `--verify` runs through `sh -c`.
-- The `gh` path is not tested: the test fixtures have no GitHub remote.
+- The real `gh` is not tested: the test fixtures have no GitHub remote; a stand-in `gh` answering `MERGED` covers the branch that trusts it.
 - The tool cannot force an agent to run it. A guard that refuses a task branch
   or a phase start without the check is a follow-up and is not built.
 
 ## Validation criteria
 
-- `tests/task-open.test.ts`: A1 to A6, each failure stopping the run, in a real
-  bare `origin` and clones.
+- `tests/task-open.test.ts`: A0 to A6, each failure stopping the run, in a real
+  bare `origin` and clones; invalid branch names, the A6 leftover message and an
+  inherited `GIT_DIR` (P7).
 - `tests/task-close.test.ts`: F1 to F5, each failure stopping the run, the
-  cleanup, and what is never removed.
+  preflight removing nothing (P1 another branch, P5 symlink into
+  `.claude/worktrees/`, P7, dirty primary, primary and parent-of-primary,
+  unpushed, squash), the cleanup, and each F5 failure through
+  `confirmSingleHealthy`.
+- The `gh` path is exercised with a `gh` executable on `PATH` that answers
+  `MERGED` (the only stand-in; `git` is always real).
 
 ## Contracts and payloads
 

@@ -1,9 +1,23 @@
 import { existsSync } from "node:fs";
-import { aheadBehind, fail, git, ok, resolveVerify, runSteps, runVerify, type Outcome, type TaskOptions } from "./shell.js";
+import { aheadBehind, fail, git, isInside, ok, realPath, resolveVerify, runSteps, runVerify, type Outcome, type Step, type TaskOptions } from "./shell.js";
+
+/** The branch name and the path, checked before anything runs (and before the long verify), so a bad one fails at once. */
+function validateInput(o: TaskOptions): Step | null {
+  const name = o.branch.startsWith("-") ? { status: 1 } : git(o.cwd, "check-ref-format", "--branch", o.branch);
+  if (name.status !== 0) return fail("A0", `"${o.branch}" is not a valid branch name; nothing was created`);
+  const primary = realPath(o.cwd);
+  const target = realPath(o.worktree);
+  if (target === primary || isInside(primary, target)) return fail("A0", `"${o.worktree}" is the primary repository or a parent of it; nothing was created`);
+  return null;
+}
 
 /** `maestro task open`: the deterministic start of a task, A1-A6, stopping at the first FAIL. */
 export function openTask(o: TaskOptions): Outcome {
   const d = o.defaultBranch;
+  const invalid = validateInput(o);
+  if (invalid !== null) return { output: invalid.line, exitCode: 1 };
+  /** What a failure after A5 must say: the worktree and the branch exist and stay. */
+  const leftBehind = `the worktree ${o.worktree} and branch ${o.branch} were created and remain; remove them with \`git worktree remove ${o.worktree}\` then \`git branch -d ${o.branch}\``;
   return runSteps([
     () => {
       const cur = git(o.cwd, "rev-parse", "--abbrev-ref", "HEAD").stdout;
@@ -39,11 +53,12 @@ export function openTask(o: TaskOptions): Outcome {
       return w.status === 0 ? ok("A5", `worktree ${o.worktree} created on new branch ${o.branch}`) : fail("A5", `git worktree add failed: ${w.stderr}`);
     },
     () => {
-      if (!existsSync(o.worktree)) return fail("A6", "the worktree path does not exist after creation");
+      const bad = (why: string): Step => fail("A6", `${why}; ${leftBehind}`);
+      if (!existsSync(o.worktree)) return bad("the worktree path does not exist after creation");
       const branch = git(o.worktree, "rev-parse", "--abbrev-ref", "HEAD").stdout;
-      if (branch !== o.branch) return fail("A6", `worktree is on "${branch}", expected ${o.branch}`);
-      if (git(o.worktree, "rev-parse", "HEAD").stdout !== git(o.cwd, "rev-parse", d).stdout) return fail("A6", `worktree HEAD differs from ${d}`);
-      if (git(o.worktree, "status", "--porcelain").stdout !== "") return fail("A6", "worktree is not clean");
+      if (branch !== o.branch) return bad(`worktree is on "${branch}", expected ${o.branch}`);
+      if (git(o.worktree, "rev-parse", "HEAD").stdout !== git(o.cwd, "rev-parse", d).stdout) return bad(`worktree HEAD differs from ${d}`);
+      if (git(o.worktree, "status", "--porcelain").stdout !== "") return bad("worktree is not clean");
       return ok("A6", `worktree on ${o.branch}, HEAD equals ${d}, tree clean`);
     },
   ]);

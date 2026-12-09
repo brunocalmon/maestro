@@ -5,14 +5,17 @@ import type { Outcome, TaskOptions } from "./shell.js";
 
 export const USAGE_TASK_OPEN =
   'usage: maestro task open --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
-  "Run in the primary repository. Steps A1-A6, stopping at the first FAIL: on the default branch,\n" +
-  "equal to origin, clean, verify passes, then creates the worktree and confirms it.\n" +
+  "Run in the primary repository. The branch name is validated first (A0), then steps A1-A6, stopping\n" +
+  "at the first FAIL: on the default branch, equal to origin, clean, verify passes, then creates the\n" +
+  "worktree and confirms it. A failure at A6 leaves the worktree and branch and prints how to remove them.\n" +
   "Without --verify, `npm run verify` is used when package.json has that script.";
 export const USAGE_TASK_CLOSE =
   'usage: maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
-  "Run in the primary repository. Steps F1-F5, stopping at the first FAIL: branch merged, default\n" +
-  "branch fast-forwarded, verify passes, then removes the worktree and branch (never forced), and\n" +
-  "confirms a single healthy default branch. A worktree under .claude/worktrees/ is never removed.";
+  "Run in the primary repository. Steps F1-F5, stopping at the first FAIL: branch merged (and checked\n" +
+  "out in --worktree), default branch fast-forwarded, verify passes, then a preflight that checks\n" +
+  "everything before removing anything (worktree clean and pushed, primary clean, branch merged into\n" +
+  "the local default), then removes the worktree and branch (never forced), and confirms a single\n" +
+  "healthy default branch. A worktree under .claude/worktrees/ (even through a symlink) is never removed.";
 export const USAGE_TASK =
   "usage: maestro task <open|close> ...\n\n" +
   "  open    Start a task: verified default branch, then a new worktree.\n" +

@@ -11,7 +11,12 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-None.
+### Q58 — How does `task close` handle a squash-merged branch?
+
+- **Context:** `gh` reports a squash-merged pull request as `MERGED`, but the branch is not an ancestor of the default branch, so the F4 preflight refuses it ("nothing was removed") and the worktree and branch are removed by hand. `git branch -d` would refuse it, and `-D` is never used (ADR 0025).
+- **Options:** keep the refusal (current behaviour); or allow `-D` only after `gh` says `MERGED` and the pull request head equals the branch tip (a decision for the human, since it relaxes the "never forced" rule).
+- **Recommended:** keep the refusal until the human says that squash is the normal merge here.
+- **Answer:** pending.
 
 ## Closed
 
