@@ -481,3 +481,4 @@ Approved by the human in chat on 2026-12-09 ("pode").
 - Temporary files: made by `maestro task tmp new`; the maestro runs `maestro task tmp clean` afterwards.
 
 **Decision:** approved by the human on 2026-12-09.
+- Result 090: `CHANGES_REQUIRED`, 8 of 9 FIXED, R3-7 NOT FIXED, 1 new FAIL (N1, a deadlock in `close` after a manual `git worktree prune`), 3 WARN (N2 ignored `node_modules` makes `close` unusable in one step, N3 docs, N4 marker after a move). See `delegations/090-antagonist-result.md`. The fix plan goes to the human.
