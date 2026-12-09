@@ -1,4 +1,4 @@
-<!-- Draft body of a GitHub issue (feature, label needs-triage), to open at the Phase 6 gate once `gh` is authenticated. Nothing here is decided. -->
+<!-- Body of GitHub issue #9 (label enhancement; the repository has no needs-triage label). Nothing here is decided. -->
 
 ## Problem
 

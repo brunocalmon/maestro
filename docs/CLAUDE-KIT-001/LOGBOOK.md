@@ -949,3 +949,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — Phase 6 ready for review
 
 - Status of the ticket `VERIFYING`. The human asked the maestro to mark PR #8 ready, then read it and discuss the merge. `gh` is not logged in in this session, so the PR is still a draft until the human logs in.
+
+## 2026-12-09 — PR #8 ready, issue #9 opened
+
+- After the human logged in to `gh`: PR #8 marked ready for review and its description rewritten. Issue #9 (local search index over the ticket records) opened with label `enhancement`; the repository has no `needs-triage` label, and none was created. Merge is for the human to discuss.
