@@ -11,9 +11,43 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Open
 
-None.
-
 ## Closed
+
+### Q62 — What does `maestro ticket init` do?
+
+- **Recommended:** A: it only automates copying the template (without the ADR example) and recording the mode, creates an empty `PROGRESS.yaml` and a `NEXT-SESSION.md` with an empty delimited prompt block; runs in the worktree made by `task open`; refuses an existing `docs/<ticket>/`, a bad id or a bad mode.
+- **Alternative:** B, one command that also calls `task open`.
+- **Answer (human, 2026-12-09):** "A".
+- **Consequence:** the skill `ticket-init` calls `task open` and then `ticket init`; the `.env` check and the grilling stay with the agent.
+
+### Q61 — What does `maestro ticket check` verify?
+
+- **Recommended:** A: structure (FAIL), coherence with git (WARN), drift against `LOGBOOK.md` by a mention of the phase in a dated entry (WARN, the LOGBOOK wins); exit 0 with no FAIL, 1 with a FAIL.
+- **Alternative:** B, structure and format only.
+- **Answer (human, 2026-12-09):** "A".
+- **Consequence:** the drift rule of FIND-INT (PROGRESS.yaml is a cache) is met by the narrowest mechanical rule; a false WARN is possible, hence not a FAIL.
+
+### Q60 — Who writes `PROGRESS.yaml`?
+
+- **Recommended:** A: only the tool, by `maestro ticket progress set --phase --category --status`; the format is checked by `ticket check`; the agent never edits the YAML.
+- **Alternative:** B, the agent edits by hand.
+- **Answer (human, 2026-12-09):** "A".
+- **Consequence:** `ticket init` creates the file; `ticket-verify` tells the agent to run the command when closing a phase.
+
+### Q59 — Where does `ticket status` take the Wayfinder block and the next-session prompt from?
+
+- **Recommended:** A: facts the tool can check (ticket and mode from `INDEX.md`, branch, worktree and clean tree from git, phase states from `PROGRESS.yaml`); the prompt copied from a delimited block of `NEXT-SESSION.md`; a missing datum prints `unknown` and names the file.
+- **Alternative:** B, free-text `done`/`now`/`next` fields in `PROGRESS.yaml`.
+- **Answer (human, 2026-12-09):** "A".
+- **Consequence:** closes FIND-INT-018 once delivered; Q20 and Q21 stand.
+
+### Q58 — How does `task close` handle a squash-merged branch?
+
+- **Context:** `gh` reports a squash-merged pull request as `MERGED`, but the branch is not an ancestor of the default branch, so the F4 preflight refuses it ("nothing was removed") and the worktree and branch are removed by hand. `git branch -d` would refuse it, and `-D` is never used (ADR 0025).
+- **Options:** keep the refusal (current behaviour); or allow `-D` only after `gh` says `MERGED` and the pull request head equals the branch tip (a decision for the human, since it relaxes the "never forced" rule).
+- **Recommended:** keep the refusal until the human says that squash is the normal merge here.
+- **Answer (human, 2026-12-09):** "aprovo suas sugestões" (the recommendation: keep the refusal).
+- **Consequence:** `task close` keeps refusing a squash-merged branch; `-D` is never used.
 
 ### Q57 — Does the human accept ADRs 0010–0024 at the Phase 6 gate?
 

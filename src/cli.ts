@@ -16,6 +16,8 @@ import { realChecksumEnvironment, readExtensionRegistry } from "./extensions/reg
 import { createExtension, realTargetFileEnvironment, resolveTargetPath, listPresentExtensionNames } from "./extensions/create.js";
 import { diagnoseExtensions } from "./extensions/diagnose.js";
 import { repairExtension, realQuarantineEnvironment } from "./extensions/repair.js";
+import { formatTask } from "./task/command.js";
+import { formatTicket } from "./ticket/command.js";
 import { GUARDS, runGuard, type GuardName } from "./guards/run.js";
 
 export interface CommandOutcome {
@@ -86,7 +88,9 @@ const USAGE_TOP =
   "  doctor                Report every dependency this project's layers need.\n" +
   "  setup [--target ...]  Configure this project: hooks and skills.\n" +
   "  extension <create|repair> ...   Manage one extension artifact.\n" +
-  "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n\n" +
+  "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n" +
+  "  task <open|close|tmp> ... Start or finish a task; a temporary root per project.\n" +
+  "  ticket <init|progress set|status|check> ... Start a ticket, keep its progress cache, print the Wayfinder.\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
 /**
@@ -267,6 +271,8 @@ export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcom
   setup: formatSetup,
   extension: formatExtension,
   guard: formatGuard,
+  task: formatTask,
+  ticket: formatTicket,
 };
 
 const ALIASES: Record<string, string> = {
@@ -277,6 +283,8 @@ const ALIASES: Record<string, string> = {
   setup: "setup",
   extension: "extension",
   guard: "guard",
+  task: "task",
+  ticket: "ticket",
 };
 
 /** Resolves the received argument to a known command, or null. */

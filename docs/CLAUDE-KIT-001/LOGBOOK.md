@@ -953,3 +953,37 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — PR #8 ready, issue #9 opened
 
 - After the human logged in to `gh`: PR #8 marked ready for review and its description rewritten. Issue #9 (local search index over the ticket records) opened with label `enhancement`; the repository has no `needs-triage` label, and none was created. Merge is for the human to discuss.
+
+## 2026-12-09 — PR #8 merged; Phase 7 started
+
+- PR #8 merged (`8e9c4d3`); local `main` equals `origin/main` (0 ahead/behind). The Phase 6 worktree directory was already gone: `git worktree prune` removed the stale registration and the merged local branch `feat/claude-kit-phase6` was deleted with `-d`. Worktrees under `.claude/worktrees/` untouched.
+- Branch `feat/claude-kit-phase7` in `../maestro-wt-phase7` from `8e9c4d3`; `npm ci` done.
+- FIND-INT-064 registered: closing mechanics (pull `main`, remove merged worktree) as a deterministic step; home to be decided by the human.
+
+## 2026-12-09 — Order error in the Phase 7 opening; `main` verified
+
+- The opening prompt ran cleanup before proving the updated `main` healthy, and the new branch was opened without proving `main` healthy. The human pointed it out and had already done the step by hand. `npm run verify` on the tree of `main` (`8e9c4d3`): exit 0, 179 files, 1585 tests, same as the end of Phase 6: no regression from the merge.
+- FIND-INT-064 widened to the whole task life cycle (open from a healthy `main`, close back to a healthy `main`, defect on `main` becomes a recorded issue). Priority set by the human: ADR with rigid process diagrams, maestro rules, deterministic step validated by the tool. The human asked to implement it in this same session.
+
+## 2026-12-09 — Antagonist round 1, fixes, and the temporary files (FIND-INT-065)
+
+- Round 1 (082): `CHANGES_REQUIRED`, six defects of `maestro task close` and `open` (F1 to F6), fixed in 084 (version 2.1.89, 1630 tests), re-judged in round 2 (085, running). Q58 opened (squash-merged branch).
+- The human asked why the maestro leaves temporary directories and why the guard does not let it remove them. Tried at his order: `rm -rf` of the two antagonist directories was stopped by `guard-destructive` ("Recursive force delete. Confirm the path is what you intend before continuing."), shown as a hook error, no prompt on screen, command not run. Not worked around. FIND-INT-065 opened; the human chose both: the test and the fix (a session temporary root plus a deterministic cleanup), to be done after round 2 so the two do not overlap.
+
+## 2026-12-09 — Task life cycle delivered (Phase 7, first topic)
+
+- `maestro task open`, `maestro task close` and `maestro task tmp new|clean` (src/task/), ADR 0025 (task life cycle, PROPOSED), ADR 0026 (product principles of the Phase 6 gate, PROPOSED, paraphrase of the human's words to be confirmed), `docs/workflow/task-life-cycle.md` with mermaid diagrams, rules block, `behavior.md`, skills `ticket-init`, `ticket-verify`, `delegate`. Version 2.1.91; `npm run verify`: exit 0, 182 files, 1667 tests (1585 at the start of the phase).
+- Antagonist: round 1 (082) 2 FAIL, round 2 (085) 0 FAIL 7 WARN; all defects fixed in 084 and 086 with tests first. Round 3 not run: human decides at the gate.
+- FIND-INT-064 (life cycle) delivered, pending review; FIND-INT-065 (temporary files) fixed pending review. Q58 open (squash-merged branch).
+- The first real use of `maestro task close` is the closing of this phase.
+
+## 2026-12-09 — `maestro ticket` delivered and reviewed (Phase 7, second topic)
+
+- Task life cycle after round 3: fixes 089 and 091 (R3-1..R3-9, N1..N4; `--allow-ignored <path>`; ancestor check before F2; Q58 answered "keep refusing"); check 090 found R3-7 not fixed plus N1, N2, N3, N4, all fixed in 091. No new round on `task`: the human's call at the gate.
+- Scope confirmed by the human ("pode seguir"): `maestro ticket init|progress set|status|check` and `PROGRESS.yaml` (FIND-INT-018, Q20, Q21). ADR 0027 (PROPOSED), Q59 to Q62 and the open points answered as recommended. Delivered in 092a (ADR), 092 (code, 95 tests), 093 (rules block, skills, docs); the executor relaxed one assertion in `tests/setup-delivers-templates.test.ts` (flagged for the human, judged sound by antagonist 094).
+- Dogfooding on this ticket found FIND-INT-066: a ticket that predates the tool could not adopt it. The human chose A; 096 added `ticket init --adopt`. PROGRESS.yaml for phases 0-9 was then created by `progress set`; `ticket check` went from 2 FAIL to 0 FAIL.
+- Antagonist 094: FAIL (2 FAIL, 7 WARN: a huge phase written as `1e+21`, INDEX.md that is a directory, and others); all fixed in 096b (the human chose A, all nine). Re-check 097: PASS, 3 WARN (FIFO hang, prototype-key false positive, CRLF reason); all fixed in 096c (the human chose A). 096c also fixed a lost-update bug of parallel `progress set` with a lock on PROGRESS.yaml (a loser exits 1 with FAIL P1; a stale lock clears itself).
+- Check 095: PASS (one false FAIL from the checker's shell, re-run by the maestro).
+- State: version 2.1.100, `npm run verify` exit 0, 189 files, 1839 tests; draft PR #10.
+- Known limits: real `gh` path untested; Mermaid never rendered; no rollback in `--adopt`; a reused pid keeps a dead writer's lock alive; `check` and `status` read through a symlink to a file; a ticket pattern that matches blank text is rejected by the config and silently replaced by the default (not recorded as a finding yet).
+- Waiting for the human at the gate: accept ADRs 0025, 0026 (principles are the human's own words?) and 0027; working agreement 15 as a product rule; review FIND-INT-064, 065, 018, 066; the relaxed assertion; merge of PR #10.

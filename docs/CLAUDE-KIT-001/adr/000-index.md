@@ -28,5 +28,8 @@ Status values for an ADR: `PROPOSED | ACCEPTED | SUPERSEDED | REJECTED`. Every A
 | 0022 | Each workflow guard is a hook script that calls `maestro guard` | ACCEPTED | Hooks, workflow guards | [0022-workflow-guards-call-maestro-guard.md](../../adr/0022-workflow-guards-call-maestro-guard.md) |
 | 0023 | `ask` confirms where the permission mode allows it; a push asks in mode local | ACCEPTED | Hooks, push | [0023-ask-decision-and-push-confirmation.md](../../adr/0023-ask-decision-and-push-confirmation.md) |
 | 0024 | A delegation on a ticket needs a recorded, approved orchestration plan | ACCEPTED | Hooks, delegation | [0024-delegation-needs-recorded-plan.md](../../adr/0024-delegation-needs-recorded-plan.md) |
+| 0025 | The task life cycle is a deterministic command, open and close | ACCEPTED | Task life cycle, `maestro task` | [0025-task-life-cycle.md](../../adr/0025-task-life-cycle.md) |
+| 0026 | Product principles stated by the human at the Phase 6 gate | ACCEPTED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](../../adr/0026-product-principles-of-the-phase-6-gate.md) |
+| 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | ACCEPTED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](../../adr/0027-maestro-ticket-and-progress-index.md) |
 
 Sync rule: an ADR status is written in four places: the front matter of the ADR file, its `## Status` section, the table above, and the table in `docs/adr/README.md`. Maestro changes all of them in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.

@@ -32,6 +32,25 @@ is unpushed (not applicable with no remote), no ignored file such as `.env`
 exists only there and nothing scheduled uses it; otherwise ask. Create the next one only when the next ticket or phase is agreed, from the
 up-to-date default branch, and give the command for the next session.
 
+Open a task with `maestro task open` and close it with `maestro task close`, and
+state each step and its `OK` or `FAIL` to the person. Clean up only after
+`verify` is green on the updated default branch. A defect found there: find out
+whether this branch or something else caused it, open an issue that records the
+origin, and continue the cleanup only after it is recorded; priority decides
+whether to fix it now or later.
+
+Start a ticket with `maestro ticket init`. When a phase changes state, run
+`maestro ticket progress set`; before a phase gate and before `gh pr ready`, run
+`maestro ticket check`, fix each `FAIL` and report each `WARN`. At the end of a
+session or phase, write the next-session prompt in `NEXT-SESSION.md`, run
+`maestro ticket status` and paste its Wayfinder block and prompt, adding only the
+decision text. The tool cannot force you to call it: a skipped call leaves the
+progress file and the prompt stale.
+
+Every briefing for the executor or the antagonist sends clones, logs and probes
+to the directory printed by `maestro task tmp new`, never to `mktemp -d`. Run
+`maestro task tmp clean` after the delegation result is recorded.
+
 Before any delegation, the plan is the escalation table of the `delegate`
 skill. State for each delegation what the agent receives, what it must return
 and why its model is the right size for the slice: the cheapest one that can

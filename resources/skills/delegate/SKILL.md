@@ -30,9 +30,11 @@ Any work of a ticket goes to the `executor` or the `antagonist`.
 3. Copy `docs/_template/delegations/briefing.md` to `<docs-root>/<ticket-id>/delegations/NNN-<role>-brief.md` (`NNN` sequential per ticket) and fill its 7 sections in order: Role, Task, Acceptance criteria, Context, Constraints, Verification, Expected output.
    - The briefing is all the agent knows: include the applicable workflow rules (scope, secrets, ADR format, documentation conventions).
    - `Constraints` states which outward actions are allowed (push, PR, merge, deploy, shared data, tracker); none unless listed.
+   - Temporary files: in a briefing for the executor or the antagonist, every clone, log and probe goes to the directory printed by `maestro task tmp new --branch <branch>` (the tool computes the task label, so `maestro task close` cleans it; never build the label by hand; `--label <name>` is for directories `close` must not remove), never to `mktemp -d`; the briefing tells the agent to run that command and use its last line.
    - Antagonist: `Context` points only to the artifact; `Acceptance criteria` holds the 9 criteria; `Verification` only has commands that do not modify the repository.
 4. Open a new session of a subagent that fills that role, with the approved model and give it the briefing.
 5. Write what it returned to `NNN-<role>-result.md`. For a verdict, also add `## Round N — <delivery>` to `AUDIT.md` (analysis, implementation or verification): numbers run on across the ticket, and the 3-round limit counts per delivery.
+   After the result is recorded, the maestro runs `maestro task tmp clean`: the tool removes only what is inside the project's temporary root.
 6. Record the delegation in `LOGBOOK.md`; record what it reported out of scope in `FINDINGS.md`.
 
 ## Exit criterion
@@ -41,4 +43,4 @@ Brief and result are in `delegations/`, and `AUDIT.md` holds the approved plan (
 
 ## End
 
-Return to the calling skill. If the session ends here, close with the Wayfinder block, then the next-session prompt (format in the workflow rules).
+Return to the calling skill. If the session ends here, close with the Wayfinder block, then the next-session prompt (format in the workflow rules; `maestro ticket status` prints both).

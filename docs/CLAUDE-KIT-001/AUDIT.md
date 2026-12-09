@@ -403,3 +403,159 @@ Also seen: `guard-ticket-branch` refused a write from the main checkout and `sto
 A fourth run, with the plan filled and `**Decision:** approved by the human`: the `executor` call was allowed and the subagent answered `ok`; a `SendMessage` to its ID was then refused by `guard-fresh-session`.
 
 Not seen: the on-screen confirmation of an interactive session (`-p` cannot show it). It goes to the human at the gate.
+
+## Orchestration plan — Phase 7 (2026-12-09)
+
+Approved by the human ("pronto, aprovo") after the plan was shown in chat. Scope: the task life cycle (FIND-INT-064). Delegations run as generic agents with the role stated in the briefing, because this repository registers no executor or antagonist. Defaults taken: life cycle is ADR 0025, product principles ADR 0026 (PROPOSED); a deterministic `maestro task open` and `maestro task close`.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 079 | Read `src/cli.ts`, `src/guards/`, the rules block and the skills; report where the command fits and how `verify` is found | executor, haiku | skip, read only |
+| 080 | Tests first, then `maestro task open` and `maestro task close`, version, `npm run verify` | executor, sonnet | reviewed in 082 |
+| 081 | ADR 0025 (cycle, mermaid diagrams, options, trade-offs), ADR 0026 (principles, PROPOSED), `docs/workflow`, rules block, skills | executor, sonnet | reviewed in 082 |
+| 082 | Review of the code that removes worktrees and branches, and of the texts | antagonist, sonnet | call (rule 8: costly error, tests do not cover everything) |
+| 083 | Link checks and counts | executor, haiku | skip |
+
+**Decision:** approved by the human on 2026-12-09.
+
+### Phase 7, round 1 — antagonist 082 (2026-12-09)
+
+- Reason (rule 8): `maestro task close` removes worktrees and branches; an error is costly and tests do not cover every case.
+- Rule 14a, self-check before the round: `npm run verify` exit 0 (181 files, 1604 tests) re-run by the maestro after 080; tests exist for each step; ADR format followed; links added. Known gaps handed to the antagonist, not fixed first: `gh` path untested, mermaid not rendered, `ticket-init` step 2 left as it was.
+- Rule 14b, rough cost: one round, a sonnet antagonist, about 150k tokens; budget of 2 rounds. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.
+- Result 082: `CHANGES_REQUIRED`, 2 FAIL (criteria 4 and 5), 6 WARN, 1 PASS. Six real defects (F1 to F6), two of them break R3 (a worktree of another branch removed; the `.claude/worktrees/` guard bypassed by a symlink). All confirmed by probes, none by the maestro yet; fixed in delegation 084 and re-judged in round 2 (085). Clone and probe directories left in `/tmp` for the human to remove.
+- Round 2 (antagonist 085): reason: the fixes touch the code that removes worktrees; budget: the second and last round of the estimate in rule 14b. Self-check (14a): `npm run verify` re-run by the maestro, exit 0, 181 files, 1630 tests; Q58 (squash merge) open for the human, not a reason to withhold the round.
+- Result 085: `CHANGES_REQUIRED`, 0 FAIL, 7 WARN, 2 PASS. Seven new defects (D1 to D7, none dangerous: nothing is removed wrongly), the six of round 1 are fixed. Rule 14c bar: no FAIL; every WARN to be fixed in delegation 086 (tests first). The budget of two rounds is spent: a round 3 is the human's call at the gate, otherwise this deliverable is marked "antagonist skipped after fixes" in `FINDINGS.md`.
+
+## Orchestration plan — Phase 7, additions (2026-12-09)
+
+Approved by the human: "faz as duas, tenta o rm primeiro" (FIND-INT-065, test and fix) and the round 2 fixes follow the same scope. Executors as generic agents.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 086 | Fix D1 to D7 of round 2, tests first | executor, sonnet | none (budget spent; human decides at the gate) |
+| 087 | FIND-INT-065: a temporary root per project and a deterministic cleanup (`maestro task tmp new` and `clean`), called by `task close`; briefing templates use it | executor, sonnet | call at the gate if the human asks |
+| 083 | Link checks and counts | executor, haiku | skip |
+
+**Decision:** approved by the human on 2026-12-09.
+- 083 (haiku, read only): links (61 targets), ADR rows, finding statuses, step ids doc against code in both directions, six mermaid blocks (brackets, quotes, edges): no problem. Mermaid not rendered. Antagonist round 3: not run, the human decides at the gate; until then this deliverable is "antagonist skipped after fixes" (rule 8 marker below).
+
+## Orchestration plan — Phase 7, round 3 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("sim, pode registrar o plano e disparar a rodada 3"), after the plan was shown and the human had also approved my recommendation for Q58 and for this round.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 088 | Review of the code that removes files: `src/task/close.ts`, `src/task/tmp.ts` and their tests (deliveries 086 and 087); the two fixes since round 2 | antagonist, sonnet | this is the round |
+
+- Reason (rule 8): `task close` and `task tmp clean` remove worktrees, branches and directories; the first was fixed in 086 and the second is new in 087 and was never reviewed.
+- Rule 14a, self-check before the round: `npm run verify` exit 0 (182 files, 1667 tests) on `feat/claude-kit-phase7` at `0ef9e9e`; tests exist for each step; known gaps handed to the antagonist, not fixed first: real `gh` path untested, D1 branch-removal-failure path untested, mermaid not rendered.
+- Rule 14b, rough cost: one round, a sonnet antagonist, about 150k tokens. This is a third round, beyond the budget of 2 in the earlier estimate, authorized by the human. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.
+- Temporary files: the maestro created the two directories with `maestro task tmp new`; the antagonist uses only them; the maestro runs `maestro task tmp clean` after the result is recorded.
+
+**Decision:** approved by the human on 2026-12-09.
+- Result 088 (round 3): `CHANGES_REQUIRED`, 1 FAIL (criterion 5: `close` destroys ignored files silently), 8 WARN, 0 PASS. Nine defects R3-1 to R3-9, see `delegations/088-antagonist-result.md`. Rule 14c bar: no FAIL, every WARN fixed or accepted. The fix plan goes to the human for approval before any delegation.
+
+## Orchestration plan — Phase 7, round 3 fixes (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("certo, prossiga"), including my recommendation for R3-7: `task close` removes only the temporary directories of its own task (named by the branch label); a plain `tmp clean` with no `--path` stays the explicit way to clear the whole project root.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 089 | Fix R3-1 to R3-9 of result 088, tests first (red seen, then green), docs and ADR 0025 updated, `npm run verify` | executor, sonnet | a short read-only check of R3-1 to R3-9 (090), the human decides |
+
+**Decision:** approved by the human on 2026-12-09.
+- Result 089: R3-1 to R3-9 fixed, `npm run verify` re-run by the maestro: exit 0, 182 files, 1680 tests, version 2.1.92. Executor admits the red runs were partly clean (see `delegations/089-executor-result.md`). A short read-only check (090) is proposed to the human; the deliverable stays "round 3 fixed, not re-judged" until then.
+
+## Orchestration plan — Phase 7, check 090 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("pode").
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 090 | Short read-only check that R3-1 to R3-9 are really fixed, with probes against the new code | antagonist, sonnet | this is the check |
+
+- Reason (rule 8): the code removes files and the red runs of 089 were partly clean.
+- Rule 14a, self-check: `npm run verify` exit 0, 182 files, 1680 tests, re-run by the maestro at `7d42f75`; no `--force`, `-D` or `rm -rf` in `src/task` (grep).
+- Rule 14b, rough cost: one short round, sonnet, about 100k tokens, beyond the earlier budget, authorized by the human. Success bar (14c): no FAIL, every WARN fixed or accepted by the human.
+- Temporary files: made by `maestro task tmp new`; the maestro runs `maestro task tmp clean` afterwards.
+
+**Decision:** approved by the human on 2026-12-09.
+- Result 090: `CHANGES_REQUIRED`, 8 of 9 FIXED, R3-7 NOT FIXED, 1 new FAIL (N1, a deadlock in `close` after a manual `git worktree prune`), 3 WARN (N2 ignored `node_modules` makes `close` unusable in one step, N3 docs, N4 marker after a move). See `delegations/090-antagonist-result.md`. The fix plan goes to the human.
+
+## Orchestration plan — Phase 7, check 090 fixes (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("Sim, li tudo e faz sentido. Pode seguir sim"), including the `--allow-ignored <path>` flag for N2.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 091 | Fix R3-7, N1, N2, N3 of result 090, tests first; note N4 in the known limits; `npm run verify` | executor, sonnet | none planned; the human decides on one more check |
+
+**Decision:** approved by the human on 2026-12-09.
+
+## Orchestration plan — Phase 7, `maestro ticket` (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("aprovado"), after Q59 to Q62. Scope: `maestro ticket init|status|check` and `ticket progress set`, the progress index `PROGRESS.yaml`, the Wayfinder and next-session prompt printed by the tool (FIND-INT-018, Q20, Q21). Delegations start only after 091 returns, because both touch `src/cli.ts`, the rules block, the skills and `REQUIREMENTS.md`.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 092a | ADR 0027 (PROPOSED): `maestro ticket`, the `PROGRESS.yaml` format, the `check` rules, known limits | executor, sonnet | reviewed in 094 |
+| 092 | Tests first, then `src/ticket/` (`init`, `status`, `check`, `progress set`), register in `src/cli.ts`, version, `npm run verify` | executor, sonnet | reviewed in 094 |
+| 093 | Skills `ticket-init` and `ticket-verify`, rules block, `behavior.md`, docs, `REQUIREMENTS.md` | executor, sonnet | reviewed in 094 |
+| 094 | Review of the code and the texts | antagonist, sonnet | call (rule 8: a new command that writes files and a new format) |
+| 095 | Link checks and counts | executor, haiku | skip |
+
+- Rule 14b, rough cost of 094: one round, a sonnet antagonist, about 150k tokens; budget 2 rounds. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.
+- Temporary files only through `maestro task tmp new`; the maestro runs `maestro task tmp clean` after each result.
+
+**Decision:** approved by the human on 2026-12-09.
+- Result 091: R3-7, N1, N2, N3 fixed, N4 documented; `npm run verify` re-run by the maestro: exit 0, 182 files, 1691 tests, version 2.1.93. A new antagonist round on `task` is not planned; the human may ask for one at the gate (the deliverable is "fixed after round 3 and check 090, not re-judged").
+- Result 092a: ADR 0027 PROPOSED, seven open points with recommendations, shown to the human before 092 starts.
+- The human answered "Sim" to the seven open points of ADR 0027 (as recommended); 092 starts (brief `delegations/092-executor-brief.md`).
+- Result 092: `maestro ticket init|progress set|status|check` delivered, `npm run verify` re-run by the maestro: exit 0, 186 files, 1786 tests, version 2.1.94. Red run clean for 91 of 95 (4 vacuous passes), see `delegations/092-executor-result.md`.
+- Step 093 starts (briefing `delegations/093-executor-brief.md`), under the plan approved on 2026-12-09.
+- Result 093: ticket commands wired into the rules block, skills `ticket-init`, `ticket-verify`, `delegate`, `behavior.md`, docs (`docs/workflow/ticket-commands.md`, enforcement matrix RF-06), ADR 0027 implementation notes; FIND-INT-018 and the PROGRESS.yaml FOLLOW-UP "delivered, pending review". `npm run verify` re-run by the maestro: exit 0, 187 files, 1789 tests, version 2.1.96. One existing assertion in `tests/setup-delivers-templates.test.ts` was relaxed (it forbade the string `maestro ticket` in a skill, which contradicts the task): flagged for the human.
+
+## Orchestration plan — 096, `ticket init --adopt` (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 (answer "A" to the adoption gap, FIND-INT-066, found by dogfooding).
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 096 | Tests first, then `maestro ticket init --adopt`, ADR 0027 amendment, docs/skill text, version, `npm run verify` | executor, sonnet | reviewed in 094 |
+
+- Rule 14b: no extra round; 094 (already planned, one round, budget 2) covers `--adopt`. Bar 14c unchanged.
+- Temporary files only through `maestro task tmp new`.
+- Result 096: `init --adopt` delivered, `npm run verify` re-run by the maestro: exit 0, 188 files, version 2.1.98. Red run: 12 of 15 red, 3 vacuous passes. See `delegations/096-executor-result.md`.
+- Dogfooding on CLAUDE-KIT-001 (2026-12-09): `ticket init --adopt` created PROGRESS.yaml and the NEXT-SESSION block; `progress set` for phases 0-9; `ticket check` exit 0 (8 OK, 0 WARN, 0 FAIL); `ticket status` exit 0 (exit codes captured without a pipe).
+- Step 094 starts (briefing `delegations/094-antagonist-brief.md`), under the plan approved on 2026-12-09; scope now includes `--adopt` (096).
+- Result 094: antagonist verdict FAIL (2 FAIL: A-1, A-2; 7 WARN: A-3..A-9), see `delegations/094-antagonist-result.md`. Rule 14c: every WARN is fixed or accepted by the human with a reason. Waiting for the human's decision on the fix scope.
+
+## Orchestration plan — 096b, fixes of antagonist 094 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("prossiga", after the scope choice A: fix all nine, A-1 to A-9, recommended).
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 096b | Tests first, then fix A-1..A-9 in `src/ticket/`, docs, version, `npm run verify` | executor, sonnet | short re-check (read only, sonnet), then check 095 (haiku) |
+
+- Rule 14b: re-check about 60k tokens, one round; bar 14c: no FAIL, every WARN fixed or accepted by the human.
+- Temporary files only through `maestro task tmp new`.
+- Result 096b: A-1..A-8 fixed, A-9 tests added; `npm run verify` re-run by the maestro: exit 0, 189 files, 1824 tests, version 2.1.99. Red run: 16 of 20 red, 4 vacuous guards. See `delegations/096b-executor-result.md`. Next: short re-check (097), then check 095.
+- Step 097 starts (short re-check of 096b, read only, sonnet; briefing `delegations/097-antagonist-brief.md`), under the plan approved on 2026-12-09 ("prossiga" on the 096b plan, which lists the short re-check).
+- Result 097: antagonist verdict PASS (0 FAIL, 3 WARN: B-1 FIFO hang, B-2 prototype-key false positive, B-3 CRLF reason), see `delegations/097-antagonist-result.md`. Rule 14c: each WARN fixed or accepted by the human. Waiting for the human.
+
+## Orchestration plan — 096c, fixes of re-check 097 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("Aceito todas as recomendações": option A, fix B-1, B-2, B-3 and confirm the clear refusal of a lost parallel `progress set`).
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 096c | Tests first, then B-1..B-3, check the losers of a parallel `progress set`, docs, version, `npm run verify` | executor, sonnet | none; the maestro re-runs verify and the targeted repros, then check 095 (haiku) |
+
+- Rule 14b: no new antagonist round; bar 14c: every WARN of 097 fixed (B-1..B-3). Temporary files only through `maestro task tmp new`.
+- Result 096c: B-1..B-3 fixed and the lost parallel `progress set` fixed with a lock; `npm run verify` re-run by the maestro: exit 0, 189 files, 1839 tests, version 2.1.100; hand probes (6 parallel, FIFO) as expected. See `delegations/096c-executor-result.md`. Next: check 095.
+- Result 095: PASS on checks 1, 2, 4, 5, 6; check 3 was a false FAIL (the checker's shell quoting), re-run by the maestro with every `--help` exit 0 and every cited flag present. See `delegations/095-checker-result.md`.
+- Gate question 1 (2026-12-09): the human answered "A": ADR 0026 accepted as written, the three principles confirmed as his own. Status ACCEPTED in the ADR, `docs/adr/README.md` and `adr/000-index.md`.
+- Gate decisions (2026-12-09), human: "eu já disse que eu aceito tudo, como escrito": ADRs 0025 and 0027 ACCEPTED (0026 earlier); FIND-INT-018, 064, 065, 066 and the PROGRESS.yaml FOLLOW-UP marked fixed and archived; the relaxed assertion in `tests/setup-delivers-templates.test.ts` accepted as is; FIND-INT-067 opened for the silent pattern fallback; working agreement 15 not promoted (left as written, no change). Next: `gh pr ready` and notify.
+- Gate decision (2026-12-09), human: "opção B": working agreement 15 promoted to a product rule (ADR 0026, METHODOLOGY rule 15, FIND-INT-063); docs only, the check and the skill text stay for the next phase.

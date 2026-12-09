@@ -1,0 +1,8 @@
+# Result 084 — executor (sonnet): fixes of round 1
+
+Report of the subagent, shortened. `npm run verify`: exit 0, 181 files, 1630 tests (maestro re-ran it: same). Version 2.1.89.
+
+- F6: git calls run without `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE`, `GIT_PREFIX`. F5: `realPath` and `isInside` compare resolved paths, including through a parent symlink. F1, F3, F4: `close` runs a preflight (path not the primary, not its parent, not under `.claude/worktrees/`; worktree on `--branch`, clean, no unpushed; primary clean; branch an ancestor of the local default) and removes only when every check passes; a refusal says "nothing was removed". F2: new step A0 validates the branch name and path before verify; an A6 failure says what remains and prints the removal commands.
+- Tests: 45 in `task-open` and `task-close`; 22 red before the fix, 45 green after. Two caveats: the unpushed and squash tests use a stand-in `gh` executable on PATH that answers `MERGED` (git stays real); the F5 failure tests call `confirmSingleHealthy` directly because the preflight makes those states unreachable through `close`. One test setup was changed after its red run and never seen red.
+- Docs: ADR 0025 and `docs/workflow/task-life-cycle.md` corrected and new limits listed; `REQUIREMENTS.md` has a "Task life cycle" section mapping R1 to R6; `QUESTIONS.md` Q58 opened (squash-merged branch: keep the refusal, recommended, or allow `-D` only after `gh` says MERGED); not answered.
+- Not done: mermaid not rendered; a half-done cleanup if `branch -d` fails after the worktree is removed is documented, untested; real `gh` untested.
