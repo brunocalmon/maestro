@@ -439,3 +439,18 @@ Approved by the human: "faz as duas, tenta o rm primeiro" (FIND-INT-065, test an
 
 **Decision:** approved by the human on 2026-12-09.
 - 083 (haiku, read only): links (61 targets), ADR rows, finding statuses, step ids doc against code in both directions, six mermaid blocks (brackets, quotes, edges): no problem. Mermaid not rendered. Antagonist round 3: not run, the human decides at the gate; until then this deliverable is "antagonist skipped after fixes" (rule 8 marker below).
+
+## Orchestration plan — Phase 7, round 3 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("sim, pode registrar o plano e disparar a rodada 3"), after the plan was shown and the human had also approved my recommendation for Q58 and for this round.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 088 | Review of the code that removes files: `src/task/close.ts`, `src/task/tmp.ts` and their tests (deliveries 086 and 087); the two fixes since round 2 | antagonist, sonnet | this is the round |
+
+- Reason (rule 8): `task close` and `task tmp clean` remove worktrees, branches and directories; the first was fixed in 086 and the second is new in 087 and was never reviewed.
+- Rule 14a, self-check before the round: `npm run verify` exit 0 (182 files, 1667 tests) on `feat/claude-kit-phase7` at `0ef9e9e`; tests exist for each step; known gaps handed to the antagonist, not fixed first: real `gh` path untested, D1 branch-removal-failure path untested, mermaid not rendered.
+- Rule 14b, rough cost: one round, a sonnet antagonist, about 150k tokens. This is a third round, beyond the budget of 2 in the earlier estimate, authorized by the human. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.
+- Temporary files: the maestro created the two directories with `maestro task tmp new`; the antagonist uses only them; the maestro runs `maestro task tmp clean` after the result is recorded.
+
+**Decision:** approved by the human on 2026-12-09.
