@@ -56,7 +56,7 @@ describe("guard-delegation-plan judges the plan of the ticket", () => {
   });
 
   it.each([
-    "approved", "Approved, by Bruno", "APPROVED", "approved. Go", "approved; later", "approved: yes", "approved— go",
+    "approved", "Approved, by Bruno", "APPROVED", "approved. Go", "approved; later", "approved: yes", "approved— go", "approved — go", "approved—go", "Approved — go", "approved  —  go",
     "approved by the human on 2026-12-09", "approved on 2026-12-09", "Approved per the plan",
   ])("allows the decision %j", (decision) => {
     allowed(call(plan(decision)));
@@ -64,13 +64,18 @@ describe("guard-delegation-plan judges the plan of the ticket", () => {
 
   it.each([
     "not approved", "Not approved, by the human", "pending", "<approved / not approved, by the human>", "",
-    "approved-not", "approved? no", "approvedish", "approved but not yet", "approved (2026-01-01)", "approved bypass",
+    "approved-not", "approved? no", "approvedish", "approved but not yet", "approved (2026-01-01)", "approved bypass", "approved -- go", "approved - go", "approved -not",
   ])(
     "refuses the decision %j",
     (decision) => {
       refused(call(plan(decision)), file, /Decision/);
     },
   );
+
+  it("finds a plan under a heading on line 1 of a file that starts with a BOM", () => {
+    allowed(call(`\uFEFF${plan("approved").replace(/^# Audit\n\n/, "")}`));
+    refused(call(`\uFEFF${plan("not approved").replace(/^# Audit\n\n/, "")}`), file, /not approved/);
+  });
 
   it("refuses a plan without a Decision line", () => {
     refused(call(plan("approved").replace(/^\*\*Decision.*$/m, "")), file, /no "\*\*Decision:\*\*" line/);

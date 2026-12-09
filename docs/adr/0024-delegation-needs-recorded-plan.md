@@ -36,8 +36,8 @@ it does not check the model.
 
 - The record is: the last `## Orchestration plan` section, with a table row that
   has no `<placeholder>`, and a last `**Decision:**` line that is the word
-  `approved` (any letter case) alone, or followed by `,`, `.`, `;`, `:` or `—`,
-  or by a space and then `by`, `on` or `per`. `approved-not`, `approvedish`,
+  `approved` (any letter case) alone, or followed by `,`, `.`, `;` or `:`, by `—` (which may be
+  preceded by spaces), or by a space and then `by`, `on` or `per`. `approved-not`, `approvedish`,
   `approved but not yet` and `not approved` do not count. An `AUDIT.md` that is
   not a regular file counts as unreadable and is never opened.
 - A ticket branch without its folder or `AUDIT.md` is refused.
@@ -86,7 +86,7 @@ A refusal: exit 2, on stderr (`src/guards/run.ts`):
 
 ```text
 guard-delegation-plan: delegation to <type> refused.
-Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: under "## Orchestration plan", a filled table row and a "**Decision:**" line that is "approved" alone or is followed by , . ; : — or by a space and by, on or per.
+Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: under "## Orchestration plan", a filled table row and a "**Decision:**" line that is "approved" alone or is followed by , . ; : or by — (which may be preceded by spaces) or by a space and by, on or per.
 Found: <path to AUDIT.md>: <what is missing>.
 Do: present the orchestration plan to the person and record their decision in <path to AUDIT.md>; write "approved" only when they approve it.
 ```

@@ -374,3 +374,12 @@ Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` a
 - Reason (rule 8): round 1 returned `CHANGES_REQUIRED`, and the fixes (075) change what `guard-delegation-plan` accepts and how it reads a record.
 - Estimate (rule 14b): 40k to 150k tokens, antagonist on sonnet (round 1 cost about 37k). Last round of the two.
 - Answer (Q53): fix the decision wording and the FIFO read, list the other bypasses in the matrix; those listed bypasses do not lower a grade.
+- Cost of round 2: about 104k tokens (estimate 40k to 150k).
+
+## Round 2 — Phase 6 delivery: result (delegation 076, 2026-12-09)
+
+`VERDICT: CHANGES_REQUIRED`: 0 FAIL, 2 WARN (criteria 3 and 5), 7 PASS; R4 not probed because `guard-destructive` refused the agent's probe. Report in `delegations/076-antagonist-result.md`.
+
+- Maestro check: both WARN reproduced (a space before `—` was refused; a BOM hides a heading on line 1, a narrow case).
+- Answer (Q54): fix both, list the rest in the matrix, no round 3. Fixed in delegation 077 (2.1.85, 1584 tests); `approved.NOT`, `Task`, namespaced types, other letter case and malformed JSON are listed as limits.
+- Rule 14c: no FAIL; both WARN fixed; the listed gaps are accepted by the human with Q54.

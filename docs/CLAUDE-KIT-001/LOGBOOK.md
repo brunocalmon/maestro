@@ -916,3 +916,11 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — Review 074 round 1, fixes (delegation 075)
 
 - 2.1.84. `npm run verify`: exit 0, 179 files, 1576 tests. Round 1 of review 074: CHANGES_REQUIRED (0 FAIL, 5 WARN). Decision wording and FIFO `AUDIT.md` fixed; remaining bypasses listed in the matrix (Q53).
+
+## 2026-12-09 — Idea kept for later: local search index over the ticket records
+
+- Not in scope of Phase 6; a new feature the human wants to explore later. Goal: cut the tokens an agent spends rereading `LOGBOOK.md`, `AUDIT.md`, `QUESTIONS.md` and the wiki. Sketch: a deterministic tool with a local SQLite reverse (inverted) index; a word query returns the top N summaries, each with file and line, and the agent opens the full passage only when needed; a fixed, renewed digest as the cold-start read. Trade-offs open (index freshness, which files, summary source, size of the digest). To triage as a feature issue after the gate.
+
+## 2026-12-09 — Review 076 round 2, fixes (delegation 077)
+
+- 2.1.85. `npm run verify`: exit 0, 179 files, 1584 tests. Round 2: CHANGES_REQUIRED (0 FAIL, 2 WARN); space before `—` accepted, BOM stripped, other gaps listed in the matrix (Q54).

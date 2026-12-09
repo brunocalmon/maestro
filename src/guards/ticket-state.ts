@@ -263,7 +263,7 @@ export function ticketState(repository: Repository, settings: WorkflowSection): 
 function markdownLines(text: string): string[] {
   let fence: string | null = null;
   let comment = false;
-  return text.split(/\r?\n/).map((line) => {
+  return text.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => {
     if (fence !== null) {
       const end = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line)?.[1];
       if (end?.startsWith(fence)) fence = null;

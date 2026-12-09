@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q54 — How are the 2 WARN of round 2 of review 076 handled?
+
+- **Recommended:** fix both (space before `—`, BOM), list the other gaps in the matrix, no round 3.
+- **Answer (2026-12-09):** "Corrigir os 2 + documentar o resto (Recomendado)"
+
 ### Q53 — Which points of round 1 of review 074 are fixed before round 2?
 
 - **Recommended:** fix two defects (`guard-delegation-plan` counting "approved-not" and "approved? no" as approved; a FIFO `AUDIT.md` hanging it) and list the remaining bypasses in the enforcement matrix as still getting through.

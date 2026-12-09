@@ -204,9 +204,9 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
   ].join("\n");
 }
 
-/** The word `approved` alone, or followed by one of `,` `.` `;` `:` `—`, or by a space and `by`, `on` or `per`. */
-const APPROVAL = /^approved(?:$|[,.;:—]|\s+(?:by|on|per)(?![\p{L}\p{N}_]))/iu;
-const APPROVAL_WORDING = "\"approved\", \"approved,\" (or . ; : —), \"approved by\", \"approved on\" or \"approved per\"";
+/** The word `approved` alone, or followed by one of `,` `.` `;` `:`, by `—` (after optional spaces), or by a space and `by`, `on` or `per`. */
+const APPROVAL = /^approved(?:$|[,.;:]|\s*—|\s+(?:by|on|per)(?![\p{L}\p{N}_]))/iu;
+const APPROVAL_WORDING = "\"approved\", \"approved,\" (or . ; :), \"approved —\" (the dash may follow after spaces), \"approved by\", \"approved on\" or \"approved per\"";
 
 /** What the ticket's `AUDIT.md` lacks to show an approved plan, or `null` when it shows one. */
 function planObstacle(file: string): string | null {
