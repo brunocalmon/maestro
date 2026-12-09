@@ -20,6 +20,9 @@ The ADRs of this project. The rules below are decided in
 | 0019 | Antagonist mandatory by default, optional by configuration | PROPOSED | Review gate | [0019-antagonist-mandatory-by-default.md](0019-antagonist-mandatory-by-default.md) |
 | 0020 | ADR location and format | PROPOSED | Documentation | [0020-adr-location-and-format.md](0020-adr-location-and-format.md) |
 | 0021 | A filled `maestro.subagents` list replaces the default subagents | PROPOSED | Agent registry, workflow settings | [0021-subagent-list-replaces-defaults.md](0021-subagent-list-replaces-defaults.md) |
+| 0022 | Each workflow guard is a hook script that calls `maestro guard` | PROPOSED | Hooks, workflow guards | [0022-workflow-guards-call-maestro-guard.md](0022-workflow-guards-call-maestro-guard.md) |
+| 0023 | `ask` confirms where the permission mode allows it; a push asks in mode local | PROPOSED | Hooks, push | [0023-ask-decision-and-push-confirmation.md](0023-ask-decision-and-push-confirmation.md) |
+| 0024 | A delegation on a ticket needs a recorded, approved orchestration plan | PROPOSED | Hooks, delegation | [0024-delegation-needs-recorded-plan.md](0024-delegation-needs-recorded-plan.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
@@ -30,7 +33,7 @@ all of them in the same step.
 - One sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file
   per decision.
 - ADRs 0010–0018 keep the numbers they had before they moved here. The next ADR
-  is `0022`.
+  is `0025`.
 
 ## Format
 
@@ -73,4 +76,5 @@ spec §9, and ADR 0020 amends the location set by D9.
 | D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
 | D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
 
-ADRs 0018–0021 have no spec or design number; ADR 0021 extends D15.
+ADRs 0018–0024 have no spec or design number; ADR 0021 extends D15 and ADR 0024
+extends ADR 0017.

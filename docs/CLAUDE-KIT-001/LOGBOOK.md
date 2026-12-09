@@ -908,3 +908,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — `guard-delegation-plan` delivered (delegation 072)
 
 - 2.1.83. `npm run verify`: exit 0, 179 files, 1562 tests. FIND-INT-053 archived; live check pending.
+
+## 2026-12-09 — Docs, matrix and ADRs 0022–0024 (delegation 073)
+
+- The executor stopped on a spend limit; maestro reviewed and kept its files (`073-executor-blocked.md`). `npm run verify`: exit 0, 179 files, 1562 tests. ADRs 0022–0024 added as `PROPOSED`.
