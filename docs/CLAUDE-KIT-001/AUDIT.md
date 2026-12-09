@@ -527,3 +527,5 @@ Approved by the human in chat on 2026-12-09 (answer "A" to the adoption gap, FIN
 - Rule 14b: no extra round; 094 (already planned, one round, budget 2) covers `--adopt`. Bar 14c unchanged.
 - Temporary files only through `maestro task tmp new`.
 - Result 096: `init --adopt` delivered, `npm run verify` re-run by the maestro: exit 0, 188 files, version 2.1.98. Red run: 12 of 15 red, 3 vacuous passes. See `delegations/096-executor-result.md`.
+- Dogfooding on CLAUDE-KIT-001 (2026-12-09): `ticket init --adopt` created PROGRESS.yaml and the NEXT-SESSION block; `progress set` for phases 0-9; `ticket check` exit 0 (8 OK, 0 WARN, 0 FAIL); `ticket status` exit 0 (exit codes captured without a pipe).
+- Step 094 starts (briefing `delegations/094-antagonist-brief.md`), under the plan approved on 2026-12-09; scope now includes `--adopt` (096).
