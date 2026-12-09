@@ -454,3 +454,4 @@ Approved by the human in chat on 2026-12-09 ("sim, pode registrar o plano e disp
 - Temporary files: the maestro created the two directories with `maestro task tmp new`; the antagonist uses only them; the maestro runs `maestro task tmp clean` after the result is recorded.
 
 **Decision:** approved by the human on 2026-12-09.
+- Result 088 (round 3): `CHANGES_REQUIRED`, 1 FAIL (criterion 5: `close` destroys ignored files silently), 8 WARN, 0 PASS. Nine defects R3-1 to R3-9, see `delegations/088-antagonist-result.md`. Rule 14c bar: no FAIL, every WARN fixed or accepted. The fix plan goes to the human for approval before any delegation.
