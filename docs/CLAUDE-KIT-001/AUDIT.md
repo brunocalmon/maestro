@@ -455,3 +455,13 @@ Approved by the human in chat on 2026-12-09 ("sim, pode registrar o plano e disp
 
 **Decision:** approved by the human on 2026-12-09.
 - Result 088 (round 3): `CHANGES_REQUIRED`, 1 FAIL (criterion 5: `close` destroys ignored files silently), 8 WARN, 0 PASS. Nine defects R3-1 to R3-9, see `delegations/088-antagonist-result.md`. Rule 14c bar: no FAIL, every WARN fixed or accepted. The fix plan goes to the human for approval before any delegation.
+
+## Orchestration plan — Phase 7, round 3 fixes (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("certo, prossiga"), including my recommendation for R3-7: `task close` removes only the temporary directories of its own task (named by the branch label); a plain `tmp clean` with no `--path` stays the explicit way to clear the whole project root.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 089 | Fix R3-1 to R3-9 of result 088, tests first (red seen, then green), docs and ADR 0025 updated, `npm run verify` | executor, sonnet | a short read-only check of R3-1 to R3-9 (090), the human decides |
+
+**Decision:** approved by the human on 2026-12-09.
