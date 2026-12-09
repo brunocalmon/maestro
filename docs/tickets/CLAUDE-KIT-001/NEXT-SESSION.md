@@ -2,7 +2,7 @@
 
 ## Prompt to paste
 
-CLAUDE-KIT-001, Phase 8, worktree `/home/bcalmon/Projects/maestro-wt-phase8`, branch `feat/claude-kit-phase8` (no PR opened yet). Start from `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`. Run `npm install && npm run build`, then `node dist/cli.js ticket status` and `node dist/cli.js ticket check` (the global `maestro` binary is stale; use `dist/cli.js`). Check `git status`: delegation 107 (the fix round for antagonist 106) may have left uncommitted work. Read `delegations/107-executor-result.md` if it exists, review the diff, run `npm run verify`, commit. Then ask the antagonist for a last re-check (108) of C-1 and C-13, and go to the gate. No Co-Authored-By trailer (project rule; the `protect-authorship` hook blocks it).
+CLAUDE-KIT-001, Phase 8 follow-up (an intermediate phase, "8b"). Phase 8 was merged AS-IS, unvalidated, with `npm run verify` RED (2 known failing tests in `tests/docs-migrate.test.ts`) and delegation 107 half-done. Create the follow-up worktree from `main` with `maestro task open` (branch `feat/claude-kit-phase8-followup`). Start from `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`. Run `npm install && npm run build`, `node dist/cli.js ticket status`, `node dist/cli.js ticket check` (the global `maestro` binary is stale). First finish the 107 round (the "Left" list under State), get `npm run verify` green, bump the version once, then antagonist 108 on C-1 and C-13, then the open findings and the gate. PROGRESS.yaml still says phase 8 in-progress: keep it so until the follow-up ends. No Co-Authored-By trailer.
 
 ## State
 
