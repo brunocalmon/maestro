@@ -92,7 +92,7 @@ const USAGE_TOP =
   "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n" +
   "  task <open|close|tmp> ... Start or finish a task; a temporary root per project.\n" +
   "  ticket <init|progress set|status|check> ... Start a ticket, keep its progress cache, print the Wayfinder.\n" +
-  "  docs <init> ...       Create the docs layout (one folder per kind of document).\n\n" +
+  "  docs <init|migrate> ... Create or migrate to the docs layout (one folder per kind).\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
 /**

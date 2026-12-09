@@ -1021,3 +1021,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Every reader of `<docs.root>/<ticket>/` now reads `<docs.root>/tickets/<ticket>/`: ticket commands, the guards, setup template delivery (the template is delivered to `<docs.root>/tickets/_template/`), skills, templates, `docs/workflow/*.md`. When the ticket is missing and the old folder exists, the message says to run `maestro docs migrate --dry-run` (the command arrives in slice 2). The silent-allow guards (approval gate, pr-draft, stop-logbook, push) print no hint: they allow without output when the folder is missing.
 - Tests: 1861 pass; the existing assertions that placed a ticket or the template at the old path were changed on purpose, none deleted or relaxed (listed in the result record). Version 2.1.104.
 - Expected: `node dist/cli.js ticket check` now fails to find this repository's own ticket (still at `docs/CLAUDE-KIT-001/`) until slice 4 moves the records.
+
+## 2026-12-09 — Phase 8 item 6 (slice 2): `maestro docs migrate`
+
+- Slice 2 of ADR 0028 by the executor (delegation record 100). New `src/docs/migrate.ts` and the `migrate` subcommand: M1 clean tree, M2 old layout, M3 collisions, M4/M5 `git mv` of ticket folders, `_template/` and `findings/`, M6 rewrite of relative links and whole-segment cited paths, M7 `docs init`, M8 confirm; `--dry-run` prints the plan with `DRY` and writes nothing; it never commits and is idempotent. It refuses, moving nothing, a dirty tree, a destination with content, an unknown root folder, a loose file and a ticket-pattern folder without INDEX.md.
+- Everything is validated and the rewrites computed before the first move; a failing move or write reports exactly what moved. The decisions where the ADR was silent and the open points are in the record.
+- Tests: 1874 pass (13 new, none removed or relaxed). Version 2.1.105. This repository is not migrated yet (slice 4).
