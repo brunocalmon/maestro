@@ -39,6 +39,10 @@ whether this branch or something else caused it, open an issue that records the
 origin, and continue the cleanup only after it is recorded; priority decides
 whether to fix it now or later.
 
+Every briefing for the executor or the antagonist sends clones, logs and probes
+to the directory printed by `maestro task tmp new`, never to `mktemp -d`. Run
+`maestro task tmp clean` after the delegation result is recorded.
+
 Before any delegation, the plan is the escalation table of the `delegate`
 skill. State for each delegation what the agent receives, what it must return
 and why its model is the right size for the slice: the cheapest one that can

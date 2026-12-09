@@ -88,7 +88,7 @@ const USAGE_TOP =
   "  setup [--target ...]  Configure this project: hooks and skills.\n" +
   "  extension <create|repair> ...   Manage one extension artifact.\n" +
   "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n" +
-  "  task <open|close> ... Start or finish a task: verified, deterministic steps.\n\n" +
+  "  task <open|close|tmp> ... Start or finish a task; a temporary root per project.\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
 /**

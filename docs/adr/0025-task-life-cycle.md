@@ -52,7 +52,7 @@ checks that each step happened, or in which order.
 ## Decision
 
 `maestro task open` runs steps A1 to A6 and `maestro task close` runs steps F1 to
-F5, each step prints `OK <id>` or `FAIL <id>`, the command stops at the first
+F6, each step prints `OK <id>` or `FAIL <id>`, the command stops at the first
 `FAIL`, and the maestro runs them and states each step, with the rules block and
 the skills `ticket-init` and `ticket-verify` saying so.
 
@@ -139,6 +139,7 @@ flowchart TD
   F2 --> F3["F3: verify green on the updated default branch"]
   F3 --> F4["F4: ancestor check, remove worktree, branch, registration"]
   F4 --> F5["F5: single healthy default branch"]
+  F5 --> F6["F6: temporary files of the project removed (tool-owned, fs.rm)"]
   F1 -- FAIL --> S["Stop: nothing removed"]
   P -- refusal --> S
   F2 -- FAIL --> S
@@ -146,6 +147,7 @@ flowchart TD
   F4 -- refusal at the ancestor check --> S
   F4 -- FAIL after the worktree was removed --> H["Stop: partly removed; the message says what"]
   F5 -- FAIL --> K["Stop: cleanup was made, the check failed"]
+  F6 -- FAIL --> T["Reports what remains; nothing is undone"]
 ```
 
 Defect found on the updated default branch:
@@ -181,6 +183,13 @@ Known limits, paid by this decision (from
   falsely when the remote branch was deleted after a squash merge.
 - `--verify` runs through `sh -c`.
 - The real `gh` is not tested: the test fixtures have no GitHub remote; a stand-in `gh` answering `MERGED` covers the branch that trusts it.
+- F6 (FIND-INT-065) removes the project's temporary root, `<tmpdir>/maestro-<uid>/<8 hex of sha1 of the
+  primary repository>`, through `maestro task tmp clean`'s code: Node `fs.rm`, only after the root is
+  proven to be a real directory of the current user with this repository's marker, a symlink removed as
+  a link and never followed. It runs after F5 so a cleanup problem never blocks the branch and worktree
+  cleanup; an F6 failure undoes nothing and prints what remains. Trade-offs: the agent still cannot be
+  forced to create its temporary files there or to call `maestro task tmp clean`; `guard-destructive` is
+  untouched (no exception for `rm -rf`), the tool owns the deletion instead.
 - The tool cannot force an agent to run it. A guard that refuses a task branch
   or a phase start without the check is a follow-up and is not built.
 
@@ -191,7 +200,10 @@ Known limits, paid by this decision (from
   inherited `GIT_DIR` (P7); D1 (dangling symlink, failed `worktree add` removes
   its branch), D2 (path inside the primary), D4 (verify without the location
   variables), D5 (`@`, `refs/`).
-- `tests/task-close.test.ts`: F1 to F5, each failure stopping the run, the
+- `tests/task-tmp.test.ts`: `tmp new` and `tmp clean` (label, `--path` inside and outside, symlinks, root
+  that is a symlink, no marker, another repository's marker, missing root, not a git repository);
+  `tests/task-close.test.ts` also covers F6.
+- `tests/task-close.test.ts`: F1 to F6, each failure stopping the run, the
   preflight removing nothing (P1 another branch, P5 symlink into
   `.claude/worktrees/`, P7, dirty primary, primary and parent-of-primary,
   unpushed, squash), the cleanup, and each F5 failure through

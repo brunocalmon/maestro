@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { readdirSync, realpathSync } from "node:fs";
+import { tmpNew } from "../src/task/tmp";
 import { run } from "../src/cli";
 import { closeTask, confirmSingleHealthy } from "../src/task/close";
 import { openTask } from "../src/task/open";
@@ -33,6 +36,7 @@ describe("maestro task close", () => {
     const r = close();
     expect(r.exitCode).toBe(0);
     expect(r.output).toMatch(/^OK F5 single healthy main$/m);
+    expect(r.output.split("\n").at(-1)).toBe("OK F6 temporary files removed (0)");
     expect(existsSync(repo.worktree)).toBe(false);
     expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
     expect(git(repo.project, "rev-parse", "main")).toBe(git(repo.project, "rev-parse", "origin/main"));
@@ -400,5 +404,42 @@ describe("maestro task close: defects of round 2 (D3, D4, D6)", () => {
     commitFile(repo.worktree, "unmerged.txt");
     const r = close();
     expect(r.output).toMatch(/^FAIL F1 .*not merged/m);
+  });
+});
+
+describe("maestro task close: F6 temporary files", () => {
+  it("F6 removes the project temporary root contents and counts them", () => {
+    mergedTask();
+    const tmp = join(repo.base, "tmp");
+    mkdirSync(tmp);
+    const r = withEnv({ TMPDIR: tmp }, () => {
+      const n = tmpNew(repo.project, "probe");
+      expect(n.exitCode).toBe(0);
+      return close();
+    });
+    expect(r.exitCode).toBe(0);
+    expect(r.output.split("\n").at(-1)).toBe("OK F6 temporary files removed (1)");
+  });
+
+  it("an F6 failure does not undo F4 and prints what remains", () => {
+    mergedTask();
+    const tmp = join(repo.base, "tmp");
+    mkdirSync(tmp);
+    const r = withEnv({ TMPDIR: tmp }, () => {
+      const root = join(tmp, `maestro-${process.getuid?.() ?? 0}`);
+      mkdirSync(root, { recursive: true });
+      const sub = readdirSync(root);
+      expect(sub).toEqual([]);
+      const dir = realpathSync(repo.project);
+      const id = createHash("sha1").update(dir).digest("hex").slice(0, 8);
+      mkdirSync(join(root, id));
+      writeFileSync(join(root, id, "keep"), "k"); // a root with no marker
+      return close();
+    });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^OK F5 /m);
+    expect(r.output).toMatch(/^FAIL F6 .*marker.*remains/m);
+    expect(existsSync(repo.worktree)).toBe(false);
+    expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
   });
 });

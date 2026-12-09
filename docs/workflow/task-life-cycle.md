@@ -11,7 +11,9 @@ deterministic commands below. The decision is
 | Command | Steps | Output |
 | --- | --- | --- |
 | `maestro task open --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]` | A0 to A6 | `OK <id>` or `FAIL <id>` per step, stopping at the first `FAIL` |
-| `maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]` | F1 to F5 | the same |
+| `maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]` | F1 to F6 | the same |
+| `maestro task tmp new [--label <name>]` | one step | `OK tmp created`, then the absolute path of the new directory as the last line |
+| `maestro task tmp clean [--path <dir>]` | one step | `removed <n> entries` and `OK single clean`, or `OK nothing to clean`, or `FAIL tmp ...` |
 
 Both run in the primary repository. Without `--verify`, `npm run verify` is used
 when `package.json` has that script. Every `git` and `gh` call, and the verify
@@ -54,7 +56,8 @@ flowchart TD
   F2 --> F3["F3: verify green on the updated default branch"]
   F3 --> F4["F4: branch is an ancestor of the default; remove worktree, delete branch (never forced), prune registrations"]
   F4 --> F5["F5: confirm a single healthy default branch"]
-  F5 --> D["Task closed"]
+  F5 --> F6["F6: remove the project temporary files (fs.rm, only inside the marked root)"]
+  F6 --> D["Task closed"]
   F1 -- FAIL --> S["Stop: nothing was removed"]
   P -- refusal --> S
   F2 -- FAIL --> S2["Stop: nothing was removed; the default branch is as F2 left it"]
@@ -62,6 +65,7 @@ flowchart TD
   F4 -- refusal at the ancestor check --> S2
   F4 -- FAIL after the worktree was removed --> H["Stop: partly removed; the message says what"]
   F5 -- FAIL --> K["Stop: the cleanup was made, the confirmation failed"]
+  F6 -- FAIL --> T["Prints what remains; nothing is undone"]
 ```
 
 ## Defect found on the updated default branch

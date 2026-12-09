@@ -230,7 +230,7 @@ describe("maestro task open: command line", () => {
   it("--help prints usage and exits 0", () => {
     const r = run(["task", "--help"]);
     expect(r.exitCode).toBe(0);
-    expect(r.output).toMatch(/maestro task <open\|close>/);
+    expect(r.output).toMatch(/maestro task <open\|close\|tmp>/);
     expect(run(["task", "open", "--help"]).exitCode).toBe(0);
   });
 

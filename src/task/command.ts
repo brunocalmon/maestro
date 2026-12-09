@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { closeTask } from "./close.js";
 import { openTask } from "./open.js";
+import { tmpClean, tmpNew, USAGE_TASK_TMP } from "./tmp.js";
 import type { Outcome, TaskOptions } from "./shell.js";
 
 export const USAGE_TASK_OPEN =
@@ -11,16 +12,17 @@ export const USAGE_TASK_OPEN =
   "Without --verify, `npm run verify` is used when package.json has that script.";
 export const USAGE_TASK_CLOSE =
   'usage: maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
-  "Run in the primary repository. Steps F1-F5, stopping at the first FAIL: branch merged (and checked\n" +
+  "Run in the primary repository. Steps F1-F6, stopping at the first FAIL: branch merged (and checked\n" +
   "out in --worktree), a preflight of the checks that do not depend on the merge (worktree clean and\n" +
   "pushed, primary clean, path guards), default branch fast-forwarded, verify passes, branch merged into\n" +
   "the local default, then removes the worktree and branch (never forced), and confirms a single\n" +
-  "healthy default branch. A worktree under .claude/worktrees/ (even through a symlink) is never removed.";
+  "healthy default branch, then F6 removes the project's temporary files. A worktree under .claude/worktrees/ (even through a symlink) is never removed.";
 export const USAGE_TASK =
-  "usage: maestro task <open|close> ...\n\n" +
+  "usage: maestro task <open|close|tmp> ...\n\n" +
   "  open    Start a task: verified default branch, then a new worktree.\n" +
-  "  close   Finish a task: verified merge, then cleanup.\n\n" +
-  "Run `maestro task <open|close> --help` for either one's full usage.";
+  "  close   Finish a task: verified merge, then cleanup.\n" +
+  "  tmp     A temporary root per project: `tmp new`, `tmp clean`.\n\n" +
+  "Run `maestro task <open|close|tmp> --help` for either one's full usage.";
 
 const FLAGS = new Set(["branch", "worktree", "verify", "default-branch"]);
 
@@ -39,9 +41,22 @@ function parse(args: readonly string[]): TaskOptions | string {
   return { cwd, branch: f.branch, worktree: resolve(cwd, f.worktree), verify: f.verify, defaultBranch: f["default-branch"] ?? "main" };
 }
 
+/** `task tmp new [--label x]` and `task tmp clean [--path d]`: strict, one optional flag each. */
+function formatTmp(args: readonly string[], help: boolean): Outcome {
+  const [action, ...rest] = args;
+  if (help) return { output: USAGE_TASK_TMP, exitCode: 0 };
+  const usageError = (why: string): Outcome => ({ output: `${USAGE_TASK_TMP}\n\n${why}`, exitCode: 2 });
+  if (action !== "new" && action !== "clean") return usageError("expected `new` or `clean`");
+  const flag = action === "new" ? "--label" : "--path";
+  if (rest.length === 0) return action === "new" ? tmpNew(process.cwd()) : tmpClean(process.cwd());
+  if (rest.length !== 2 || rest[0] !== flag || rest[1] === undefined) return usageError(`unrecognized arguments: ${rest.join(" ")}`);
+  return action === "new" ? tmpNew(process.cwd(), rest[1]) : tmpClean(process.cwd(), rest[1]);
+}
+
 export function formatTask(args: readonly string[]): Outcome {
   const [sub, ...rest] = args;
   const help = args.some((a) => a === "--help" || a === "-h");
+  if (sub === "tmp") return formatTmp(rest.filter((a) => a !== "--help" && a !== "-h"), help);
   if (sub !== "open" && sub !== "close") return { output: USAGE_TASK, exitCode: help ? 0 : 2 };
   const usage = sub === "open" ? USAGE_TASK_OPEN : USAGE_TASK_CLOSE;
   if (help) return { output: usage, exitCode: 0 };

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { cleanProjectRoot } from "./tmp.js";
 import { aheadBehind, exec, fail, git, isInside, ok, realPath, resolveVerify, runSteps, runVerify, type Outcome, type Step, type TaskOptions } from "./shell.js";
 
 /** True when `gh` says the pull request of `branch` is MERGED; false when `gh` is absent or says anything else. */
@@ -13,7 +14,7 @@ function ghSaysMerged(cwd: string, branch: string): boolean {
   }
 }
 
-/** `maestro task close`: the deterministic end of a task, F1-F5, stopping at the first FAIL. */
+/** `maestro task close`: the deterministic end of a task, F1-F6, stopping at the first FAIL. */
 export function closeTask(o: TaskOptions): Outcome {
   const d = o.defaultBranch;
   const wt = resolve(o.cwd, o.worktree);
@@ -73,6 +74,7 @@ export function closeTask(o: TaskOptions): Outcome {
       return [...steps, ok("F4", `branch ${o.branch} deleted, registrations pruned`)];
     },
     () => confirmSingleHealthy(o.cwd, o.branch, wt, d),
+    () => temporaryFiles(o.cwd),
   ]);
 }
 
@@ -138,4 +140,12 @@ export function confirmSingleHealthy(cwd: string, branch: string, wt: string, d:
   if (ab === null || ab[0] !== 0 || ab[1] !== 0) return fail("F5", `${d} does not equal origin/${d}`);
   if (git(cwd, "status", "--porcelain").stdout !== "") return fail("F5", "working tree is not clean");
   return ok("F5", `single healthy ${d}`);
+}
+
+/** F6, after everything else so a cleanup problem never blocks the branch and worktree cleanup; a failure undoes nothing and says what remains. */
+function temporaryFiles(cwd: string): Step {
+  const r = cleanProjectRoot(cwd);
+  return r.ok
+    ? ok("F6", `temporary files removed (${r.count})`)
+    : fail("F6", `${r.why}; the branch and worktree cleanup stands, what remains is under the project temporary root: run \`maestro task tmp clean\` after fixing the cause`);
 }
