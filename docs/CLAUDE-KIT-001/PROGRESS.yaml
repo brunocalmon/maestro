@@ -25,10 +25,10 @@ entries:
     status: done
   - phase: 7
     category: phase
-    status: in-progress
+    status: done
   - phase: 8
     category: phase
-    status: pending
+    status: in-progress
   - phase: 9
     category: phase
     status: pending
