@@ -987,3 +987,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - State: version 2.1.100, `npm run verify` exit 0, 189 files, 1839 tests; draft PR #10.
 - Known limits: real `gh` path untested; Mermaid never rendered; no rollback in `--adopt`; a reused pid keeps a dead writer's lock alive; `check` and `status` read through a symlink to a file; a ticket pattern that matches blank text is rejected by the config and silently replaced by the default (not recorded as a finding yet).
 - Waiting for the human at the gate: accept ADRs 0025, 0026 (principles are the human's own words?) and 0027; working agreement 15 as a product rule; review FIND-INT-064, 065, 018, 066; the relaxed assertion; merge of PR #10.
+
+## 2026-12-09 — Phase 8, item 1: rule O1 in `maestro ticket check` (FIND-INT-063)
+
+- The human chose the option "rule in ticket check". Added step O1 (`src/ticket/check.ts`): WARN, one per record file, with `<file>:<first line>`, when a `*.md`, `*.yaml` or `*.yml` of the ticket folder or of `delegations/` cites `/tmp/`, `/var/tmp/`, `~/`, a `/scratchpad` path or `mktemp`; OK when none; `not checked` for an unreadable file; never a FAIL. A line that says logs, clones or command output, or names `maestro task tmp`, is not flagged; fenced blocks are flagged like any line (conservative).
+- Text of the rule in the briefing template, `delegate` and `ticket-verify` skills, `behavior.md` and the router rules block. Working agreement 15 now says it is enforced as a WARN. Version 2.1.101.
+- Tests first in `tests/ticket-check.test.ts` (7 new, existing OK/WARN counts updated). FIND-INT-063 is fixed, pending the human's acceptance at the Phase 8 gate (not archived).

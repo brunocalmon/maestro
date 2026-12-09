@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { renameSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { commitFile, git } from "./task-fixtures";
 import { BEGIN, END, type Entry, ID, makeTicketRepo, nextSessionText, outLines, progressText, seedTicket, ticket, type Seed } from "./ticket-fixtures";
@@ -22,10 +22,10 @@ describe("maestro ticket check", () => {
     good();
     const r = check();
     expect(r.exitCode).toBe(0);
-    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "OK T4", "OK G1", "OK G2", "OK G3", "OK L1"]);
+    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "OK T4", "OK G1", "OK G2", "OK G3", "OK L1", "OK O1"]);
     expect(find(r, "T1")).toBe("OK T1 INDEX.md: ticket TKT-1, mode full");
     expect(find(r, "T3")).toBe("OK T3 PROGRESS.yaml valid, 1 entries");
-    expect(outLines(r).at(-1)).toBe("check: 8 OK, 0 WARN, 0 FAIL");
+    expect(outLines(r).at(-1)).toBe("check: 9 OK, 0 WARN, 0 FAIL");
   });
 
   it("does not stop at the first FAIL, exits 1, and counts each level", () => {
@@ -34,8 +34,8 @@ describe("maestro ticket check", () => {
     const r = check();
     expect(r.exitCode).toBe(1);
     expect(find(r, "T4")).toBe("FAIL T4 NEXT-SESSION.md has no maestro:next-session:end marker");
-    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "FAIL T4", "OK G1", "OK G2", "OK G3", "WARN L1"]);
-    expect(outLines(r).at(-1)).toBe("check: 6 OK, 1 WARN, 1 FAIL");
+    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "FAIL T4", "OK G1", "OK G2", "OK G3", "WARN L1", "OK O1"]);
+    expect(outLines(r).at(-1)).toBe("check: 7 OK, 1 WARN, 1 FAIL");
   });
 
   it("WARNs alone keep exit 0", () => {
@@ -292,6 +292,55 @@ describe("maestro ticket check", () => {
       repo = makeTicketRepo();
       seedTicket(repo, { entries: [e(1, "a", "in-progress"), e(2, "a", "pending")], logbook: "# Logbook\n" });
       expect(outLines(check()).filter((l) => l.split(" ")[1] === "L1")).toEqual([expect.stringMatching(/^OK L1 /)]);
+    });
+  });
+  describe("O1 evidence outside the repository (WARN, never FAIL)", () => {
+    const o1 = (files: Record<string, string>): string[] => {
+      repo = makeTicketRepo();
+      const dir = seedTicket(repo, { entries: [e(1, "documentation", "done")] });
+      mkdirSync(join(dir, "delegations"), { recursive: true });
+      for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+      git(repo.project, "add", ".");
+      git(repo.project, "commit", "--allow-empty", "-m", "records");
+      return outLines(check()).filter((l) => l.split(" ")[1] === "O1");
+    };
+
+    it("is OK on a ticket whose records cite nothing outside the repository", () => {
+      expect(o1({})).toEqual(["OK O1 no record cites evidence outside the repository"]);
+    });
+
+    it("WARNs naming the file and its first offending line for a record citing /tmp/x/probe.txt", () => {
+      const r = o1({ "AUDIT.md": "# Audit\n\nthe probe is in /tmp/x/probe.txt\nand /tmp/y\n" });
+      expect(r).toEqual(["WARN O1 AUDIT.md:3 cites evidence outside the repository (/tmp, scratchpad, mktemp or ~/); truth stays in the repository"]);
+    });
+
+    it("flags /var/tmp/, a scratchpad path, mktemp and ~/ and names a delegations/ file with its relative path", () => {
+      const r = o1({ "a.md": "see /var/tmp/a\n", "b.md": "x\n/tmp/claude-1/s/1/scratchpad/d.md\n", "c.yaml": "k: v\nout: $(mktemp)\n", "d.md": "~/notes.txt\n", "delegations/001-x.md": "draft at /tmp/d.md\n" });
+      expect(r.map((l) => l.split(" ").slice(0, 3).join(" "))).toEqual(["WARN O1 a.md:1", "WARN O1 b.md:2", "WARN O1 c.yaml:2", "WARN O1 d.md:1", "WARN O1 delegations/001-x.md:1"]);
+    });
+
+    it("does not flag a line that says logs, clones or command output, or that names maestro task tmp", () => {
+      const r = o1({ "a.md": "logs go to /tmp/x/run.log\nthe clone is /tmp/x/repo\ncommand output in /tmp/o\nrun `maestro task tmp new` for /tmp/z\n" });
+      expect(r).toEqual(["OK O1 no record cites evidence outside the repository"]);
+    });
+
+    it("flags a path inside a fenced block conservatively, like any other line", () => {
+      expect(o1({ "a.md": "```bash\ncat /tmp/x/probe.txt\n```\n" })).toEqual([expect.stringMatching(/^WARN O1 a\.md:2 /)]);
+    });
+
+    it("does not flag a word that only contains tmp, and keeps exit 0 with the WARN", () => {
+      expect(o1({ "a.md": "see src/tmp/x and mytmp/y and https://e.com/tmp/z\n" })).toEqual(["OK O1 no record cites evidence outside the repository"]);
+      o1({ "a.md": "/tmp/x\n" });
+      expect(check().exitCode).toBe(0);
+    });
+
+    it("is not checked, never a FAIL, for a record that is not a readable file", () => {
+      repo = makeTicketRepo();
+      const dir = seedTicket(repo, { entries: [e(1, "documentation", "done")] });
+      mkdirSync(join(dir, "notes.md"));
+      const r = check();
+      expect(find(r, "O1")).toBe("WARN O1 not checked: notes.md not a readable file");
+      expect(r.exitCode).toBe(0);
     });
   });
 });

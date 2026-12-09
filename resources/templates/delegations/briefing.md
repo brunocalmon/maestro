@@ -42,6 +42,7 @@
 - <scope, allowed and forbidden files, what not to do>
 - Outward actions allowed (push, PR, merge, deploy, shared data, tracker): <list, or none>
 - Temporary files (clones, logs, probes): only in the directory printed by `maestro task tmp new --branch <branch>` (its last line; the tool computes the label, never build it by hand); never `mktemp -d`. The maestro runs `maestro task tmp clean` after the result is recorded.
+- Truth stays in the repository: decisions, drafts, evidence and probes that justify a verdict go in the repository (ticket folder, `findings/`, `tests/`), never only in `/tmp` or the scratchpad, which hold only what may be lost. `maestro ticket check` reports a record that cites them as WARN O1.
 <!-- Antagonist: read-only; it writes nothing to disk. -->
 
 ## Verification

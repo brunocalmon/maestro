@@ -51,6 +51,11 @@ Every briefing for the executor or the antagonist sends clones, logs and probes
 to the directory printed by `maestro task tmp new`, never to `mktemp -d`. Run
 `maestro task tmp clean` after the delegation result is recorded.
 
+Truth stays in the repository: decisions, drafts, evidence and probes live in
+the ticket folder, `findings/` or `tests/`; `/tmp` and the scratchpad hold only
+what may be lost. `maestro ticket check` reports a record that cites them as
+`WARN O1`.
+
 Before any delegation, the plan is the escalation table of the `delegate`
 skill. State for each delegation what the agent receives, what it must return
 and why its model is the right size for the slice: the cheapest one that can

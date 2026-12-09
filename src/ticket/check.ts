@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
 import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
@@ -71,6 +71,43 @@ function checkLogbook(logbook: string, phases: readonly number[]): Step[] {
   return missing.map((n) => warn("L1", `phase ${n} is done in PROGRESS.yaml but LOGBOOK.md has no dated entry that mentions it; the LOGBOOK wins`));
 }
 
+/** A line that cites a place outside the repository: /tmp/, /var/tmp/, a scratchpad path, `mktemp` or a `~/` path. */
+const OUTSIDE = /(^|[^\w.-])(\/tmp\/|\/var\/tmp\/|~\/)|\/scratchpad\b|\bmktemp\b/;
+/** A line that only says what `/tmp` is for (logs, clones, command output) or names the tool that prints the directory. It is not evidence. */
+const DISPOSABLE = /\b(logs?|clones?|command output)\b|maestro task tmp/i;
+
+/** The record files O1 reads: *.md, *.yaml and *.yml in the ticket folder and in its delegations/, as names relative to it. */
+function recordFiles(dir: string): string[] | null {
+  try {
+    const own = readdirSync(dir).filter((n) => /\.(md|ya?ml)$/.test(n));
+    const sub = existsSync(join(dir, "delegations")) ? readdirSync(join(dir, "delegations")).filter((n) => /\.(md|ya?ml)$/.test(n)).map((n) => `delegations/${n}`) : [];
+    return [...own, ...sub].sort();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * O1: no record of the ticket cites evidence kept outside the repository (FIND-INT-063, working agreement 15).
+ * Flags a line with /tmp/, /var/tmp/, `~/`, a scratchpad path or `mktemp`, except a line that says logs, clones or command output, or names `maestro task tmp`.
+ * A fenced block is not treated apart: it is flagged like any other line. One WARN per file with its first such line; never a FAIL.
+ */
+function checkOutside(dir: string): Step[] {
+  const files = recordFiles(dir);
+  if (files === null) return [notChecked("O1", "the ticket folder cannot be listed")];
+  const steps: Step[] = [];
+  for (const file of files) {
+    const text = readText(join(dir, file));
+    if (text === null) {
+      steps.push(notChecked("O1", `${file} not a readable file`));
+      continue;
+    }
+    const at = text.split("\n").findIndex((line) => OUTSIDE.test(line) && !DISPOSABLE.test(line));
+    if (at >= 0) steps.push(warn("O1", `${file}:${at + 1} cites evidence outside the repository (/tmp, scratchpad, mktemp or ~/); truth stays in the repository`));
+  }
+  return steps.length > 0 ? steps : [ok("O1", "no record cites evidence outside the repository")];
+}
+
 /** `maestro ticket check`: every step runs; a step whose input failed earlier prints `not checked`. Read only. */
 export function checkTicket(ctx: Context, id: string): Outcome {
   const dir = ticketDir(ctx, id);
@@ -114,6 +151,8 @@ export function checkTicket(ctx: Context, id: string): Outcome {
   const noLogbook = lack("LOGBOOK.md");
   if (whyNot !== null || noLogbook !== null) steps.push(notChecked("L1", whyNot ?? noLogbook ?? ""));
   else steps.push(...checkLogbook(readText(join(dir, "LOGBOOK.md")) ?? "", done));
+
+  steps.push(...checkOutside(dir));
 
   const count = (prefix: string): number => steps.filter((s) => s.line.startsWith(`${prefix} `)).length;
   const failures = count("FAIL");
