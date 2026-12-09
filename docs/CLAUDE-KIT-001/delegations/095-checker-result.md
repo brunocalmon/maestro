@@ -1,0 +1,5 @@
+# 095 checker result (recorded by the maestro from the hand-back; model output)
+
+Checks 1, 2, 4, 5, 6: PASS (8 files with no broken link; ADR index 0025-0027 PROPOSED and next free 0028; REQUIREMENTS T-1..T-8 and T-1a once each; FIND-INT-064/065/066 rows match the finding files; ADR 0027 notes numbered 1-25; `tests/ticket-*.test.ts`: 7 files, 148 tests, all passed).
+
+Check 3 reported FAIL ("`--help` is not recognized"). **False FAIL, caused by the checker's shell** (zsh does not split an unquoted variable, so the whole phrase became one argument). The maestro re-ran every `--help` with correct word splitting: `ticket --help`, `ticket init|progress|status|check --help`, `task --help`, `task open|close|tmp --help` all exit 0 with usage, and every flag cited in `ticket-commands.md` and the `ticket-init` skill (`--ticket`, `--mode`, `--adopt`, `--phase`, `--category`, `--status`, `--branch`, `--worktree`, `--allow-ignored`) appears in the help. Process note: the checker also started a stray general-purpose subagent by mistake; it is read only and its output is ignored.

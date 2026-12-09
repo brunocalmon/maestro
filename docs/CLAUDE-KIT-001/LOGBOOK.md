@@ -976,3 +976,14 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Antagonist: round 1 (082) 2 FAIL, round 2 (085) 0 FAIL 7 WARN; all defects fixed in 084 and 086 with tests first. Round 3 not run: human decides at the gate.
 - FIND-INT-064 (life cycle) delivered, pending review; FIND-INT-065 (temporary files) fixed pending review. Q58 open (squash-merged branch).
 - The first real use of `maestro task close` is the closing of this phase.
+
+## 2026-12-09 — `maestro ticket` delivered and reviewed (Phase 7, second topic)
+
+- Task life cycle after round 3: fixes 089 and 091 (R3-1..R3-9, N1..N4; `--allow-ignored <path>`; ancestor check before F2; Q58 answered "keep refusing"); check 090 found R3-7 not fixed plus N1, N2, N3, N4, all fixed in 091. No new round on `task`: the human's call at the gate.
+- Scope confirmed by the human ("pode seguir"): `maestro ticket init|progress set|status|check` and `PROGRESS.yaml` (FIND-INT-018, Q20, Q21). ADR 0027 (PROPOSED), Q59 to Q62 and the open points answered as recommended. Delivered in 092a (ADR), 092 (code, 95 tests), 093 (rules block, skills, docs); the executor relaxed one assertion in `tests/setup-delivers-templates.test.ts` (flagged for the human, judged sound by antagonist 094).
+- Dogfooding on this ticket found FIND-INT-066: a ticket that predates the tool could not adopt it. The human chose A; 096 added `ticket init --adopt`. PROGRESS.yaml for phases 0-9 was then created by `progress set`; `ticket check` went from 2 FAIL to 0 FAIL.
+- Antagonist 094: FAIL (2 FAIL, 7 WARN: a huge phase written as `1e+21`, INDEX.md that is a directory, and others); all fixed in 096b (the human chose A, all nine). Re-check 097: PASS, 3 WARN (FIFO hang, prototype-key false positive, CRLF reason); all fixed in 096c (the human chose A). 096c also fixed a lost-update bug of parallel `progress set` with a lock on PROGRESS.yaml (a loser exits 1 with FAIL P1; a stale lock clears itself).
+- Check 095: PASS (one false FAIL from the checker's shell, re-run by the maestro).
+- State: version 2.1.100, `npm run verify` exit 0, 189 files, 1839 tests; draft PR #10.
+- Known limits: real `gh` path untested; Mermaid never rendered; no rollback in `--adopt`; a reused pid keeps a dead writer's lock alive; `check` and `status` read through a symlink to a file; a ticket pattern that matches blank text is rejected by the config and silently replaced by the default (not recorded as a finding yet).
+- Waiting for the human at the gate: accept ADRs 0025, 0026 (principles are the human's own words?) and 0027; working agreement 15 as a product rule; review FIND-INT-064, 065, 018, 066; the relaxed assertion; merge of PR #10.
