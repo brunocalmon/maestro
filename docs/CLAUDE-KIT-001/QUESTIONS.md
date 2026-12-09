@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q56 — When is the wiki structure of `docs/` (FIND-INT-062) handled?
+
+- **Recommended:** register it as a finding and handle it in the next phase as its own ticket, after a design discussion and an ADR.
+- **Answer (2026-12-09):** "Exato, proxima fase, não vamos criar problemas, mas lembre isso que eu to falando eu não quero que vc simplesmente pare e manualmente mova coisas, isso tudo é determinisco e garantido pela ferramenta estamos construindo e guards."
+
 ### Q55 — What is done with FIND-INT-058..061 and the live test before the merge?
 
 - **Recommended:** fix FIND-INT-058 only (about 100k tokens), then the live test and the merge; 059–061 stay documented.

@@ -928,3 +928,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — FIND-INT-058 fixed (delegation 078)
 
 - 2.1.86. `npm run verify`: exit 0, 179 files, 1585 tests. With a failing `awk` a batch is judged from the raw event, one string per line (Q55).
+
+## 2026-12-09 — FIND-INT-062 registered: wiki structure of `docs/`
+
+- Found by the human. Handled next phase as its own ticket (Q56); the structure comes from the tool and its guards, never from moving files by hand. Nothing moved now.

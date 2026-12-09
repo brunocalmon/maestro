@@ -68,6 +68,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-059 | Added context with a tab or control character can produce invalid JSON | open, scope not decided | Phase 6, delegation 068 |
 | FIND-INT-060 | Tool input can override event fields read by `_hook_str` | open, scope not decided | Phase 6, delegation 068 |
 | FIND-INT-061 | After `/cd`, maestro hooks still run from the start directory | open, scope not decided | Phase 6, delegation 070 review |
+| FIND-INT-062 | The `docs/` root does not define the wiki structure (`findings/` outside `docs/`, a ticket and loose folders at its root); the structure must come from the tool and its guards, not from manual moves | open, next phase | Phase 6, human |
 
 The files of the open rows above are in `findings/internal/`; fixed ones are in `findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
