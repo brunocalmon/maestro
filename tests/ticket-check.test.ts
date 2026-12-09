@@ -324,6 +324,21 @@ describe("maestro ticket check", () => {
       expect(r).toEqual(["OK O1 no record cites evidence outside the repository"]);
     });
 
+    it("does not flag a line that forbids or instructs, even with ~/ or a scratchpad path", () => {
+      const r = o1({ "a.md": "Do not write to ~/.claude\nnever use /tmp/x/a\nyou must not keep /tmp/y\ndon't leave drafts in /var/tmp/z\nno files under /tmp/w\nwork without /scratchpad/q\n" });
+      expect(r).toEqual(["OK O1 no record cites evidence outside the repository"]);
+    });
+
+    it("does not flag a bare mktemp -d mention but still flags a real path on a plain line", () => {
+      expect(o1({ "a.md": "make a directory with mktemp -d\nuse `mktemp -d` under your scratch\n" })).toEqual(["OK O1 no record cites evidence outside the repository"]);
+      expect(o1({ "a.md": "left over: /tmp/claude-1/s/1/scratchpad/x\n" })).toEqual([expect.stringMatching(/^WARN O1 a\.md:1 /)]);
+    });
+
+    it("does not flag ~/ followed by a dot (a configuration directory) but still flags ~/notes.txt", () => {
+      expect(o1({ "a.md": "the plugin is enabled in ~/.claude/settings.json\ncat ~/.aws/credentials\n" })).toEqual(["OK O1 no record cites evidence outside the repository"]);
+      expect(o1({ "a.md": "saved in ~/notes.txt\n" })).toEqual([expect.stringMatching(/^WARN O1 a\.md:1 /)]);
+    });
+
     it("flags a path inside a fenced block conservatively, like any other line", () => {
       expect(o1({ "a.md": "```bash\ncat /tmp/x/probe.txt\n```\n" })).toEqual([expect.stringMatching(/^WARN O1 a\.md:2 /)]);
     });

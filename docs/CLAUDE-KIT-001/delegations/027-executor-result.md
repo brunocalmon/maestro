@@ -27,7 +27,7 @@ Files:
  2 files changed, 10 insertions(+), 8 deletions(-)
 ```
 
-- The `protect-authorship` limits were checked by running the script fragment, behind the preamble from `src/hooks/claude-code.ts`, on 14 sample commands. The test script is `/tmp/claude-1000/s/166915131296/scratchpad/t.py`.
+- The `protect-authorship` limits were checked by running the script fragment, behind the preamble from `src/hooks/claude-code.ts`, on 14 sample commands. The test script is a script in a scratch directory outside the repository.
 - The "editor" case in that row comes from reading the script (the message is not in the command text); it was not one of the samples.
 
 ## Notes

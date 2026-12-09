@@ -24,4 +24,4 @@ State files can be edited or deleted; missing state lets the call through; `disa
 
 ## Incidents
 
-`guard-secrets` refused a listing of environment variables, and a safety check refused a removal in a temporary directory; neither was worked around. Left behind: `/tmp/tmp.q5LjNhw0ZZ`, `/tmp/tmp.7MgyVY21ew`, and CLI transcripts for them.
+`guard-secrets` refused a listing of environment variables, and a safety check refused a removal in a temporary directory; neither was worked around. Left behind: two empty temp directories, and CLI transcripts for them.

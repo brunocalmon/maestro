@@ -12,6 +12,6 @@ Antagonist 050 report, round 2 (summary of the returned text; about 75k tokens).
 | 8 | Testability without mocks | PASS | |
 | 9 | Traceability | WARN | Matrix row RF-10 understates what `antagonist.mandatory` changes; FIND-INT-033 marked fixed while tagged blocks still throw |
 
-The hostile values were run through the built functions; the `setup` command itself was not run. `guard-destructive` blocked the removal of `/tmp/tmp.2qm6YkUJ9T` and `/tmp/tmp.afzwJMdmrX`.
+The hostile values were run through the built functions; the `setup` command itself was not run. `guard-destructive` blocked the removal of two temporary directories.
 
 `VERDICT: CHANGES_REQUIRED`

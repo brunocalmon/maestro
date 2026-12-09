@@ -37,7 +37,7 @@ Documents are in English. The workflow is a target, not yet implemented.
 - Edit only the files named above, plus any file under `docs/workflow/` or `docs/adr/` that your
   search shows now contradicts the rule. Report, do not edit, places that are merely less detailed
   and already point to §5.4.
-- Temporary files go in `/tmp/claude-1000/s/166915131296/scratchpad`. Install nothing.
+- Temporary files go in a scratch directory outside the repository. Install nothing.
 
 ## Verification
 

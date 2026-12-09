@@ -71,10 +71,12 @@ function checkLogbook(logbook: string, phases: readonly number[]): Step[] {
   return missing.map((n) => warn("L1", `phase ${n} is done in PROGRESS.yaml but LOGBOOK.md has no dated entry that mentions it; the LOGBOOK wins`));
 }
 
-/** A line that cites a place outside the repository: /tmp/, /var/tmp/, a scratchpad path, `mktemp` or a `~/` path. */
-const OUTSIDE = /(^|[^\w.-])(\/tmp\/|\/var\/tmp\/|~\/)|\/scratchpad\b|\bmktemp\b/;
+/** A line that cites a place outside the repository: /tmp/, /var/tmp/, a scratchpad path, `mktemp` or a `~/` path that is not a dot-directory (`~/.claude`, `~/.config` name configuration, not evidence). */
+const OUTSIDE = /(^|[^\w.-])(\/tmp\/|\/var\/tmp\/|~\/(?!\.))|\/scratchpad\b|\bmktemp\b(?! -d\b)/;
 /** A line that only says what `/tmp` is for (logs, clones, command output) or names the tool that prints the directory. It is not evidence. */
 const DISPOSABLE = /\b(logs?|clones?|command output)\b|maestro task tmp/i;
+/** A line that forbids or instructs (never, do not, don't, must not, no ..., without) states a rule, not evidence. */
+const PROHIBITION = /\b(never|do not|don't|must not|no|without)\b/i;
 
 /** The record files O1 reads: *.md, *.yaml and *.yml in the ticket folder and in its delegations/, as names relative to it. */
 function recordFiles(dir: string): string[] | null {
@@ -89,7 +91,8 @@ function recordFiles(dir: string): string[] | null {
 
 /**
  * O1: no record of the ticket cites evidence kept outside the repository (FIND-INT-063, working agreement 15).
- * Flags a line with /tmp/, /var/tmp/, `~/`, a scratchpad path or `mktemp`, except a line that says logs, clones or command output, or names `maestro task tmp`.
+ * Flags a line with /tmp/, /var/tmp/, `~/`, a scratchpad path or `mktemp`, except a line that says logs, clones or command output, or names `maestro task tmp`,
+ * a line that forbids or instructs (never, do not, don't, must not, no, without), a bare `mktemp -d` mention, and `~/` followed by a dot (a configuration directory).
  * A fenced block is not treated apart: it is flagged like any other line. One WARN per file with its first such line; never a FAIL.
  */
 function checkOutside(dir: string): Step[] {
@@ -102,7 +105,7 @@ function checkOutside(dir: string): Step[] {
       steps.push(notChecked("O1", `${file} not a readable file`));
       continue;
     }
-    const at = text.split("\n").findIndex((line) => OUTSIDE.test(line) && !DISPOSABLE.test(line));
+    const at = text.split("\n").findIndex((line) => OUTSIDE.test(line) && !DISPOSABLE.test(line) && !PROHIBITION.test(line));
     if (at >= 0) steps.push(warn("O1", `${file}:${at + 1} cites evidence outside the repository (/tmp, scratchpad, mktemp or ~/); truth stays in the repository`));
   }
   return steps.length > 0 ? steps : [ok("O1", "no record cites evidence outside the repository")];

@@ -40,7 +40,7 @@ Documents are in English. The workflow is a target, not yet implemented.
 
 - Edit only `docs/workflow/enforcement-matrix.md` and `docs/workflow/spec.md`.
 - In `spec.md` do not touch §5.4: it waits for a human decision.
-- Temporary files go in `/tmp/claude-1000/s/166915131296/scratchpad`. Install nothing.
+- Temporary files go in a scratch directory outside the repository. Install nothing.
 
 ## Verification
 

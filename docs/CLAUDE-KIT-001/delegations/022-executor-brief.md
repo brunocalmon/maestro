@@ -68,7 +68,7 @@ workflow, and that `enforcement-matrix.md` says what is enforced today.
 ## Constraints
 
 - Write only under `docs/workflow/`. Temporary files go in
-  `/tmp/claude-1000/s/166915131296/scratchpad`.
+  a scratch directory outside the repository.
 - Do not edit the source folder.
 - Do not install anything. Do not run `maestro setup` or a documentation generator.
 

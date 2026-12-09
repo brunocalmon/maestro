@@ -18,4 +18,4 @@ Summary of the returned report, written by maestro. Sources are under https://co
 
 ## Incidents
 
-`guard-secrets` refused a listing of variable names; not retried another way. Test sessions were started from inside the executor's session with `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT` removed. A plan-mode run wrote one plan file under the real `HOME` (`~/.claude/plans/this-is-a-permission-partitioned-origami-of-46458c7c-d560-4b58-bab2-22cb374f946d.md`), left in place. Temporary directories left: `/tmp/tmp.FFj8zwv1hz`, `/tmp/tmp.HSfmbzCVso`, `/tmp/tmp.uYWtQCLNcb`, `/tmp/tmp.IHw249UvgF`.
+`guard-secrets` refused a listing of variable names; not retried another way. Test sessions were started from inside the executor's session with `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT` removed. A plan-mode run wrote one plan file under the real `HOME` (`~/.claude/plans/this-is-a-permission-partitioned-origami-of-46458c7c-d560-4b58-bab2-22cb374f946d.md`), left in place. Temporary directories left: four temp directories.

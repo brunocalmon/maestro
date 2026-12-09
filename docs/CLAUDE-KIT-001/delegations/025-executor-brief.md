@@ -41,7 +41,7 @@ Documents are in English. The workflow is a target, not yet implemented.
 - Edit only `docs/workflow/enforcement-matrix.md`, `docs/workflow/spec.md` and
   `docs/CLAUDE-KIT-001/REQUIREMENTS.md`.
 - In `spec.md` §5.4 do not touch the paragraph "When it runs": it waits for a human decision.
-- Temporary files go in `/tmp/claude-1000/s/166915131296/scratchpad`. Install nothing.
+- Temporary files go in a scratch directory outside the repository. Install nothing.
 
 ## Verification
 

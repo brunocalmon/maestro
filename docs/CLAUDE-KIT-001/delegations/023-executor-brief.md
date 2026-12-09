@@ -69,7 +69,7 @@ The one exception is `git mv`, only to archive FIND-INT-007.
   `docs/workflow/spec.md`, the SVGs, or anything under `src/`, `resources/`, `scripts/`, `tests/`.
 - `FINDINGS.md`: only the rows of FIND-INT-007 and FIND-INT-009.
 - Do not install anything. Do not run `maestro setup` or a documentation generator.
-- Temporary files go in `/tmp/claude-1000/s/166915131296/scratchpad`.
+- Temporary files go in a scratch directory outside the repository.
 - If sources contradict each other, report it under Notes. Do not decide it.
 
 ## Verification
