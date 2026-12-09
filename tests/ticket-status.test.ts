@@ -18,7 +18,7 @@ const snapshot = (): Record<string, string> =>
       .map((d) => [join(d.parentPath, d.name), readFileSync(join(d.parentPath, d.name), "utf8")]),
   );
 
-const PROMPT = ["Read docs/TKT-1/INDEX.md and LOGBOOK.md, then continue Phase 7 at", "the item \"ticket check\". Do not start Phase 8 before the human accepts ADR 0027."];
+const PROMPT = ["Read docs/tickets/TKT-1/INDEX.md and LOGBOOK.md, then continue Phase 7 at", "the item \"ticket check\". Do not start Phase 8 before the human accepts ADR 0027."];
 const DONE_5_6_NOW_7 = [e(5, "documentation", "done"), e(5, "implementation", "done"), e(6, "documentation", "done"), e(7, "documentation", "in-progress"), e(7, "implementation", "pending"), e(8, "documentation", "pending")];
 
 describe("maestro ticket status", () => {
@@ -42,7 +42,7 @@ describe("maestro ticket status", () => {
         "Now:  phase 7 (documentation: in-progress, implementation: pending)",
         "Next: phase 8",
         "",
-        "Next-session prompt (docs/TKT-1/NEXT-SESSION.md):",
+        "Next-session prompt (docs/tickets/TKT-1/NEXT-SESSION.md):",
         ...PROMPT,
       ].join("\n"),
     );
@@ -53,7 +53,7 @@ describe("maestro ticket status", () => {
     const block = ["  indented with two spaces", "", "\ttab and trailing spaces   ", "", "<!-- some other comment -->", "# not a heading ## **bold** `code`", "- [ ] item"];
     seedTicket(repo, { block });
     const out = status().output;
-    expect(out.endsWith(`Next-session prompt (docs/TKT-1/NEXT-SESSION.md):\n${block.join("\n")}`)).toBe(true);
+    expect(out.endsWith(`Next-session prompt (docs/tickets/TKT-1/NEXT-SESSION.md):\n${block.join("\n")}`)).toBe(true);
   });
 
   it("drops only the leading and trailing blank lines of the block", () => {
@@ -70,12 +70,12 @@ describe("maestro ticket status", () => {
 
   it("prints unknown (<file>: <why>) for the prompt when the block is empty, the file or a marker is missing, or a marker is repeated", () => {
     const cases: [string | null, RegExp][] = [
-      [nextSessionText(ID, []), /unknown \(docs\/TKT-1\/NEXT-SESSION\.md: the block is empty\)$/],
-      [null, /unknown \(docs\/TKT-1\/NEXT-SESSION\.md: file missing\)$/],
-      [`x\n${BEGIN}\ntext\n`, /unknown \(docs\/TKT-1\/NEXT-SESSION\.md: .*end marker.*\)$/],
-      [`x\ntext\n${END}\n`, /unknown \(docs\/TKT-1\/NEXT-SESSION\.md: .*begin marker.*\)$/],
-      [`${BEGIN}\na\n${BEGIN}\nb\n${END}\n`, /unknown \(docs\/TKT-1\/NEXT-SESSION\.md: .*more than one.*\)$/],
-      [`${END}\na\n${BEGIN}\n`, /unknown \(docs\/TKT-1\/NEXT-SESSION\.md: .*before.*\)$/],
+      [nextSessionText(ID, []), /unknown \(docs\/tickets\/TKT-1\/NEXT-SESSION\.md: the block is empty\)$/],
+      [null, /unknown \(docs\/tickets\/TKT-1\/NEXT-SESSION\.md: file missing\)$/],
+      [`x\n${BEGIN}\ntext\n`, /unknown \(docs\/tickets\/TKT-1\/NEXT-SESSION\.md: .*end marker.*\)$/],
+      [`x\ntext\n${END}\n`, /unknown \(docs\/tickets\/TKT-1\/NEXT-SESSION\.md: .*begin marker.*\)$/],
+      [`${BEGIN}\na\n${BEGIN}\nb\n${END}\n`, /unknown \(docs\/tickets\/TKT-1\/NEXT-SESSION\.md: .*more than one.*\)$/],
+      [`${END}\na\n${BEGIN}\n`, /unknown \(docs\/tickets\/TKT-1\/NEXT-SESSION\.md: .*before.*\)$/],
     ];
     for (const [nextSession, expected] of cases) {
       repo = makeTicketRepo();
@@ -92,7 +92,7 @@ describe("maestro ticket status", () => {
     seedTicket(repo, { progress: null });
     const r = status();
     expect(r.exitCode).toBe(0);
-    const miss = "unknown (docs/TKT-1/PROGRESS.yaml: file missing)";
+    const miss = "unknown (docs/tickets/TKT-1/PROGRESS.yaml: file missing)";
     expect(outLines(r).filter((l) => /^(Done|Now|Next):/.test(l))).toEqual([`Done: ${miss}`, `Now:  ${miss}`, `Next: ${miss}`]);
   });
 
@@ -101,7 +101,7 @@ describe("maestro ticket status", () => {
     seedTicket(repo, { progress: progressText(ID, [e(2, "a", "done"), e(1, "a", "done")]) });
     const lines = outLines(status()).filter((l) => /^(Done|Now|Next):/.test(l));
     expect(lines).toHaveLength(3);
-    for (const l of lines) expect(l).toMatch(/unknown \(docs\/TKT-1\/PROGRESS\.yaml: .*order.*\)$/);
+    for (const l of lines) expect(l).toMatch(/unknown \(docs\/tickets\/TKT-1\/PROGRESS\.yaml: .*order.*\)$/);
   });
 
   it("prints unknown for each INDEX.md datum it cannot read", () => {
@@ -109,18 +109,18 @@ describe("maestro ticket status", () => {
     seedTicket(repo, { index: "---\nticket: TKT-1\nupdated: 2026-01-01\n---\nbody\n" });
     const lines = outLines(status());
     expect(lines).toContain("Ticket:     TKT-1");
-    expect(lines).toContain("Mode:       unknown (docs/TKT-1/INDEX.md: no mode line)");
-    expect(lines).toContain("Status:     unknown (docs/TKT-1/INDEX.md: no status line)");
+    expect(lines).toContain("Mode:       unknown (docs/tickets/TKT-1/INDEX.md: no mode line)");
+    expect(lines).toContain("Status:     unknown (docs/tickets/TKT-1/INDEX.md: no status line)");
     repo.cleanup();
     repo = makeTicketRepo();
     seedTicket(repo, { index: "no front matter\n" });
-    expect(outLines(status())).toContain("Status:     unknown (docs/TKT-1/INDEX.md: no front matter)");
+    expect(outLines(status())).toContain("Status:     unknown (docs/tickets/TKT-1/INDEX.md: no front matter)");
     repo.cleanup();
     repo = makeTicketRepo();
     seedTicket(repo, { index: null });
     const r = status("--ticket", ID); // without INDEX.md the folder is no candidate (rule 3), so the id is given
     expect(r.exitCode).toBe(0);
-    expect(outLines(r)).toContain("Ticket:     unknown (docs/TKT-1/INDEX.md: file missing)");
+    expect(outLines(r)).toContain("Ticket:     unknown (docs/tickets/TKT-1/INDEX.md: file missing)");
   });
 
   it("prints Branch as unknown on a detached HEAD", () => {
@@ -239,8 +239,8 @@ describe("how the ticket id is found", () => {
     repo = makeTicketRepo();
     dirs("AAA-1");
     mkdirSync(join(repo.project, "docs", "adr"));
-    mkdirSync(join(repo.project, "docs", "BBB-2"));
-    writeFileSync(join(repo.project, "docs", "BBB-2", "notes.md"), "x");
+    mkdirSync(join(repo.project, "docs", "tickets", "BBB-2"));
+    writeFileSync(join(repo.project, "docs", "tickets", "BBB-2", "notes.md"), "x");
     expect(status().output).toContain("Wayfinder - AAA-1");
   });
 

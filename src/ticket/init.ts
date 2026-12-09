@@ -1,10 +1,10 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fail, ok, runSteps, type Outcome, type Step } from "../task/shell.js";
-import { docsDir, readText, ticketDir, type Context } from "./context.js";
+import { templateFolder, ticketFolder } from "../docs/layout.js";
+import { readText, ticketDir, ticketsDir, type Context } from "./context.js";
 import { renderNextSession, renderProgress, setFrontMatter, today } from "./files.js";
 
-const TEMPLATE = "docs/_template";
 /** The ADR example: the one file of the template that a ticket does not start with. */
 const ADR_EXAMPLE = "adr/0001-decision-template.md";
 
@@ -29,14 +29,15 @@ function discard(path: string): void {
 
 /** `maestro ticket init`: I2-I7, stopping at the first FAIL; the folder appears only at the final rename. */
 export function initTicket(ctx: Context, id: string, mode: string): Outcome {
+  const TEMPLATE = templateFolder(ctx.docsRoot);
   const template = join(ctx.top, TEMPLATE);
   const target = ticketDir(ctx, id);
-  const staging = join(docsDir(ctx), `.${id}.init-${process.pid}`);
-  const shown = `${ctx.docsRoot}/${id}/`;
+  const staging = join(ticketsDir(ctx), `.${id}.init-${process.pid}`);
+  const shown = `${ticketFolder(ctx.docsRoot, id)}/`;
   const date = today();
   const copyAndEdit = (): Step => {
     try {
-      mkdirSync(docsDir(ctx), { recursive: true });
+      mkdirSync(ticketsDir(ctx), { recursive: true });
       cpSync(template, staging, { recursive: true, filter: (src) => relative(template, src).split(sep).join("/") !== ADR_EXAMPLE });
     } catch (error) {
       discard(staging);

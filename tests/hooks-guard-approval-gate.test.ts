@@ -12,7 +12,7 @@ let indexFile: string;
 beforeAll(() => {
   main = configuredProject();
   tree = worktree(main, "feat/ABC-1");
-  indexFile = write(join(tree, "docs", "ABC-1", "INDEX.md"), index("DRAFT"));
+  indexFile = write(join(tree, "docs", "tickets", "ABC-1", "INDEX.md"), index("DRAFT"));
 });
 
 const edit = (path: string, tool = "Write", cwd = main) =>
@@ -61,7 +61,7 @@ describe("status of the ticket", () => {
 describe("what a ticket not yet approved may edit", () => {
   it.each(["Edit", "Write", "MultiEdit", "NotebookEdit"])("%s: refused in code, allowed in docs and how-to", (tool) => {
     denied(edit(join(tree, "src", "a.ts"), tool), /status is DRAFT/);
-    allowed(edit(join(tree, "docs", "ABC-1", "AUDIT.md"), tool));
+    allowed(edit(join(tree, "docs", "tickets", "ABC-1", "AUDIT.md"), tool));
     allowed(edit(join(tree, "how-to", "run.md"), tool));
   });
 
@@ -101,7 +101,7 @@ describe("when it does not act", () => {
   it("allows silently with no ticket folder, off a ticket branch and outside git", () => {
     allowed(edit(join(worktree(main, "feat/ABC-2"), "src", "a.ts")));
     const other = worktree(main, "chore/x");
-    write(join(other, "docs", "x", "INDEX.md"), index("DRAFT"));
+    write(join(other, "docs", "tickets", "x", "INDEX.md"), index("DRAFT"));
     allowed(edit(join(other, "src", "a.ts")));
     allowed(edit(join(temporary("guards-nogit-"), "x.ts")));
   });
@@ -109,7 +109,7 @@ describe("when it does not act", () => {
   it("allows silently with the workflow off, the config absent or unreadable", () => {
     const own = configuredProject();
     const branch = worktree(own, "feat/ABC-1");
-    write(join(branch, "docs", "ABC-1", "INDEX.md"), index("DRAFT"));
+    write(join(branch, "docs", "tickets", "ABC-1", "INDEX.md"), index("DRAFT"));
     const run = () => fire(own, HOOK, "Write", { file_path: join(branch, "src", "a.ts") });
     expect(run().status).toBe(2);
     for (const config of ["workflow:\n  enabled: false\n", "workflow: [\n"]) {
@@ -124,10 +124,10 @@ describe("when it does not act", () => {
     const own = configuredProject();
     setWorkflow(own, "workflow:\n  enabled: true\n  docs:\n    root: records\n");
     const branch = worktree(own, "feat/ABC-1");
-    write(join(branch, "records", "ABC-1", "INDEX.md"), index("DRAFT"));
+    write(join(branch, "records", "tickets", "ABC-1", "INDEX.md"), index("DRAFT"));
     const run = (path: string) => fire(own, HOOK, "Write", { file_path: join(branch, path) });
     expect(run("src/a.ts").status).toBe(2);
     expect(run("docs/a.md").status).toBe(2);
-    allowed(run("records/ABC-1/AUDIT.md"));
+    allowed(run("records/tickets/ABC-1/AUDIT.md"));
   });
 });

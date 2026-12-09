@@ -9,7 +9,7 @@ Take these from the `workflow` block of `.maestro/config.yaml` and apply them yo
 | Key | Default | Meaning |
 |---|---|---|
 | `workflow.mode` | `local` | `full` or `local`: the mode `ticket-init` offers; the human decides |
-| `workflow.docs.root` | `docs` | `<docs-root>`: a ticket's wiki is `<docs-root>/<ticket-id>/` (templates stay in `docs/_template/`) |
+| `workflow.docs.root` | `docs` | `<docs-root>`: a ticket's wiki is `<docs-root>/tickets/<ticket-id>/` (the template is `<docs-root>/tickets/_template/`) |
 | `workflow.docs.adr` | `docs/adr` | `<adr-dir>`: where ADRs live |
 | `workflow.ticket.pattern` | `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$` | regular expression a ticket id matches |
 | `workflow.ticket.branch_prefix` | `feat/` | `<branch-prefix>`: the ticket branch is `<branch-prefix><ticket-id>` (may be empty) |
@@ -20,7 +20,7 @@ Take these from the `workflow` block of `.maestro/config.yaml` and apply them yo
 
 ## Always
 
-- **Cold Start first.** Before acting on an existing task, read in this order: `INDEX.md`, `LOGBOOK.md`, `adr/000-index.md` and the active ADRs, `FINDINGS.md`, `AUDIT.md`, `delegations/` (all under `<docs-root>/<ticket-id>/`).
+- **Cold Start first.** Before acting on an existing task, read in this order: `INDEX.md`, `LOGBOOK.md`, `adr/000-index.md` and the active ADRs, `FINDINGS.md`, `AUDIT.md`, `delegations/` (all under `<docs-root>/tickets/<ticket-id>/`).
 - **Nothing outside the scope.** Never fix, refactor or improve it: record it in `FINDINGS.md` and classify it. A `BLOCKER` stops the work: record it in `FINDINGS.md` and `LOGBOOK.md`, set `status: BLOCKED`, tell the human and wait.
 - **Status going back.** On `BLOCKED`, record the previous status in `LOGBOOK.md` and restore it only on the human's word. A contract found wrong after approval goes back to `status: ANALYSIS`, also on their word.
 - **Runbooks.** A `how-to/` runbook still holding angle-bracket placeholders counts as missing: ask the human.
@@ -56,9 +56,9 @@ A transition is the merge of a ticket's PR, or of a phase's PR where `workflow.t
 
 This format prevails over the one in the `domain-modeling` skill.
 
-- One decision per file, `<adr-dir>/NNNN-<slug>.md`, one number series for the whole project. `<docs-root>/<ticket-id>/adr/` holds only `000-index.md`, which links the ticket's ADRs.
+- One decision per file, `<adr-dir>/NNNN-<slug>.md`, one number series for the whole project. `<docs-root>/tickets/<ticket-id>/adr/` holds only `000-index.md`, which links the ticket's ADRs.
 - Status: `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`.
-- Six fields (format file: `docs/_template/adr/0001-decision-template.md`): Context; Options evaluated; Decision (one verifiable sentence); Consequences / trade-offs; Validation criteria; Contracts and payloads (complete and real, or `Not applicable` with the reason).
+- Six fields (format file: `<docs-root>/tickets/_template/adr/0001-decision-template.md`): Context; Options evaluated; Decision (one verifiable sentence); Consequences / trade-offs; Validation criteria; Contracts and payloads (complete and real, or `Not applicable` with the reason).
 
 ## Antagonist
 
@@ -91,6 +91,6 @@ End your answer with these two, in this order. `maestro ticket status` prints bo
 Ticket: <ticket-id>
 Worktree: <absolute path>
 State: <status, mode and where the work stopped>
-Read first: <Cold Start files under <docs-root>/<ticket-id>/, plus any other file needed>
+Read first: <Cold Start files under <docs-root>/tickets/<ticket-id>/, plus any other file needed>
 Next action: <the recommended step, naming the skill to use>
 ```

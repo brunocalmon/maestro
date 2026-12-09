@@ -44,7 +44,7 @@ const tick = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 
 function ticket(): { tree: string; logbook: string; code: string } {
   const id = `ABC-${++count}`;
   const tree = worktree(main, `feat/${id}`);
-  const logbook = write(join(tree, "docs", id, "LOGBOOK.md"), "# Logbook\n");
+  const logbook = write(join(tree, "docs", "tickets", id, "LOGBOOK.md"), "# Logbook\n");
   commit(tree, "open ticket");
   return { tree, logbook, code: join(tree, "src", "a.ts") };
 }
@@ -58,7 +58,7 @@ describe("where it acts", () => {
     write(join(bare, "new.txt"), "x");
     allowed(stop(bare));
     const other = worktree(main, "chore/x");
-    write(join(other, "docs", "x", "new.txt"), "x");
+    write(join(other, "docs", "tickets", "x", "new.txt"), "x");
     allowed(stop(other));
     allowed(stop(temporary("stop-nogit-")));
   });
@@ -66,7 +66,7 @@ describe("where it acts", () => {
   it("allows with the workflow off", () => {
     const project = configuredProject();
     const tree = worktree(project, "feat/OFF-1");
-    write(join(tree, "docs", "OFF-1", "INDEX.md"), "x");
+    write(join(tree, "docs", "tickets", "OFF-1", "INDEX.md"), "x");
     blocked(stop(tree, {}, project), /is missing/);
     setWorkflow(project, "workflow:\n  enabled: false\n");
     allowed(stop(tree, {}, project));
@@ -76,7 +76,7 @@ describe("where it acts", () => {
   it("allows a repository that is not the project's", () => {
     const foreign = repository();
     git(foreign, "checkout", "-q", "-b", "feat/ABC-1");
-    write(join(foreign, "docs", "ABC-1", "new.txt"), "x");
+    write(join(foreign, "docs", "tickets", "ABC-1", "new.txt"), "x");
     allowed(stop(foreign));
   });
 });
@@ -156,15 +156,15 @@ describe("committed work", () => {
 
   it("blocks commits on a branch that never touched the logbook", () => {
     const tree = worktree(main, "feat/NEW-1");
-    write(join(tree, "docs", "NEW-1", "INDEX.md"), "x");
+    write(join(tree, "docs", "tickets", "NEW-1", "INDEX.md"), "x");
     commit(tree);
-    blocked(stop(tree), /docs\/NEW-1\/INDEX\.md/);
+    blocked(stop(tree), /docs\/tickets\/NEW-1\/INDEX\.md/);
   });
 
   it("does not count what the default branch brings in by a merge", () => {
     const own = configuredProject();
     const tree = worktree(own, "feat/MRG-1");
-    write(join(tree, "docs", "MRG-1", "LOGBOOK.md"), "# Logbook\n");
+    write(join(tree, "docs", "tickets", "MRG-1", "LOGBOOK.md"), "# Logbook\n");
     commit(tree);
     write(join(own, "other.txt"), "x");
     git(own, "add", "other.txt");

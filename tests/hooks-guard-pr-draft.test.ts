@@ -15,9 +15,9 @@ let logbook: string;
 beforeAll(() => {
   main = configuredProject();
   tree = worktree(main, "feat/ABC-1");
-  indexFile = join(tree, "docs", "ABC-1", "INDEX.md");
-  audit = join(tree, "docs", "ABC-1", "AUDIT.md");
-  logbook = join(tree, "docs", "ABC-1", "LOGBOOK.md");
+  indexFile = join(tree, "docs", "tickets", "ABC-1", "INDEX.md");
+  audit = join(tree, "docs", "tickets", "ABC-1", "AUDIT.md");
+  logbook = join(tree, "docs", "tickets", "ABC-1", "LOGBOOK.md");
   ticket("full", "DRAFT");
 });
 

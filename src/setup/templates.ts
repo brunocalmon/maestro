@@ -2,14 +2,16 @@ import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSy
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { computeChecksum } from "../extensions/anchor.js";
+import { readWorkflow } from "../config/workflow.js";
+import { templateFolder } from "../docs/layout.js";
 import type { TemplateRecordEntry } from "./record.js";
 
 /** The package root, to find the shipped resources — not the target project's. */
-const RESOURCES = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources");
+export const RESOURCES = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources");
 
-/** Shipped directory → directory it is delivered to in the project. */
-const DELIVERIES = [
-  { source: "templates", target: "docs/_template" },
+/** Shipped directory → directory it is delivered to in the project; the ticket template follows `workflow.docs.root` (ADR 0028). */
+const deliveries = (docsRoot: string) => [
+  { source: "templates", target: templateFolder(docsRoot) },
   { source: "how-to", target: "how-to" },
   // Workflow skills are the person's to adapt, so they follow this policy and
   // not the always-rewritten one of `BUNDLED_SKILLS`.
@@ -25,7 +27,7 @@ export interface DeliverTemplatesResult {
   records: TemplateRecordEntry[];
 }
 
-const filesUnder = (dir: string, prefix = ""): string[] =>
+export const filesUnder = (dir: string, prefix = ""): string[] =>
   readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) => {
     const rel = prefix ? `${prefix}/${e.name}` : e.name;
     return e.isDirectory() ? filesUnder(dir, rel) : [rel];
@@ -44,7 +46,7 @@ export function deliverTemplates(root: string, known: readonly TemplateRecordEnt
   const checksums = new Map(known.map((t) => [t.path, t.checksum]));
   const written: string[] = [];
 
-  for (const { source, target } of DELIVERIES) {
+  for (const { source, target } of deliveries(readWorkflow(root).settings.docs.root)) {
     for (const file of filesUnder(join(RESOURCES, source))) {
       const from = join(RESOURCES, source, file);
       const path = `${target}/${file}`;

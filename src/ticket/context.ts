@@ -2,6 +2,7 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, statSync } 
 import { join } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
 import { git, type Outcome } from "../task/shell.js";
+import { MIGRATE_HINT, oldLayoutHint, ticketFolder, ticketPath } from "../docs/layout.js";
 
 /** Where the ticket commands work: the git working tree and what `workflow` says about tickets and docs. */
 export interface Context {
@@ -44,9 +45,13 @@ export function isReadableFile(path: string): boolean {
 export const unreadableWhy = (path: string): string => (existsSync(path) ? "not a readable file" : "file missing");
 
 export const docsDir = (ctx: Context): string => join(ctx.top, ctx.docsRoot);
-export const ticketDir = (ctx: Context, id: string): string => join(docsDir(ctx), id);
+/** The folder holding the tickets: `<docs.root>/tickets`. */
+export const ticketsDir = (ctx: Context): string => join(docsDir(ctx), "tickets");
+/** A hint when the ticket `id` is at the old place (`<docs.root>/<id>/`), else an empty string. */
+export const oldLayoutNote = (ctx: Context, id: string): string => (existsSync(join(docsDir(ctx), id, "INDEX.md")) ? `; ${oldLayoutHint(ctx.docsRoot, id)}` : "");
+export const ticketDir = (ctx: Context, id: string): string => ticketPath(ctx.top, ctx.docsRoot, id);
 /** The path of a file of the ticket folder, as shown in messages. */
-export const shownPath = (ctx: Context, id: string, file: string): string => `${ctx.docsRoot}/${id}/${file}`;
+export const shownPath = (ctx: Context, id: string, file: string): string => `${ticketFolder(ctx.docsRoot, id)}/${file}`;
 
 /** The text of a regular file (a symlink to one counts), or null when it cannot be read. A FIFO or device is never opened: opening a FIFO blocks. */
 export function readText(path: string): string | null {
@@ -63,9 +68,19 @@ const usage = (text: string, why: string): Outcome => ({ output: `${text}\n\n${w
 /** The ticket folders under the docs root: names matching the pattern that hold an INDEX.md. */
 function candidates(ctx: Context): string[] {
   try {
-    return readdirSync(docsDir(ctx)).filter((name) => isTicketId(ctx, name) && existsSync(join(ticketDir(ctx, name), "INDEX.md"))).sort();
+    return readdirSync(ticketsDir(ctx)).filter((name) => isTicketId(ctx, name) && existsSync(join(ticketDir(ctx, name), "INDEX.md"))).sort();
   } catch {
     return [];
+  }
+}
+
+/** A hint when the docs root holds a ticket folder of the old layout, else an empty string. */
+function oldLayoutAnywhere(ctx: Context): string {
+  try {
+    const old = readdirSync(docsDir(ctx)).filter((name) => isTicketId(ctx, name) && existsSync(join(docsDir(ctx), name, "INDEX.md"))).sort();
+    return old.length === 0 ? "" : `; the old layout has ${old.map((n) => `${ctx.docsRoot}/${n}/`).join(", ")}; ${MIGRATE_HINT}`;
+  } catch {
+    return "";
   }
 }
 
@@ -73,7 +88,7 @@ function candidates(ctx: Context): string[] {
 export function resolveTicket(ctx: Context, flag: string | undefined, usageText: string): string | Outcome {
   if (flag !== undefined) {
     if (!isTicketId(ctx, flag)) return usage(usageText, `"${flag}" does not match the ticket pattern ${ctx.pattern.source}`);
-    if (!existsSync(ticketDir(ctx, flag))) return { output: `FAIL R1 ${ctx.docsRoot}/${flag}/ does not exist; run maestro ticket init --ticket ${flag} --mode full|local`, exitCode: 1 };
+    if (!existsSync(ticketDir(ctx, flag))) return { output: `FAIL R1 ${ticketFolder(ctx.docsRoot, flag)}/ does not exist${oldLayoutNote(ctx, flag) || `; run maestro ticket init --ticket ${flag} --mode full|local`}`, exitCode: 1 };
     return flag;
   }
   const branch = git(ctx.top, "symbolic-ref", "-q", "--short", "HEAD");
@@ -83,6 +98,7 @@ export function resolveTicket(ctx: Context, flag: string | undefined, usageText:
   }
   const found = candidates(ctx);
   if (found.length === 1) return found[0]!;
-  const why = found.length === 0 ? `no ticket folder under ${ctx.docsRoot}/` : `more than one ticket folder under ${ctx.docsRoot}/: ${found.join(", ")}`;
-  return usage(usageText, `${why}; pass --ticket <id>`);
+  const tickets = `${ctx.docsRoot}/tickets/`;
+  const why = found.length === 0 ? `no ticket folder under ${tickets}` : `more than one ticket folder under ${tickets}: ${found.join(", ")}`;
+  return usage(usageText, `${why}${found.length === 0 ? oldLayoutAnywhere(ctx) : ""}; pass --ticket <id>`);
 }

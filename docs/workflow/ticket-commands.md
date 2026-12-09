@@ -9,7 +9,8 @@ of redoing the work by hand. The decision is
 
 | Command | What it does |
 | --- | --- |
-| `maestro ticket init --ticket <id> --mode full\|local` | In the worktree that `maestro task open` made: copies `docs/_template/` to `<docs-root>/<id>/` (without the ADR example), sets `ticket`, `mode`, `status: DRAFT` and `updated` in `INDEX.md`, creates `PROGRESS.yaml` and `NEXT-SESSION.md`. Never overwrites a ticket folder. |
+| `maestro docs init` | Creates what is missing of the docs layout of ADR 0028 under `<docs-root>`: the ten kinds, each with a 3-line `README.md`, `tickets/_template/` and `README.md` as the index. Never overwrites; called by `maestro setup`. A ticket in the old layout (`<docs-root>/<id>/`) is not read by any command; the message says to run `maestro docs migrate --dry-run` (the command arrives in a later slice). |
+| `maestro ticket init --ticket <id> --mode full\|local` | In the worktree that `maestro task open` made: copies `<docs-root>/tickets/_template/` to `<docs-root>/tickets/<id>/` (without the ADR example), sets `ticket`, `mode`, `status: DRAFT` and `updated` in `INDEX.md`, creates `PROGRESS.yaml` and `NEXT-SESSION.md`. Never overwrites a ticket folder. |
 | `maestro ticket init --ticket <id> --adopt` | For a ticket folder that predates the tool: reads the mode from `INDEX.md` and creates only what is missing, an empty `PROGRESS.yaml` and `NEXT-SESSION.md` (or appends an empty delimited block to a `NEXT-SESSION.md` without markers). Never overwrites, never edits `INDEX.md`, no git; with nothing missing it says so and exits 0. |
 | `maestro ticket progress set --phase <n> --category <name> --status <s> [--ticket <id>]` | The only writer of `PROGRESS.yaml`; `<s>` is `pending`, `in-progress` or `done`. |
 | `maestro ticket status [--ticket <id>]` | Read only. Prints the Wayfinder block and the next-session prompt; a datum it cannot read is `unknown (<file>: <why>)`, never inferred. |

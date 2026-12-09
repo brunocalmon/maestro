@@ -1014,3 +1014,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Left open for the implementation or the human: the place of `docs/_template/` and `docs/README.md`, the hook point of the guard, the id of the new `ticket check` step.
 - Delegation record 098 (executor, docs only).
 
+
+## 2026-12-09 — Phase 8 item 5 (slice 1): layout module, `docs init`, readers on `tickets/`
+
+- Slice 1 of ADR 0028 by the executor (delegation record 099). New `src/docs/layout.ts` (ten kinds, `README.md` as the only root file, `tickets/_template/`, `docs.adr` honored, one function for the ticket folder); `src/docs/init.ts` and `src/docs/command.ts` for `maestro docs init` (steps D1 to D4, exit 0/1/2), called from `maestro setup` in both write paths.
+- Every reader of `<docs.root>/<ticket>/` now reads `<docs.root>/tickets/<ticket>/`: ticket commands, the guards, setup template delivery (the template is delivered to `<docs.root>/tickets/_template/`), skills, templates, `docs/workflow/*.md`. When the ticket is missing and the old folder exists, the message says to run `maestro docs migrate --dry-run` (the command arrives in slice 2). The silent-allow guards (approval gate, pr-draft, stop-logbook, push) print no hint: they allow without output when the folder is missing.
+- Tests: 1861 pass; the existing assertions that placed a ticket or the template at the old path were changed on purpose, none deleted or relaxed (listed in the result record). Version 2.1.104.
+- Expected: `node dist/cli.js ticket check` now fails to find this repository's own ticket (still at `docs/CLAUDE-KIT-001/`) until slice 4 moves the records.

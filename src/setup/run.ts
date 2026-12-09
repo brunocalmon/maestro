@@ -33,10 +33,11 @@ import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasUn
 import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile, describeInvalidBlock } from "../config/write.js";
-import { diagnoseWorkflow } from "../config/workflow.js";
+import { diagnoseWorkflow, readWorkflow } from "../config/workflow.js";
 import { AGENT_NAMES } from "../config/schema.js";
 import { seedAgentDefaults } from "../agents/seed.js";
 import { projectAgents, type ProjectAgentsResult } from "../agents/project.js";
+import { createLayout } from "../docs/init.js";
 import { deliverTemplates } from "./templates.js";
 import { assessConfiguration, nextStepsNote } from "./layout.js";
 
@@ -342,6 +343,8 @@ export function runSetup(opts: SetupOptions): SetupResult {
       deliverLocalSkills(root, adapter.skillDirs);
       projection = projectSkillsForTarget(root, adapter, knownProjections(root, opts.previous ?? null));
       const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null)).records;
+      const layout = createLayout(root, readWorkflow(root).settings.docs);
+      if (layout.exitCode !== 0) configNotes.push(layout.output);
       nextNote = nextStepsNote(assessConfiguration(root));
       configNotes = ensureConfigYaml(root);
       const agentProjection = projectAgentsForTarget(root, adapter, knownAgents(root, opts.previous ?? null));
@@ -511,6 +514,8 @@ export function runSetup(opts: SetupOptions): SetupResult {
     const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null));
     written.push(...templates.written);
     record.templates = templates.records;
+    const layout = createLayout(root, readWorkflow(root).settings.docs);
+    if (layout.exitCode !== 0) notes.push(layout.output);
     written.push(writeRecordFile(root, RECORD_PATH, record));
     // Same hook-plan approval already decided above — the router doesn't
     // go through the third-party batch dependency-approval registry,

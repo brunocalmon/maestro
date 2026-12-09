@@ -11,7 +11,7 @@ import { BEGIN, END, ID, indexText, makeTicketRepo, nextSessionText, outLines, p
 /** Fixes of antagonist 094 (A-1 to A-8), on real git and real directories. */
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
-const folder = (): string => join(repo.project, "docs", ID);
+const folder = (): string => join(repo.project, "docs", "tickets", ID);
 const read = (name: string): string => readFileSync(join(folder(), name), "utf8");
 const set = (phase: string, ...extra: string[]) => ticket(repo.project, "progress", "set", "--phase", phase, "--category", "a", "--status", "done", ...extra);
 const line = (r: { output: string }, step: string): string => outLines(r).find((l) => l.split(" ")[1] === step) ?? "";
@@ -23,7 +23,7 @@ const stage = (s: Parameters<typeof seedTicket>[1] = {}): void => {
 /** Replaces a seeded file by a directory of the same name. */
 const asDirectory = (name: string): void => {
   const path = join(folder(), name);
-  git(repo.project, "rm", "-q", "-f", `docs/${ID}/${name}`);
+  git(repo.project, "rm", "-q", "-f", `docs/tickets/${ID}/${name}`);
   mkdirSync(path);
 };
 
@@ -47,7 +47,7 @@ describe("A-1 the phase is bounded, so it always reads back", () => {
     const c = ticket(repo.project, "check");
     expect(c.exitCode).toBe(1);
     expect(line(c, "T3")).toMatch(/^FAIL T3 PROGRESS\.yaml is invalid: .*1000000/);
-    expect(outLines(ticket(repo.project, "status")).find((l) => l.startsWith("Done:"))).toMatch(/unknown \(docs\/TKT-1\/PROGRESS\.yaml: /);
+    expect(outLines(ticket(repo.project, "status")).find((l) => l.startsWith("Done:"))).toMatch(/unknown \(docs\/tickets\/TKT-1\/PROGRESS\.yaml: /);
     const e21 = progressText(ID, []).replace("entries: []", "entries:\n  - phase: 1e+21\n    category: a\n    status: done");
     repo.cleanup();
     stage({ progress: e21 });
@@ -64,7 +64,7 @@ describe("A-2 required files are regular readable files", () => {
     expect(line(r, "T1")).toBe("FAIL T1 INDEX.md is not a readable file");
     expect(line(r, "T2")).toBe("FAIL T2 not a readable file: INDEX.md");
     const s = ticket(repo.project, "status", "--ticket", ID);
-    expect(outLines(s)).toContain("Ticket:     unknown (docs/TKT-1/INDEX.md: not a readable file)");
+    expect(outLines(s)).toContain("Ticket:     unknown (docs/tickets/TKT-1/INDEX.md: not a readable file)");
   });
 
   it("PROGRESS.yaml and NEXT-SESSION.md as directories: T2 FAIL, dependent steps not checked, status not a readable file", () => {
@@ -77,8 +77,8 @@ describe("A-2 required files are regular readable files", () => {
     expect(line(r, "T3")).toMatch(/^WARN T3 not checked: PROGRESS\.yaml not a readable file/);
     expect(line(r, "T4")).toMatch(/^WARN T4 not checked: NEXT-SESSION\.md not a readable file/);
     const out = ticket(repo.project, "status").output;
-    expect(out).toContain("Done: unknown (docs/TKT-1/PROGRESS.yaml: not a readable file)");
-    expect(out).toContain("unknown (docs/TKT-1/NEXT-SESSION.md: not a readable file)");
+    expect(out).toContain("Done: unknown (docs/tickets/TKT-1/PROGRESS.yaml: not a readable file)");
+    expect(out).toContain("unknown (docs/tickets/TKT-1/NEXT-SESSION.md: not a readable file)");
   });
 
   it("a missing file is still called missing", () => {
@@ -101,7 +101,7 @@ describe("A-2 required files are regular readable files", () => {
     asDirectory("INDEX.md");
     const r = adopt();
     expect(r.exitCode).toBe(1);
-    expect(r.output).toContain("FAIL A2 docs/TKT-1/INDEX.md is not a readable file");
+    expect(r.output).toContain("FAIL A2 docs/tickets/TKT-1/INDEX.md is not a readable file");
     expect(existsSync(join(folder(), "PROGRESS.yaml"))).toBe(false);
   });
 });
@@ -200,7 +200,7 @@ describe("A-6 the front matter of INDEX.md is read strictly", () => {
     expect(a.exitCode).toBe(1);
     expect(a.output).toMatch(/FAIL A2 .*mode more than once/);
     expect(existsSync(join(folder(), "PROGRESS.yaml"))).toBe(false);
-    expect(ticket(repo.project, "status").output).toContain("Mode:       unknown (docs/TKT-1/INDEX.md: the front matter has the key mode more than once)");
+    expect(ticket(repo.project, "status").output).toContain("Mode:       unknown (docs/tickets/TKT-1/INDEX.md: the front matter has the key mode more than once)");
   });
 
   it("CRLF line endings are named in T1, A2 and status", () => {
@@ -210,7 +210,7 @@ describe("A-6 the front matter of INDEX.md is read strictly", () => {
     expect(a.exitCode).toBe(1);
     expect(a.output).toMatch(/FAIL A2 .*CRLF/);
     expect(existsSync(join(folder(), "PROGRESS.yaml"))).toBe(false);
-    expect(ticket(repo.project, "status").output).toMatch(/Ticket: .*unknown \(docs\/TKT-1\/INDEX\.md: CRLF/);
+    expect(ticket(repo.project, "status").output).toMatch(/Ticket: .*unknown \(docs\/tickets\/TKT-1\/INDEX\.md: CRLF/);
   });
 });
 
@@ -241,7 +241,7 @@ describe("A-8 --help counts only where a flag stands", () => {
       const r = ticket(repo.project, ...args);
       expect(r.exitCode, args.join(" ")).toBe(2);
     }
-    expect(existsSync(join(repo.project, "docs", "GH-4"))).toBe(false);
+    expect(existsSync(join(repo.project, "docs", "tickets", "GH-4"))).toBe(false);
   });
 
   it("--help and -h in flag position still print usage with exit 0", () => {
@@ -291,7 +291,7 @@ describe.skipIf(!haveFifo || !hasCli)("B-1 a FIFO in place of a required file ne
       expect(p.signal, "progress set hung").toBeNull();
       if (name === "PROGRESS.yaml") {
         expect(p.status).toBe(1);
-        expect(p.output).toContain("FAIL P2 docs/TKT-1/PROGRESS.yaml is not a readable file; nothing was written");
+        expect(p.output).toContain("FAIL P2 docs/tickets/TKT-1/PROGRESS.yaml is not a readable file; nothing was written");
       }
       expect(lstatSync(join(folder(), name)).isFIFO()).toBe(true);
       expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(false);
@@ -350,7 +350,7 @@ describe("parallel progress set", () => {
     expect(winners.length).toBeGreaterThanOrEqual(1);
     for (const l of losers) {
       expect(l.status).toBe(1);
-      expect(l.output).toContain("FAIL P1 another maestro ticket progress set is writing docs/TKT-1/PROGRESS.yaml");
+      expect(l.output).toContain("FAIL P1 another maestro ticket progress set is writing docs/tickets/TKT-1/PROGRESS.yaml");
       expect(l.output).toContain("nothing was written");
     }
     const phases = [...read("PROGRESS.yaml").matchAll(/phase: (\d+)/g)].map((m) => Number(m[1]));
@@ -367,7 +367,7 @@ describe("parallel progress set", () => {
     writeFileSync(join(folder(), "PROGRESS.yaml.lock"), `${process.pid}\n`);
     const r = set("1");
     expect(r.exitCode).toBe(1);
-    expect(r.output).toContain("FAIL P1 another maestro ticket progress set is writing docs/TKT-1/PROGRESS.yaml");
+    expect(r.output).toContain("FAIL P1 another maestro ticket progress set is writing docs/tickets/TKT-1/PROGRESS.yaml");
     expect(r.output).toContain("nothing was written");
     expect(read("PROGRESS.yaml")).toBe(old);
     expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(true);

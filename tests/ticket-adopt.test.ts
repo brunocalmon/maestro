@@ -8,7 +8,7 @@ import { BEGIN, END, ID, indexText, makeTicketRepo, nextSessionText, outLines, p
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
 const adopt = (...extra: string[]) => ticket(repo.project, "init", "--ticket", ID, "--adopt", ...extra);
-const folder = (): string => join(repo.project, "docs", ID);
+const folder = (): string => join(repo.project, "docs", "tickets", ID);
 const read = (name: string): string => readFileSync(join(folder(), name), "utf8");
 /** Every file of the folder with its bytes, to compare before and after. */
 const snapshot = (): Record<string, string> => {
@@ -72,6 +72,16 @@ describe("maestro ticket init --adopt: the checks", () => {
     expect(r.output).toMatch(/^FAIL A1 /);
     expect(r.output).toContain("without --adopt");
     expect(existsSync(folder())).toBe(false);
+  });
+
+  it("A1 names the migrate dry run when the ticket is at the old <docs.root>/<ticket>/", () => {
+    repo = makeTicketRepo();
+    mkdirSync(join(repo.project, "docs", ID), { recursive: true });
+    writeFileSync(join(repo.project, "docs", ID, "INDEX.md"), "---\nticket: TKT-1\n---\n");
+    const r = adopt();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A1 /);
+    expect(r.output).toContain("maestro docs migrate --dry-run");
   });
 
   it("A1 refuses a file and a symlink to a folder elsewhere", () => {
@@ -196,7 +206,7 @@ describe("maestro ticket init --adopt: the writes", () => {
     stage({ progress: null, nextSession: "# notes\n" });
     adopt();
     expect(readdirSync(folder()).filter((n) => n.startsWith("."))).toEqual([]);
-    expect(readdirSync(join(repo.project, "docs")).sort()).toEqual(["TKT-1", "_template"]);
+    expect(readdirSync(join(repo.project, "docs", "tickets")).sort()).toEqual(["TKT-1", "_template"]);
   });
 
   it("makes a ticket that progress set and check can use", () => {

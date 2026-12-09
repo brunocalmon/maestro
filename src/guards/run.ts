@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow, workflowSubagents } from "../config/workflow.js";
+import { oldLayoutHint, ticketPath } from "../docs/layout.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
 import { findCommits, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
@@ -223,14 +224,14 @@ function planObstacle(file: string): string | null {
 function delegationDenial(repository: Repository, settings: WorkflowSection, type: string): string | null {
   const ticket = ticketOf(repository.branch, settings);
   if (ticket === null) return null;
-  const file = join(repository.root, settings.docs.root, ticket, "AUDIT.md");
+  const file = join(ticketPath(repository.root, settings.docs.root, ticket), "AUDIT.md");
   const found = planObstacle(file);
   if (found === null) return null;
   return [
     `guard-delegation-plan: delegation to ${type} refused.`,
     "Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: " +
       "under \"## Orchestration plan\", a filled table row and a \"**Decision:**\" line that is \"approved\" alone or is followed by , . ; : — or by a space and by, on or per.",
-    `Found: ${file}: ${found}.`,
+    `Found: ${file}: ${found}${existsSync(join(repository.root, settings.docs.root, ticket, "INDEX.md")) ? `; ${oldLayoutHint(settings.docs.root, ticket)}` : ""}.`,
     `Do: present the orchestration plan to the person and record their decision in ${file}; write "approved" only when they approve it.`,
   ].join("\n");
 }

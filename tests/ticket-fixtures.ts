@@ -43,7 +43,7 @@ export const indexText = (id: string, mode = "full", status = "IMPLEMENTING"): s
 /** A real project clone (with origin) whose `main` also holds the delivered `docs/_template/`. */
 export function makeTicketRepo(): TaskRepo {
   const repo = makeTaskRepo();
-  cpSync(join(__dirname, "..", "resources", "templates"), join(repo.project, "docs", "_template"), { recursive: true });
+  cpSync(join(__dirname, "..", "resources", "templates"), join(repo.project, "docs", "tickets", "_template"), { recursive: true });
   git(repo.project, "add", ".");
   git(repo.project, "commit", "-m", "template");
   git(repo.project, "push", "origin", "main");
@@ -67,7 +67,7 @@ export interface Seed {
 /** Writes `docs/<id>/` with the four files the tool reads and commits it, so the tree stays clean. Returns the folder. */
 export function seedTicket(repo: TaskRepo, s: Seed = {}): string {
   const id = s.id ?? ID;
-  const dir = join(repo.project, "docs", id);
+  const dir = join(repo.project, "docs", "tickets", id);
   mkdirSync(dir, { recursive: true });
   const put = (name: string, text: string | null | undefined): void => {
     if (text !== null && text !== undefined) writeFileSync(join(dir, name), text);
