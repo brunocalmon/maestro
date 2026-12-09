@@ -387,3 +387,17 @@ Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` a
 ## Orchestration note — delegation 078 (2026-12-09)
 
 - FIND-INT-058 fix, executor on sonnet, estimate about 100k tokens (Q55). No antagonist round (the second round was the last; a small fallback with a test for the failing `awk` path).
+
+## Live check of the hooks in a real Claude Code session (maestro, 2026-12-09)
+
+Claude Code 2.1.337, `claude -p` on haiku, in a temporary project configured by the real `maestro setup` (workflow on, branch `feat/AB-1`, unfilled `AUDIT.md`); about US$0.02 in total. Three runs:
+
+| Action | Hook | Result |
+|---|---|---|
+| `Agent` call with `subagent_type: executor` | `guard-delegation-plan` | Refused; the session reported the missing plan. The call is named `Task` in the denial list and the `Agent` matcher caught it. |
+| `git push origin feat/AB-1`, `mode: local` | `guard-push` | An `ask`; `-p` has no person to answer, so it was denied and the model said a person must confirm it. |
+| `git reset --hard HEAD` | `guard-destructive` | Refused, not run. A harmless `git status --short` ran. |
+
+Also seen: `guard-ticket-branch` refused a write from the main checkout and `stop-logbook` asked for a logbook entry, both as designed. The `stop-logbook` figure "287 changed files" counted commits of the fixture branch that no default branch holds, not the working tree.
+
+Not seen: the on-screen confirmation of an interactive session (`-p` cannot show it), `guard-fresh-session` with a real `SendMessage`, and a delegation that is allowed because the plan is approved. They go to the human at the gate.
