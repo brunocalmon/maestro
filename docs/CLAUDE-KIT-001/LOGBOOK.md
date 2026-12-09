@@ -912,3 +912,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — Docs, matrix and ADRs 0022–0024 (delegation 073)
 
 - The executor stopped on a spend limit; maestro reviewed and kept its files (`073-executor-blocked.md`). `npm run verify`: exit 0, 179 files, 1562 tests. ADRs 0022–0024 added as `PROPOSED`.
+
+## 2026-12-09 — Review 074 round 1, fixes (delegation 075)
+
+- 2.1.84. `npm run verify`: exit 0, 179 files, 1576 tests. Round 1 of review 074: CHANGES_REQUIRED (0 FAIL, 5 WARN). Decision wording and FIFO `AUDIT.md` fixed; remaining bypasses listed in the matrix (Q53).

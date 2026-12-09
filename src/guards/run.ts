@@ -204,6 +204,10 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
   ].join("\n");
 }
 
+/** The word `approved` alone, or followed by one of `,` `.` `;` `:` `—`, or by a space and `by`, `on` or `per`. */
+const APPROVAL = /^approved(?:$|[,.;:—]|\s+(?:by|on|per)(?![\p{L}\p{N}_]))/iu;
+const APPROVAL_WORDING = "\"approved\", \"approved,\" (or . ; : —), \"approved by\", \"approved on\" or \"approved per\"";
+
 /** What the ticket's `AUDIT.md` lacks to show an approved plan, or `null` when it shows one. */
 function planObstacle(file: string): string | null {
   const audit = readRecord(file);
@@ -212,7 +216,7 @@ function planObstacle(file: string): string | null {
   if (plan === null) return "there is no \"## Orchestration plan\" section";
   if (!plan.filled) return "the \"## Orchestration plan\" section has no filled row in its table";
   if (plan.decision === null) return "the \"## Orchestration plan\" section has no \"**Decision:**\" line";
-  return /^approved\b/i.test(plan.decision) ? null : `the line "**Decision:** ${plan.decision}" does not start with "approved"`;
+  return APPROVAL.test(plan.decision) ? null : `the line "**Decision:** ${plan.decision}" is not "approved" alone or followed as ${APPROVAL_WORDING}`;
 }
 
 /** A ticket branch without its folder has no `AUDIT.md`, so it has no approved plan either. */
@@ -225,7 +229,7 @@ function delegationDenial(repository: Repository, settings: WorkflowSection, typ
   return [
     `guard-delegation-plan: delegation to ${type} refused.`,
     "Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: " +
-      "under \"## Orchestration plan\", a filled table row and a \"**Decision:**\" line starting with \"approved\".",
+      "under \"## Orchestration plan\", a filled table row and a \"**Decision:**\" line that is \"approved\" alone or is followed by , . ; : — or by a space and by, on or per.",
     `Found: ${file}: ${found}.`,
     `Do: present the orchestration plan to the person and record their decision in ${file}; write "approved" only when they approve it.`,
   ].join("\n");

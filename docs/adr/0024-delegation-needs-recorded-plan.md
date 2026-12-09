@@ -35,13 +35,18 @@ it does not check the model.
 ## Consequences / trade-offs
 
 - The record is: the last `## Orchestration plan` section, with a table row that
-  has no `<placeholder>`, and a last `**Decision:**` line starting with
-  `approved`.
+  has no `<placeholder>`, and a last `**Decision:**` line that is the word
+  `approved` (any letter case) alone, or followed by `,`, `.`, `;`, `:` or `—`,
+  or by a space and then `by`, `on` or `per`. `approved-not`, `approvedish`,
+  `approved but not yet` and `not approved` do not count. An `AUDIT.md` that is
+  not a regular file counts as unreadable and is never opened.
 - A ticket branch without its folder or `AUDIT.md` is refused.
 - The agent can write the record itself. The hook cannot tell whether a person
   approved.
 - The model is not checked, and the call is not compared with the rows of the
-  plan. One approval covers every later delegation on the ticket.
+  plan. One approval covers every later delegation on the ticket; an approval
+  line that is true but covers other work is not told apart from one for this
+  call.
 - Only the `Agent` tool and the workflow subagents (`executor` and `antagonist`,
   or the `maestro.subagents` list) are judged. Other agent types, other branches,
   a detached HEAD, a repository outside the project and the workflow off pass.
@@ -81,7 +86,7 @@ A refusal: exit 2, on stderr (`src/guards/run.ts`):
 
 ```text
 guard-delegation-plan: delegation to <type> refused.
-Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: under "## Orchestration plan", a filled table row and a "**Decision:**" line starting with "approved".
+Rule: with workflow.enabled, nothing is delegated on a ticket before AUDIT.md records an approved orchestration plan: under "## Orchestration plan", a filled table row and a "**Decision:**" line that is "approved" alone or is followed by , . ; : — or by a space and by, on or per.
 Found: <path to AUDIT.md>: <what is missing>.
 Do: present the orchestration plan to the person and record their decision in <path to AUDIT.md>; write "approved" only when they approve it.
 ```

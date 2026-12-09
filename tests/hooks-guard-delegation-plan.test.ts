@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { entriesFor, readSettings } from "./helpers-hooks";
@@ -54,11 +55,17 @@ describe("guard-delegation-plan judges the plan of the ticket", () => {
     refused(call(TEMPLATE, type), file, /no filled row/);
   });
 
-  it.each(["approved", "Approved, by the human", "APPROVED (2026-01-01)"])("allows the decision %j", (decision) => {
+  it.each([
+    "approved", "Approved, by Bruno", "APPROVED", "approved. Go", "approved; later", "approved: yes", "approved— go",
+    "approved by the human on 2026-12-09", "approved on 2026-12-09", "Approved per the plan",
+  ])("allows the decision %j", (decision) => {
     allowed(call(plan(decision)));
   });
 
-  it.each(["not approved", "Not approved, by the human", "pending", "<approved / not approved, by the human>", ""])(
+  it.each([
+    "not approved", "Not approved, by the human", "pending", "<approved / not approved, by the human>", "",
+    "approved-not", "approved? no", "approvedish", "approved but not yet", "approved (2026-01-01)", "approved bypass",
+  ])(
     "refuses the decision %j",
     (decision) => {
       refused(call(plan(decision)), file, /Decision/);
@@ -103,6 +110,18 @@ describe("guard-delegation-plan judges the plan of the ticket", () => {
       chmodSync(file, 0o600);
     }
   });
+
+  it("refuses an AUDIT.md that is a FIFO, without hanging", () => {
+    rmSync(file, { force: true });
+    execFileSync("mkfifo", [file]);
+    try {
+      const started = Date.now();
+      refused(delegate(project, tree, "executor"), file, /missing or cannot be read/);
+      expect(Date.now() - started).toBeLessThan(8000);
+    } finally {
+      rmSync(file, { force: true });
+    }
+  }, 15000);
 
   it("does not check the model", () => {
     write(file, plan("approved"));

@@ -221,6 +221,8 @@ export interface TicketState {
 /** The text of a record of the ticket, or `null` when it is missing or cannot be read. */
 export function readRecord(path: string): string | null {
   try {
+    // A FIFO or a device would block the read: only a regular file is opened.
+    if (!statSync(path).isFile()) return null;
     return readFileSync(path, "utf8");
   } catch {
     return null;
