@@ -339,3 +339,25 @@ The known gap of criterion 5 is fixed together with what the review finds.
 - Added by Q43: FIND-INT-055 and 056 as one task (executor, sonnet: code) after step 5; the adversarial review covers it too.
 - Added by Q46: FIND-INT-057 is done with step 7 (Q44), which needs the same real prompt; its behaviour in the automatic permission modes is verified first.
 
+
+## Self-check before review 074 (rule 14a, 2026-12-09)
+
+Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` and `findings/`. Done by the maestro; the link check was run by the maestro (one old broken example link in `spec.md`, not from this phase).
+
+| # | Criterion | Self-check |
+| --- | --- | --- |
+| 1 | Requirement completeness | WARN: FASE 6 hooks and FIND-INT-024, 038, 043, 046–048, 050–057 delivered; the confirmation prompt has not been seen on screen (Q49) |
+| 2 | ADR granularity and precision | PASS: ADR 0022, 0023, 0024 each hold one decision |
+| 3 | Contract and schema rigor | PASS; the payloads of ADR 0022 to 0024 were not reproduced by the maestro |
+| 4 | Concurrency, idempotency, consistency | PASS: guards read state only; `record-fresh-session` writes one record per event |
+| 5 | Edge cases and failure modes | WARN, known: FIND-INT-058 (a batch is not judged when `awk` fails, reproduced), 059, 060, 061; a crashed or timed-out hook lets the call through |
+| 6 | Regression risk and overlaps | WARN, known: FIND-INT-042, 044, 045 open; `guard-secrets` false positives |
+| 7 | Methodological compliance | PASS |
+| 8 | Testability without mocks | WARN: the new hooks are tested with synthetic events and real temporary repositories, not in a live Claude Code session |
+| 9 | Traceability and acceptance criteria | PASS: matrix and spec list every hook with its limits |
+
+## Round 1 — Phase 6 delivery: the call (delegation 074, 2026-12-09)
+
+- Reason (rule 8): FASE 6 requires the antagonist at the gate, and a wrong blocking hook can stall ordinary sessions.
+- Estimate (rule 14b): about 150k tokens, antagonist on sonnet; at most 2 rounds. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
+- Spend: the monthly limit stopped delegation 073 once; if a 429 recurs, work stops and the human is told.
