@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-018 |
-| Status | delivered in Phase 7 (`maestro ticket status`), pending review (not fixed until the human reviews) |
+| Status | fixed 2026-12-09, accepted by the human at the Phase 7 gate (`maestro ticket status`, ADR 0027) |
 | Target | kit rules and status output (Phase 4) |
 | Evidence | Raised by the human outside the maestro session; see `docs/CLAUDE-KIT-001/LOGBOOK.md`, 2026-12-07, "Two more Phase 4 requirements captured". |
 | Local mitigation | Instructions (Phase 4) and, since Phase 7, the command `maestro ticket status`; the tool cannot force the agent to run it. Evidence: ADR 0027, `src/ticket/status.ts`, `tests/ticket-status.test.ts`. |

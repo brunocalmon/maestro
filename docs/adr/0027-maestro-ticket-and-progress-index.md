@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-09
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-09
 
 ## Status
 
-PROPOSED on 2026-12-09. The human accepts it at the gate.
+ACCEPTED on 2026-12-09, by the human, at the Phase 7 gate ("accepts everything as written").
 Records the human's decisions Q59, Q60, Q61 and Q62 of
 [QUESTIONS.md](../CLAUDE-KIT-001/QUESTIONS.md); Q20 and Q21 stand. Closes
 FIND-INT-018 once delivered (see
