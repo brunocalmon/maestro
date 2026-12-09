@@ -14,14 +14,15 @@ deterministic commands below. The decision is
 | `maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]` | F1 to F5 | the same |
 
 Both run in the primary repository. Without `--verify`, `npm run verify` is used
-when `package.json` has that script. Every `git` call runs without `GIT_DIR`,
-`GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE` and `GIT_PREFIX`.
+when `package.json` has that script. Every `git` and `gh` call, and the verify
+command, runs without `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
+`GIT_INDEX_FILE` and `GIT_PREFIX`.
 
 ## Open
 
 ```mermaid
 flowchart TD
-  A0["A0: branch name and path valid"] --> A1["A1: on the default branch"]
+  A0["A0: branch name valid (not @, not refs/...), path outside the primary repository"] --> A1["A1: on the default branch"]
   A1 --> A2["A2: equal to origin (0 ahead, 0 behind)"]
   A2 --> A3["A3: working tree clean"]
   A3 --> A4["A4: verify green on the default branch"]
@@ -33,27 +34,32 @@ flowchart TD
   A2 -- FAIL --> S
   A3 -- FAIL --> S
   A4 -- FAIL --> S
-  A5 -- FAIL --> S
+  A5 -- FAIL --> S5["Stop: nothing remains; a branch that git created is removed again"]
   A6 -- FAIL --> L["Stop: worktree and branch REMAIN; the message gives the commands to remove them"]
 ```
 
-A failure at A6 does not remove what A5 created: the message says what exists and
-prints `git worktree remove <path>` then `git branch -d <name>`.
+A5 treats a dangling symlink at the path as existing. If `git worktree add -b`
+fails, `open` removes the branch it just created (`git branch -d`; it is empty and
+equal to the default branch), so a retry works; if that removal fails, the message
+says what remains and the command. A failure at A6 does not remove what A5
+created: the message says what exists and prints `git worktree remove <path>` then
+`git branch -d <name>`.
 
 ## Close
 
 ```mermaid
 flowchart TD
-  F1["F1: branch merged into origin/default (git, or gh says MERGED); worktree is on the branch"] --> F2["F2: default branch fast-forwarded to origin"]
+  F1["F1: branch merged into origin/default (git, or gh says MERGED); worktree is on the branch"] --> P["F4 preflight: every check that does not depend on the merge"]
+  P --> F2["F2: default branch fast-forwarded to origin"]
   F2 --> F3["F3: verify green on the updated default branch"]
-  F3 --> P["F4 preflight: every check, nothing removed yet"]
-  P --> F4["F4: remove worktree, delete branch (never forced), prune registrations"]
+  F3 --> F4["F4: branch is an ancestor of the default; remove worktree, delete branch (never forced), prune registrations"]
   F4 --> F5["F5: confirm a single healthy default branch"]
   F5 --> D["Task closed"]
   F1 -- FAIL --> S["Stop: nothing was removed"]
-  F2 -- FAIL --> S
-  F3 -- FAIL --> DEF["Defect branch (next diagram)"]
   P -- refusal --> S
+  F2 -- FAIL --> S2["Stop: nothing was removed; the default branch is as F2 left it"]
+  F3 -- FAIL --> DEF["Defect branch (next diagram)"]
+  F4 -- refusal at the ancestor check --> S2
   F4 -- FAIL after the worktree was removed --> H["Stop: partly removed; the message says what"]
   F5 -- FAIL --> K["Stop: the cleanup was made, the confirmation failed"]
 ```
@@ -79,13 +85,20 @@ decide the priority.
 
 ## What the F4 preflight checks
 
-After F3 passes and before anything is removed, all of: the worktree is not the
-primary repository nor a parent of it, and (symlinks resolved) is not under
-`<primary>/.claude/worktrees/`; the worktree is on `--branch`, clean, with
-nothing unpushed (a git failure is reported with git's error); the primary
-repository is clean; `--branch` is an ancestor of the local default branch, so
-`git branch -d` will succeed. Only then `git worktree remove`, `git branch -d`,
-`git worktree prune`. A refusal says "nothing was removed".
+Right after F1, before F2 and F3 touch the default branch, all of: the worktree
+is not the primary repository nor a parent of it, and (symlinks resolved) is not
+under `<primary>/.claude/worktrees/`; if the path does not exist, `git worktree
+list --porcelain` has a prunable registration for exactly that path and that
+branch (otherwise "no such worktree registered", and nothing is pruned); the
+worktree is on `--branch`, clean, with nothing unpushed (a git failure is
+reported with git's error); the primary repository is clean. A refusal here leaves
+the default branch untouched. After F2 and F3, `--branch` must be an ancestor of
+the local default branch, so `git branch -d` will succeed. Only then
+`git worktree remove`, `git branch -d`, `git worktree prune`. A refusal says
+"nothing was removed".
+
+`git worktree prune` is global (it looks at every registration) but only drops
+registrations whose directory is already missing.
 
 ## Known limits
 
@@ -93,8 +106,16 @@ repository is clean; `--branch` is an ancestor of the local default branch, so
   with the reason): the branch is not an ancestor of the default branch. Remove
   the worktree and the branch by hand once the work is confirmed to be in.
 - A second `close` after a success exits 1 at F1: the branch no longer exists.
-- There is no automatic rollback of `open`; see the A6 note above.
+- There is no automatic rollback of `open` after A5; see the A6 note above. Only
+  a failed `git worktree add` removes the branch it created.
 - If `git branch -d` fails after the worktree was removed, the cleanup is half
   done and the message says what was removed.
+- The unpushed check counts commits that are on no remote ref, so it can fail
+  falsely when the remote branch was deleted after a squash merge.
+- The real `gh` is not tested: the test fixtures have no GitHub remote; a
+  stand-in `gh` answering `MERGED` covers the branch that trusts it.
+- `git worktree prune` is global, but it only drops registrations whose
+  directory is already missing; `close` runs it only for a registration of the
+  exact path and branch it was given.
 - `--verify` runs through `sh -c`.
 - The tool cannot force an agent to run it.

@@ -31,10 +31,16 @@ export interface Run {
 /** Variables that would point git at another repository than the one in `cwd`. */
 const GIT_LOCATION_VARIABLES = ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX"];
 
-/** Runs one real program, never through a shell, so a branch or path can't be reinterpreted. Git runs without an inherited repository location. */
-export function exec(cwd: string, bin: string, args: readonly string[]): Run {
+/** The environment of a child: ours, without any inherited repository location. */
+function cleanEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
-  if (bin === "git") for (const name of GIT_LOCATION_VARIABLES) delete env[name];
+  for (const name of GIT_LOCATION_VARIABLES) delete env[name];
+  return env;
+}
+
+/** Runs one real program (git, gh), never through a shell, so a branch or path can't be reinterpreted. It runs without an inherited repository location. */
+export function exec(cwd: string, bin: string, args: readonly string[]): Run {
+  const env = cleanEnv();
   const r = spawnSync(bin, [...args], { cwd, encoding: "utf8", env });
   return { status: r.status ?? 1, stdout: (r.stdout ?? "").trim(), stderr: (r.stderr ?? "").trim() };
 }
@@ -70,9 +76,9 @@ export function resolveVerify(cwd: string, given: string | undefined): string | 
   }
 }
 
-/** Runs the verify command in `cwd`; the command is the caller's own text, so it goes through `sh -c`. */
+/** Runs the verify command in `cwd`, without an inherited repository location; the command is the caller's own text, so it goes through `sh -c`. */
 export function runVerify(cwd: string, command: string): boolean {
-  return spawnSync("sh", ["-c", command], { cwd, stdio: ["ignore", "ignore", "ignore"] }).status === 0;
+  return spawnSync("sh", ["-c", command], { cwd, env: cleanEnv(), stdio: ["ignore", "ignore", "ignore"] }).status === 0;
 }
 
 /** `[ahead, behind]` of `branch` against `origin/<branch>`, or null when it can't be read. */

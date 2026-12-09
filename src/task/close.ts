@@ -35,6 +35,7 @@ export function closeTask(o: TaskOptions): Outcome {
       if (ghSaysMerged(o.cwd, o.branch)) return ok("F1", `${o.branch} is recorded as MERGED by gh`);
       return fail("F1", `${o.branch} is not merged into origin/${d}; finish the pull request first, nothing was cleaned`);
     },
+    () => preflight(o, wt, gone) ?? ok("F4", "preflight: every check that does not depend on the merge passed, nothing removed yet"),
     () => {
       const cur = git(o.cwd, "rev-parse", "--abbrev-ref", "HEAD").stdout;
       if (cur !== d) return fail("F2", `current branch is "${cur}", not ${d}; run \`git switch ${d}\` in the primary repository`);
@@ -53,11 +54,11 @@ export function closeTask(o: TaskOptions): Outcome {
           );
     },
     (): Step | Step[] => {
-      const refusal = preflight(o, wt, gone);
+      const refusal = ancestorCheck(o);
       if (refusal !== null) return refusal;
       const steps: Step[] = [];
       if (gone) {
-        git(o.cwd, "worktree", "prune");
+        git(o.cwd, "worktree", "prune"); // global, but it only drops registrations whose directory is already missing
         steps.push(ok("F4", `worktree directory ${wt} is already gone; stale registration pruned`));
       } else {
         const rm = git(o.cwd, "worktree", "remove", wt);
@@ -75,7 +76,19 @@ export function closeTask(o: TaskOptions): Outcome {
   ]);
 }
 
-/** Every check that must pass before anything is removed; null when all pass, else the FAIL that says nothing was removed. */
+/** True when `git worktree list --porcelain` has a prunable registration for exactly this path and this branch. */
+function prunableRegistration(o: TaskOptions, wt: string): boolean {
+  const list = git(o.cwd, "worktree", "list", "--porcelain");
+  if (list.status !== 0) return false;
+  const paths = new Set([wt, realPath(wt)]);
+  return list.stdout.split(/\n\n+/).some((block) => {
+    const lines = block.split("\n");
+    const path = lines.find((l) => l.startsWith("worktree "))?.slice("worktree ".length);
+    return path !== undefined && paths.has(path) && lines.includes(`branch refs/heads/${o.branch}`) && lines.some((l) => l.startsWith("prunable"));
+  });
+}
+
+/** Every check that does not depend on the merge, run before F2 and F3 so a refusal leaves the default branch untouched; null when all pass, else the FAIL that says nothing was removed. */
 function preflight(o: TaskOptions, wt: string, gone: boolean): Step | null {
   const d = o.defaultBranch;
   const refuse = (why: string): Step => fail("F4", `${why}; nothing was removed`);
@@ -86,6 +99,7 @@ function preflight(o: TaskOptions, wt: string, gone: boolean): Step | null {
   for (const dir of [join(primary, ".claude", "worktrees"), realPath(join(o.cwd, ".claude", "worktrees"))]) {
     if (isInside(target, dir)) return refuse(`"${wt}" resolves to ${target}, under .claude/worktrees/, which is never removed by this command`);
   }
+  if (gone && !prunableRegistration(o, wt)) return refuse(`no such worktree registered: "${wt}" does not exist and git has no prunable registration of it for ${o.branch}; check the path`);
   if (!gone) {
     const on = git(wt, "rev-parse", "--abbrev-ref", "HEAD");
     if (on.status !== 0 || on.stdout !== o.branch) return refuse(`the worktree is on "${on.stdout}", not ${o.branch}`);
@@ -99,6 +113,13 @@ function preflight(o: TaskOptions, wt: string, gone: boolean): Step | null {
   const primaryStatus = git(o.cwd, "status", "--porcelain");
   if (primaryStatus.status !== 0) return refuse(`cannot read the primary repository status: git failed (${primaryStatus.stderr})`);
   if (primaryStatus.stdout !== "") return refuse("primary repository is not clean; commit or discard its changes");
+  return null;
+}
+
+/** After F2: `git branch -d` only succeeds when the branch is an ancestor of the local default branch; null when it is. */
+function ancestorCheck(o: TaskOptions): Step | null {
+  const d = o.defaultBranch;
+  const refuse = (why: string): Step => fail("F4", `${why}; nothing was removed`);
   if (git(o.cwd, "merge-base", "--is-ancestor", o.branch, d).status !== 0) {
     return refuse(
       `${o.branch} is not an ancestor of ${d} (a squash merge accepted by gh lands here), so git branch -d would refuse; ` +

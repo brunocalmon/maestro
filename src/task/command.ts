@@ -12,9 +12,9 @@ export const USAGE_TASK_OPEN =
 export const USAGE_TASK_CLOSE =
   'usage: maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
   "Run in the primary repository. Steps F1-F5, stopping at the first FAIL: branch merged (and checked\n" +
-  "out in --worktree), default branch fast-forwarded, verify passes, then a preflight that checks\n" +
-  "everything before removing anything (worktree clean and pushed, primary clean, branch merged into\n" +
-  "the local default), then removes the worktree and branch (never forced), and confirms a single\n" +
+  "out in --worktree), a preflight of the checks that do not depend on the merge (worktree clean and\n" +
+  "pushed, primary clean, path guards), default branch fast-forwarded, verify passes, branch merged into\n" +
+  "the local default, then removes the worktree and branch (never forced), and confirms a single\n" +
   "healthy default branch. A worktree under .claude/worktrees/ (even through a symlink) is never removed.";
 export const USAGE_TASK =
   "usage: maestro task <open|close> ...\n\n" +

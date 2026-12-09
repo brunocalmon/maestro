@@ -1,14 +1,26 @@
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import { aheadBehind, fail, git, isInside, ok, realPath, resolveVerify, runSteps, runVerify, type Outcome, type Step, type TaskOptions } from "./shell.js";
 
 /** The branch name and the path, checked before anything runs (and before the long verify), so a bad one fails at once. */
 function validateInput(o: TaskOptions): Step | null {
-  const name = o.branch.startsWith("-") ? { status: 1 } : git(o.cwd, "check-ref-format", "--branch", o.branch);
+  const refusedName = o.branch.startsWith("-") || o.branch === "@" || o.branch.startsWith("refs/");
+  const name = refusedName ? { status: 1 } : git(o.cwd, "check-ref-format", "--branch", o.branch);
   if (name.status !== 0) return fail("A0", `"${o.branch}" is not a valid branch name; nothing was created`);
   const primary = realPath(o.cwd);
   const target = realPath(o.worktree);
   if (target === primary || isInside(primary, target)) return fail("A0", `"${o.worktree}" is the primary repository or a parent of it; nothing was created`);
+  if (isInside(target, primary)) return fail("A0", `"${o.worktree}" resolves to ${target}, inside the primary repository; choose a path outside it; nothing was created`);
   return null;
+}
+
+/** True when anything is at `path`, a dangling symlink included (`existsSync` follows the link and says false). */
+function pathTaken(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** `maestro task open`: the deterministic start of a task, A1-A6, stopping at the first FAIL. */
@@ -48,9 +60,15 @@ export function openTask(o: TaskOptions): Outcome {
       if (git(o.cwd, "rev-parse", "--verify", "--quiet", `refs/heads/${o.branch}`).status === 0) {
         return fail("A5", `branch "${o.branch}" already exists; choose another name or finish that task`);
       }
-      if (existsSync(o.worktree)) return fail("A5", `path "${o.worktree}" already exists; choose another path`);
+      if (pathTaken(o.worktree)) return fail("A5", `path "${o.worktree}" already exists; choose another path`);
       const w = git(o.cwd, "worktree", "add", o.worktree, "-b", o.branch, d);
-      return w.status === 0 ? ok("A5", `worktree ${o.worktree} created on new branch ${o.branch}`) : fail("A5", `git worktree add failed: ${w.stderr}`);
+      if (w.status === 0) return ok("A5", `worktree ${o.worktree} created on new branch ${o.branch}`);
+      // `git worktree add -b` may have created the branch before failing; it is empty (equal to the default branch), so remove it and a retry works.
+      if (git(o.cwd, "rev-parse", "--verify", "--quiet", `refs/heads/${o.branch}`).status !== 0) return fail("A5", `git worktree add failed: ${w.stderr}; nothing was created`);
+      const del = git(o.cwd, "branch", "-d", o.branch);
+      return del.status === 0
+        ? fail("A5", `git worktree add failed: ${w.stderr}; the branch ${o.branch} it had created was removed again, nothing remains`)
+        : fail("A5", `git worktree add failed: ${w.stderr}; the branch ${o.branch} it had created remains (${del.stderr}); remove it with \`git branch -d ${o.branch}\``);
     },
     () => {
       const bad = (why: string): Step => fail("A6", `${why}; ${leftBehind}`);

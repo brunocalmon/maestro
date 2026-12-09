@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "../src/cli";
 import { openTask } from "../src/task/open";
@@ -154,6 +154,75 @@ describe("maestro task open: failures after a partial effect, bad input and the 
     expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
     expect(git(repo.other, "branch", "--list", "feat/x")).toBe("");
     expect(git(repo.worktree, "rev-parse", "--abbrev-ref", "HEAD")).toBe("feat/x");
+  });
+});
+
+describe("maestro task open: defects of round 2 (D1, D2, D4, D5)", () => {
+  it("D1: a dangling symlink at the worktree path counts as existing and creates nothing", () => {
+    repo = makeTaskRepo();
+    symlinkSync(join(repo.base, "nowhere"), repo.worktree);
+    const r = open();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A5 .*already exists/m);
+    expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+  });
+
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "D1: when git worktree add fails (read-only parent) the branch it created is removed, so a retry works",
+    () => {
+      repo = makeTaskRepo();
+      const parent = join(repo.base, "ro");
+      mkdirSync(parent);
+      chmodSync(parent, 0o555);
+      try {
+        const r = open("true", { worktree: join(parent, "wt") });
+        expect(r.exitCode).toBe(1);
+        expect(r.output).toMatch(/^FAIL A5 git worktree add failed/m);
+        expect(r.output).toMatch(/branch feat\/x .*removed/);
+        expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+      } finally {
+        chmodSync(parent, 0o755);
+      }
+      expect(open().exitCode).toBe(0);
+    },
+  );
+
+  it.each([["sub", "wt"], ["a", "b", "c", "wt"]])("D2: a worktree path inside the primary repository (depth %#) is refused at A0", (...parts) => {
+    repo = makeTaskRepo();
+    const r = open("true", { worktree: join(repo.project, ...parts) });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A0 .*inside the primary repository/m);
+    expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+    expect(git(repo.project, "status", "--porcelain")).toBe("");
+  });
+
+  it("D2: a symlink that leads into the primary repository is refused at A0 too", () => {
+    repo = makeTaskRepo();
+    mkdirSync(join(repo.project, "inner"));
+    symlinkSync(join(repo.project, "inner"), join(repo.base, "link"));
+    const r = open("true", { worktree: join(repo.base, "link", "wt") });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A0 /m);
+  });
+
+  it.each(["@", "refs/heads/x", "refs/foo"])("D5: the branch name %j is refused at A0", (name) => {
+    repo = makeTaskRepo();
+    const r = open("true", { branch: name });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL A0 .*not a valid branch name/m);
+    expect(existsSync(repo.worktree)).toBe(false);
+  });
+
+  it("D4: the verify command runs without GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR, GIT_INDEX_FILE and GIT_PREFIX", () => {
+    repo = makeTaskRepo();
+    const marker = join(repo.base, "env-seen");
+    const probe = `env | grep '^GIT_' | grep -E '^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|PREFIX)=' > ${marker}; true`;
+    const r = withEnv(
+      { GIT_DIR: join(repo.other, ".git"), GIT_WORK_TREE: repo.other, GIT_COMMON_DIR: join(repo.other, ".git"), GIT_INDEX_FILE: join(repo.other, ".git", "index"), GIT_PREFIX: "x/" },
+      () => open(probe),
+    );
+    expect(r.exitCode).toBe(0);
+    expect(readFileSync(marker, "utf8")).toBe("");
   });
 });
 

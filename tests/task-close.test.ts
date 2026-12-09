@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "../src/cli";
 import { closeTask, confirmSingleHealthy } from "../src/task/close";
@@ -148,10 +148,18 @@ describe("maestro task close: the preflight removes nothing on a refusal", () =>
   });
 
   it("F4 says so, with the git error, when git cannot count the unpushed commits", () => {
-    mergedTask();
-    // the verify step (F3) plants a remote ref to a missing object: only `git rev-list HEAD --not --remotes` in F4 trips on it
-    const plant = `printf '%s\\n' ${"1".repeat(40)} > .git/refs/remotes/origin/broken`;
-    const r = close(plant);
+    repo = makeTaskRepo();
+    openTask({ cwd: repo.project, branch: "feat/x", worktree: repo.worktree, verify: "true", defaultBranch: "main" });
+    commitFile(repo.worktree, "w.txt");
+    git(repo.worktree, "push", "-u", "origin", "feat/x");
+    // git cannot prove the merge, so F1 asks gh; this gh stand-in answers MERGED and, after the fetch, plants a remote ref to a missing object:
+    // only `git rev-list HEAD --not --remotes` in the F4 preflight trips on it
+    const bin = join(repo.base, "plant-bin");
+    mkdirSync(bin);
+    const broken = join(repo.project, ".git", "refs", "remotes", "elsewhere");
+    writeFileSync(join(bin, "gh"), `#!/bin/sh\nmkdir -p ${broken}\nprintf '%s\\n' ${"1".repeat(40)} > ${broken}/broken\necho '{"state":"MERGED"}'\n`);
+    chmodSync(join(bin, "gh"), 0o755);
+    const r = withEnv({ PATH: `${bin}:${process.env.PATH ?? ""}` }, () => close());
     expect(r.exitCode).toBe(1);
     expect(r.output).toMatch(/^FAIL F4 cannot count unpushed commits: git failed \([\s\S]+\)[\s\S]*nothing was removed/m);
     expect(r.output).not.toMatch(/has\s+unpushed/);
@@ -290,5 +298,107 @@ describe("maestro task close: command line", () => {
     expect(run(["task", "close", "--help"]).exitCode).toBe(0);
     expect(run(["task", "close", "--bogus", "x", "--branch", "b", "--worktree", "w"]).exitCode).toBe(2);
     expect(run(["task", "close", "--worktree", "w"]).exitCode).toBe(2);
+  });
+});
+
+describe("maestro task close: defects of round 2 (D3, D4, D6)", () => {
+  it("D3: a typo path is a FAIL (no such worktree registered) and prunes nothing", () => {
+    mergedTask();
+    const stale = join(repo.base, "stale");
+    git(repo.project, "worktree", "add", stale, "-b", "feat/stale", "main");
+    rmSync(stale, { recursive: true, force: true });
+    const r = close("true", { worktree: join(repo.base, "wt-typo") });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*no such worktree registered/m);
+    expect(r.output).not.toMatch(/already gone/);
+    expect(git(repo.project, "worktree", "list", "--porcelain")).toMatch(/prunable/);
+    expect(existsSync(repo.worktree)).toBe(true);
+    expect(git(repo.project, "branch", "--list", "feat/x")).not.toBe("");
+  });
+
+  it("D3: a prunable registration of that path but of another branch is a FAIL, left in place", () => {
+    mergedTask();
+    const wt2 = join(repo.base, "wt2");
+    git(repo.project, "worktree", "add", wt2, "-b", "feat/y", "main");
+    rmSync(wt2, { recursive: true, force: true });
+    const r = close("true", { worktree: wt2 });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*no such worktree registered/m);
+    expect(git(repo.project, "worktree", "list", "--porcelain")).toContain(wt2);
+  });
+
+  it("D3: the real case, a prunable registration for exactly that path and branch, is still closed", () => {
+    mergedTask();
+    rmSync(repo.worktree, { recursive: true, force: true });
+    const r = close();
+    expect(r.exitCode).toBe(0);
+    expect(r.output).toMatch(/already gone/);
+  });
+
+  it("D4: the verify command runs without the git location variables", () => {
+    mergedTask();
+    const seen = join(repo.base, "seen");
+    const probe = `env | grep -E '^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|PREFIX)=' > ${seen}; true`;
+    const r = withEnv(
+      { GIT_DIR: join(repo.other, ".git"), GIT_WORK_TREE: repo.other, GIT_COMMON_DIR: join(repo.other, ".git"), GIT_INDEX_FILE: join(repo.other, ".git", "index"), GIT_PREFIX: "x/" },
+      () => close(probe),
+    );
+    expect(r.exitCode).toBe(0);
+    expect(readFileSync(seen, "utf8")).toBe("");
+  });
+
+  it("D4: gh runs without the git location variables (the spy is reached: git cannot prove the merge)", () => {
+    repo = makeTaskRepo();
+    const o = openTask({ cwd: repo.project, branch: "feat/x", worktree: repo.worktree, verify: "true", defaultBranch: "main" });
+    expect(o.exitCode).toBe(0);
+    commitFile(repo.worktree, "w.txt");
+    const seen = join(repo.base, "seen");
+    const bin = join(repo.base, "spy-bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "gh"), `#!/bin/sh\nenv | grep -E '^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|PREFIX)=' >> ${seen}\necho called >> ${seen}.calls\necho '{"state":"OPEN"}'\n`);
+    chmodSync(join(bin, "gh"), 0o755);
+    withEnv({ PATH: `${bin}:${process.env.PATH ?? ""}`, GIT_DIR: join(repo.other, ".git"), GIT_PREFIX: "x/" }, () => close());
+    expect(existsSync(`${seen}.calls`)).toBe(true);
+    expect(existsSync(seen) ? readFileSync(seen, "utf8") : "").toBe("");
+  });
+
+  it("D6: a refusal leaves the default branch exactly where it was (dirty worktree)", () => {
+    mergedTask();
+    const before = git(repo.project, "rev-parse", "main");
+    writeFileSync(join(repo.worktree, "dirty.txt"), "x\n");
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*dirty.*nothing was removed/m);
+    expect(r.output).not.toMatch(/F2/);
+    expect(git(repo.project, "rev-parse", "main")).toBe(before);
+    expectNothingRemoved();
+  });
+
+  it("D6: a refusal leaves the default branch where it was (worktree under .claude/worktrees)", () => {
+    mergedTask();
+    const before = git(repo.project, "rev-parse", "main");
+    mkdirSync(join(repo.project, ".claude"), { recursive: true });
+    git(repo.project, "worktree", "move", repo.worktree, join(repo.project, ".claude", "w"));
+    const r = close("true", { worktree: join(repo.project, ".claude", "w") });
+    expect(r.exitCode).toBe(1);
+    expect(git(repo.project, "rev-parse", "main")).toBe(before);
+  });
+
+  it("D6: a refusal leaves the default branch where it was (dirty primary)", () => {
+    mergedTask();
+    const before = git(repo.project, "rev-parse", "main");
+    writeFileSync(join(repo.project, "untracked.txt"), "x\n");
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F4 .*primary repository is not clean.*nothing was removed/m);
+    expect(git(repo.project, "rev-parse", "main")).toBe(before);
+  });
+
+  it("D6: F1 still comes first: an unmerged branch fails at F1", () => {
+    repo = makeTaskRepo();
+    openTask({ cwd: repo.project, branch: "feat/x", worktree: repo.worktree, verify: "true", defaultBranch: "main" });
+    commitFile(repo.worktree, "unmerged.txt");
+    const r = close();
+    expect(r.output).toMatch(/^FAIL F1 .*not merged/m);
   });
 });
