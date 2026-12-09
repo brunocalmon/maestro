@@ -1006,3 +1006,11 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Tests: 3 new in `tests/ticket-check.test.ts`; no existing assertion changed.
 - Records cleaned (the path replaced by the fact, no verdict or finding touched): `delegations/022-executor-brief.md`, `023`, `025`, `027`, `028` (briefings: "a scratch directory outside the repository"), `027-executor-result.md`, `050-antagonist-result.md`, `054-executor-result.md`, `067-executor-result.md`, `078-executor-result.md` (leftover directories described without paths), and one line of this LOGBOOK (the path of a verify output file; the counts stay).
 - FIND-INT-063 (file and row in `FINDINGS.md`) says the rule exempts prohibitions. Version 2.1.103.
+
+## 2026-12-09 — Phase 8, item 4: design discussion and ADR 0028 (FIND-INT-062)
+
+- Design discussion with the human, one question at a time; Q63 to Q67 all answered with the recommendation: tickets in `<docs.root>/tickets/<ticket>/`; the tool produces and keeps the structure (`docs init`, `docs migrate`, a guard, a `ticket check` step); `findings/` moves to `docs/findings/{internal,external,archived}/`; a fixed set of ten kinds, each with a 3-line README, a new kind only by ADR; one contract with no dual path (FAIL with `maestro docs migrate --dry-run` in the old layout); scope of Phase 8 is everything, with antagonist review.
+- ADR 0028 written (PROPOSED), indexed in `docs/adr/README.md`. FIND-INT-062 stays open: the design is decided, implementation follows in this phase. Nothing was moved yet, by hand or by tool (Q56).
+- Left open for the implementation or the human: the place of `docs/_template/` and `docs/README.md`, the hook point of the guard, the id of the new `ticket check` step.
+- Delegation record 098 (executor, docs only).
+

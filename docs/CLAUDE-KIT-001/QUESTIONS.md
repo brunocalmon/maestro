@@ -13,6 +13,41 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Closed
 
+### Q67 — How is the old layout handled, and what is the scope of Phase 8 for the structure?
+
+- **Recommended:** A: one contract, no dual path: guards and commands read only the new layout; in the old layout `doctor` and `ticket check` give FAIL with the command `maestro docs migrate --dry-run`. Scope: everything (ADR, `init`, `migrate`, guard, `ticket check` step, and the migration of this repository by the tool) in one phase, with antagonist review.
+- **Alternative:** B, read both layouts for a period.
+- **Answer (human, 2026-12-09):** the recommendation (A).
+- **Consequence:** ADR 0028 (PROPOSED); a breaking change for existing projects, paid once by `docs migrate`.
+
+### Q66 — Which kinds of document does the structure have?
+
+- **Recommended:** A: a fixed set created by `init`: tickets, findings, adr, rfcs, prds, brainstorms, discussions, issues, workflow, agents, each with a 3-line README (what it is, who writes it, format); fixed in the product, the guard refuses a folder outside it, a new kind enters by ADR, not by config; `docs.adr` stays configurable.
+- **Alternative:** B, the set in `config.yaml`.
+- **Answer (human, 2026-12-09):** the recommendation (A).
+- **Consequence:** a legitimate new folder is refused until an ADR adds it (ADR 0028, trade-offs).
+
+### Q65 — Where does `findings/` go?
+
+- **Recommended:** A: `docs/findings/{internal,external,archived}/`, same subdivision, moved by `docs migrate`; the paths cited in `FINDINGS.md`, ADRs and prompts are rewritten by the tool.
+- **Alternative:** B, `findings/` stays at the repository root.
+- **Answer (human, 2026-12-09):** the recommendation (A).
+- **Consequence:** ADR 0028; many cited paths change, hence the rewrite by the tool.
+
+### Q64 — Who produces and keeps the structure?
+
+- **Recommended:** A: the tool: `maestro docs init` (creates the tree and a short README per kind; called by `maestro setup`), `maestro docs migrate` (moves an existing tree with `git mv`; `--dry-run` writes nothing; refuses a dirty tree; rewrites links and the paths cited in records), a guard that refuses creating a folder outside the layout at the docs root, and a `ticket check` step that warns about a structure outside the layout. Never moved by hand (Q56).
+- **Alternative:** B, a convention in text only.
+- **Answer (human, 2026-12-09):** the recommendation (A).
+- **Consequence:** ADR 0028; four pieces to build in Phase 8.
+
+### Q63 — Where do tickets live?
+
+- **Recommended:** A: `<docs.root>/tickets/<ticket>/`; one folder per kind of document at the root of `docs/`, nothing loose. This changes the contract read by `guard-delegation-plan`, `stop-logbook`, `guard-pr-draft`, `ticket check|init|status` and `task`.
+- **Alternative:** B, keep `<docs.root>/<ticket>/`.
+- **Answer (human, 2026-12-09):** the recommendation (A).
+- **Consequence:** ADR 0028 amends the ticket path of ADR 0027.
+
 ### Q62 — What does `maestro ticket init` do?
 
 - **Recommended:** A: it only automates copying the template (without the ADR example) and recording the mode, creates an empty `PROGRESS.yaml` and a `NEXT-SESSION.md` with an empty delimited prompt block; runs in the worktree made by `task open`; refuses an existing `docs/<ticket>/`, a bad id or a bad mode.
