@@ -1,5 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { oldLayoutFail, oldLayoutTickets, outsideLayout } from "../docs/scan.js";
+import { readWorkflow } from "../config/workflow.js";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
 import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
@@ -111,6 +113,20 @@ function checkOutside(dir: string): Step[] {
   return steps.length > 0 ? steps : [ok("O1", "no record cites evidence outside the repository")];
 }
 
+/**
+ * S1: the docs root has the layout of ADR 0028. FAIL in the old layout (a ticket at `<docs.root>/<ticket>/`), with the command that migrates it;
+ * WARN for each folder or loose file outside the ten kinds and for a tracked `findings/` at the repository root; never a FAIL for those.
+ */
+function checkLayout(ctx: Context): Step[] {
+  const docs = readWorkflow(ctx.top).settings.docs;
+  const old = oldLayoutTickets(ctx.top, docs, ctx.pattern);
+  if (old.length > 0) return [fail("S1", oldLayoutFail(docs, old))];
+  const outside = outsideLayout(ctx.top, docs);
+  return outside.length === 0
+    ? [ok("S1", `layout: ${ctx.docsRoot}/ holds only the kinds and README.md`)]
+    : outside.map((path) => warn("S1", `${path} is outside the layout (a new kind enters by ADR 0028; see \`maestro docs init\`)`));
+}
+
 /** `maestro ticket check`: every step runs; a step whose input failed earlier prints `not checked`. Read only. */
 export function checkTicket(ctx: Context, id: string): Outcome {
   const dir = ticketDir(ctx, id);
@@ -156,6 +172,7 @@ export function checkTicket(ctx: Context, id: string): Outcome {
   else steps.push(...checkLogbook(readText(join(dir, "LOGBOOK.md")) ?? "", done));
 
   steps.push(...checkOutside(dir));
+  steps.push(...checkLayout(ctx));
 
   const count = (prefix: string): number => steps.filter((s) => s.line.startsWith(`${prefix} `)).length;
   const failures = count("FAIL");

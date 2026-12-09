@@ -22,10 +22,10 @@ describe("maestro ticket check", () => {
     good();
     const r = check();
     expect(r.exitCode).toBe(0);
-    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "OK T4", "OK G1", "OK G2", "OK G3", "OK L1", "OK O1"]);
+    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "OK T4", "OK G1", "OK G2", "OK G3", "OK L1", "OK O1", "OK S1"]);
     expect(find(r, "T1")).toBe("OK T1 INDEX.md: ticket TKT-1, mode full");
     expect(find(r, "T3")).toBe("OK T3 PROGRESS.yaml valid, 1 entries");
-    expect(outLines(r).at(-1)).toBe("check: 9 OK, 0 WARN, 0 FAIL");
+    expect(outLines(r).at(-1)).toBe("check: 10 OK, 0 WARN, 0 FAIL");
   });
 
   it("does not stop at the first FAIL, exits 1, and counts each level", () => {
@@ -34,8 +34,8 @@ describe("maestro ticket check", () => {
     const r = check();
     expect(r.exitCode).toBe(1);
     expect(find(r, "T4")).toBe("FAIL T4 NEXT-SESSION.md has no maestro:next-session:end marker");
-    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "FAIL T4", "OK G1", "OK G2", "OK G3", "WARN L1", "OK O1"]);
-    expect(outLines(r).at(-1)).toBe("check: 7 OK, 1 WARN, 1 FAIL");
+    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "FAIL T4", "OK G1", "OK G2", "OK G3", "WARN L1", "OK O1", "OK S1"]);
+    expect(outLines(r).at(-1)).toBe("check: 8 OK, 1 WARN, 1 FAIL");
   });
 
   it("WARNs alone keep exit 0", () => {

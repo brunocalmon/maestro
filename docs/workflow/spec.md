@@ -722,6 +722,7 @@ This spec describes the flow, not the implementation. The relation with Maestro 
 | Hook | Level | When it acts | Main gaps |
 |---|---|---|---|
 | `guard-ticket-branch` ¹ | hook | Before a file-tool edit or a shell `git commit`: refuses outside a linked worktree on a ticket branch (edits pass during a rebase of one) | Other shell writes; other commands that commit |
+| `guard-docs-layout` | hook | Before a file-tool edit or a shell `mkdir`, `mv`, `cp`, `git mv`: refuses a new folder or file directly under the docs root that is not one of the ten kinds or `README.md` (ADR 0028) | Programs not hooked (FIND-INT-001); MCP file tools |
 | `guard-approval-gate` ¹ | hook | Before a file-tool edit on a ticket with its folder: refuses outside `<docs.root>/` and `how-to/` before `APPROVED` | Shell writes; the agent can set the status |
 | `stop-logbook` ¹ | hook | At the end of a turn on a ticket with its folder: blocks once when work is not in `LOGBOOK.md` | Ignoring the one block; any edit of the logbook counts |
 | `guard-pr-draft` ¹ | hook | Before `gh pr create` or `gh pr ready` on a ticket with its folder: refuses without `--draft` or without the records of §7.6 | `gh api`, the web page; records the agent writes |

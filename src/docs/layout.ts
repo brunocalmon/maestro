@@ -30,3 +30,12 @@ export const templateFolder = (docsRoot: string): string => `${docsRoot}/tickets
 export const MIGRATE_HINT = "run `maestro docs migrate --dry-run`";
 export const oldLayoutHint = (docsRoot: string, ticket: string): string =>
   `the ticket is in the old layout (${docsRoot}/${ticket}/); ${MIGRATE_HINT}`;
+
+/** The ten kinds, as one sentence for a refusal. */
+export const KINDS_TEXT = KINDS.join(", ");
+
+/** The names accepted directly under the docs root: the ten kinds and the first segment of `docs.adr` when it lies inside the docs root. */
+export function acceptedNames(docs: DocsSettings): string[] {
+  const inside = docs.adr.startsWith(`${docs.root}/`) ? [docs.adr.slice(docs.root.length + 1).split("/")[0]!] : [];
+  return [...KINDS, ...inside];
+}

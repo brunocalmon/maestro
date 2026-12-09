@@ -1,6 +1,6 @@
 /**
  * The rules behind the `guard-ticket-branch`, `guard-approval-gate`,
- * `guard-pr-draft`, `guard-push`, `guard-delegation-plan` and `stop-logbook`
+ * `guard-pr-draft`, `guard-push`, `guard-delegation-plan`, `guard-docs-layout` and `stop-logbook`
  * hooks, and the entry to those of `guard-fresh-session` (`fresh-session.ts`).
  * Each hook script hands the event it received to `maestro guard <name>`.
  */
@@ -8,9 +8,9 @@ import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow, workflowSubagents } from "../config/workflow.js";
-import { oldLayoutHint, ticketPath } from "../docs/layout.js";
+import { acceptedNames, KINDS_TEXT, oldLayoutHint, ROOT_FILE, ticketPath } from "../docs/layout.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
-import { findCommits, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
+import { findCommits, findCreations, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
   belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
   lastVerification, nearestDirectory, orchestrationPlan, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
@@ -18,7 +18,7 @@ import {
 } from "./ticket-state.js";
 
 export const GUARDS = [
-  "ticket-branch", "approval-gate", "pr-draft", "push", "stop-logbook", "fresh-session", "delegation-plan",
+  "ticket-branch", "approval-gate", "pr-draft", "push", "stop-logbook", "fresh-session", "delegation-plan", "docs-layout",
 ] as const;
 export type GuardName = (typeof GUARDS)[number];
 
@@ -236,6 +236,47 @@ function delegationDenial(repository: Repository, settings: WorkflowSection, typ
   ].join("\n");
 }
 
+/**
+ * ADR 0028: something put directly under the docs root that is not one of the ten kinds (nor `docs.adr`) and is not `README.md`.
+ * A folder or file that already exists is not judged (a project in the old layout keeps working on its own tree), and neither is anything inside a kind.
+ */
+function layoutDenial(repository: Repository, settings: WorkflowSection, path: string, action: string): string | null {
+  const root = join(repository.root, settings.docs.root);
+  if (!isInside(path, root) || path === root) return null;
+  const first = relative(root, path).split("/")[0]!;
+  const alone = relative(root, path) === first;
+  if (acceptedNames(settings.docs).includes(first) || (alone && first === ROOT_FILE) || existsSync(join(root, first))) return null;
+  return [
+    `guard-docs-layout: ${action} refused.`,
+    `Rule: the root of ${settings.docs.root}/ holds only the ten kinds (${KINDS_TEXT}) and ${ROOT_FILE}; a new kind enters by ADR 0028, not by creating a folder.`,
+    `Found: ${path}: ${settings.docs.root}/${first}${alone ? "" : "/"} is not one of the ten kinds and does not exist yet.`,
+    `Do: put the document inside the kind it belongs to (for example ${settings.docs.root}/rfcs/ or ${settings.docs.root}/discussions/), or record an ADR that adds the kind.`,
+  ].join("\n");
+}
+
+function layoutGuard(event: HookEvent, input: Record<string, unknown>, cwd: string, settings: WorkflowSection, projectDir: string): string | null {
+  const judge = (path: string, action: string): string | null => {
+    for (const file of realLocations(path)) {
+      const repository = repositoryAt(nearestDirectory(file));
+      if (repository === null || !belongsToProject(repository, projectDir)) continue;
+      const denial = layoutDenial(repository, settings, file, action);
+      if (denial !== null) return denial;
+    }
+    return null;
+  };
+  if (EDIT_TOOLS.has(event.tool_name ?? "")) {
+    const path = text(input.file_path) ?? text(input.notebook_path);
+    return path === null ? null : judge(isAbsolute(path) ? path : `${cwd}/${path}`, `edit of ${path}`);
+  }
+  for (const line of commandLines(input)) {
+    for (const path of findCreations(line, cwd, { CLAUDE_PROJECT_DIR: projectDir })) {
+      const denial = judge(path, `creating ${path}`);
+      if (denial !== null) return denial;
+    }
+  }
+  return null;
+}
+
 /** The reason to refuse the event (for `push`, to ask about it), or `null` to allow it. */
 export function runGuard(name: GuardName, rawEvent: string, projectDir: string): string | null {
   const { settings } = readWorkflow(projectDir);
@@ -264,6 +305,8 @@ export function runGuard(name: GuardName, rawEvent: string, projectDir: string):
     const repository = repositoryAt(cwd);
     return repository === null || !belongsToProject(repository, projectDir) ? null : logbookDenial(repository, settings);
   }
+
+  if (name === "docs-layout") return layoutGuard(event, input, cwd, settings, projectDir);
 
   if (EDIT_TOOLS.has(event.tool_name ?? "")) {
     const path = text(input.file_path) ?? text(input.notebook_path);

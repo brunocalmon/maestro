@@ -323,8 +323,11 @@ Format: FIND-<INT|EXT>-<nnn>-<slug>.md with a table of fields.
 
 - The hook point of the guard (a `Bash` `mkdir` and the file tools such as
   Write) and its name; FIND-INT-001 limits what Bash-only guards see.
+  Decided by the maestro (slice 3): the guard is `guard-docs-layout`, hooked on
+  Bash (`mkdir`, `mv`, `cp`, `git mv`) and on the Write/Edit file tools.
 - `docs/_template/` and `docs/README.md` are at the root today; the decisions
   give no kind for them. Proposed: `_template/` moves with `tickets/` as
   `tickets/_template/` and `docs/README.md` is the one file allowed at the root,
   to be confirmed by the human.
 - The id of the new `ticket check` step.
+  Decided by the maestro (slice 3): `S1`.
