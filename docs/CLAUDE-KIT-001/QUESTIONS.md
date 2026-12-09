@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q53 — Which points of round 1 of review 074 are fixed before round 2?
+
+- **Recommended:** fix two defects (`guard-delegation-plan` counting "approved-not" and "approved? no" as approved; a FIFO `AUDIT.md` hanging it) and list the remaining bypasses in the enforcement matrix as still getting through.
+- **Answer (2026-12-09):** "Corrigir 2 defeitos + documentar o resto (Recomendado)".
+
 ### Q52 — When should a hook refuse a delegation without an approved plan (RF-28, FIND-INT-053)?
 
 - **Recommended:** only with `workflow.enabled`, on a ticket branch, for the workflow's subagents, when `## Orchestration plan` in the ticket's `AUDIT.md` lacks a filled table row or a `**Decision:**` line starting with "approved". The model is not checked.
