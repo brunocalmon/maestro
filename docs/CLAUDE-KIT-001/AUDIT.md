@@ -482,3 +482,13 @@ Approved by the human in chat on 2026-12-09 ("pode").
 
 **Decision:** approved by the human on 2026-12-09.
 - Result 090: `CHANGES_REQUIRED`, 8 of 9 FIXED, R3-7 NOT FIXED, 1 new FAIL (N1, a deadlock in `close` after a manual `git worktree prune`), 3 WARN (N2 ignored `node_modules` makes `close` unusable in one step, N3 docs, N4 marker after a move). See `delegations/090-antagonist-result.md`. The fix plan goes to the human.
+
+## Orchestration plan — Phase 7, check 090 fixes (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("Sim, li tudo e faz sentido. Pode seguir sim"), including the `--allow-ignored <path>` flag for N2.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 091 | Fix R3-7, N1, N2, N3 of result 090, tests first; note N4 in the known limits; `npm run verify` | executor, sonnet | none planned; the human decides on one more check |
+
+**Decision:** approved by the human on 2026-12-09.
