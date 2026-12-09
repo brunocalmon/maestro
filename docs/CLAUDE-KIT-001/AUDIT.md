@@ -530,3 +530,14 @@ Approved by the human in chat on 2026-12-09 (answer "A" to the adoption gap, FIN
 - Dogfooding on CLAUDE-KIT-001 (2026-12-09): `ticket init --adopt` created PROGRESS.yaml and the NEXT-SESSION block; `progress set` for phases 0-9; `ticket check` exit 0 (8 OK, 0 WARN, 0 FAIL); `ticket status` exit 0 (exit codes captured without a pipe).
 - Step 094 starts (briefing `delegations/094-antagonist-brief.md`), under the plan approved on 2026-12-09; scope now includes `--adopt` (096).
 - Result 094: antagonist verdict FAIL (2 FAIL: A-1, A-2; 7 WARN: A-3..A-9), see `delegations/094-antagonist-result.md`. Rule 14c: every WARN is fixed or accepted by the human with a reason. Waiting for the human's decision on the fix scope.
+
+## Orchestration plan — 096b, fixes of antagonist 094 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("prossiga", after the scope choice A: fix all nine, A-1 to A-9, recommended).
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 096b | Tests first, then fix A-1..A-9 in `src/ticket/`, docs, version, `npm run verify` | executor, sonnet | short re-check (read only, sonnet), then check 095 (haiku) |
+
+- Rule 14b: re-check about 60k tokens, one round; bar 14c: no FAIL, every WARN fixed or accepted by the human.
+- Temporary files only through `maestro task tmp new`.
