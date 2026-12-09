@@ -460,6 +460,8 @@ flowchart LR
 
 ### Open points for the human
 
+**Answered by the human on 2026-12-09 ("Sim"): all seven points are taken as recommended below.**
+
 Not decided in Q59 to Q62; each has a recommendation, taken as the design above
 unless the human says otherwise.
 
