@@ -37,7 +37,7 @@ supports.
 - Constraint kept: besides Claude Code, the workflow depends only on open and
   local tools (RNF-01).
 - Paid: the `plan`, `run` and `report` commands, the external runtime, the other
-  backends and the multi-agent telemetry were removed from scope ([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q6). The
+  backends and the multi-agent telemetry were removed from scope ([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q6). The
   briefing code of the previous product was removed with them, and the human
   accepted that Phase 4 does not start from it (Q6, correction).
 
@@ -45,7 +45,7 @@ supports.
 
 - The Claude-only search of the Phase 1 acceptance criteria returns no
   unjustified occurrence
-  ([`REQUIREMENTS.md`](../CLAUDE-KIT-001/REQUIREMENTS.md), "Phase 1").
+  ([`REQUIREMENTS.md`](../tickets/CLAUDE-KIT-001/REQUIREMENTS.md), "Phase 1").
 - It still returns none at the Phase 8 and Phase 9 gates (same page).
 
 ## Contracts and payloads

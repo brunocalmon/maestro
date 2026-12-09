@@ -176,7 +176,7 @@ flowchart TD
 ```
 
 Known limits, paid by this decision (from
-`docs/CLAUDE-KIT-001/delegations/080-executor-result.md`):
+`docs/tickets/CLAUDE-KIT-001/delegations/080-executor-result.md`):
 
 - A squash-merged branch passes F1 through `gh` (`MERGED`) but is not an
   ancestor of `origin/<default>`, so the F1b preflight refuses it with

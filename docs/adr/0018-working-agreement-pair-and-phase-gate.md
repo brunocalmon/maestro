@@ -17,7 +17,7 @@ A process decision recorded during Phase 1; it is not one of the spec decisions
 D10–D17. It governs only how this repository builds the kit, not the workflow the
 spec describes ([spec](../workflow/spec.md), §5.4). Source: the human's methodology update of
 2026-12-07, recorded in `LOGBOOK.md` (2026-12-07) and in
-[`METHODOLOGY.md`](../CLAUDE-KIT-001/METHODOLOGY.md), "Current working
+[`METHODOLOGY.md`](../tickets/CLAUDE-KIT-001/METHODOLOGY.md), "Current working
 agreement".
 
 The three-agent flow (maestro, executor, antagonist) on every deliverable costs

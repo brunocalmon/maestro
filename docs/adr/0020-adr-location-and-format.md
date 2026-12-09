@@ -13,7 +13,7 @@ ACCEPTED on 2026-12-09, by the human, at the Phase 6 gate.
 
 ## Context
 
-Two conflicts ([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q9 and Q10). The source spec put ADRs in
+Two conflicts ([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q9 and Q10). The source spec put ADRs in
 `docs/<ticket>/adr/`, while this repository had decided on one sequential series
 in `docs/adr/`. The spec asks for six fields, while the installed
 `domain-modeling` skill asks for one paragraph with other status values. This ADR
@@ -58,7 +58,7 @@ ticket's `adr/000-index.md` only links to them.
 
 - Every ADR of this ticket is in `docs/adr/` and has `## Status` and the six
   field headings.
-- `docs/CLAUDE-KIT-001/adr/` holds only `000-index.md`, and its links resolve.
+- `docs/tickets/CLAUDE-KIT-001/adr/` holds only `000-index.md`, and its links resolve.
 
 ## Contracts and payloads
 

@@ -11,9 +11,9 @@ updated: 2026-12-09
 
 PROPOSED on 2026-12-09, after the design discussion of Phase 8, item 4.
 Records the human's decisions Q63, Q64, Q65, Q66 and Q67 of
-[QUESTIONS.md](../CLAUDE-KIT-001/QUESTIONS.md), all five taken as recommended.
+[QUESTIONS.md](../tickets/CLAUDE-KIT-001/QUESTIONS.md), all five taken as recommended.
 Resolves FIND-INT-062 once delivered (see
-[FINDINGS.md](../CLAUDE-KIT-001/FINDINGS.md), table row FIND-INT-062). Extends
+[FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md), table row FIND-INT-062). Extends
 ADR 0020 (the ADR location rule stays; only the place of `docs.adr`'s default
 is stated here) and amends the ticket contract of ADR 0027. Q56 stands.
 
@@ -21,9 +21,9 @@ is stated here) and amends the ticket contract of ADR 0027. Q56 stands.
 
 The root of `docs/` does not define a structure. This repository today has:
 
-- `docs/CLAUDE-KIT-001/` (a ticket), `docs/workflow/`, `docs/agents/` and
+- `docs/tickets/CLAUDE-KIT-001/` (a ticket), `docs/workflow/`, `docs/agents/` and
   `docs/adr/`, loose at the root, side by side;
-- `findings/` (`internal/`, `external/`, `archived/`) at the repository root,
+- `docs/findings/` (`internal/`, `external/`, `archived/`) at the repository root,
   outside `docs/`, although it is part of the wiki;
 - no folder for RFCs, PRDs, brainstorms, discussions or issues;
 - `docs/_template/` and `docs/README.md` at the root (see "Points left open").
@@ -65,12 +65,12 @@ chose.
   - Alternative (rejected): a convention in the rules block and the skills only.
     Pros: nothing to maintain / cons: this is what FIND-INT-062 reports; text
     cannot refuse a wrong folder.
-- **Q65, where `findings/` goes.**
+- **Q65, where `docs/findings/` goes.**
   - **A (chosen)**: `docs/findings/{internal,external,archived}/`, same
     subdivision, moved by `docs migrate`; the paths cited in `FINDINGS.md`, ADRs
     and prompts are rewritten by the tool. Pros: one wiki root / cons: many cited
     paths change, hence the rewrite.
-  - Alternative (rejected): `findings/` stays at the repository root. Pros: no
+  - Alternative (rejected): `docs/findings/` stays at the repository root. Pros: no
     move / cons: part of the wiki outside the wiki.
 - **Q66, the set of kinds.**
   - **A (chosen)**: a fixed set created by `init`: `tickets`, `findings`, `adr`,
@@ -144,7 +144,7 @@ old layout `doctor` and `ticket check` give FAIL with `maestro docs migrate
 ```text
 <docs.root>/                 default: docs
   tickets/<ticket>/          INDEX.md, LOGBOOK.md, delegations/, ...   (Q63)
-  findings/
+  docs/findings/
     internal/  external/  archived/                                   (Q65)
   adr/                       <docs.adr>, default docs/adr; NNNN-<slug>.md
   rfcs/
@@ -199,12 +199,12 @@ tree, so the commands work from any subfolder of it.
   recognised (otherwise `OK M2 already in the new layout`, exit 0, nothing
   changed; idempotent); M3 the plan has no collision (no destination exists with
   other content); M4 `git mv` of each loose folder into its kind (see the table
-  below); M5 `git mv` of `findings/` to `<docs.root>/findings/`; M6 rewrite of
+  below); M5 `git mv` of `docs/findings/` to `<docs.root>/findings/`; M6 rewrite of
   links and cited paths; M7 `docs init` for the kinds still missing; M8
   confirm: nothing loose at the root, no link of the moved files broken.
 - Moves (old to new): `<docs.root>/<ticket>/` to `<docs.root>/tickets/<ticket>/`
   for each folder whose name matches `workflow.ticket.pattern` and that holds an
-  `INDEX.md`; `findings/{internal,external,archived}` at the repository root to
+  `INDEX.md`; `docs/findings/{internal,external,archived}` at the repository root to
   `<docs.root>/findings/{internal,external,archived}`; `docs/workflow/`,
   `docs/agents/` and `<docs.adr>` stay where they are (already kinds).
 - Rewrites (M6), in `*.md`, `*.yaml`, `*.yml` under `<docs.root>`, plus
@@ -212,7 +212,7 @@ tree, so the commands work from any subfolder of it.
   Markdown links whose target moved, recomputed from the new location of both
   ends; (b) the paths cited in records, `FINDINGS.md`, ADRs, delegation records
   and the next-session prompt, when the cited text is the old path of a moved
-  folder or file, as a whole path segment (`findings/internal/FIND-...` becomes
+  folder or file, as a whole path segment (`docs/findings/internal/FIND-...` becomes
   `docs/findings/internal/FIND-...`; a string that merely contains the word is
   untouched).
 - Refuses (exit 1, nothing changed): a dirty working tree (M1); a destination
@@ -263,8 +263,8 @@ open")
 ### What `migrate` does to this repository
 
 The migration of this repository is done by `maestro docs migrate`, not by hand
-(Q56 and Q64), after `--dry-run` has been read. Expected: `docs/CLAUDE-KIT-001/`
-to `docs/tickets/CLAUDE-KIT-001/`; `findings/` to `docs/findings/`; every cited
+(Q56 and Q64), after `--dry-run` has been read. Expected: `docs/tickets/CLAUDE-KIT-001/`
+to `docs/tickets/CLAUDE-KIT-001/`; `docs/findings/` to `docs/findings/`; every cited
 path (this ADR's own links included) rewritten by the tool. The Phase 8
 implementation records the result in a delegation record.
 
@@ -273,7 +273,7 @@ implementation records the result in a delegation record.
 Written test-first, real files and a real git repository, no mocks:
 
 - `maestro docs init` on an empty `docs/` creates the ten kinds with READMEs
-  and `findings/{internal,external,archived}`; a second run changes nothing; an
+  and `docs/findings/{internal,external,archived}`; a second run changes nothing; an
   existing README is not overwritten; `setup` calls it.
 - `maestro docs migrate --dry-run` on a copy of the old layout writes nothing
   (`git status` unchanged) and lists every move and rewrite; `migrate` then
@@ -306,12 +306,12 @@ Output, one line per step, stopping at the first `FAIL`:
 ```text
 OK D2 created docs/rfcs/ with README.md
 FAIL M1 the working tree is not clean; commit or stash, then run `maestro docs migrate --dry-run`
-FAIL S1 old layout found (docs/CLAUDE-KIT-001/); run `maestro docs migrate --dry-run`
+FAIL S1 old layout found (docs/tickets/CLAUDE-KIT-001/); run `maestro docs migrate --dry-run`
 ```
 
 Exit code: 0 when every step is `OK` (a `WARN` does not fail), 1 at the first
 `FAIL` or a refusal, 2 for a usage error. Each README has three lines, for
-example `findings/README.md`:
+example `docs/findings/README.md`:
 
 ```text
 What: findings the work discovered (internal: this project; external: other tools).
