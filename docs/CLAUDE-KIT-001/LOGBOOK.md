@@ -969,3 +969,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Round 1 (082): `CHANGES_REQUIRED`, six defects of `maestro task close` and `open` (F1 to F6), fixed in 084 (version 2.1.89, 1630 tests), re-judged in round 2 (085, running). Q58 opened (squash-merged branch).
 - The human asked why the maestro leaves temporary directories and why the guard does not let it remove them. Tried at his order: `rm -rf` of the two antagonist directories was stopped by `guard-destructive` ("Recursive force delete. Confirm the path is what you intend before continuing."), shown as a hook error, no prompt on screen, command not run. Not worked around. FIND-INT-065 opened; the human chose both: the test and the fix (a session temporary root plus a deterministic cleanup), to be done after round 2 so the two do not overlap.
+
+## 2026-12-09 — Task life cycle delivered (Phase 7, first topic)
+
+- `maestro task open`, `maestro task close` and `maestro task tmp new|clean` (src/task/), ADR 0025 (task life cycle, PROPOSED), ADR 0026 (product principles of the Phase 6 gate, PROPOSED, paraphrase of the human's words to be confirmed), `docs/workflow/task-life-cycle.md` with mermaid diagrams, rules block, `behavior.md`, skills `ticket-init`, `ticket-verify`, `delegate`. Version 2.1.91; `npm run verify`: exit 0, 182 files, 1667 tests (1585 at the start of the phase).
+- Antagonist: round 1 (082) 2 FAIL, round 2 (085) 0 FAIL 7 WARN; all defects fixed in 084 and 086 with tests first. Round 3 not run: human decides at the gate.
+- FIND-INT-064 (life cycle) delivered, pending review; FIND-INT-065 (temporary files) fixed pending review. Q58 open (squash-merged branch).
+- The first real use of `maestro task close` is the closing of this phase.

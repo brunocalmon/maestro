@@ -438,3 +438,4 @@ Approved by the human: "faz as duas, tenta o rm primeiro" (FIND-INT-065, test an
 | 083 | Link checks and counts | executor, haiku | skip |
 
 **Decision:** approved by the human on 2026-12-09.
+- 083 (haiku, read only): links (61 targets), ADR rows, finding statuses, step ids doc against code in both directions, six mermaid blocks (brackets, quotes, edges): no problem. Mermaid not rendered. Antagonist round 3: not run, the human decides at the gate; until then this deliverable is "antagonist skipped after fixes" (rule 8 marker below).
