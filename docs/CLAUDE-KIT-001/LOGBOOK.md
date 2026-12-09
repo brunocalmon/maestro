@@ -932,3 +932,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — FIND-INT-062 registered: wiki structure of `docs/`
 
 - Found by the human. Handled next phase as its own ticket (Q56); the structure comes from the tool and its guards, never from moving files by hand. Nothing moved now.
+
+## 2026-12-09 — Truth kept in the repository (working agreement 15, FIND-INT-063)
+
+- The draft issue for a local search index over the ticket records now lives in `ISSUE-DRAFT-records-index.md` (to open at the gate). Working agreement 15 added; FIND-INT-063 registered for a deterministic check, next phase.
+- Probes of the scratchpad were not turned into tests: what mattered is already tested (075, 077, 078); the rest shows limits that the enforcement matrix lists, and a test that pins a bypass as passing would make a later hardening look like a regression.
