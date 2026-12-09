@@ -102,7 +102,7 @@
 - `src/approval/*` is shared with setup (`src/setup/run.ts:25`) and MCP (`src/mcp/tool.ts:10`); it is not in items A–F and must not be removed with A.
 - `src/plan/*` and `src/approval/*` are not in items A–F, but `plan` depends on them.
 - `.maestro/config.yaml` also has `maestro.subagents: []`, which is in `src/config/schema.ts:120,167,233` (not in E; noted only).
-- `specs/`, `dist/`, `docs/findings/` at repo root were not inspected (outside the stated scope); `package.json`, `vitest.config.ts`, `Dockerfile`, `tsconfig.json`, `AGENTS.md`, `CLAUDE.md`, `INTERFACE.md`, `DESIGNSYSTEM.MD` were grepped for the item names and have no references except AGENTS.md:22-23 (about guard/graph hooks, not items A–F).
+- `specs/`, `dist/`, `findings/` at repo root were not inspected (outside the stated scope); `package.json`, `vitest.config.ts`, `Dockerfile`, `tsconfig.json`, `AGENTS.md`, `CLAUDE.md`, `INTERFACE.md`, `DESIGNSYSTEM.MD` were grepped for the item names and have no references except AGENTS.md:22-23 (about guard/graph hooks, not items A–F).
 - `docs/tickets/CLAUDE-KIT-001/` was excluded per the brief and was not read.
 
 ## Commands run

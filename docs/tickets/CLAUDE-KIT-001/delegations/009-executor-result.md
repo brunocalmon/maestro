@@ -71,7 +71,7 @@ Note: per-file SPEC-only counts were not split from FR/AC. Full split: `git grep
 ## Other observations
 - The literal name "Specfy" has zero hits in tracked files. The repository uses "former project tool" or "removed-project-integration" as the anonymized name. The brief's pattern includes "former project tool", so the two terms are treated as the same tool here.
 - `docs/packages.md:38, 63, 344` and `PROJECT.md:15` mention `removed-project-setup` / `setup-matt-pocock-skills` traces. Not spec traces; outside this inventory.
-- `docs/findings/README.md:9` and `docs/findings/internal/FIND-INT-005-...:10` reference `specs/backlog/` as a destination for future items. Outside `docs/` and `resources/`, not classified above.
+- `findings/README.md:9` and `findings/internal/FIND-INT-005-...:10` reference `specs/backlog/` as a destination for future items. Outside `docs/` and `resources/`, not classified above.
 - `docs/findings/internal/FIND-INT-009-adr-numbering-spec-0019-vs-0025.md` records an ADR range mismatch. Out of scope, noted only.
 - `tests/rename-completed-specs-untouched.test.ts` pins a hash of `specs/completed/`. Removing that folder requires a matching test change.
 - `.maestro/install.json` contains skill names `implement-spec` and `to-spec` (vendored skills, not Specfy traces). Not classified.

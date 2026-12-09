@@ -27,7 +27,7 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 - **Answer (human, 2026-12-09):** the recommendation (A).
 - **Consequence:** a legitimate new folder is refused until an ADR adds it (ADR 0028, trade-offs).
 
-### Q65 — Where does `docs/findings/` go?
+### Q65 — Where does `findings/` go?
 
 - **Recommended:** A: `docs/findings/{internal,external,archived}/`, same subdivision, moved by `docs migrate`; the paths cited in `FINDINGS.md`, ADRs and prompts are rewritten by the tool.
 - **Alternative:** B, `findings/` stays at the repository root.
@@ -428,7 +428,7 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 - **Recommended:** `CLAUDE-KIT-001`.
 - **Answer (human, 2026-12-06):** option 1 (recommended).
-- **Consequence:** the wiki stays at `docs/tickets/CLAUDE-KIT-001/`; the branch and logs keep this name.
+- **Consequence:** the wiki stays at `docs/CLAUDE-KIT-001/`; the branch and logs keep this name.
 
 ### Q3 — What happens to the untracked `MULTI_AGENT_ORCHESTRATION_PLAYBOOK.md`?
 

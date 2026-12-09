@@ -15,7 +15,7 @@ Write ADR 0028, "Structure of the docs wiki, produced and kept by the tool" (`do
 ## Context
 
 - `docs/adr/0025-task-life-cycle.md`, `0027-maestro-ticket-and-progress-index.md`, `docs/adr/README.md`, ADR 0020 (location rule).
-- The human's decisions: Q63 tickets in `<docs.root>/tickets/<ticket>/`; Q64 the tool produces and keeps the structure; Q65 `docs/findings/` under `docs/findings/`; Q66 a fixed set of ten kinds; Q67 one contract, no dual path, scope of Phase 8 is everything.
+- The human's decisions: Q63 tickets in `<docs.root>/tickets/<ticket>/`; Q64 the tool produces and keeps the structure; Q65 `findings/` under `docs/findings/`; Q66 a fixed set of ten kinds; Q67 one contract, no dual path, scope of Phase 8 is everything.
 
 ## Constraints
 
