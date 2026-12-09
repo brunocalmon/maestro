@@ -1,15 +1,15 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
-updated: 2026-12-08
+status: ACCEPTED
+updated: 2026-12-09
 ---
 
 # ADR 0019 — Antagonist mandatory by default, optional by project configuration
 
 ## Status
 
-PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+ACCEPTED on 2026-12-09, by the human, at the Phase 6 gate.
 
 Note: the setting now exists as `workflow.antagonist.mandatory`, default `true`
 ([ADR 0021](0021-subagent-list-replaces-defaults.md);

@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q57 — Does the human accept ADRs 0010–0024 at the Phase 6 gate?
+
+- **Recommended:** accept all fifteen; the open points are findings, not ADR defects.
+- **Answer (2026-12-09):** "aceito"
+
 ### Q56 — When is the wiki structure of `docs/` (FIND-INT-062) handled?
 
 - **Recommended:** register it as a finding and handle it in the next phase as its own ticket, after a design discussion and an ADR.

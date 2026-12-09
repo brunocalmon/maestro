@@ -1,15 +1,15 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
-updated: 2026-12-07
+status: ACCEPTED
+updated: 2026-12-09
 ---
 
 # ADR 0018 — Working agreement: maestro + executor pair, one PR per phase
 
 ## Status
 
-PROPOSED. Moves to `ACCEPTED` only when the human accepts it.
+ACCEPTED on 2026-12-09, by the human, at the Phase 6 gate.
 
 ## Context
 

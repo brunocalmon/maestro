@@ -8,21 +8,21 @@ The ADRs of this project. The rules below are decided in
 
 | ID | Title | Status | Scope/Component | Link |
 | --- | --- | --- | --- | --- |
-| 0010 | Claude-only | PROPOSED | Product scope | [0010-claude-only.md](0010-claude-only.md) |
-| 0011 | Three agents with a clean session per delegation | PROPOSED | Agent model | [0011-three-agents-clean-sessions.md](0011-three-agents-clean-sessions.md) |
-| 0012 | `AUDIT.md` and delegation records, written by the Maestro | PROPOSED | Ticket Wiki | [0012-audit-and-delegation-records.md](0012-audit-and-delegation-records.md) |
-| 0013 | Task status in the front matter of `INDEX.md` | PROPOSED | Ticket Wiki | [0013-index-front-matter.md](0013-index-front-matter.md) |
-| 0014 | Post-merge Sentinel without a daemon | PROPOSED | Post-merge verification | [0014-sentinel-without-daemon.md](0014-sentinel-without-daemon.md) |
-| 0015 | Agent registry projected from `config.yaml` to `.claude/agents/` | PROPOSED | Agent registry, `setup` | [0015-registry-from-config.md](0015-registry-from-config.md) |
-| 0016 | Maestro as the main agent, by explicit flag | PROPOSED | Session start | [0016-maestro-main-agent-flag.md](0016-maestro-main-agent-flag.md) |
-| 0017 | Cheapest model per subagent, with an approved plan | PROPOSED | Delegation cost | [0017-cheapest-model-approved-plan.md](0017-cheapest-model-approved-plan.md) |
-| 0018 | Working agreement: maestro + executor pair, one PR per phase | PROPOSED | This repository's process | [0018-working-agreement-pair-and-phase-gate.md](0018-working-agreement-pair-and-phase-gate.md) |
-| 0019 | Antagonist mandatory by default, optional by configuration | PROPOSED | Review gate | [0019-antagonist-mandatory-by-default.md](0019-antagonist-mandatory-by-default.md) |
-| 0020 | ADR location and format | PROPOSED | Documentation | [0020-adr-location-and-format.md](0020-adr-location-and-format.md) |
-| 0021 | A filled `maestro.subagents` list replaces the default subagents | PROPOSED | Agent registry, workflow settings | [0021-subagent-list-replaces-defaults.md](0021-subagent-list-replaces-defaults.md) |
-| 0022 | Each workflow guard is a hook script that calls `maestro guard` | PROPOSED | Hooks, workflow guards | [0022-workflow-guards-call-maestro-guard.md](0022-workflow-guards-call-maestro-guard.md) |
-| 0023 | `ask` confirms where the permission mode allows it; a push asks in mode local | PROPOSED | Hooks, push | [0023-ask-decision-and-push-confirmation.md](0023-ask-decision-and-push-confirmation.md) |
-| 0024 | A delegation on a ticket needs a recorded, approved orchestration plan | PROPOSED | Hooks, delegation | [0024-delegation-needs-recorded-plan.md](0024-delegation-needs-recorded-plan.md) |
+| 0010 | Claude-only | ACCEPTED | Product scope | [0010-claude-only.md](0010-claude-only.md) |
+| 0011 | Three agents with a clean session per delegation | ACCEPTED | Agent model | [0011-three-agents-clean-sessions.md](0011-three-agents-clean-sessions.md) |
+| 0012 | `AUDIT.md` and delegation records, written by the Maestro | ACCEPTED | Ticket Wiki | [0012-audit-and-delegation-records.md](0012-audit-and-delegation-records.md) |
+| 0013 | Task status in the front matter of `INDEX.md` | ACCEPTED | Ticket Wiki | [0013-index-front-matter.md](0013-index-front-matter.md) |
+| 0014 | Post-merge Sentinel without a daemon | ACCEPTED | Post-merge verification | [0014-sentinel-without-daemon.md](0014-sentinel-without-daemon.md) |
+| 0015 | Agent registry projected from `config.yaml` to `.claude/agents/` | ACCEPTED | Agent registry, `setup` | [0015-registry-from-config.md](0015-registry-from-config.md) |
+| 0016 | Maestro as the main agent, by explicit flag | ACCEPTED | Session start | [0016-maestro-main-agent-flag.md](0016-maestro-main-agent-flag.md) |
+| 0017 | Cheapest model per subagent, with an approved plan | ACCEPTED | Delegation cost | [0017-cheapest-model-approved-plan.md](0017-cheapest-model-approved-plan.md) |
+| 0018 | Working agreement: maestro + executor pair, one PR per phase | ACCEPTED | This repository's process | [0018-working-agreement-pair-and-phase-gate.md](0018-working-agreement-pair-and-phase-gate.md) |
+| 0019 | Antagonist mandatory by default, optional by configuration | ACCEPTED | Review gate | [0019-antagonist-mandatory-by-default.md](0019-antagonist-mandatory-by-default.md) |
+| 0020 | ADR location and format | ACCEPTED | Documentation | [0020-adr-location-and-format.md](0020-adr-location-and-format.md) |
+| 0021 | A filled `maestro.subagents` list replaces the default subagents | ACCEPTED | Agent registry, workflow settings | [0021-subagent-list-replaces-defaults.md](0021-subagent-list-replaces-defaults.md) |
+| 0022 | Each workflow guard is a hook script that calls `maestro guard` | ACCEPTED | Hooks, workflow guards | [0022-workflow-guards-call-maestro-guard.md](0022-workflow-guards-call-maestro-guard.md) |
+| 0023 | `ask` confirms where the permission mode allows it; a push asks in mode local | ACCEPTED | Hooks, push | [0023-ask-decision-and-push-confirmation.md](0023-ask-decision-and-push-confirmation.md) |
+| 0024 | A delegation on a ticket needs a recorded, approved orchestration plan | ACCEPTED | Hooks, delegation | [0024-delegation-needs-recorded-plan.md](0024-delegation-needs-recorded-plan.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change

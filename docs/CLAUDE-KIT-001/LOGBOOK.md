@@ -941,3 +941,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — Live check of the hooks (maestro)
 
 - Real Claude Code 2.1.337 in a project set up by the real `maestro setup`: `guard-delegation-plan` refused an `executor` call (tool name `Task`, caught by the `Agent` matcher), `guard-push` asked, `guard-destructive` refused a hard reset. Details in `AUDIT.md`. An approved plan let the delegation through and `guard-fresh-session` refused the `SendMessage` to it. Not seen: the on-screen prompt of an interactive session.
+
+## 2026-12-09 — ADRs 0010–0024 accepted (Q57)
+
+- The human accepted the fifteen ADRs at the Phase 6 gate; status `ACCEPTED` in each file, `docs/adr/README.md` and the ticket's ADR index. PR #8 ready and merge stay with the human.

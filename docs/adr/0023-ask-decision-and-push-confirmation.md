@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-09
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-09
 
 ## Status
 
-PROPOSED. Moves to `ACCEPTED` only when the human accepts it at the phase gate.
+ACCEPTED on 2026-12-09, by the human, at the Phase 6 gate.
 
 ## Context
 
