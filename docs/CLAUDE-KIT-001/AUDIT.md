@@ -515,3 +515,14 @@ Approved by the human in chat on 2026-12-09 ("aprovado"), after Q59 to Q62. Scop
 - Result 092: `maestro ticket init|progress set|status|check` delivered, `npm run verify` re-run by the maestro: exit 0, 186 files, 1786 tests, version 2.1.94. Red run clean for 91 of 95 (4 vacuous passes), see `delegations/092-executor-result.md`.
 - Step 093 starts (briefing `delegations/093-executor-brief.md`), under the plan approved on 2026-12-09.
 - Result 093: ticket commands wired into the rules block, skills `ticket-init`, `ticket-verify`, `delegate`, `behavior.md`, docs (`docs/workflow/ticket-commands.md`, enforcement matrix RF-06), ADR 0027 implementation notes; FIND-INT-018 and the PROGRESS.yaml FOLLOW-UP "delivered, pending review". `npm run verify` re-run by the maestro: exit 0, 187 files, 1789 tests, version 2.1.96. One existing assertion in `tests/setup-delivers-templates.test.ts` was relaxed (it forbade the string `maestro ticket` in a skill, which contradicts the task): flagged for the human.
+
+## Orchestration plan — 096, `ticket init --adopt` (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 (answer "A" to the adoption gap, FIND-INT-066, found by dogfooding).
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 096 | Tests first, then `maestro ticket init --adopt`, ADR 0027 amendment, docs/skill text, version, `npm run verify` | executor, sonnet | reviewed in 094 |
+
+- Rule 14b: no extra round; 094 (already planned, one round, budget 2) covers `--adopt`. Bar 14c unchanged.
+- Temporary files only through `maestro task tmp new`.
