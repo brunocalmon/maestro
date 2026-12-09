@@ -1,13 +1,37 @@
-# Next session — CLAUDE-KIT-001, Phase 7 (updated 2026-12-09)
+# Next session — CLAUDE-KIT-001, Phase 8 (updated 2026-12-09)
 
-State: branch `feat/claude-kit-phase7` in `/home/bcalmon/Projects/maestro-wt-phase7`, from `main` at `8e9c4d3`, draft PR #10 (https://github.com/brunocalmon/maestro/pull/10). Delivered in Phase 7: the task life cycle (`maestro task open|close|tmp`, ADRs 0025 and 0026) and `maestro ticket init|init --adopt|progress set|status|check` (ADR 0027), all PROPOSED. Antagonist passes on `task`: rounds 1 and 2, round 3, check 090; fixes 089 and 091.
+## Prompt to paste
 
-Delivered and checked: antagonist 094 (2 FAIL, 7 WARN, fixed in 096b), re-check 097 (PASS, 3 WARN, fixed in 096c), check 095 (PASS), LOGBOOK entry. State: version 2.1.100, `npm run verify` green (189 files, 1839 tests).
+CLAUDE-KIT-001, Phase 8, worktree `/home/bcalmon/Projects/maestro-wt-phase8`, branch `feat/claude-kit-phase8` (no PR opened yet). Start from `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`. Run `npm install && npm run build`, then `node dist/cli.js ticket status` and `node dist/cli.js ticket check` (the global `maestro` binary is stale; use `dist/cli.js`). Check `git status`: delegation 107 (the fix round for antagonist 106) may have left uncommitted work. Read `delegations/107-executor-result.md` if it exists, review the diff, run `npm run verify`, commit. Then ask the antagonist for a last re-check (108) of C-1 and C-13, and go to the gate. No Co-Authored-By trailer (project rule; the `protect-authorship` hook blocks it).
 
-Gate decisions for the human: accept ADRs 0025, 0026 (confirm the principles are the human's own words) and 0027; promote working agreement 15 to a product rule or not; review FIND-INT-064, 065, 018 and 066 so they can become `fixed`; the relaxed assertion in `tests/setup-delivers-templates.test.ts`; another round on `task` or not; merge of PR #10.
+## State
 
-After the merge: `maestro task close --branch feat/claude-kit-phase7 --worktree /home/bcalmon/Projects/maestro-wt-phase7` from the primary repository, then `maestro task open`; FIND-INT-062 and 063 (docs wiki structure, moved by the tool, starting from `/home/bcalmon/Projects/Interviews/driver-car-management`), then an ADR; `CONTEXT.md`; open findings 042, 044, 045, 049, 059, 060, 061; the missing label `needs-triage`; the unobserved confirmation prompt.
+- Done in Phase 8 (committed, `npm run verify` green at 2.1.107, 1913 tests):
+  - FIND-INT-063: check O1 (what may live outside the repo) plus rule text in skills, briefing, router.
+  - FIND-INT-068: `task close` ignored-path refusal rule.
+  - ADR 0028 (PROPOSED), docs wiki layout `docs/{tickets,findings,adr,rfcs,prds,brainstorms,discussions,issues,workflow,agents}` plus root README.md.
+  - `maestro docs init|migrate`, guard `guard-docs-layout`, check S1, doctor FAIL in the old layout, setup calls `docs init`.
+  - This repo migrated to the new layout. Old-layout prose repaired (105).
+  - Antagonist 103 fixes C-1..C-12 (commit 4aa43be).
+- Antagonist 106: CHANGES_REQUIRED (`delegations/106-antagonist-result.md`).
+  - C-1 (high): resume only works for an interruption after `git mv`. A failure inside M6, M7 or M8 leaves a tree the rerun refuses.
+  - C-13 (medium): `docs migrate` rewrites paths even when nothing moved, so a second run is not a no-op.
+  - WARNs: staged add inside a moving folder accepted on resume; misleading "left as it is" link WARN; setup WARN gaps; test gaps; ADR says `git diff --staged` where it should say `git diff HEAD`.
+- Delegation 107 (executor) was launched with these final decisions. It may not have finished when the quota ran out:
+  1. Rewrite only when something moved in this run or the run is resuming.
+  2. Preflight writability of everything to rewrite, `git add` the touched paths after each step, resume accepts a dirty tree only if every path belongs to the plan.
+  3. Fix the WARN texts and the ADR wording.
+  4. Tests for M6/M7/M8 interruption, staged add/deletion, second run unchanged.
+  If it did not finish, relaunch the same brief or finish by hand.
 
-<!-- maestro:next-session:begin -->
-CLAUDE-KIT-001, Phase 7, worktree `/home/bcalmon/Projects/maestro-wt-phase7`, branch `feat/claude-kit-phase7`, PR #10 draft. Start from `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`, run `maestro ticket status` and `maestro ticket check`. The work is delivered and reviewed (094, 097, 095 done). Present the gate decisions one question at a time with a recommendation: accept ADRs 0025, 0026 and 0027; working agreement 15 as a product rule; review FIND-INT-064, 065, 018 and 066; the relaxed assertion in `tests/setup-delivers-templates.test.ts`; the `.+` pattern gap; then mark PR #10 ready and merge. After the merge: `maestro task close --branch feat/claude-kit-phase7 --worktree /home/bcalmon/Projects/maestro-wt-phase7` from the primary repository, then `maestro task open`. No Co-Authored-By trailer.
-<!-- maestro:next-session:end -->
+## What really remains
+
+1. Close the 107 round: review, `npm run verify`, version bump once after the last src/resources edit, commit. Antagonist 108 re-check, fix again if needed.
+2. Open findings: 042, 044, 045, 049, 059, 060, 061, 067; missing label `needs-triage`; the unobserved confirmation prompt; `CONTEXT.md`.
+3. Gate with the human, one question at a time with a recommendation: accept ADR 0028; accept FIND-INT-062/063/068 (fixed, pending acceptance, not archived); decide each open finding; open the Phase 8 PR as draft, then ready and merge.
+4. After the merge: `maestro task close --branch feat/claude-kit-phase8 --worktree /home/bcalmon/Projects/maestro-wt-phase8` from the primary repository, then `maestro task open` for Phase 9. Update PROGRESS.yaml for phase 8.
+5. Peer session "Phase 5 & 6": decide whether to tell it that 068 was opened and taught (no reply sent so far).
+
+## Rough estimate
+
+Done: about 70% of Phase 8 (the wiki work, the largest item). Remaining: about one session for the 107 round plus re-check, and about one session for the open findings and the gate.
