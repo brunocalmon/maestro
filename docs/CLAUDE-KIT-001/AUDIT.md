@@ -368,3 +368,9 @@ Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` a
 
 - Maestro check: every bypass and the two `AUDIT.md` defects reproduced; the interpreter and `find` cases are not a regression (baseline passes them).
 - Proposed to the human, not yet answered (Q53): fix the decision match and the FIFO read, list the remaining bypasses in the matrix, then a second round.
+
+## Round 2 — Phase 6 delivery: the call (delegation 076, 2026-12-09)
+
+- Reason (rule 8): round 1 returned `CHANGES_REQUIRED`, and the fixes (075) change what `guard-delegation-plan` accepts and how it reads a record.
+- Estimate (rule 14b): 40k to 150k tokens, antagonist on sonnet (round 1 cost about 37k). Last round of the two.
+- Answer (Q53): fix the decision wording and the FIFO read, list the other bypasses in the matrix; those listed bypasses do not lower a grade.
