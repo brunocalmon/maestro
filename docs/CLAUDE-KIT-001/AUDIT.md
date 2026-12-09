@@ -361,3 +361,10 @@ Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` a
 - Reason (rule 8): FASE 6 requires the antagonist at the gate, and a wrong blocking hook can stall ordinary sessions.
 - Estimate (rule 14b): about 150k tokens, antagonist on sonnet; at most 2 rounds. Bar (rule 14c): no `FAIL`; every `WARN` fixed or accepted by the human.
 - Spend: the monthly limit stopped delegation 073 once; if a 429 recurs, work stops and the human is told.
+
+## Round 1 — Phase 6 delivery: result (delegation 074, 2026-12-09)
+
+`VERDICT: CHANGES_REQUIRED`: 0 FAIL, 5 WARN, 4 PASS. Cost about 37k tokens (estimate was 150k). Grades in `delegations/074-antagonist-result.md`.
+
+- Maestro check: every bypass and the two `AUDIT.md` defects reproduced; the interpreter and `find` cases are not a regression (baseline passes them).
+- Proposed to the human, not yet answered (Q53): fix the decision match and the FIFO read, list the remaining bypasses in the matrix, then a second round.
