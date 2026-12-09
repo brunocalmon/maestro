@@ -8,7 +8,7 @@ describe("this fatia doesn't deliver another one's capability", () => {
     // The list grows as later slices land — `guard` arrived with the workflow hooks.
     // What this still guards is the case below: no command from a slice that
     // hasn't been delivered yet shows up here by accident.
-    expect(Object.keys(COMMANDS).sort()).toEqual(["doctor", "extension", "guard", "setup", "version"]);
+    expect(Object.keys(COMMANDS).sort()).toEqual(["doctor", "extension", "guard", "setup", "task", "version"]);
   });
 
   it("offers no surface from the following fatias", () => {

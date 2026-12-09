@@ -403,3 +403,23 @@ Also seen: `guard-ticket-branch` refused a write from the main checkout and `sto
 A fourth run, with the plan filled and `**Decision:** approved by the human`: the `executor` call was allowed and the subagent answered `ok`; a `SendMessage` to its ID was then refused by `guard-fresh-session`.
 
 Not seen: the on-screen confirmation of an interactive session (`-p` cannot show it). It goes to the human at the gate.
+
+## Orchestration plan — Phase 7 (2026-12-09)
+
+Approved by the human ("pronto, aprovo") after the plan was shown in chat. Scope: the task life cycle (FIND-INT-064). Delegations run as generic agents with the role stated in the briefing, because this repository registers no executor or antagonist. Defaults taken: life cycle is ADR 0025, product principles ADR 0026 (PROPOSED); a deterministic `maestro task open` and `maestro task close`.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 079 | Read `src/cli.ts`, `src/guards/`, the rules block and the skills; report where the command fits and how `verify` is found | executor, haiku | skip, read only |
+| 080 | Tests first, then `maestro task open` and `maestro task close`, version, `npm run verify` | executor, sonnet | reviewed in 082 |
+| 081 | ADR 0025 (cycle, mermaid diagrams, options, trade-offs), ADR 0026 (principles, PROPOSED), `docs/workflow`, rules block, skills | executor, sonnet | reviewed in 082 |
+| 082 | Review of the code that removes worktrees and branches, and of the texts | antagonist, sonnet | call (rule 8: costly error, tests do not cover everything) |
+| 083 | Link checks and counts | executor, haiku | skip |
+
+**Decision:** approved by the human on 2026-12-09.
+
+### Phase 7, round 1 — antagonist 082 (2026-12-09)
+
+- Reason (rule 8): `maestro task close` removes worktrees and branches; an error is costly and tests do not cover every case.
+- Rule 14a, self-check before the round: `npm run verify` exit 0 (181 files, 1604 tests) re-run by the maestro after 080; tests exist for each step; ADR format followed; links added. Known gaps handed to the antagonist, not fixed first: `gh` path untested, mermaid not rendered, `ticket-init` step 2 left as it was.
+- Rule 14b, rough cost: one round, a sonnet antagonist, about 150k tokens; budget of 2 rounds. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.

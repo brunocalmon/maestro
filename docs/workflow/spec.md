@@ -1,6 +1,9 @@
 # Agentic Engineering Workflow — Specification
 
 > **Adaptation:** this document is adapted from version 2.2 of the source spec. It describes the **target** workflow; [`enforcement-matrix.md`](enforcement-matrix.md) says what is enforced today.
+>
+> **Task life cycle:** opening and closing a task are described, with diagrams, in [`task-life-cycle.md`](task-life-cycle.md) ([ADR 0025](../adr/0025-task-life-cycle.md)).
+>
 > **Origin:** structured extraction from a workflow design conversation. This spec describes an agentic way of working, independent of any company and project; executed by Claude Code.
 > **State:** v2.2 · Claude-only, 3 roles (Maestro, Executor, Antagonist), one agent each by default (§5.11); the Maestro is the session's main agent (`claude --agent maestro`). Decisions are cited as `D1…D17` (§9). Points the conversation left open are in [§10](#10-gaps-and-open-points).
 > **Visuals:** SVGs in [`visuals/`](visuals/) (they render inline on GitHub). Processes and sequences in Mermaid.

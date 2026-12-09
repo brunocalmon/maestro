@@ -953,3 +953,14 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — PR #8 ready, issue #9 opened
 
 - After the human logged in to `gh`: PR #8 marked ready for review and its description rewritten. Issue #9 (local search index over the ticket records) opened with label `enhancement`; the repository has no `needs-triage` label, and none was created. Merge is for the human to discuss.
+
+## 2026-12-09 — PR #8 merged; Phase 7 started
+
+- PR #8 merged (`8e9c4d3`); local `main` equals `origin/main` (0 ahead/behind). The Phase 6 worktree directory was already gone: `git worktree prune` removed the stale registration and the merged local branch `feat/claude-kit-phase6` was deleted with `-d`. Worktrees under `.claude/worktrees/` untouched.
+- Branch `feat/claude-kit-phase7` in `../maestro-wt-phase7` from `8e9c4d3`; `npm ci` done.
+- FIND-INT-064 registered: closing mechanics (pull `main`, remove merged worktree) as a deterministic step; home to be decided by the human.
+
+## 2026-12-09 — Order error in the Phase 7 opening; `main` verified
+
+- The opening prompt ran cleanup before proving the updated `main` healthy, and the new branch was opened without proving `main` healthy. The human pointed it out and had already done the step by hand. `npm run verify` on the tree of `main` (`8e9c4d3`): exit 0, 179 files, 1585 tests, same as the end of Phase 6: no regression from the merge.
+- FIND-INT-064 widened to the whole task life cycle (open from a healthy `main`, close back to a healthy `main`, defect on `main` becomes a recorded issue). Priority set by the human: ADR with rigid process diagrams, maestro rules, deterministic step validated by the tool. The human asked to implement it in this same session.

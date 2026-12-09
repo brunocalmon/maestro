@@ -18,7 +18,7 @@ The tests are green with evidence, and the ticket is to be verified, delivered o
 - `gh pr create` takes `--draft`. `gh pr ready` needs `status: VERIFYING` or `DONE` and the record of the ticket's `mode`, in these formats (with `workflow.enabled`, a hook reads them):
   - `full`: the last `## Round <N> — verification` section of `AUDIT.md` ends in the line `VERDICT: APPROVED`. Only with an optional antagonist, a row under `## Skips and overrides` whose "Skip or override" starts with `skip verification` or `override verification`, with its reason, does instead.
   - `local`: the last `## Delivery checklist` section of `LOGBOOK.md` has at least one item, and every item is `- [x] <criterion> — <evidence>` on one line, both parts filled.
-- Merge only with peer approval.
+- Merge only with peer approval. Cleanup only after `verify` is green on the updated default branch (`maestro task close`).
 - A conformance failure is a finding: set `status: IMPLEMENTING` and go back to `ticket-tdd`.
 
 ## Steps
@@ -40,7 +40,8 @@ The tests are green with evidence, and the ticket is to be verified, delivered o
 3. Record the evidence in `LOGBOOK.md`.
 4. With `delegate`, have the antagonist validate that evidence against 9 criteria you declare (for example: the 3 layers, deployed version, regressions, full evidence). Record the verdict in `AUDIT.md`; in `full`, commit and push evidence and verdict. `CHANGES_REQUIRED`: if the code is wrong, it is a conformance failure (see Gates); if only evidence is missing, gather it with a new executor briefing and validate again. `ESCALATE_TO_HUMAN`, or 3 rounds without `APPROVED`: the human. Antagonist skipped (optional only, see the rules): the human's approval closes this gate; record the skip.
 5. `full` only: with nothing uncommitted or unpushed, take the PR out of draft. Record every review comment, reply, change and decision, with the why, in `QUESTIONS.md` and `LOGBOOK.md`; commit and push after each review round. After peer approval, and with nothing unpushed, merge (ask the human who merges). STG/PROD deploy happens only after the merge. Then create the records branch and its worktree (workflow rules) and schedule the Sentinel there.
-6. Close the ticket (`full`: only after the merge; with `workflow.ticket.split_prs` `true`, after the last PR). Show the human one consolidated comment (implementation, findings, evidence, results) and get approval before posting it or moving the ticket to Done; with no tracker access, hand them the text. Then set `status: DONE`. In `full`, these records go to the records branch.
+6. After the merge, run `maestro task close --branch <branch> --worktree <path>` in the primary repository and state each `OK` or `FAIL` step to the human. Cleanup (worktree, local branch, stale registration) happens only after `verify` is green on the updated default branch. If `verify` fails there, find out whether this branch or something else caused it, open an issue that records the origin and the priority, and run the command again only after it is recorded.
+7. Close the ticket (`full`: only after the merge; with `workflow.ticket.split_prs` `true`, after the last PR). Show the human one consolidated comment (implementation, findings, evidence, results) and get approval before posting it or moving the ticket to Done; with no tracker access, hand them the text. Then set `status: DONE`. In `full`, these records go to the records branch.
 
 ### Sentinel (`full` only)
 

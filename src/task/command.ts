@@ -1,0 +1,48 @@
+import { resolve } from "node:path";
+import { closeTask } from "./close.js";
+import { openTask } from "./open.js";
+import type { Outcome, TaskOptions } from "./shell.js";
+
+export const USAGE_TASK_OPEN =
+  'usage: maestro task open --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
+  "Run in the primary repository. Steps A1-A6, stopping at the first FAIL: on the default branch,\n" +
+  "equal to origin, clean, verify passes, then creates the worktree and confirms it.\n" +
+  "Without --verify, `npm run verify` is used when package.json has that script.";
+export const USAGE_TASK_CLOSE =
+  'usage: maestro task close --branch <name> --worktree <path> [--verify "<cmd>"] [--default-branch main]\n\n' +
+  "Run in the primary repository. Steps F1-F5, stopping at the first FAIL: branch merged, default\n" +
+  "branch fast-forwarded, verify passes, then removes the worktree and branch (never forced), and\n" +
+  "confirms a single healthy default branch. A worktree under .claude/worktrees/ is never removed.";
+export const USAGE_TASK =
+  "usage: maestro task <open|close> ...\n\n" +
+  "  open    Start a task: verified default branch, then a new worktree.\n" +
+  "  close   Finish a task: verified merge, then cleanup.\n\n" +
+  "Run `maestro task <open|close> --help` for either one's full usage.";
+
+const FLAGS = new Set(["branch", "worktree", "verify", "default-branch"]);
+
+/** Strict flag parse: every token must be a known `--flag value` pair, else a usage error. */
+function parse(args: readonly string[]): TaskOptions | string {
+  const f: Record<string, string> = {};
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i];
+    const value = args[i + 1];
+    if (flag === undefined || !flag.startsWith("--") || !FLAGS.has(flag.slice(2))) return `unrecognized: ${flag}`;
+    if (value === undefined) return `missing value for ${flag}`;
+    f[flag.slice(2)] = value;
+  }
+  if (!f.branch || !f.worktree) return "--branch and --worktree are required";
+  const cwd = process.cwd();
+  return { cwd, branch: f.branch, worktree: resolve(cwd, f.worktree), verify: f.verify, defaultBranch: f["default-branch"] ?? "main" };
+}
+
+export function formatTask(args: readonly string[]): Outcome {
+  const [sub, ...rest] = args;
+  const help = args.some((a) => a === "--help" || a === "-h");
+  if (sub !== "open" && sub !== "close") return { output: USAGE_TASK, exitCode: help ? 0 : 2 };
+  const usage = sub === "open" ? USAGE_TASK_OPEN : USAGE_TASK_CLOSE;
+  if (help) return { output: usage, exitCode: 0 };
+  const parsed = parse(rest);
+  if (typeof parsed === "string") return { output: `${usage}\n\n${parsed}`, exitCode: 2 };
+  return sub === "open" ? openTask(parsed) : closeTask(parsed);
+}
