@@ -9,12 +9,12 @@ of redoing the work by hand. The decision is
 
 | Command | What it does |
 | --- | --- |
-| `maestro docs init` | Creates what is missing of the docs layout of ADR 0028 under `<docs-root>`: the ten kinds, each with a 3-line `README.md`, `tickets/_template/` and `README.md` as the index. Never overwrites; called by `maestro setup`. A ticket in the old layout (`<docs-root>/<id>/`) is not read by any command; the message says to run `maestro docs migrate --dry-run` (the command arrives in a later slice). |
+| `maestro docs init` | Creates what is missing of the docs layout of ADR 0028 under `<docs-root>`: the ten kinds, each with a 3-line `README.md`, `tickets/_template/` and `README.md` as the index. Never overwrites; called by `maestro setup`. In the old layout (`<docs-root>/<id>/`) it refuses and says to run `maestro docs migrate --dry-run` first; `maestro setup` then skips the docs step with a `WARN`. No command reads a ticket in the old layout. |
 | `maestro ticket init --ticket <id> --mode full\|local` | In the worktree that `maestro task open` made: copies `<docs-root>/tickets/_template/` to `<docs-root>/tickets/<id>/` (without the ADR example), sets `ticket`, `mode`, `status: DRAFT` and `updated` in `INDEX.md`, creates `PROGRESS.yaml` and `NEXT-SESSION.md`. Never overwrites a ticket folder. |
 | `maestro ticket init --ticket <id> --adopt` | For a ticket folder that predates the tool: reads the mode from `INDEX.md` and creates only what is missing, an empty `PROGRESS.yaml` and `NEXT-SESSION.md` (or appends an empty delimited block to a `NEXT-SESSION.md` without markers). Never overwrites, never edits `INDEX.md`, no git; with nothing missing it says so and exits 0. |
 | `maestro ticket progress set --phase <n> --category <name> --status <s> [--ticket <id>]` | The only writer of `PROGRESS.yaml`; `<s>` is `pending`, `in-progress` or `done`. |
 | `maestro ticket status [--ticket <id>]` | Read only. Prints the Wayfinder block and the next-session prompt; a datum it cannot read is `unknown (<file>: <why>)`, never inferred. |
-| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Exit 1 only with a `FAIL`. |
+| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Exit 1 only with a `FAIL`. |
 
 Output and exit codes follow `maestro task`: `OK`, `WARN` or `FAIL` per step;
 exit 0, 1 (a refusal or a `FAIL`) or 2 (a usage error).

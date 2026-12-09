@@ -1035,3 +1035,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - ADR 0028 "Points left open" records the guard name, the hook points and the step id, as decided by the maestro.
 - Tests: three existing assertions changed on purpose (the hook count 16 to 17 in `tests/hooks-corpus.test.ts`, and two in `tests/ticket-check.test.ts`) (the step list now ends with `OK S1`; summaries 10 OK and 8 OK, 1 WARN, 1 FAIL); new `tests/hooks-guard-docs-layout.test.ts` (9) and `tests/docs-layout-check.test.ts` (6); 1895 pass. Version 2.1.106.
 - Expected: this repository's own `ticket check` and `doctor` FAIL until slice 4 moves its records.
+
+## 2026-12-09 — Phase 8 item 8: fixes for the antagonist findings C-1 to C-12 (record 103)
+
+- Executor, delegation record 104. Version 2.1.107.
+- C-1 `docs migrate` resumes a tree whose only changes are staged moves of this migration (`OK M1 resuming`). C-2 `docs init` refuses in the old layout and `maestro setup` skips the docs skeleton (and the ticket template delivery) with a WARN naming `maestro docs migrate --dry-run`. C-4 single-pass rewrite. C-5 root `README.md` is a rewrite root. C-6 M8 computed in `--dry-run`. C-11 WARN M6 counts skipped links. C-12 `docs init` checks writability first and lists what it already created.
+- C-3 ADR 0028 prose restored, limit added to Trade-offs. C-7 S1 split stated in ADR 0028 and `ticket-commands.md`. C-8 shipped text names `<docs.root>/findings/{internal,external,archived}/`. C-9 spec.md and two SVGs draw `docs/tickets/<ticket-id>/`. C-10 `ticket-commands.md` reworded.
+- Tests: 194 files, 1913 tests green. No existing assertion changed.

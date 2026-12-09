@@ -21,9 +21,9 @@ is stated here) and amends the ticket contract of ADR 0027. Q56 stands.
 
 The root of `docs/` does not define a structure. This repository today has:
 
-- `docs/tickets/CLAUDE-KIT-001/` (a ticket), `docs/workflow/`, `docs/agents/` and
+- `docs/CLAUDE-KIT-001/` (a ticket), `docs/workflow/`, `docs/agents/` and
   `docs/adr/`, loose at the root, side by side;
-- `docs/findings/` (`internal/`, `external/`, `archived/`) at the repository root,
+- `findings/` (`internal/`, `external/`, `archived/`) at the repository root,
   outside `docs/`, although it is part of the wiki;
 - no folder for RFCs, PRDs, brainstorms, discussions or issues;
 - `docs/_template/` and `docs/README.md` at the root (see "Points left open").
@@ -65,12 +65,12 @@ chose.
   - Alternative (rejected): a convention in the rules block and the skills only.
     Pros: nothing to maintain / cons: this is what FIND-INT-062 reports; text
     cannot refuse a wrong folder.
-- **Q65, where `docs/findings/` goes.**
+- **Q65, where `findings/` goes.**
   - **A (chosen)**: `docs/findings/{internal,external,archived}/`, same
     subdivision, moved by `docs migrate`; the paths cited in `FINDINGS.md`, ADRs
     and prompts are rewritten by the tool. Pros: one wiki root / cons: many cited
     paths change, hence the rewrite.
-  - Alternative (rejected): `docs/findings/` stays at the repository root. Pros: no
+  - Alternative (rejected): `findings/` stays at the repository root. Pros: no
     move / cons: part of the wiki outside the wiki.
 - **Q66, the set of kinds.**
   - **A (chosen)**: a fixed set created by `init`: `tickets`, `findings`, `adr`,
@@ -122,6 +122,12 @@ old layout `doctor` and `ticket check` give FAIL with `maestro docs migrate
     example `docs/runbooks/`) is refused, because the set is fixed in the
     product and a new kind needs an ADR. The refusal names the ten kinds. A
     folder inside a kind is never judged by the guard.
+  - **The rewrite cannot tell prose that describes the old layout from a live
+    reference.** `migrate` rewrites by the shape of a path, so a sentence that
+    says "the old layout kept tickets in `docs/<ticket>/`" is rewritten like a
+    link. The person reviews the diff of a migration (`git diff --staged`) and
+    restores such lines; the migration of this repository damaged this ADR in
+    that way and the text was repaired by hand (finding C-3 of record 103).
   - A rewrite of cited paths can only touch what it can recognise (see below);
     a path written in a form it does not recognise stays and is found by
     `ticket check` as a broken link.
@@ -144,7 +150,7 @@ old layout `doctor` and `ticket check` give FAIL with `maestro docs migrate
 ```text
 <docs.root>/                 default: docs
   tickets/<ticket>/          INDEX.md, LOGBOOK.md, delegations/, ...   (Q63)
-  docs/findings/
+  findings/
     internal/  external/  archived/                                   (Q65)
   adr/                       <docs.adr>, default docs/adr; NNNN-<slug>.md
   rfcs/
@@ -199,12 +205,12 @@ tree, so the commands work from any subfolder of it.
   recognised (otherwise `OK M2 already in the new layout`, exit 0, nothing
   changed; idempotent); M3 the plan has no collision (no destination exists with
   other content); M4 `git mv` of each loose folder into its kind (see the table
-  below); M5 `git mv` of `docs/findings/` to `<docs.root>/findings/`; M6 rewrite of
+  below); M5 `git mv` of `findings/` to `<docs.root>/findings/`; M6 rewrite of
   links and cited paths; M7 `docs init` for the kinds still missing; M8
   confirm: nothing loose at the root, no link of the moved files broken.
 - Moves (old to new): `<docs.root>/<ticket>/` to `<docs.root>/tickets/<ticket>/`
   for each folder whose name matches `workflow.ticket.pattern` and that holds an
-  `INDEX.md`; `docs/findings/{internal,external,archived}` at the repository root to
+  `INDEX.md`; `findings/{internal,external,archived}` at the repository root to
   `<docs.root>/findings/{internal,external,archived}`; `docs/workflow/`,
   `docs/agents/` and `<docs.adr>` stay where they are (already kinds).
 - Rewrites (M6), in `*.md`, `*.yaml`, `*.yml` under `<docs.root>`, plus
@@ -212,7 +218,7 @@ tree, so the commands work from any subfolder of it.
   Markdown links whose target moved, recomputed from the new location of both
   ends; (b) the paths cited in records, `FINDINGS.md`, ADRs, delegation records
   and the next-session prompt, when the cited text is the old path of a moved
-  folder or file, as a whole path segment (`docs/findings/internal/FIND-...` becomes
+  folder or file, as a whole path segment (`findings/internal/FIND-...` becomes
   `docs/findings/internal/FIND-...`; a string that merely contains the word is
   untouched).
 - Refuses (exit 1, nothing changed): a dirty working tree (M1); a destination
@@ -243,7 +249,10 @@ open")
   `<docs.root>` that is not one of the ten kinds, and for each ticket folder
   not under `tickets/`; `OK S1 layout` otherwise. In the old layout the step is a
   `FAIL S1` that says the command `maestro docs migrate --dry-run` (Q67). The
-  same FAIL and command are printed by `maestro doctor`.
+  same FAIL and command are printed by `maestro doctor`. The split is on
+  purpose: a layout drift is a `WARN` (the work can go on), the old layout is a
+  `FAIL` (every path a command reads is wrong until the migration runs). Steps
+  that read a missing path, such as `R1`, fail on their own condition.
 
 ### Enforced vs only stated
 
@@ -263,8 +272,8 @@ open")
 ### What `migrate` does to this repository
 
 The migration of this repository is done by `maestro docs migrate`, not by hand
-(Q56 and Q64), after `--dry-run` has been read. Expected: `docs/tickets/CLAUDE-KIT-001/`
-to `docs/tickets/CLAUDE-KIT-001/`; `docs/findings/` to `docs/findings/`; every cited
+(Q56 and Q64), after `--dry-run` has been read. Expected: `docs/CLAUDE-KIT-001/`
+to `docs/tickets/CLAUDE-KIT-001/`; `findings/` to `docs/findings/`; every cited
 path (this ADR's own links included) rewritten by the tool. The Phase 8
 implementation records the result in a delegation record.
 
@@ -273,7 +282,7 @@ implementation records the result in a delegation record.
 Written test-first, real files and a real git repository, no mocks:
 
 - `maestro docs init` on an empty `docs/` creates the ten kinds with READMEs
-  and `docs/findings/{internal,external,archived}`; a second run changes nothing; an
+  and `findings/{internal,external,archived}`; a second run changes nothing; an
   existing README is not overwritten; `setup` calls it.
 - `maestro docs migrate --dry-run` on a copy of the old layout writes nothing
   (`git status` unchanged) and lists every move and rewrite; `migrate` then
@@ -306,12 +315,12 @@ Output, one line per step, stopping at the first `FAIL`:
 ```text
 OK D2 created docs/rfcs/ with README.md
 FAIL M1 the working tree is not clean; commit or stash, then run `maestro docs migrate --dry-run`
-FAIL S1 old layout found (docs/tickets/CLAUDE-KIT-001/); run `maestro docs migrate --dry-run`
+FAIL S1 old layout found (docs/CLAUDE-KIT-001/); run `maestro docs migrate --dry-run`
 ```
 
 Exit code: 0 when every step is `OK` (a `WARN` does not fail), 1 at the first
 `FAIL` or a refusal, 2 for a usage error. Each README has three lines, for
-example `docs/findings/README.md`:
+example `findings/README.md`:
 
 ```text
 What: findings the work discovered (internal: this project; external: other tools).

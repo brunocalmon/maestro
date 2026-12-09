@@ -30,7 +30,7 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 ### Q65 — Where does `docs/findings/` go?
 
 - **Recommended:** A: `docs/findings/{internal,external,archived}/`, same subdivision, moved by `docs migrate`; the paths cited in `FINDINGS.md`, ADRs and prompts are rewritten by the tool.
-- **Alternative:** B, `docs/findings/` stays at the repository root.
+- **Alternative:** B, `findings/` stays at the repository root.
 - **Answer (human, 2026-12-09):** the recommendation (A).
 - **Consequence:** ADR 0028; many cited paths change, hence the rewrite by the tool.
 

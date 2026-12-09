@@ -64,7 +64,7 @@ to the directory printed by `maestro task tmp new`, never to `mktemp -d`. Run
 `maestro task tmp clean` after the delegation result is recorded.
 
 Truth stays in the repository: decisions, drafts, evidence and probes live in
-the ticket folder, `findings/` or `tests/`; `/tmp` and the scratchpad hold only
+the ticket folder, `<docs.root>/findings/{internal,external,archived}/` or `tests/`; `/tmp` and the scratchpad hold only
 what may be lost. `maestro ticket check` reports a record that cites them as
 `WARN O1`.
 

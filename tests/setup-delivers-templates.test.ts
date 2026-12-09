@@ -224,4 +224,21 @@ describe("setup creates the docs layout of ADR 0028", () => {
     setup(root);
     expect(fileTree(root)).toEqual(tree);
   });
+
+  it("C-2: in the old layout setup skips the docs skeleton with a WARN naming the migration, and the rest proceeds", () => {
+    const root = blank();
+    try {
+      mkdirSync(join(root, "docs/T-1"), { recursive: true });
+      writeFileSync(join(root, "docs/T-1/INDEX.md"), "# T-1\n");
+      const result = setup(root);
+      expect(result.report).toContain("WARN docs: skeleton not created");
+      expect(result.report).toContain("maestro docs migrate --dry-run");
+      expect(existsSync(join(root, "docs/tickets"))).toBe(false);
+      expect(existsSync(join(root, "docs/findings"))).toBe(false);
+      expect(existsSync(join(root, "docs/README.md"))).toBe(false);
+      expect(existsSync(join(root, ".maestro/config.yaml"))).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

@@ -79,7 +79,7 @@
   <text x="832" y="470" text-anchor="end" class="l" style="font-size:11px">reads only the briefed artifact</text>
 
   <rect x="360" y="524" width="240" height="180" rx="10" fill="#CCFBF1" stroke="#0D9488"/>
-  <text x="374" y="548" class="mono" font-weight="700">docs/&lt;ticket-id&gt;/</text>
+  <text x="374" y="548" class="mono" font-weight="700">docs/tickets/&lt;ticket-id&gt;/</text>
   <text x="374" y="570" class="mono">INDEX · OVERVIEW</text>
   <text x="374" y="588" class="mono">REQUIREMENTS</text>
   <text x="374" y="606" class="mono">ARCHITECTURE → METHODOLOGY</text>

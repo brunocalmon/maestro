@@ -220,4 +220,91 @@ describe("maestro docs migrate", () => {
     expect(formatDocs(["migrate", "--help"]).exitCode).toBe(0);
     expect(formatDocs(["--help"]).output).toContain("migrate");
   });
+
+  it("C-1: a run interrupted after M4 is resumed by a rerun and ends as an uninterrupted run", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    // the interruption: the ticket folders and the template moved, findings and every rewrite did not
+    for (const name of ["T-1", "T-2", "_template"]) {
+      mkdirSync(join(repo.project, "docs/tickets"), { recursive: true });
+      git(repo.project, "mv", `docs/${name}`, `docs/tickets/${name}`);
+    }
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(r.output).toContain("OK M1 resuming:");
+    expect(r.output).toContain("OK M5 git mv findings docs/findings");
+    expect(r.output).not.toContain("WARN M6 docs/tickets/T-1/INDEX.md");
+    expect(read("docs/tickets/T-1/INDEX.md")).toBe("# T-1\nSee [adr](../../adr/0001-x.md) and [log](LOGBOOK.md) and [src](../../../src/a.ts).\n");
+    expect(read("docs/tickets/T-1/LOGBOOK.md")).toBe("log, cites docs/tickets/T-1/INDEX.md and docs/findings/internal/FIND-INT-001-x.md\n");
+    expect(read("docs/adr/0001-x.md")).toContain("[T-1](../tickets/T-1/INDEX.md)");
+    expect(read("docs/findings/internal/FIND-INT-001-x.md")).toContain("[t](../../tickets/T-1/INDEX.md)");
+    expect(read("AGENTS.md")).toBe("Tickets in docs/tickets/T-1/ and docs/findings/ at the root.\n");
+    // the same tree as a run that was never interrupted
+    const resumed = git(repo.project, "status", "--porcelain");
+    git(repo.project, "reset", "-q", "--hard");
+    git(repo.project, "clean", "-fdq");
+    expect(migrateDocs(repo.project, false).exitCode).toBe(0);
+    expect(git(repo.project, "status", "--porcelain")).toBe(resumed);
+  });
+
+  it("C-1: a resumed tree with every move done still gets its rewrites; any other change still refuses", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    mkdirSync(join(repo.project, "docs/tickets"), { recursive: true });
+    for (const name of ["T-1", "T-2", "_template"]) git(repo.project, "mv", `docs/${name}`, `docs/tickets/${name}`);
+    git(repo.project, "mv", "findings", "docs/findings");
+    const r = migrateDocs(repo.project, true);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(r.output).toContain("DRY OK M1 resuming:");
+    expect(r.output).toContain("would rewrite");
+    put("docs/stray.md", "unrelated\n");
+    const refused = migrateDocs(repo.project, false);
+    expect(refused.exitCode).toBe(1);
+    expect(refused.output).toContain("FAIL M1 the working tree is not clean");
+    git(repo.project, "add", "docs/stray.md");
+    expect(migrateDocs(repo.project, false).output).toContain("FAIL M1 the working tree is not clean");
+  });
+
+  it("C-4: a rewritten relative link is never rewritten again by a text rule", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("docs/README.md", "index [f](../findings/internal/FIND-INT-001-x.md) and [t](T-1/INDEX.md) and findings/ in prose\n");
+    commit();
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(read("docs/README.md")).toBe("index [f](findings/internal/FIND-INT-001-x.md) and [t](tickets/T-1/INDEX.md) and docs/findings/ in prose\n");
+  });
+
+  it("C-5: the README.md at the repository root is rewritten too", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("README.md", "See [t](docs/T-1/INDEX.md), [f](findings/internal/FIND-INT-001-x.md) and docs/T-2/.\n");
+    commit();
+    expect(migrateDocs(repo.project, false).exitCode).toBe(0);
+    expect(read("README.md")).toBe("See [t](docs/tickets/T-1/INDEX.md), [f](docs/findings/internal/FIND-INT-001-x.md) and docs/tickets/T-2/.\n");
+  });
+
+  it("C-6: the dry run computes M8 as the run does, and a loose folder is a DRY FAIL M8 in both", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    const ok = migrateDocs(repo.project, true);
+    expect(ok.output).toContain("DRY OK M8");
+    // an empty folder is untracked, so the plan does not see it, but the root would not be clean
+    mkdirSync(join(repo.project, "docs/loose-empty"));
+    const dry = migrateDocs(repo.project, true);
+    expect(dry.exitCode).toBe(1);
+    expect(dry.output).toContain("DRY FAIL M8 would still be loose at the root of docs/: loose-empty");
+    const real = migrateDocs(repo.project, false);
+    expect(real.exitCode).toBe(1);
+    expect(real.output).toContain("FAIL M8 still loose at the root of docs/: loose-empty");
+  });
+
+  it("C-11: links skipped for a percent escape or a scheme are counted in a WARN", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("docs/workflow/links.md", "[a](https://example.com/x) [b](mailto:a@b.c) [c](my%20file.md) [d](../adr/0001-x.md)\n");
+    commit();
+    const r = migrateDocs(repo.project, false);
+    expect(r.output).toContain("WARN M6 3 links were not examined");
+  });
 });

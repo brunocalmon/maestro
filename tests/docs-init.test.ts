@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { formatDocs } from "../src/docs/command";
 import { initDocs } from "../src/docs/init";
 import { KINDS } from "../src/docs/layout";
-import { makeTaskRepo, type TaskRepo } from "./task-fixtures";
+import { git, makeTaskRepo, type TaskRepo } from "./task-fixtures";
 
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
@@ -77,5 +77,54 @@ describe("maestro docs init", () => {
     expect(formatDocs(["init", "extra"]).exitCode).toBe(2);
     expect(formatDocs(["--help"]).exitCode).toBe(0);
     expect(formatDocs(["init", "--help"]).exitCode).toBe(0);
+  });
+
+  it("C-2: in the old layout it refuses, names the migration and creates nothing", () => {
+    repo = makeTaskRepo();
+    mkdirSync(join(repo.project, "docs", "T-1"), { recursive: true });
+    writeFileSync(join(repo.project, "docs", "T-1", "INDEX.md"), "# T-1\n");
+    const r = initDocs(repo.project);
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toContain("FAIL D1 old layout found (docs/T-1/)");
+    expect(r.output).toContain("maestro docs migrate --dry-run");
+    expect(readdirSync(join(repo.project, "docs"))).toEqual(["T-1"]);
+  });
+
+  it("C-2: findings tracked at the repository root also mean the old layout", () => {
+    repo = makeTaskRepo();
+    mkdirSync(join(repo.project, "findings", "internal"), { recursive: true });
+    writeFileSync(join(repo.project, "findings", "internal", "F.md"), "f\n");
+    git(repo.project, "add", "-A");
+    const r = initDocs(repo.project);
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toContain("old layout found (findings/)");
+  });
+
+  it("C-12: a read-only docs root fails up front and creates nothing", () => {
+    repo = makeTaskRepo();
+    mkdirSync(join(repo.project, "docs"));
+    chmodSync(join(repo.project, "docs"), 0o555);
+    try {
+      const r = initDocs(repo.project);
+      expect(r.exitCode).toBe(1);
+      expect(r.output).toContain("FAIL D2 docs is not writable; nothing was created");
+      expect(readdirSync(join(repo.project, "docs"))).toEqual([]);
+    } finally {
+      chmodSync(join(repo.project, "docs"), 0o755);
+    }
+  });
+
+  it("C-12: a failure halfway lists what was already created", () => {
+    repo = makeTaskRepo();
+    mkdirSync(join(repo.project, "docs", "findings", "internal"), { recursive: true });
+    chmodSync(join(repo.project, "docs", "findings"), 0o555);
+    try {
+      const r = initDocs(repo.project);
+      expect(r.exitCode).toBe(1);
+      expect(r.output).toContain("FAIL D2 could not create the layout");
+      expect(r.output).toMatch(/already created: docs\/tickets\/, docs\/tickets\/README\.md/);
+    } finally {
+      chmodSync(join(repo.project, "docs", "findings"), 0o755);
+    }
   });
 });

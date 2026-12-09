@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { computeChecksum } from "../extensions/anchor.js";
 import { readWorkflow } from "../config/workflow.js";
 import { templateFolder } from "../docs/layout.js";
+import { oldLayoutFound } from "../docs/scan.js";
 import type { TemplateRecordEntry } from "./record.js";
 
 /** The package root, to find the shipped resources — not the target project's. */
@@ -46,7 +47,11 @@ export function deliverTemplates(root: string, known: readonly TemplateRecordEnt
   const checksums = new Map(known.map((t) => [t.path, t.checksum]));
   const written: string[] = [];
 
-  for (const { source, target } of deliveries(readWorkflow(root).settings.docs.root)) {
+  const { docs, ticket } = readWorkflow(root).settings;
+  // In the old layout the ticket template would land where `docs migrate` must move the old one: it waits for the migration.
+  const oldLayout = oldLayoutFound(root, docs, new RegExp(ticket.pattern)).length > 0;
+  for (const { source, target } of deliveries(docs.root)) {
+    if (oldLayout && source === "templates") continue;
     for (const file of filesUnder(join(RESOURCES, source))) {
       const from = join(RESOURCES, source, file);
       const path = `${target}/${file}`;

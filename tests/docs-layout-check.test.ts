@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { diagnoseMaestroProject } from "../src/doctor/maestro";
 import { inspectDependencies, type Environment } from "../src/doctor";
@@ -80,5 +80,22 @@ describe("doctor and the old layout", () => {
     const report = inspectDependencies(present, repo.project, () => [], () => [], () => [{ name: "skills", status: "OK" }], diagnoseMaestroProject);
     expect(report.maestro).toContainEqual(found[0]);
     expect(report.exitCode).toBe(1);
+  });
+});
+
+describe("C-8: shipped text never names a root findings/", () => {
+  const shipped = [
+    "src/extensions/router.ts",
+    "resources/agents/maestro/behavior.md",
+    "resources/templates/delegations/briefing.md",
+    "resources/skills/ticket-verify/SKILL.md",
+    "resources/skills/delegate/SKILL.md",
+    "resources/hooks/skills-project.md",
+    "resources/hooks/skills-project-session.md",
+  ];
+  it.each(shipped)("%s points at <docs.root>/findings/", (file) => {
+    const text = readFileSync(join(__dirname, "..", file), "utf8");
+    expect(text).not.toMatch(/(^|[^>\w/.-])`?findings\/(`|external|internal)/m);
+    expect(text).toContain("<docs.root>/findings/");
   });
 });

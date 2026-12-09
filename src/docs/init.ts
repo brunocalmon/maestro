@@ -1,9 +1,10 @@
-import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { accessSync, constants, copyFileSync, lstatSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
 import { filesUnder, RESOURCES } from "../setup/templates.js";
 import { fail, git, ok, runSteps, type Outcome, type Step } from "../task/shell.js";
-import { FINDINGS_PARTS, KINDS, kindFolder, ROOT_FILE, templateFolder, type DocsSettings, type Kind } from "./layout.js";
+import { FINDINGS_PARTS, KINDS, kindFolder, MIGRATE_HINT, ROOT_FILE, templateFolder, type DocsSettings, type Kind } from "./layout.js";
+import { oldLayoutFound } from "./scan.js";
 
 /** The three lines of each kind's README: what it is, who writes it, its format (ADR 0028, Q66). */
 const READMES: Record<Kind, readonly [string, string, string]> = {
@@ -103,11 +104,16 @@ export function createLayout(top: string, docs: DocsSettings): Outcome {
   const blocker = wanted.find((rel) => taken(join(top, rel)) && !isFolder(join(top, rel)));
   if (blocker !== undefined) return { output: `FAIL D2 ${blocker} exists and is not a folder; nothing was created`, exitCode: 1 };
 
+  const unwritable = unwritableAncestor(top, docs.root);
+  if (unwritable !== null) return { output: `FAIL D2 ${unwritable} is not writable; nothing was created`, exitCode: 1 };
+
+  const created: string[] = [];
   const writeIfAbsent = (rel: string, text: string): boolean => {
     const path = join(top, rel);
     if (taken(path)) return false;
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, text, { flag: "wx" });
+    created.push(rel);
     return true;
   };
   const steps: (() => Step)[] = [];
@@ -115,23 +121,29 @@ export function createLayout(top: string, docs: DocsSettings): Outcome {
     steps.push(() => {
       const existed = isFolder(join(top, folder));
       mkdirSync(join(top, folder), { recursive: true });
-      for (const part of parts) mkdirSync(join(top, folder, part), { recursive: true });
+      if (!existed) created.push(`${folder}/`);
+      for (const part of parts) {
+        const partExisted = isFolder(join(top, folder, part));
+        mkdirSync(join(top, folder, part), { recursive: true });
+        if (!partExisted) created.push(`${folder}/${part}/`);
+      }
       const wrote = writeIfAbsent(`${folder}/${ROOT_FILE}`, readme(READMES[kind]));
       if (!existed) return ok("D2", `created ${folder}/ with ${ROOT_FILE}`);
       return ok("D2", wrote ? `${folder}/ already present; created ${ROOT_FILE}` : `${folder}/ already present`);
     });
   }
   steps.push(() => {
-    const created: string[] = [];
+    const copied: string[] = [];
     const source = join(RESOURCES, "templates");
     for (const file of filesUnder(source)) {
       const to = join(top, template, file);
       if (taken(to)) continue;
       mkdirSync(dirname(to), { recursive: true });
       copyFileSync(join(source, file), to, constants.COPYFILE_EXCL);
-      created.push(file);
+      copied.push(file);
+      created.push(`${template}/${file}`);
     }
-    return ok("D3", created.length === 0 ? `${template}/ already present` : `${template}/ from the shipped ticket template (${created.length} files)`);
+    return ok("D3", copied.length === 0 ? `${template}/ already present` : `${template}/ from the shipped ticket template (${copied.length} files)`);
   });
   steps.push(() => {
     const wrote = writeIfAbsent(`${docs.root}/${ROOT_FILE}`, INDEX_README);
@@ -140,14 +152,40 @@ export function createLayout(top: string, docs: DocsSettings): Outcome {
   try {
     return runSteps(steps);
   } catch (error) {
-    return { output: `FAIL D2 could not create the layout: ${(error as Error).message}`, exitCode: 1 };
+    return { output: `FAIL D2 could not create the layout: ${(error as Error).message}; already created: ${created.length === 0 ? "nothing" : created.join(", ")}; rerun \`maestro docs init\` after fixing the permission`, exitCode: 1 };
   }
+}
+
+/** The first folder, from the docs root up, that exists and cannot be written to; null when the tree can be created. */
+function unwritableAncestor(top: string, docsRoot: string): string | null {
+  const parts = docsRoot.split("/").filter((x) => x !== "");
+  for (let n = parts.length; n >= 0; n--) {
+    const rel = parts.slice(0, n).join("/");
+    const abs = join(top, rel);
+    if (!isFolder(abs)) continue;
+    try {
+      accessSync(abs, constants.W_OK);
+      return null;
+    } catch {
+      return rel === "" ? "." : rel;
+    }
+  }
+  return null;
+}
+
+/** The text that blocks `docs init` and `setup` in the old layout (a new skeleton would collide with `docs migrate`), or null. */
+export function oldLayoutBlock(top: string): string | null {
+  const settings = readWorkflow(top).settings;
+  const found = oldLayoutFound(top, settings.docs, new RegExp(settings.ticket.pattern));
+  return found.length === 0 ? null : `old layout found (${found.join(", ")}); creating the new skeleton now would block the migration; ${MIGRATE_HINT} first`;
 }
 
 /** `maestro docs init`: D1 resolves the git tree and the docs root; D2-D4 create what is missing. */
 export function initDocs(cwd: string): Outcome {
   const top = git(cwd, "rev-parse", "--show-toplevel");
   if (top.status !== 0 || top.stdout === "") return { output: "FAIL D1 not inside a git working tree; run maestro docs init from the project", exitCode: 1 };
+  const blocked = oldLayoutBlock(top.stdout);
+  if (blocked !== null) return { output: `FAIL D1 ${blocked}`, exitCode: 1 };
   const { docs } = readWorkflow(top.stdout).settings;
   const result = createLayout(top.stdout, docs);
   if (result.exitCode !== 0) return result;

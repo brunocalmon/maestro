@@ -132,78 +132,148 @@ interface Rewrite {
 interface Rewrites {
   files: Rewrite[];
   warnings: string[];
+  /** Links left alone because of a percent escape or another scheme. */
+  skipped: number;
 }
 
-/** Computes every rewrite from the tree as it is now, touching nothing; `moves` say where each path will be. */
-function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: readonly string[], findingsAlready: boolean): Rewrites {
-  const pairs = p.moves.map((m) => ({ from: join(top, m.from), to: join(top, m.to) }));
-  const map = (path: string): string => {
+/** A move of an earlier, interrupted run: staged in the index already, both paths absolute. */
+interface Done {
+  from: string;
+  to: string;
+}
+
+/** Computes every rewrite from the tree as it is now, touching nothing; `moves` say where each path will be, `done` where an earlier run already put some. */
+function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: readonly string[], findingsAlready: boolean, done: readonly Done[]): Rewrites {
+  const planned = p.moves.map((m) => ({ from: join(top, m.from), to: join(top, m.to) }));
+  const apply = (pairs: readonly Done[], path: string, back = false): string => {
     for (const pair of pairs) {
-      if (path === pair.from) return pair.to;
-      if (path.startsWith(pair.from + sep)) return pair.to + path.slice(pair.from.length);
+      const [from, to] = back ? [pair.to, pair.from] : [pair.from, pair.to];
+      if (path === from) return to;
+      if (path.startsWith(from + sep)) return to + path.slice(from.length);
     }
     return path;
   };
+  /** Where a path was before any run, where it is now, and where it will be. */
+  const original = (path: string): string => apply(done, path, true);
+  const current = (path: string): string => apply(done, path);
+  const target = (path: string): string => apply(planned, current(path));
   const root = docs.root;
   const rules: { re: RegExp; to: string }[] = [];
   const start = "(?<![\\w.\\-/])";
   const end = "(?![\\w\\-]|\\.[\\w\\-])";
+  const templateMoved = p.templateMoved || done.some((d) => d.to === join(top, root, "tickets", TEMPLATE_DIR));
+  const findingsMoved = p.findingsMoved || done.some((d) => d.to === join(top, root, "findings"));
   for (const name of tickets) rules.push({ re: new RegExp(`${start}${escapeRe(root)}/${escapeRe(name)}${end}`, "g"), to: `${root}/tickets/${name}` });
-  if (p.templateMoved) rules.push({ re: new RegExp(`${start}${escapeRe(root)}/${TEMPLATE_DIR}${end}`, "g"), to: `${root}/tickets/${TEMPLATE_DIR}` });
-  if (p.findingsMoved) rules.push({ re: new RegExp(`${start}findings/`, "g"), to: `${root}/findings/` });
+  if (templateMoved) rules.push({ re: new RegExp(`${start}${escapeRe(root)}/${TEMPLATE_DIR}${end}`, "g"), to: `${root}/tickets/${TEMPLATE_DIR}` });
+  if (findingsMoved) rules.push({ re: new RegExp(`${start}findings/`, "g"), to: `${root}/findings/` });
   else if (findingsAlready) rules.push({ re: new RegExp(`${start}findings/(?=(?:${FINDINGS_PARTS.join("|")})/)`, "g"), to: `${root}/findings/` });
 
-  const roots = [join(top, root), join(top, "AGENTS.md"), join(top, "CLAUDE.md"), join(top, ".maestro")];
+  const roots = [join(top, root), join(top, "AGENTS.md"), join(top, "CLAUDE.md"), join(top, "README.md"), join(top, ".maestro")];
   if (p.findingsMoved) roots.push(join(top, "findings"));
   const adr = resolve(top, docs.adr);
   if (!adr.startsWith(join(top, root) + sep)) roots.push(adr);
 
-  const result: Rewrites = { files: [], warnings: [] };
+  const result: Rewrites = { files: [], warnings: [], skipped: 0 };
   for (const file of scan(top, roots)) {
-    const original = readFileSync(file, "utf8");
-    const target = map(file);
-    const oldDir = dirname(file);
-    const newDir = dirname(target);
+    const text = readFileSync(file, "utf8");
+    const was = original(file);
+    const to = target(file);
+    const oldDir = dirname(was);
+    const newDir = dirname(to);
     let count = 0;
-    const relink = (text: string, offset: number, t: string): string | null => {
-      if (t === "" || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(t) || /^[/#?]/.test(t) || t.includes("%")) return null;
+    /** A span of the text already decided by the link pass: the text rules never touch it. */
+    interface Span {
+      from: number;
+      to: number;
+      text: string;
+    }
+    const spans: Span[] = [];
+    const overlaps = (from: number, end: number): boolean => spans.some((s) => from < s.to && end > s.from);
+    const relink = (offset: number, t: string): void => {
+      if (t === "" || /^[/#?]/.test(t)) return;
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(t) || t.includes("%")) {
+        result.skipped++;
+        return;
+      }
       const cut = t.search(/[#?]/);
       const path = cut === -1 ? t : t.slice(0, cut);
       const tail = cut === -1 ? "" : t.slice(cut);
       const absOld = resolve(oldDir, path);
-      const absNew = map(absOld);
-      if (absNew === absOld && newDir === oldDir) return null;
+      if (!exists(current(absOld))) {
+        const line = text.slice(0, offset).split("\n").length;
+        result.warnings.push(`${rel(top, to)}:${line} link to ${t} does not resolve; left as it is`);
+        return;
+      }
+      const absNew = apply(planned, current(absOld));
+      if (absNew === absOld && newDir === oldDir) {
+        spans.push({ from: offset, to: offset + t.length, text: t });
+        return;
+      }
       let next = relative(newDir, absNew).split(sep).join("/");
       if (next === "") next = ".";
       if (path.endsWith("/") && !next.endsWith("/")) next += "/";
       if (path.startsWith("./") && !next.startsWith(".")) next = `./${next}`;
-      if (next === path) return null;
-      if (!exists(absOld)) {
-        const line = text.slice(0, offset).split("\n").length;
-        result.warnings.push(`${rel(top, target)}:${line} link to ${t} does not resolve; left as it is`);
-        return null;
-      }
-      count++;
-      return next + tail;
+      // a link that resolves is decided here, changed or not: no text rule reads it again
+      spans.push({ from: offset, to: offset + t.length, text: next + tail });
+      if (next !== path) count++;
     };
-    let text = original.replace(/(\]\(\s*<?)([^)\s>]+)/g, (m, open: string, t: string, offset: number) => {
-      const next = relink(original, offset, t);
-      return next === null ? m : open + next;
-    });
-    const afterLinks = text;
-    text = text.replace(/^(\s{0,3}\[[^\]]+\]:\s*<?)([^\s>]+)/gm, (m, open: string, t: string, offset: number) => {
-      const next = relink(afterLinks, offset, t);
-      return next === null ? m : open + next;
-    });
+    for (const m of text.matchAll(/(\]\(\s*<?)([^)\s>]+)/g)) relink(m.index + m[1]!.length, m[2]!);
+    for (const m of text.matchAll(/^(\s{0,3}\[[^\]]+\]:\s*<?)([^\s>]+)/gm)) relink(m.index + m[1]!.length, m[2]!);
     for (const rule of rules) {
-      text = text.replace(rule.re, () => {
+      for (const m of text.matchAll(rule.re)) {
+        if (overlaps(m.index, m.index + m[0].length)) continue;
+        spans.push({ from: m.index, to: m.index + m[0].length, text: rule.to });
         count++;
-        return rule.to;
-      });
+      }
     }
-    if (text !== original) result.files.push({ from: file, to: target, text, count });
+    spans.sort((x, y) => x.from - y.from);
+    let out = "";
+    let at = 0;
+    for (const span of spans) {
+      out += text.slice(at, span.from) + span.text;
+      at = span.to;
+    }
+    out += text.slice(at);
+    if (out !== text) result.files.push({ from: file, to, text: out, count });
   }
   return result;
+}
+
+/**
+ * An earlier run that stopped halfway leaves only staged moves (`git mv`): index changes A, D or R, nothing unstaged, nothing
+ * untracked, every path in the folders this migration moves. Returns the moves already done, or null when anything else is changed.
+ */
+function earlierRun(top: string, docs: DocsSettings, pattern: string, porcelain: string): Done[] | null {
+  const isTicket = new RegExp(`^(?:${pattern})$`);
+  const rootPrefix = `${docs.root}/`;
+  const done = new Map<string, Done>();
+  const oldFolder = (path: string): string | null => {
+    if (path === "findings" || path.startsWith("findings/")) return "findings";
+    if (!path.startsWith(rootPrefix)) return null;
+    const first = path.slice(rootPrefix.length).split("/")[0]!;
+    return first === TEMPLATE_DIR || isTicket.test(first) ? `${rootPrefix}${first}` : null;
+  };
+  const newFolder = (path: string): string | null => {
+    if (path.startsWith(`${rootPrefix}findings/`)) return `${rootPrefix}findings`;
+    if (!path.startsWith(`${rootPrefix}tickets/`)) return null;
+    const first = path.slice(`${rootPrefix}tickets/`.length).split("/")[0]!;
+    return first === TEMPLATE_DIR || isTicket.test(first) ? `${rootPrefix}tickets/${first}` : null;
+  };
+  const counterpart = (folder: string): string => (folder === `${rootPrefix}findings` ? "findings" : `${rootPrefix}${folder.slice(`${rootPrefix}tickets/`.length)}`);
+  for (const line of porcelain.split("\n")) {
+    const x = line[0];
+    if (line[1] !== " " || (x !== "R" && x !== "A" && x !== "D")) return null;
+    const paths = line.slice(3).split(" -> ").map((x) => x.replace(/^"|"$/g, ""));
+    for (const path of paths) {
+      const folder = oldFolder(path) ?? newFolder(path);
+      if (folder === null) return null;
+      const dest = newFolder(path) !== null ? folder : folder === "findings" ? `${rootPrefix}findings` : `${rootPrefix}tickets/${folder.slice(rootPrefix.length)}`;
+      const source = newFolder(path) !== null ? counterpart(folder) : folder;
+      // the old folder is gone and the new one is there: the move was made
+      if (!exists(join(top, source)) && exists(join(top, dest))) done.set(source, { from: join(top, source), to: join(top, dest) });
+    }
+  }
+  return done.size === 0 ? null : [...done.values()];
 }
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -228,20 +298,27 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
     say("FAIL", "M1", `git status failed: ${status.stderr}`);
     return done(1);
   }
-  if (status.stdout !== "") {
-    say("FAIL", "M1", `the working tree is not clean (${status.stdout.split("\n")[0]}); commit or stash, then run \`maestro docs migrate --dry-run\``);
-    return done(1);
-  }
-  say("OK", "M1", "the working tree is clean");
-
   const settings = readWorkflow(top).settings;
   const { docs } = settings;
+  let resumed: Done[] = [];
+  if (status.stdout !== "") {
+    const earlier = earlierRun(top, docs, settings.ticket.pattern, status.stdout);
+    if (earlier === null) {
+      say("FAIL", "M1", `the working tree is not clean (${status.stdout.split("\n")[0]}); commit or stash, then run \`maestro docs migrate --dry-run\``);
+      return done(1);
+    }
+    resumed = earlier;
+    say("OK", "M1", `resuming: the working tree holds only the staged moves of an earlier run (${plural(status.stdout.split("\n").length, "change", "changes")}); finishing the moves and the rewrites`);
+  } else say("OK", "M1", "the working tree is clean");
+
   const p = plan(top, docs, settings.ticket.pattern);
   if (p.refusals.length > 0) {
     for (const r of p.refusals) say("FAIL", r.id, `${r.reason}; nothing was moved`);
     return done(1);
   }
-  if (p.moves.length === 0) {
+  if (p.moves.length === 0 && resumed.length > 0) {
+    say("OK", "M2", "old layout recognised: every move was done by an earlier run");
+  } else if (p.moves.length === 0) {
     say("OK", "M2", "already in the new layout");
     for (const stray of p.strays) say("WARN", "M2", stray);
   } else {
@@ -261,7 +338,7 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
   }
   let rewrites: Rewrites;
   try {
-    rewrites = computeRewrites(top, docs, p, tickets, exists(join(top, docs.root, "findings")));
+    rewrites = computeRewrites(top, docs, p, tickets, exists(join(top, docs.root, "findings")), resumed);
   } catch (error) {
     say("FAIL", "M6", `could not read the files to rewrite: ${(error as Error).message}; nothing was moved`);
     return done(1);
@@ -292,7 +369,7 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
 
   const total = rewrites.files.reduce((sum, f) => sum + f.count, 0);
   if (rewrites.files.length === 0) {
-    if (p.moves.length > 0) say("OK", "M6", "no path to rewrite");
+    if (p.moves.length > 0 || resumed.length > 0) say("OK", "M6", "no path to rewrite");
   } else {
     const written: string[] = [];
     for (const file of rewrites.files) {
@@ -311,17 +388,19 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
     say("OK", "M6", `${dryRun ? "would rewrite" : "rewrote"} ${plural(total, "path", "paths")} in ${plural(rewrites.files.length, "file", "files")}`);
   }
   for (const warning of rewrites.warnings) say("WARN", "M6", warning);
+  if (rewrites.skipped > 0) say("WARN", "M6", `${plural(rewrites.skipped, "link was", "links were")} not examined (a percent escape or a scheme such as https:); review them by hand`);
 
-  if (p.moves.length > 0) {
+  if (p.moves.length > 0 || resumed.length > 0) {
     if (dryRun) say("OK", "M7", "docs init would create the kinds still missing");
     else {
       const init = createLayout(top, docs);
       lines.push(...init.output.split("\n").map((l) => l.replace(/^(OK|FAIL|WARN) D(\d)/, "$1 M7/D$2")));
       if (init.exitCode !== 0) return done(1);
     }
-    const loose = dryRun ? [] : readdirSync(join(top, docs.root), { withFileTypes: true }).filter((e) => e.isDirectory() && !new Set<string>([...KINDS, basename(docs.adr)]).has(e.name));
+    const leaving = new Set(p.moves.map((m) => m.from));
+    const loose = readdirSync(join(top, docs.root), { withFileTypes: true }).filter((e) => e.isDirectory() && !leaving.has(`${docs.root}/${e.name}`) && !new Set<string>([...KINDS, basename(docs.adr)]).has(e.name));
     if (loose.length > 0) {
-      say("FAIL", "M8", `still loose at the root of ${docs.root}/: ${loose.map((e) => e.name).join(", ")}`);
+      say("FAIL", "M8", `${dryRun ? "would still be" : "still"} loose at the root of ${docs.root}/: ${loose.map((e) => e.name).join(", ")}`);
       return done(1);
     }
     say("OK", "M8", dryRun ? "dry run: nothing was written or moved; nothing loose would remain at the root" : "confirmed: nothing loose at the root");

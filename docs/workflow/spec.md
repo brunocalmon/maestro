@@ -570,7 +570,7 @@ sequenceDiagram
     participant M as Maestro
     participant E as Executor
     participant X as Antagonist
-    participant W as Wiki (docs/ticket-id)
+    participant W as Wiki (docs/tickets/ticket-id)
 
     H->>M: ticket + MODE
     M->>H: grilling and Wayfinder

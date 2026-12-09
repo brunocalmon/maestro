@@ -1,6 +1,6 @@
 {
   "name": "@brunocalmon/maestro",
-  "version": "2.1.106",
+  "version": "2.1.107",
   "description": "Wrapper de linha de comando que orquestra subsistemas e agentes de codificação a partir de um contrato verificável de dependências.",
   "private": true,
   "repository": {

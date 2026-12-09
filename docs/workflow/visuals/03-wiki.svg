@@ -13,7 +13,7 @@
     </style>
   </defs>
   <rect width="1200" height="792" rx="18" fill="#F8FAFC"/>
-  <text x="40" y="48" style="fill:#0F172A;font-size:22px;font-weight:700">Per-ticket Wiki — docs/&lt;ticket-id&gt;/</text>
+  <text x="40" y="48" style="fill:#0F172A;font-size:22px;font-weight:700">Per-ticket Wiki — docs/tickets/&lt;ticket-id&gt;/</text>
   <text x="40" y="72" class="s">Persistent memory of the Maestro and the human. Navigable from the INDEX; rebuildable from zero in any session.</text>
 
   <!-- INDEX -->
