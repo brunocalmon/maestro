@@ -383,3 +383,7 @@ Delivery: Phase 6, `84bfc3d..e27f0d1` (2.1.83), outside `docs/CLAUDE-KIT-001/` a
 - Maestro check: both WARN reproduced (a space before `—` was refused; a BOM hides a heading on line 1, a narrow case).
 - Answer (Q54): fix both, list the rest in the matrix, no round 3. Fixed in delegation 077 (2.1.85, 1584 tests); `approved.NOT`, `Task`, namespaced types, other letter case and malformed JSON are listed as limits.
 - Rule 14c: no FAIL; both WARN fixed; the listed gaps are accepted by the human with Q54.
+
+## Orchestration note — delegation 078 (2026-12-09)
+
+- FIND-INT-058 fix, executor on sonnet, estimate about 100k tokens (Q55). No antagonist round (the second round was the last; a small fallback with a test for the failing `awk` path).

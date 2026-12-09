@@ -15,6 +15,11 @@ None.
 
 ## Closed
 
+### Q55 — What is done with FIND-INT-058..061 and the live test before the merge?
+
+- **Recommended:** fix FIND-INT-058 only (about 100k tokens), then the live test and the merge; 059–061 stay documented.
+- **Answer (2026-12-09):** "1"
+
 ### Q54 — How are the 2 WARN of round 2 of review 076 handled?
 
 - **Recommended:** fix both (space before `—`, BOM), list the other gaps in the matrix, no round 3.

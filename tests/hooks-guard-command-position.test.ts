@@ -230,4 +230,12 @@ describe("without a working awk the command is judged as it arrived", () => {
     expect(status(destructive, "sudo git reset --hard")).toBe(2);
     expect(status(destructive, "ls")).toBe(0);
   });
+
+  it("guard-destructive judges commands[] as the raw event", () => {
+    const inBatch = (commands: unknown[]) =>
+      runScript(destructive, { session_id: "s", tool_name: MCP_SHELL_BATCH, tool_input: { commands } }, root, env).status;
+    expect(inBatch(["git reset --hard"])).toBe(2);
+    expect(inBatch(["ls", { label: "l", command: "git reset --hard" }])).toBe(2);
+    expect(inBatch(["ls", "pwd"])).toBe(0);
+  });
 });

@@ -924,3 +924,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — Review 076 round 2, fixes (delegation 077)
 
 - 2.1.85. `npm run verify`: exit 0, 179 files, 1584 tests. Round 2: CHANGES_REQUIRED (0 FAIL, 2 WARN); space before `—` accepted, BOM stripped, other gaps listed in the matrix (Q54).
+
+## 2026-12-09 — FIND-INT-058 fixed (delegation 078)
+
+- 2.1.86. `npm run verify`: exit 0, 179 files, 1585 tests. With a failing `awk` a batch is judged from the raw event, one string per line (Q55).

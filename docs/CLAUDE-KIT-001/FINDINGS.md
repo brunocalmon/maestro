@@ -64,7 +64,7 @@ recorded as a file in `findings/internal/`, following its format.
 | FIND-INT-055 | `guard-secrets` refuses quoted text read as an environment dump | fixed 2026-12-09 (065, 066, 2.1.78) | Phase 6, delegation 061 |
 | FIND-INT-056 | `guard-destructive` misses a prefixed destructive command | fixed 2026-12-09 (065, 066, 2.1.78) | Phase 6, delegation 062 |
 | FIND-INT-057 | A hook's `ask` decision refuses instead of asking | fixed 2026-12-09 (068, 2.1.79); prompt not yet seen on screen | Phase 6, maestro |
-| FIND-INT-058 | A batch of commands is not judged when `awk` fails | open, scope not decided | Phase 6, maestro |
+| FIND-INT-058 | A batch of commands is not judged when `awk` fails | fixed 2026-12-09 (078, 2.1.86); archived | Phase 6, maestro |
 | FIND-INT-059 | Added context with a tab or control character can produce invalid JSON | open, scope not decided | Phase 6, delegation 068 |
 | FIND-INT-060 | Tool input can override event fields read by `_hook_str` | open, scope not decided | Phase 6, delegation 068 |
 | FIND-INT-061 | After `/cd`, maestro hooks still run from the start directory | open, scope not decided | Phase 6, delegation 070 review |
