@@ -71,7 +71,7 @@ This format prevails over the one in the `domain-modeling` skill.
 
 ## Closing a session or a phase
 
-End your answer with these two, in this order.
+End your answer with these two, in this order. `maestro ticket status` prints both (facts from `INDEX.md`, git and `PROGRESS.yaml`, the prompt from the block of `NEXT-SESSION.md`): write the prompt block, run it, paste its output and add only the decision text (state, gaps, next steps). The formats below are what it prints and the fallback when the ticket folder has no `PROGRESS.yaml`.
 
 1. The Wayfinder block:
 

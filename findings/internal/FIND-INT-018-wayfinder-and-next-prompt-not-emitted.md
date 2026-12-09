@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-018 |
-| Status | open: instructions delivered in Phase 4, tool output in Phase 7 (Q20) |
+| Status | delivered in Phase 7 (`maestro ticket status`), pending review (not fixed until the human reviews) |
 | Target | kit rules and status output (Phase 4) |
 | Evidence | Raised by the human outside the maestro session; see `docs/CLAUDE-KIT-001/LOGBOOK.md`, 2026-12-07, "Two more Phase 4 requirements captured". |
-| Local mitigation | None enforced. |
+| Local mitigation | Instructions (Phase 4) and, since Phase 7, the command `maestro ticket status`; the tool cannot force the agent to run it. Evidence: ADR 0027, `src/ticket/status.ts`, `tests/ticket-status.test.ts`. |
 | Definitive fix | The tool itself always surfaces the Wayfinder block and the next-session kickoff prompt. |
 | New ticket? | No. Handled inside CLAUDE-KIT-001. |
 | Before/after merge | Not blocking for Phase 3. |

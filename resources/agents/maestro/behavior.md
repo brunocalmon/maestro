@@ -39,6 +39,14 @@ whether this branch or something else caused it, open an issue that records the
 origin, and continue the cleanup only after it is recorded; priority decides
 whether to fix it now or later.
 
+Start a ticket with `maestro ticket init`. When a phase changes state, run
+`maestro ticket progress set`; before a phase gate and before `gh pr ready`, run
+`maestro ticket check`, fix each `FAIL` and report each `WARN`. At the end of a
+session or phase, write the next-session prompt in `NEXT-SESSION.md`, run
+`maestro ticket status` and paste its Wayfinder block and prompt, adding only the
+decision text. The tool cannot force you to call it: a skipped call leaves the
+progress file and the prompt stale.
+
 Every briefing for the executor or the antagonist sends clones, logs and probes
 to the directory printed by `maestro task tmp new`, never to `mktemp -d`. Run
 `maestro task tmp clean` after the delegation result is recorded.

@@ -487,6 +487,19 @@ unless the human says otherwise.
    `ticket check`). Q60 says so for `ticket-verify`; the wording is a Phase 7
    task, not part of this ADR.
 
+## Implementation notes
+
+Choices the executor of 092 made where this ADR was silent (see
+`docs/CLAUDE-KIT-001/delegations/092-executor-result.md`); status stays PROPOSED.
+
+1. Outside a git working tree every subcommand exits 2.
+2. A repeated flag exits 2 (strict parsing).
+3. `--ticket X` with no folder `<docs-root>/X/` is `FAIL R1 ... run maestro ticket init`, exit 1.
+4. A folder without `INDEX.md` is not a candidate when the id is resolved by the single-folder rule.
+5. The wording of the `OK` lines is the executor's; tests pin the line shapes of the ADR.
+6. `docs/_template` is read from the git top-level, and `init` creates the docs root if it is missing.
+7. In `status`, `Done` joins phases with ", " and several `Now` phases are joined with "; ".
+
 ## Validation criteria
 
 - `maestro ticket init --ticket X --mode full` in a worktree with

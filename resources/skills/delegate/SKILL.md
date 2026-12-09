@@ -43,4 +43,4 @@ Brief and result are in `delegations/`, and `AUDIT.md` holds the approved plan (
 
 ## End
 
-Return to the calling skill. If the session ends here, close with the Wayfinder block, then the next-session prompt (format in the workflow rules).
+Return to the calling skill. If the session ends here, close with the Wayfinder block, then the next-session prompt (format in the workflow rules; `maestro ticket status` prints both).

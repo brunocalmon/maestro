@@ -207,6 +207,6 @@ describe("workflow skills", () => {
     expect(headings).toEqual(["## When to use", "## Gates", "## Steps", "## Exit criterion", "## End"]);
     expect(skill).toContain("workflow-rules.md");
     expect(skill.slice(skill.indexOf("## End"))).toMatch(/Wayfinder.*next-session prompt/s);
-    expect(skill).not.toMatch(/maestro ticket|docs\/workflow\//);
+    expect(skill).not.toMatch(/docs\/workflow\//);
   });
 });
