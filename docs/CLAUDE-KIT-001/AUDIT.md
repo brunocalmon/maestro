@@ -513,3 +513,4 @@ Approved by the human in chat on 2026-12-09 ("aprovado"), after Q59 to Q62. Scop
 - Result 092a: ADR 0027 PROPOSED, seven open points with recommendations, shown to the human before 092 starts.
 - The human answered "Sim" to the seven open points of ADR 0027 (as recommended); 092 starts (brief `delegations/092-executor-brief.md`).
 - Result 092: `maestro ticket init|progress set|status|check` delivered, `npm run verify` re-run by the maestro: exit 0, 186 files, 1786 tests, version 2.1.94. Red run clean for 91 of 95 (4 vacuous passes), see `delegations/092-executor-result.md`.
+- Step 093 starts (briefing `delegations/093-executor-brief.md`), under the plan approved on 2026-12-09.
