@@ -492,3 +492,20 @@ Approved by the human in chat on 2026-12-09 ("Sim, li tudo e faz sentido. Pode s
 | 091 | Fix R3-7, N1, N2, N3 of result 090, tests first; note N4 in the known limits; `npm run verify` | executor, sonnet | none planned; the human decides on one more check |
 
 **Decision:** approved by the human on 2026-12-09.
+
+## Orchestration plan — Phase 7, `maestro ticket` (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("aprovado"), after Q59 to Q62. Scope: `maestro ticket init|status|check` and `ticket progress set`, the progress index `PROGRESS.yaml`, the Wayfinder and next-session prompt printed by the tool (FIND-INT-018, Q20, Q21). Delegations start only after 091 returns, because both touch `src/cli.ts`, the rules block, the skills and `REQUIREMENTS.md`.
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 092a | ADR 0027 (PROPOSED): `maestro ticket`, the `PROGRESS.yaml` format, the `check` rules, known limits | executor, sonnet | reviewed in 094 |
+| 092 | Tests first, then `src/ticket/` (`init`, `status`, `check`, `progress set`), register in `src/cli.ts`, version, `npm run verify` | executor, sonnet | reviewed in 094 |
+| 093 | Skills `ticket-init` and `ticket-verify`, rules block, `behavior.md`, docs, `REQUIREMENTS.md` | executor, sonnet | reviewed in 094 |
+| 094 | Review of the code and the texts | antagonist, sonnet | call (rule 8: a new command that writes files and a new format) |
+| 095 | Link checks and counts | executor, haiku | skip |
+
+- Rule 14b, rough cost of 094: one round, a sonnet antagonist, about 150k tokens; budget 2 rounds. Success bar (14c): no FAIL, every WARN fixed or accepted by the human with a reason.
+- Temporary files only through `maestro task tmp new`; the maestro runs `maestro task tmp clean` after each result.
+
+**Decision:** approved by the human on 2026-12-09.
