@@ -945,3 +945,7 @@ Append-only. Each entry: date, commands, result, decisions and why.
 ## 2026-12-09 — ADRs 0010–0024 accepted (Q57)
 
 - The human accepted the fifteen ADRs at the Phase 6 gate; status `ACCEPTED` in each file, `docs/adr/README.md` and the ticket's ADR index. PR #8 ready and merge stay with the human.
+
+## 2026-12-09 — Phase 6 ready for review
+
+- Status of the ticket `VERIFYING`. The human asked the maestro to mark PR #8 ready, then read it and discuss the merge. `gh` is not logged in in this session, so the PR is still a draft until the human logs in.
