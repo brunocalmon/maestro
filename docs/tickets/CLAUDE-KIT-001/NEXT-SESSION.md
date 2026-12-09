@@ -22,7 +22,10 @@ CLAUDE-KIT-001, Phase 8, worktree `/home/bcalmon/Projects/maestro-wt-phase8`, br
   2. Preflight writability of everything to rewrite, `git add` the touched paths after each step, resume accepts a dirty tree only if every path belongs to the plan.
   3. Fix the WARN texts and the ADR wording.
   4. Tests for M6/M7/M8 interruption, staged add/deletion, second run unchanged.
-  If it did not finish, relaunch the same brief or finish by hand.
+  Status: the executor stopped half-way and its work is committed as a WIP commit (tests not green, no build, no version bump). See `delegations/107-executor-result.md`. Done: C-13, C-1 preflight and resume, WARN texts, ADR wording, new tests. Left:
+  1. Test "moves with git mv, shows renames only" fails: staged rewritten files show as `D`+`A` instead of `R`; fix the assertion (count those pairs). The behavior is right.
+  2. The unstaged variant of the M6-interruption test fails: after a resume, also `git add` the paths in `dirty` after M6.
+  3. Then `npm run build`, `npm run verify`, one `npm version patch --no-git-tag-version`, rebuild and re-verify, `node dist/cli.js ticket check`, commit, antagonist 108.
 
 ## What really remains
 

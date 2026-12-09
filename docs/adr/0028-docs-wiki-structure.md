@@ -125,7 +125,7 @@ old layout `doctor` and `ticket check` give FAIL with `maestro docs migrate
   - **The rewrite cannot tell prose that describes the old layout from a live
     reference.** `migrate` rewrites by the shape of a path, so a sentence that
     says "the old layout kept tickets in `docs/<ticket>/`" is rewritten like a
-    link. The person reviews the diff of a migration (`git diff --staged`) and
+    link. The person reviews the diff of a migration (`git diff HEAD`) and
     restores such lines; the migration of this repository damaged this ADR in
     that way and the text was repaired by hand (finding C-3 of record 103).
   - A rewrite of cited paths can only touch what it can recognise (see below);
@@ -201,13 +201,23 @@ tree, so the commands work from any subfolder of it.
 
 - Arguments: `--dry-run` writes nothing and prints every step it would run, with
   the same `OK`/`FAIL` lines prefixed by `DRY`. No other argument.
-- Steps: M1 the working tree is clean (otherwise refuse); M2 the old layout is
+- Steps: M1 the working tree is clean (otherwise refuse), or holds only the
+  changes of an earlier interrupted run of this migration (its moves, the
+  files it rewrote, the files `docs init` creates; anything else, such as an
+  unrelated edit, a staged add inside a moving folder or a staged deletion, is
+  refused with the path named), in which case the run resumes and finishes;
+  before touching anything it checks that the docs root and every file to
+  rewrite are writable (otherwise FAIL, nothing changed); M2 the old layout is
   recognised (otherwise `OK M2 already in the new layout`, exit 0, nothing
-  changed; idempotent); M3 the plan has no collision (no destination exists with
+  changed, no path rewritten: a second run on a migrated tree is a no-op, and
+  prose that names an old path on purpose stays; the rewrite runs only when the
+  run moves something or resumes a migration); M3 the plan has no collision (no destination exists with
   other content); M4 `git mv` of each loose folder into its kind (see the table
   below); M5 `git mv` of `findings/` to `<docs.root>/findings/`; M6 rewrite of
   links and cited paths; M7 `docs init` for the kinds still missing; M8
-  confirm: nothing loose at the root, no link of the moved files broken.
+  confirm: nothing loose at the root, no link of the moved files broken. After
+  each of M4 to M7 the paths it touched are staged (`git add`), so an
+  interruption leaves one consistent staged set that M1 accepts on the rerun.
 - Moves (old to new): `<docs.root>/<ticket>/` to `<docs.root>/tickets/<ticket>/`
   for each folder whose name matches `workflow.ticket.pattern` and that holds an
   `INDEX.md`; `findings/{internal,external,archived}` at the repository root to
@@ -286,8 +296,10 @@ Written test-first, real files and a real git repository, no mocks:
   existing README is not overwritten; `setup` calls it.
 - `maestro docs migrate --dry-run` on a copy of the old layout writes nothing
   (`git status` unchanged) and lists every move and rewrite; `migrate` then
-  gives the new layout, `git status` shows renames only (`git mv`), and a second
-  `migrate` prints `OK M2 already in the new layout`.
+  gives the new layout, `git status` shows the renames (`git mv`) and the
+  rewritten files, all staged, and a second `migrate` prints `OK M2 already in
+  the new layout` and changes nothing, even where a file names an old path on
+  purpose; an interruption in M4 to M8 is finished by running `migrate` again.
 - `migrate` refuses: a dirty tree, an existing destination, an unknown root
   folder, a non-git directory; each leaves the tree byte-identical.
 - Rewrites: a relative link, a cited path in `FINDINGS.md`, an ADR and a

@@ -109,7 +109,7 @@ export interface SetupResult {
 /** Creates the docs skeleton; in the old layout it only warns (the migration comes first), and any failure becomes a note. */
 function docsLayoutNote(root: string): string | null {
   const blocked = oldLayoutBlock(root);
-  if (blocked !== null) return `WARN docs: skeleton not created; ${blocked}`;
+  if (blocked !== null) return `WARN docs: skeleton not created; ${blocked}; setup leaves the docs tree untouched and changes only the maestro configuration, so commit what setup wrote before \`maestro docs migrate\` (it refuses a dirty tree); a findings/ at the repository root also counts as the old layout`;
   const layout = createLayout(root, readWorkflow(root).settings.docs);
   return layout.exitCode !== 0 ? layout.output : null;
 }

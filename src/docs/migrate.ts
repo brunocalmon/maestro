@@ -1,8 +1,9 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { accessSync, constants, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
-import { git, type Outcome } from "../task/shell.js";
-import { createLayout } from "./init.js";
+import { cleanEnv, git, type Outcome } from "../task/shell.js";
+import { createLayout, skeletonFiles } from "./init.js";
 import { FINDINGS_PARTS, KINDS, ROOT_FILE, TEMPLATE_DIR, type DocsSettings } from "./layout.js";
 
 /** One `git mv`, both paths relative to the working tree. */
@@ -134,6 +135,8 @@ interface Rewrites {
   warnings: string[];
   /** Links left alone because of a percent escape or another scheme. */
   skipped: number;
+  /** Files an earlier run left changed whose content is not what this migration writes (a resume must refuse them). */
+  unexplained: string[];
 }
 
 /** A move of an earlier, interrupted run: staged in the index already, both paths absolute. */
@@ -143,7 +146,7 @@ interface Done {
 }
 
 /** Computes every rewrite from the tree as it is now, touching nothing; `moves` say where each path will be, `done` where an earlier run already put some. */
-function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: readonly string[], findingsAlready: boolean, done: readonly Done[]): Rewrites {
+function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: readonly string[], findingsAlready: boolean, done: readonly Done[], dirty: ReadonlyMap<string, string>): Rewrites {
   const planned = p.moves.map((m) => ({ from: join(top, m.from), to: join(top, m.to) }));
   const apply = (pairs: readonly Done[], path: string, back = false): string => {
     for (const pair of pairs) {
@@ -173,9 +176,10 @@ function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: read
   const adr = resolve(top, docs.adr);
   if (!adr.startsWith(join(top, root) + sep)) roots.push(adr);
 
-  const result: Rewrites = { files: [], warnings: [], skipped: 0 };
-  for (const file of scan(top, roots)) {
-    const text = readFileSync(file, "utf8");
+  const result: Rewrites = { files: [], warnings: [], skipped: 0, unexplained: [] };
+  const visited = new Set<string>();
+  /** Rewrites one text as the file at `file` would be rewritten; only the real pass (`collect`) reports warnings and counts links it skipped. */
+  const rewriteOne = (file: string, text: string, collect: boolean): { out: string; count: number } => {
     const was = original(file);
     const to = target(file);
     const oldDir = dirname(was);
@@ -186,13 +190,15 @@ function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: read
       from: number;
       to: number;
       text: string;
+      rule: boolean;
     }
     const spans: Span[] = [];
+    const unresolved: { from: number; to: number; message: string }[] = [];
     const overlaps = (from: number, end: number): boolean => spans.some((s) => from < s.to && end > s.from);
     const relink = (offset: number, t: string): void => {
       if (t === "" || /^[/#?]/.test(t)) return;
       if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(t) || t.includes("%")) {
-        result.skipped++;
+        if (collect) result.skipped++;
         return;
       }
       const cut = t.search(/[#?]/);
@@ -201,12 +207,12 @@ function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: read
       const absOld = resolve(oldDir, path);
       if (!exists(current(absOld))) {
         const line = text.slice(0, offset).split("\n").length;
-        result.warnings.push(`${rel(top, to)}:${line} link to ${t} does not resolve; left as it is`);
+        unresolved.push({ from: offset, to: offset + t.length, message: `${rel(top, to)}:${line} link to ${t} does not resolve` });
         return;
       }
       const absNew = apply(planned, current(absOld));
       if (absNew === absOld && newDir === oldDir) {
-        spans.push({ from: offset, to: offset + t.length, text: t });
+        spans.push({ from: offset, to: offset + t.length, text: t, rule: false });
         return;
       }
       let next = relative(newDir, absNew).split(sep).join("/");
@@ -214,7 +220,7 @@ function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: read
       if (path.endsWith("/") && !next.endsWith("/")) next += "/";
       if (path.startsWith("./") && !next.startsWith(".")) next = `./${next}`;
       // a link that resolves is decided here, changed or not: no text rule reads it again
-      spans.push({ from: offset, to: offset + t.length, text: next + tail });
+      spans.push({ from: offset, to: offset + t.length, text: next + tail, rule: false });
       if (next !== path) count++;
     };
     for (const m of text.matchAll(/(\]\(\s*<?)([^)\s>]+)/g)) relink(m.index + m[1]!.length, m[2]!);
@@ -222,10 +228,15 @@ function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: read
     for (const rule of rules) {
       for (const m of text.matchAll(rule.re)) {
         if (overlaps(m.index, m.index + m[0].length)) continue;
-        spans.push({ from: m.index, to: m.index + m[0].length, text: rule.to });
+        spans.push({ from: m.index, to: m.index + m[0].length, text: rule.to, rule: true });
         count++;
       }
     }
+    if (collect)
+      for (const u of unresolved) {
+        const hit = spans.some((s) => s.rule && u.from < s.to && u.to > s.from);
+        result.warnings.push(`${u.message}; ${hit ? "the path in it matches a cited path and was rewritten as text, check it" : "left as it is"}`);
+      }
     spans.sort((x, y) => x.from - y.from);
     let out = "";
     let at = 0;
@@ -234,46 +245,132 @@ function computeRewrites(top: string, docs: DocsSettings, p: Plan, tickets: read
       at = span.to;
     }
     out += text.slice(at);
-    if (out !== text) result.files.push({ from: file, to, text: out, count });
+    return { out, count };
+  };
+  for (const file of scan(top, roots)) {
+    visited.add(file);
+    const text = readFileSync(file, "utf8");
+    const { out, count } = rewriteOne(file, text, true);
+    if (out !== text) result.files.push({ from: file, to: target(file), text: out, count });
+  }
+  // a file an earlier run left changed must hold what this migration would write from its committed text
+  for (const [file, headPath] of dirty) {
+    const head = committed(top, headPath);
+    const working = readFileSync(file, "utf8");
+    if (head !== null && (working === head || (visited.has(file) && rewriteOne(file, head, false).out === working))) continue;
+    result.unexplained.push(rel(top, file));
   }
   return result;
 }
 
-/**
- * An earlier run that stopped halfway leaves only staged moves (`git mv`): index changes A, D or R, nothing unstaged, nothing
- * untracked, every path in the folders this migration moves. Returns the moves already done, or null when anything else is changed.
- */
-function earlierRun(top: string, docs: DocsSettings, pattern: string, porcelain: string): Done[] | null {
-  const isTicket = new RegExp(`^(?:${pattern})$`);
-  const rootPrefix = `${docs.root}/`;
-  const done = new Map<string, Done>();
-  const oldFolder = (path: string): string | null => {
-    if (path === "findings" || path.startsWith("findings/")) return "findings";
-    if (!path.startsWith(rootPrefix)) return null;
-    const first = path.slice(rootPrefix.length).split("/")[0]!;
-    return first === TEMPLATE_DIR || isTicket.test(first) ? `${rootPrefix}${first}` : null;
-  };
-  const newFolder = (path: string): string | null => {
-    if (path.startsWith(`${rootPrefix}findings/`)) return `${rootPrefix}findings`;
-    if (!path.startsWith(`${rootPrefix}tickets/`)) return null;
-    const first = path.slice(`${rootPrefix}tickets/`.length).split("/")[0]!;
-    return first === TEMPLATE_DIR || isTicket.test(first) ? `${rootPrefix}tickets/${first}` : null;
-  };
-  const counterpart = (folder: string): string => (folder === `${rootPrefix}findings` ? "findings" : `${rootPrefix}${folder.slice(`${rootPrefix}tickets/`.length)}`);
-  for (const line of porcelain.split("\n")) {
-    const x = line[0];
-    if (line[1] !== " " || (x !== "R" && x !== "A" && x !== "D")) return null;
-    const paths = line.slice(3).split(" -> ").map((x) => x.replace(/^"|"$/g, ""));
-    for (const path of paths) {
-      const folder = oldFolder(path) ?? newFolder(path);
-      if (folder === null) return null;
-      const dest = newFolder(path) !== null ? folder : folder === "findings" ? `${rootPrefix}findings` : `${rootPrefix}tickets/${folder.slice(rootPrefix.length)}`;
-      const source = newFolder(path) !== null ? counterpart(folder) : folder;
-      // the old folder is gone and the new one is there: the move was made
-      if (!exists(join(top, source)) && exists(join(top, dest))) done.set(source, { from: join(top, source), to: join(top, dest) });
+/** The exact text of `path` in HEAD, or null when it has none. */
+function committed(top: string, path: string): string | null {
+  try {
+    return execFileSync("git", ["show", `HEAD:${path}`], { cwd: top, encoding: "utf8", env: cleanEnv(), stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+
+/** One path the working tree changed: the letter in the index (`?` for an untracked file) and the letter in the working tree. */
+interface Change {
+  path: string;
+  staged: string;
+  unstaged: string;
+}
+
+/** Every change of the tree, by path; a string is the reason git could not say. */
+function changesOf(top: string): Change[] | string {
+  const byPath = new Map<string, Change>();
+  const entry = (path: string): Change => byPath.get(path) ?? byPath.set(path, { path, staged: "", unstaged: "" }).get(path)!;
+  const q = ["-c", "core.quotepath=off"];
+  for (const [args, key] of [[["diff", "--cached", "--name-status", "--no-renames"], "staged"], [["diff", "--name-status", "--no-renames"], "unstaged"]] as const) {
+    const r = git(top, ...q, ...args);
+    if (r.status !== 0) return r.stderr;
+    for (const line of r.stdout === "" ? [] : r.stdout.split("\n")) {
+      const [letter, ...path] = line.split("\t");
+      entry(path.join("\t"))[key] = letter!;
     }
   }
-  return done.size === 0 ? null : [...done.values()];
+  const others = git(top, ...q, "ls-files", "--others", "--exclude-standard");
+  if (others.status !== 0) return others.stderr;
+  for (const path of others.stdout === "" ? [] : others.stdout.split("\n")) entry(path).staged = "?";
+  return [...byPath.values()];
+}
+
+const describe = (c: Change): string => (c.staged === "?" ? `?? ${c.path}` : `${c.staged || " "}${c.unstaged || " "} ${c.path}`);
+
+interface Earlier {
+  /** The moves an earlier run already made. */
+  done: Done[];
+  /** Files left changed, by absolute path, to the path of their committed text: their content is checked by the rewrite. */
+  dirty: Map<string, string>;
+}
+
+/**
+ * Tells whether every change of the tree belongs to an earlier, interrupted run of this migration: the moves (a staged deletion
+ * with its staged add at the planned path), files rewritten, and the files `docs init` creates. Returns what the run already did,
+ * or the reason (naming the path) why the tree is not that.
+ */
+function earlierRun(top: string, docs: DocsSettings, pattern: string, list: readonly Change[]): Earlier | string {
+  const isTicket = new RegExp(`^(?:${pattern})$`);
+  const rootPrefix = `${docs.root}/`;
+  const byPath = new Map(list.map((c) => [c.path, c]));
+  const skeleton = new Set(skeletonFiles(docs));
+  const movable = (name: string): boolean => name === TEMPLATE_DIR || isTicket.test(name);
+  /** The path an old-layout path moves to, or null when it does not move. */
+  const newOf = (path: string): string | null => {
+    if (path === "findings" || path.startsWith("findings/")) return `${rootPrefix}${path}`;
+    if (!path.startsWith(rootPrefix)) return null;
+    const [first, ...rest] = path.slice(rootPrefix.length).split("/");
+    return rest.length > 0 && movable(first!) ? `${rootPrefix}tickets/${first}/${rest.join("/")}` : null;
+  };
+  const oldOf = (path: string): string | null => {
+    if (path.startsWith(`${rootPrefix}findings/`)) return path.slice(rootPrefix.length);
+    if (!path.startsWith(`${rootPrefix}tickets/`)) return null;
+    const [first, ...rest] = path.slice(`${rootPrefix}tickets/`.length).split("/");
+    return rest.length > 0 && movable(first!) ? `${rootPrefix}${first}/${rest.join("/")}` : null;
+  };
+  const done = new Map<string, Done>();
+  const dirty = new Map<string, string>();
+  for (const c of list) {
+    const why = (reason: string): string => `${describe(c)}: ${reason}`;
+    if (c.staged === "?") {
+      if (!skeleton.has(c.path)) return why("an untracked file the migration does not create");
+      continue;
+    }
+    if (c.unstaged !== "" && c.unstaged !== "M") return why("changed in the working tree in a way the migration does not make");
+    if (c.staged === "D") {
+      const to = newOf(c.path);
+      if (to === null || byPath.get(to)?.staged !== "A") return why("a staged deletion that is not a move of the plan");
+      continue;
+    }
+    if (c.staged === "A") {
+      const from = oldOf(c.path);
+      if (from !== null && byPath.get(from)?.staged === "D") {
+        const name = from.slice(rootPrefix.length).split("/")[0]!;
+        const folder = from.startsWith("findings/") ? "findings" : `${rootPrefix}${name}`;
+        const source = join(top, folder);
+        const dest = join(top, from.startsWith("findings/") ? `${rootPrefix}findings` : `${rootPrefix}tickets/${name}`);
+        if (!exists(source) && exists(dest)) done.set(folder, { from: source, to: dest });
+        if (MD_LIKE.test(c.path)) dirty.set(join(top, c.path), from);
+        else if (git(top, "rev-parse", `:${c.path}`).stdout !== git(top, "rev-parse", `HEAD:${from}`).stdout) return why("a moved file whose content was changed");
+      } else if (!skeleton.has(c.path)) return why("a staged add the plan does not list");
+      continue;
+    }
+    if (c.staged === "" || c.staged === "M") {
+      if (!MD_LIKE.test(c.path)) return why("a changed file the migration does not write");
+      dirty.set(join(top, c.path), c.path);
+      continue;
+    }
+    return why("a change the migration does not make");
+  }
+  return done.size === 0 ? `${describe(list[0]!)}: no move of the plan was made` : { done: [...done.values()], dirty };
+}
+
+/** Stages exactly these paths, so an interruption leaves one consistent staged set (a path git ignores is left alone). */
+function stage(top: string, paths: readonly string[]): void {
+  if (paths.length > 0) git(top, "add", "--", ...paths);
 }
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -293,22 +390,24 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
     return done(1);
   }
   const top = topRun.stdout;
-  const status = git(top, "status", "--porcelain");
-  if (status.status !== 0) {
-    say("FAIL", "M1", `git status failed: ${status.stderr}`);
+  const list = changesOf(top);
+  if (typeof list === "string") {
+    say("FAIL", "M1", `git status failed: ${list}`);
     return done(1);
   }
   const settings = readWorkflow(top).settings;
   const { docs } = settings;
   let resumed: Done[] = [];
-  if (status.stdout !== "") {
-    const earlier = earlierRun(top, docs, settings.ticket.pattern, status.stdout);
-    if (earlier === null) {
-      say("FAIL", "M1", `the working tree is not clean (${status.stdout.split("\n")[0]}); commit or stash, then run \`maestro docs migrate --dry-run\``);
+  let dirty = new Map<string, string>();
+  if (list.length > 0) {
+    const earlier = earlierRun(top, docs, settings.ticket.pattern, list);
+    if (typeof earlier === "string") {
+      say("FAIL", "M1", `the working tree is not clean (${earlier}); commit or stash, then run \`maestro docs migrate --dry-run\``);
       return done(1);
     }
-    resumed = earlier;
-    say("OK", "M1", `resuming: the working tree holds only the staged moves of an earlier run (${plural(status.stdout.split("\n").length, "change", "changes")}); finishing the moves and the rewrites`);
+    resumed = earlier.done;
+    dirty = earlier.dirty;
+    say("OK", "M1", `resuming: every change in the working tree belongs to an earlier run of this migration (${plural(list.length, "path", "paths")}); finishing it`);
   } else say("OK", "M1", "the working tree is clean");
 
   const p = plan(top, docs, settings.ticket.pattern);
@@ -336,12 +435,34 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
     const name = file.slice(docs.root.length + "/tickets/".length).split("/")[0];
     if (name !== undefined && name !== TEMPLATE_DIR && !tickets.includes(name) && new RegExp(`^(?:${settings.ticket.pattern})$`).test(name)) tickets.push(name);
   }
-  let rewrites: Rewrites;
-  try {
-    rewrites = computeRewrites(top, docs, p, tickets, exists(join(top, docs.root, "findings")), resumed);
-  } catch (error) {
-    say("FAIL", "M6", `could not read the files to rewrite: ${(error as Error).message}; nothing was moved`);
+  // a run that moves nothing and resumes nothing rewrites nothing: prose that names an old path on purpose is left alone
+  const migrating = p.moves.length > 0 || resumed.length > 0;
+  let rewrites: Rewrites = { files: [], warnings: [], skipped: 0, unexplained: [] };
+  if (migrating) {
+    try {
+      rewrites = computeRewrites(top, docs, p, tickets, exists(join(top, docs.root, "findings")), resumed, dirty);
+    } catch (error) {
+      say("FAIL", "M6", `could not read the files to rewrite: ${(error as Error).message}; nothing was moved`);
+      return done(1);
+    }
+  }
+  if (rewrites.unexplained.length > 0) {
+    say("FAIL", "M1", `the working tree is not clean (${rewrites.unexplained[0]} is changed and its content is not what this migration writes); commit or stash, then run \`maestro docs migrate --dry-run\``);
     return done(1);
+  }
+  if (migrating) {
+    const blocked = [docs.root, ...rewrites.files.map((f) => rel(top, f.from))].find((path) => {
+      try {
+        accessSync(join(top, path), constants.W_OK);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    if (blocked !== undefined) {
+      say("FAIL", blocked === docs.root ? "M4" : "M6", `${blocked}${blocked === docs.root ? "/" : ""} is not writable; nothing was changed; fix the permission, then run \`maestro docs migrate\` again`);
+      return done(1);
+    }
   }
 
   const moved: string[] = [];
@@ -378,13 +499,15 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
         try {
           writeFileSync(join(top, where), file.text);
         } catch (error) {
-          say("FAIL", "M6", `could not write ${where}: ${(error as Error).message}; moved: ${moved.join(", ") || "nothing"}; rewritten: ${written.join(", ") || "nothing"}`);
+          stage(top, written);
+          say("FAIL", "M6", `could not write ${where}: ${(error as Error).message}; moved: ${moved.join(", ") || "nothing"}; rewritten: ${written.join(", ") || "nothing"}; the tree holds one staged set, run \`maestro docs migrate\` again after fixing the permission`);
           return done(1);
         }
         written.push(where);
       }
       say("OK", "M6", `${dryRun ? "would rewrite" : "rewrote"} ${plural(file.count, "path", "paths")} in ${where}`);
     }
+    stage(top, written);
     say("OK", "M6", `${dryRun ? "would rewrite" : "rewrote"} ${plural(total, "path", "paths")} in ${plural(rewrites.files.length, "file", "files")}`);
   }
   for (const warning of rewrites.warnings) say("WARN", "M6", warning);
@@ -393,7 +516,10 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
   if (p.moves.length > 0 || resumed.length > 0) {
     if (dryRun) say("OK", "M7", "docs init would create the kinds still missing");
     else {
+      const files = skeletonFiles(docs);
+      const known = new Set(git(top, "-c", "core.quotepath=off", "ls-files", "--", ...files).stdout.split("\n"));
       const init = createLayout(top, docs);
+      stage(top, files.filter((f) => !known.has(f) && exists(join(top, f))));
       lines.push(...init.output.split("\n").map((l) => l.replace(/^(OK|FAIL|WARN) D(\d)/, "$1 M7/D$2")));
       if (init.exitCode !== 0) return done(1);
     }

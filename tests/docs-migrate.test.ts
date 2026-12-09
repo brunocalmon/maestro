@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { formatDocs } from "../src/docs/command";
 import { migrateDocs } from "../src/docs/migrate";
@@ -306,5 +306,170 @@ describe("maestro docs migrate", () => {
     commit();
     const r = migrateDocs(repo.project, false);
     expect(r.output).toContain("WARN M6 3 links were not examined");
+  });
+
+  /** The tree an uninterrupted run leaves, to compare a resumed run with. */
+  const uninterrupted = (): { status: string; files: Record<string, string> } => {
+    git(repo.project, "reset", "-q", "--hard");
+    git(repo.project, "clean", "-fdq");
+    expect(migrateDocs(repo.project, false).exitCode).toBe(0);
+    const files: Record<string, string> = {};
+    for (const f of readdirSync(repo.project, { recursive: true, withFileTypes: true }))
+      if (f.isFile() && !f.parentPath.includes(".git")) files[join(f.parentPath, f.name).slice(repo.project.length)] = readFileSync(join(f.parentPath, f.name), "utf8");
+    return { status: git(repo.project, "status", "--porcelain"), files };
+  };
+  const moveAll = (): void => {
+    mkdirSync(join(repo.project, "docs/tickets"), { recursive: true });
+    for (const name of ["T-1", "T-2", "_template"]) git(repo.project, "mv", `docs/${name}`, `docs/tickets/${name}`);
+    git(repo.project, "mv", "findings", "docs/findings");
+  };
+
+  it("C-1: a read-only file to rewrite fails up front, in the dry run too, and nothing is changed", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("README.md", "See docs/T-1/.\n");
+    commit();
+    const before = snapshot();
+    chmodSync(join(repo.project, "README.md"), 0o444);
+    try {
+      for (const dry of [true, false]) {
+        const r = migrateDocs(repo.project, dry);
+        expect(r.exitCode, r.output).toBe(1);
+        expect(r.output).toContain("FAIL M6 README.md is not writable; nothing was changed");
+        expect(snapshot()).toBe(before);
+      }
+    } finally {
+      chmodSync(join(repo.project, "README.md"), 0o644);
+    }
+    expect(migrateDocs(repo.project, false).exitCode).toBe(0);
+    expect(read("README.md")).toBe("See docs/tickets/T-1/.\n");
+  });
+
+  it("C-1: an interruption in M6 (moves done, one file rewritten, staged or not) is finished by a rerun", () => {
+    for (const staged of [true, false]) {
+      repo = makeTaskRepo();
+      oldLayout();
+      moveAll();
+      put("AGENTS.md", "Tickets in docs/tickets/T-1/ and docs/findings/ at the root.\n");
+      if (staged) git(repo.project, "add", "AGENTS.md");
+      const r = migrateDocs(repo.project, false);
+      expect(r.exitCode, r.output).toBe(0);
+      expect(r.output).toContain("OK M1 resuming:");
+      const resumed = { status: git(repo.project, "status", "--porcelain"), files: read("docs/tickets/T-1/LOGBOOK.md") };
+      const clean = uninterrupted();
+      expect(resumed.status).toBe(clean.status);
+      expect(resumed.files).toBe(clean.files["/docs/tickets/T-1/LOGBOOK.md"]);
+      repo.cleanup();
+    }
+  });
+
+  it("C-1: every step leaves one staged set; nothing is unstaged or untracked after a run", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    expect(migrateDocs(repo.project, false).exitCode).toBe(0);
+    for (const line of git(repo.project, "status", "--porcelain").split("\n")) expect(line[1], line).toBe(" ");
+  });
+
+  it("C-1: an interruption in M7 (skeleton files missing or untracked) is finished by a rerun", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    expect(migrateDocs(repo.project, false).exitCode).toBe(0);
+    const whole = git(repo.project, "status", "--porcelain");
+    git(repo.project, "rm", "-qf", "docs/rfcs/README.md", "docs/prds/README.md");
+    git(repo.project, "reset", "-q", "--", "docs/issues/README.md");
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(r.output).toContain("OK M1 resuming:");
+    expect(git(repo.project, "status", "--porcelain")).toBe(whole);
+  });
+
+  it("C-1: an interruption in M8 (a loose folder) is finished once the folder is removed", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    mkdirSync(join(repo.project, "docs/emptyfoo"));
+    const first = migrateDocs(repo.project, false);
+    expect(first.exitCode).toBe(1);
+    expect(first.output).toContain("FAIL M8 still loose at the root of docs/: emptyfoo");
+    for (const line of git(repo.project, "status", "--porcelain").split("\n")) expect(line[1], line).toBe(" ");
+    const refused = migrateDocs(repo.project, false);
+    expect(refused.output).toContain("FAIL M8 still loose");
+    expect(refused.output).toContain("OK M1 resuming:");
+    rmSync(join(repo.project, "docs/emptyfoo"), { recursive: true });
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(r.output).toContain("OK M8 confirmed");
+  });
+
+  it("C-1: a staged add inside a moving folder is refused, naming the path, before and after the move", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("docs/T-2/EXTRA.md", "user file\n");
+    git(repo.project, "add", "docs/T-2/EXTRA.md");
+    const before = snapshot();
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toContain("FAIL M1 the working tree is not clean (A  docs/T-2/EXTRA.md");
+    expect(snapshot()).toBe(before);
+    repo.cleanup();
+    repo = makeTaskRepo();
+    oldLayout();
+    moveAll();
+    put("docs/tickets/T-2/EXTRA.md", "user file\n");
+    git(repo.project, "add", "docs/tickets/T-2/EXTRA.md");
+    const after = migrateDocs(repo.project, false);
+    expect(after.exitCode).toBe(1);
+    expect(after.output).toContain("docs/tickets/T-2/EXTRA.md");
+    expect(after.output).toContain("a staged add the plan does not list");
+  });
+
+  it("C-1: a staged deletion is refused, naming the path", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    moveAll();
+    git(repo.project, "rm", "-qf", "docs/tickets/T-1/LOGBOOK.md");
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toContain("FAIL M1 the working tree is not clean (D  docs/T-1/LOGBOOK.md");
+    expect(r.output).toContain("a staged deletion that is not a move of the plan");
+  });
+
+  it("C-1: an unrelated edit to a markdown file beside a resumed migration is refused", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    moveAll();
+    put("docs/workflow/spec.md", "my own edit\n");
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toContain("docs/workflow/spec.md is changed and its content is not what this migration writes");
+  });
+
+  it("C-13: a second run on a migrated tree rewrites nothing, even where a line names an old path on purpose", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    migrateDocs(repo.project, false);
+    commit();
+    put("docs/workflow/spec.md", "Before, tickets lived in docs/T-1/ and findings/internal/x.md at the root.\n");
+    commit();
+    const before = snapshot();
+    for (const dry of [true, false]) {
+      const r = migrateDocs(repo.project, dry);
+      expect(r.exitCode).toBe(0);
+      expect(r.output).toContain("OK M2 already in the new layout");
+      expect(r.output).not.toContain("rewr");
+      expect(snapshot()).toBe(before);
+    }
+    expect(read("docs/workflow/spec.md")).toBe("Before, tickets lived in docs/T-1/ and findings/internal/x.md at the root.\n");
+  });
+
+  it("the link WARN does not say 'left as it is' when a path rule rewrites the text", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("docs/workflow/y.md", "[x](docs/T-1/nope.md) and [z](gone.md)\n");
+    commit();
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(r.output).toMatch(/WARN M6 docs\/workflow\/y\.md:1 link to docs\/T-1\/nope\.md does not resolve; the path in it matches a cited path and was rewritten as text/);
+    expect(r.output).toMatch(/link to gone\.md does not resolve; left as it is/);
+    expect(read("docs/workflow/y.md")).toBe("[x](docs/tickets/T-1/nope.md) and [z](gone.md)\n");
   });
 });
