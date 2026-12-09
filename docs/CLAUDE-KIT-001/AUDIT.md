@@ -400,4 +400,6 @@ Claude Code 2.1.337, `claude -p` on haiku, in a temporary project configured by 
 
 Also seen: `guard-ticket-branch` refused a write from the main checkout and `stop-logbook` asked for a logbook entry, both as designed. The `stop-logbook` figure "287 changed files" counted commits of the fixture branch that no default branch holds, not the working tree.
 
-Not seen: the on-screen confirmation of an interactive session (`-p` cannot show it), `guard-fresh-session` with a real `SendMessage`, and a delegation that is allowed because the plan is approved. They go to the human at the gate.
+A fourth run, with the plan filled and `**Decision:** approved by the human`: the `executor` call was allowed and the subagent answered `ok`; a `SendMessage` to its ID was then refused by `guard-fresh-session`.
+
+Not seen: the on-screen confirmation of an interactive session (`-p` cannot show it). It goes to the human at the gate.

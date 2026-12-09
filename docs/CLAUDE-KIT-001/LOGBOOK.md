@@ -940,4 +940,4 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 ## 2026-12-09 — Live check of the hooks (maestro)
 
-- Real Claude Code 2.1.337 in a project set up by the real `maestro setup`: `guard-delegation-plan` refused an `executor` call (tool name `Task`, caught by the `Agent` matcher), `guard-push` asked, `guard-destructive` refused a hard reset. Details in `AUDIT.md`. Not seen: the on-screen prompt of an interactive session, `guard-fresh-session` and an allowed delegation.
+- Real Claude Code 2.1.337 in a project set up by the real `maestro setup`: `guard-delegation-plan` refused an `executor` call (tool name `Task`, caught by the `Agent` matcher), `guard-push` asked, `guard-destructive` refused a hard reset. Details in `AUDIT.md`. An approved plan let the delegation through and `guard-fresh-session` refused the `SendMessage` to it. Not seen: the on-screen prompt of an interactive session.
