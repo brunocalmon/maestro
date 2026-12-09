@@ -543,3 +543,4 @@ Approved by the human in chat on 2026-12-09 ("prossiga", after the scope choice 
 - Temporary files only through `maestro task tmp new`.
 - Result 096b: A-1..A-8 fixed, A-9 tests added; `npm run verify` re-run by the maestro: exit 0, 189 files, 1824 tests, version 2.1.99. Red run: 16 of 20 red, 4 vacuous guards. See `delegations/096b-executor-result.md`. Next: short re-check (097), then check 095.
 - Step 097 starts (short re-check of 096b, read only, sonnet; briefing `delegations/097-antagonist-brief.md`), under the plan approved on 2026-12-09 ("prossiga" on the 096b plan, which lists the short re-check).
+- Result 097: antagonist verdict PASS (0 FAIL, 3 WARN: B-1 FIFO hang, B-2 prototype-key false positive, B-3 CRLF reason), see `delegations/097-antagonist-result.md`. Rule 14c: each WARN fixed or accepted by the human. Waiting for the human.
