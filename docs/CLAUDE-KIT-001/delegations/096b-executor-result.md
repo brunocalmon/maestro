@@ -1,0 +1,9 @@
+# 096b executor result (recorded by the maestro from the executor's report)
+
+A-1..A-8 and the ADR `symbolic-ref` nit fixed; A-9 tests in the new `tests/ticket-hardening.test.ts` (20 tests). Version 2.1.99 (bumped once). No existing assertion changed or deleted; the six existing ticket test files pass unchanged.
+
+- Red/green: src/ stashed to show red: 16 of 20 red; 4 passed vacuously as regression guards (a missing file is still "missing"; `progress set` on a PROGRESS.yaml directory exits 1; exactly one begin before one end is still OK in A4; `--help` in flag position still prints usage). The first A-7 run was vacuous (see below), then corrected.
+- Choices: phase bound 999999 shared by writer and reader; `isReadableFile`/`unreadableWhy` in context.ts (T1 and T2 FAIL, `status` says "not a readable file"); A4 WARN (exit 0) for bad marker layouts; symlinked NEXT-SESSION.md and PROGRESS.yaml refused; `writeAtomically` returns `{error, written}` and A5 names what may have changed ("nothing was rolled back"); `frontMatter` returns a record or a reason (duplicate key, CRLF, none); `isTicketId` rejects empty, `.`, `..`, `/`, `\`; `--help` counted only in flag position.
+- **New observation:** a custom ticket pattern that matches blank text (such as `.+`) is rejected by config validation and the code silently falls back to the default pattern. The antagonist's A-7 repro with `.+` is therefore not reproducible; the A-7 test uses `[A-Za-z0-9./\\-]+`.
+- Known limits: no rollback in adopt; no concurrent `progress set` race test; `check` and `status` still read through a symlink to a file; the five repros were covered by tests through `formatTicket`, not run by hand (the maestro ran the big-phase repro against `dist/cli.js`: exit 2).
+- Maestro re-ran `npm run verify`: exit 0, 189 files, 1824 tests, version 2.1.99; `ticket check` on this ticket: 8 OK, 0 WARN, 0 FAIL.

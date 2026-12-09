@@ -36,6 +36,14 @@ export const USAGE_TICKET =
   "else the branch, else the single folder under the docs root.";
 
 const isHelp = (a: string): boolean => a === "--help" || a === "-h";
+/** True when `--help` or `-h` stands where a flag would; the value of a flag (every flag but --adopt takes one) is never help. */
+function asksHelp(args: readonly string[]): boolean {
+  for (let i = 0; i < args.length; i += 1) {
+    if (isHelp(args[i]!)) return true;
+    if (args[i]!.startsWith("--") && args[i] !== "--adopt") i += 1;
+  }
+  return false;
+}
 const usageError = (usage: string, why: string): Outcome => ({ output: `${usage}\n\n${why}`, exitCode: 2 });
 
 /**
@@ -92,7 +100,7 @@ function progressSet(args: readonly string[], cwd: string): Outcome {
   if (isOutcome(p)) return p;
   const { phase, category, status, ticket } = p.flags;
   if (phase === undefined || category === undefined || status === undefined) return usageError(USAGE_TICKET_PROGRESS, "--phase, --category and --status are required");
-  if (!PHASE_RE.test(phase)) return usageError(USAGE_TICKET_PROGRESS, `--phase must be a non-negative integer without leading zeros, not "${phase}"`);
+  if (!PHASE_RE.test(phase)) return usageError(USAGE_TICKET_PROGRESS, `--phase must be an integer from 0 to 999999 without leading zeros, not "${phase}"`);
   if (!CATEGORY_RE.test(category)) return usageError(USAGE_TICKET_PROGRESS, `--category must match ${CATEGORY_RE.source}, not "${category}"`);
   if (!(STATUSES as readonly string[]).includes(status)) return usageError(USAGE_TICKET_PROGRESS, `--status must be ${STATUSES.join(", ")}, not "${status}"`);
   const id = resolveTicket(p.ctx, ticket, USAGE_TICKET_PROGRESS);
@@ -109,10 +117,10 @@ function readOnly(args: readonly string[], cwd: string, usage: string, run: (ctx
 
 export function formatTicket(args: readonly string[], cwd: string = process.cwd()): Outcome {
   const [sub, ...rest] = args;
-  const help = rest.some(isHelp);
+  const help = asksHelp(rest);
   if (sub === "progress") {
     if (rest[0] !== "set") return { output: USAGE_TICKET_PROGRESS, exitCode: rest.length > 0 && isHelp(rest[0]!) ? 0 : 2 };
-    return help ? { output: USAGE_TICKET_PROGRESS, exitCode: 0 } : progressSet(rest.slice(1), cwd);
+    return asksHelp(rest.slice(1)) ? { output: USAGE_TICKET_PROGRESS, exitCode: 0 } : progressSet(rest.slice(1), cwd);
   }
   const subcommands: Record<string, [string, (rest: readonly string[]) => Outcome]> = {
     init: [USAGE_TICKET_INIT, (r) => init(r, cwd)],

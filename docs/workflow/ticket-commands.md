@@ -18,6 +18,16 @@ of redoing the work by hand. The decision is
 Output and exit codes follow `maestro task`: `OK`, `WARN` or `FAIL` per step;
 exit 0, 1 (a refusal or a `FAIL`) or 2 (a usage error).
 
+Limits worth knowing:
+
+- `--phase` is an integer from 0 to 999999 without leading zeros; `progress set` and the reader of `PROGRESS.yaml` share the bound.
+- A ticket id is refused (exit 2) when it is empty, `.` or `..`, or contains `/` or `\`, even if `workflow.ticket.pattern` would allow it.
+- `INDEX.md`, `LOGBOOK.md`, `PROGRESS.yaml` and `NEXT-SESSION.md` must be regular readable files (`check` T2); a directory in their place is a `FAIL`, and `status` prints `not a readable file`.
+- A symlinked `PROGRESS.yaml` or `NEXT-SESSION.md` is never replaced: `progress set` (P2) and `init --adopt` (A4) refuse it and write nothing.
+- A duplicate key or CRLF line endings in the front matter of `INDEX.md` is `FAIL T1` (`FAIL A2` in `--adopt`).
+- `init --adopt` leaves a `NEXT-SESSION.md` whose markers are reversed or repeated untouched and prints `WARN A4`; `check` T4 fails until you fix it by hand. If a write fails after the first file was renamed, `FAIL A5` names the files already written; nothing is rolled back.
+- `--help` and `-h` are help only where a flag would stand, not as the value of a flag.
+
 ## Flow
 
 ```mermaid

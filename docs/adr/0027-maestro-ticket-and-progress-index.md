@@ -186,7 +186,10 @@ required, and any unknown flag, repeated flag or stray value is exit 2. Steps
 - **A4** `NEXT-SESSION.md`: missing, it will be created as `init` does, with the
   mode of `INDEX.md`; present with both markers, left untouched; present with
   neither, an empty delimited block is appended at the end and nothing else
-  changes; present with only one marker, `FAIL A4` (ambiguous, nothing changed).
+  changes; present with only one marker, `FAIL A4` (ambiguous, nothing changed);
+  present with both markers that are not exactly one begin before one end,
+  `WARN A4` (exit stays 0, the file is left untouched, and `check` T4 will fail);
+  a symlink, even a dangling one, `FAIL A4` (nothing changed).
 - **A5** the writes: each file goes to a temporary sibling and is renamed, and
   only that temporary file is removed on an error. With nothing missing it prints
   `OK A5 nothing to adopt: nothing was written`, exit 0.
@@ -230,7 +233,7 @@ once in the file. The block is what lies between them.
 
 The only writer of `PROGRESS.yaml`. Input rules:
 
-- `--phase` is a non-negative integer in decimal (`^(0|[1-9][0-9]*)$`).
+- `--phase` is a non-negative integer in decimal, at most 999999 (`^(0|[1-9][0-9]{0,5})$`); the reader of `PROGRESS.yaml` accepts the same range, so what the writer prints always reads back.
 - `--category` matches `^[a-z][a-z0-9-]{0,39}$`.
 - `--status` is one of `pending`, `in-progress`, `done`.
 
@@ -299,7 +302,7 @@ Sources:
 
 - `Ticket`, `Mode`, `Status`: the `ticket`, `mode` and `status` lines of the
   front matter of `<docs-root>/<id>/INDEX.md`.
-- `Branch`: `git rev-parse --abbrev-ref HEAD`; detached HEAD is `unknown (git:
+- `Branch`: `git symbolic-ref -q --short HEAD`; detached HEAD is `unknown (git:
   detached HEAD)`.
 - `Worktree`: `git rev-parse --show-toplevel`, followed by `(linked)` when
   `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`, else
@@ -363,9 +366,12 @@ usage error. Read only.
 Structure, FAIL:
 
 - **T1** `INDEX.md` has a front matter whose `ticket` equals the resolved id
-  (which matches the pattern) and whose `mode` is `full` or `local`.
+  (which matches the pattern) and whose `mode` is `full` or `local`. A file that
+  exists but cannot be read, a front matter with CRLF line endings and a front
+  matter that repeats a key are `FAIL T1`.
 - **T2** the files `INDEX.md`, `LOGBOOK.md`, `PROGRESS.yaml` and
-  `NEXT-SESSION.md` exist in `<docs-root>/<id>/`. (Only the files the tool
+  `NEXT-SESSION.md` exist in `<docs-root>/<id>/` as regular readable files (a
+  directory in their place is `FAIL T2`, "not a readable file"). (Only the files the tool
   reads; the other template pages are not required. See open points.)
 - **T3** `PROGRESS.yaml` is valid: it parses with the strict reader of
   `progress set`; the keys are exactly `ticket`, `updated`, `entries`; `ticket`
@@ -536,6 +542,17 @@ Choices the executor of 092 made where this ADR was silent (see
 10. Markers are counted as `status` reads them (a line equal to the marker after trimming); one of each, in any number or order, is "both markers" and left to `check` (T4).
 11. The appended block is preceded by one newline, plus a second when the file did not end with one; a missing `INDEX.md` key `mode` is `FAIL A2`.
 12. The `next:` line is printed also when there was nothing to adopt.
+
+Fixes of the antagonist 094 (brief 096b), where the brief was silent:
+
+13. A phase is at most 999999 in the writer (`progress set` exits 2 with the reason) and in the reader (`check` T3, `status`); a larger one was printed as `1e+21` and could not be read back.
+14. An id that matches the pattern is still refused when it is empty, `.`, `..` or has a `/` or `\`; this holds for every subcommand, whatever `workflow.ticket.pattern` allows.
+15. `--help` and `-h` count only where a flag stands; as the value of a flag (`--mode --help`) they are a value, so the command exits 2.
+16. A symlinked `PROGRESS.yaml` (`progress set`, `FAIL P2`) or `NEXT-SESSION.md` (`--adopt`, `FAIL A4`) is refused: replacing it would drop the link. `check` and `status` still read through a symlink to a file.
+17. `status` says "not a readable file" for a path that exists but is no readable regular file, and "file missing" only when it is absent; `T1` on such an `INDEX.md` is a FAIL, not "not checked".
+18. A duplicate front matter key is `FAIL T1` / `FAIL A2` (the reader takes the last, `setFrontMatter` edits the first); CRLF line endings are named as such.
+19. `--adopt` renames the files one after the other and does not roll back: when a later rename fails, `FAIL A5` names the files already written and the ones not; "nothing was changed" is printed only when that is true.
+20. Messages of `T1` and `A2` for a front matter problem now read `INDEX.md: <reason>` (was `INDEX.md has no front matter`); the reason text for a missing front matter is unchanged.
 
 ## Validation criteria
 

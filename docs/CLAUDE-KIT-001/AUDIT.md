@@ -541,3 +541,4 @@ Approved by the human in chat on 2026-12-09 ("prossiga", after the scope choice 
 
 - Rule 14b: re-check about 60k tokens, one round; bar 14c: no FAIL, every WARN fixed or accepted by the human.
 - Temporary files only through `maestro task tmp new`.
+- Result 096b: A-1..A-8 fixed, A-9 tests added; `npm run verify` re-run by the maestro: exit 0, 189 files, 1824 tests, version 2.1.99. Red run: 16 of 20 red, 4 vacuous guards. See `delegations/096b-executor-result.md`. Next: short re-check (097), then check 095.

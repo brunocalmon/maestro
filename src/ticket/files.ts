@@ -4,7 +4,8 @@ export const PROGRESS_HEADER = "# Cache of LOGBOOK.md. Written only by `maestro 
 export const BEGIN_MARKER = "<!-- maestro:next-session:begin -->";
 export const END_MARKER = "<!-- maestro:next-session:end -->";
 export const STATUSES = ["pending", "in-progress", "done"] as const;
-export const PHASE_RE = /^(0|[1-9][0-9]*)$/;
+/** A phase: a decimal integer without leading zeros, at most 999999, so it always prints and reads back as itself (never `1e+21`). */
+export const PHASE_RE = /^(0|[1-9][0-9]{0,5})$/;
 export const CATEGORY_RE = /^[a-z][a-z0-9-]{0,39}$/;
 
 export interface Entry {
@@ -30,15 +31,20 @@ function frontMatterEnd(lines: readonly string[]): number {
   return lines[0] === "---" ? lines.indexOf("---", 1) : -1;
 }
 
-/** The `key: value` lines of the front matter (a trailing `# comment` dropped), or null when there is none. */
-export function frontMatter(text: string): Record<string, string> | null {
+/**
+ * The `key: value` lines of the front matter (a trailing `# comment` dropped), or the reason there is none:
+ * no front matter, CRLF line endings, or a key given twice (the reader and `setFrontMatter` would pick different lines).
+ */
+export function frontMatter(text: string): Record<string, string> | string {
   const lines = text.split("\n");
   const end = frontMatterEnd(lines);
-  if (end < 0) return null;
+  if (end < 0) return lines[0] === "---\r" ? "CRLF line endings are not accepted; the front matter must use LF" : "no front matter";
   const out: Record<string, string> = {};
   for (const line of lines.slice(1, end)) {
     const m = /^([A-Za-z_-]+):(.*)$/.exec(line);
-    if (m !== null) out[m[1]!] = m[2]!.replace(/\s+#.*$/, "").trim();
+    if (m === null) continue;
+    if (m[1]! in out) return `the front matter has the key ${m[1]} more than once`;
+    out[m[1]!] = m[2]!.replace(/\s+#.*$/, "").trim();
   }
   return out;
 }
@@ -77,7 +83,7 @@ export function readProgress(text: string, id: string): Progress | string {
     const got = ENTRY_RES.map((re, k) => re.exec(lines[at + k] ?? "")?.[1]);
     const [phase, category, status] = got;
     if (phase === undefined || category === undefined || status === undefined) return `line ${at + 1}: an entry must be \`  - phase: <n>\`, \`    category: <name>\`, \`    status: <status>\``;
-    if (!PHASE_RE.test(phase)) return `line ${at + 1}: phase "${phase}" is not a non-negative integer`;
+    if (!PHASE_RE.test(phase)) return `line ${at + 1}: phase "${phase}" is not an integer from 0 to 999999 without leading zeros`;
     if (!CATEGORY_RE.test(category)) return `line ${at + 2}: category "${category}" is not valid`;
     if (!(STATUSES as readonly string[]).includes(status)) return `line ${at + 3}: status "${status}" is not pending, in-progress or done`;
     const entry = { phase: Number(phase), category, status };

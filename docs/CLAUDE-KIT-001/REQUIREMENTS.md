@@ -155,7 +155,7 @@ squash merge is refused by the preflight; `open` has no automatic rollback after
 ## Ticket commands (`maestro ticket init|progress set|status|check`)
 
 Decision: [ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md). Tests: `tests/ticket-init.test.ts`,
-`tests/ticket-progress.test.ts`, `tests/ticket-status.test.ts`, `tests/ticket-check.test.ts` (fixtures: `tests/ticket-fixtures.ts`).
+`tests/ticket-progress.test.ts`, `tests/ticket-status.test.ts`, `tests/ticket-check.test.ts`, `tests/ticket-adopt.test.ts`, `tests/ticket-hardening.test.ts` (fixtures: `tests/ticket-fixtures.ts`).
 
 | Id | Requirement | ADR 0027 | Tests |
 | --- | --- | --- | --- |
@@ -166,6 +166,7 @@ Decision: [ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md). Tests: `
 | T-4 | ticket id found by `--ticket`, then the branch (case-sensitive), then the single folder, else exit 2 listing the candidates; a bad `--ticket` is exit 2, one without a folder exit 1 | How the ticket id is found | `describe("how the ticket id is found")`: the seven tests `1:` to `4:` |
 | T-5 | `check`: T1-T4 FAIL, G1-G3 and L1 WARN; every step runs; `not checked` WARN when an input failed; summary line; exit 0 with no FAIL, 1 otherwise, 2 on usage; read only | `check` | `tests/ticket-check.test.ts`: `prints every step as OK ...`, `does not stop at the first FAIL ...`, `WARNs alone keep exit 0`, `is read only ...`, `exit 2 on a usage error ...`, T1 (two), T2 (two), T3 (17 `FAILs on ...` plus `accepts a valid file ...`), T4 (two), G1 and G2 (three), G3 (four), L1 (six) |
 | T-6 | surface: `ticket` is a registered command with usage and `--help` for each subcommand; outside git exit 2; no `--force`, `-D` or `rm -rf` in the code | Conventions | `is a registered command, listed by the top-level help`, `an unknown or missing subcommand is a usage error ...`, `outside a git working tree it exits 2 and says so`, `tests/mcp-surface.test.ts` and `tests/setup-surface.test.ts` (command lists) |
+| T-7 | hardening of 094 (A-1 to A-8): phase bounded to 0-999999 in writer and reader; ids with `/`, `\`, `.`, `..` refused whatever the pattern; `--help` only in flag position; T1/T2 FAIL on a directory or an unreadable file and `status` says `not a readable file`; symlinked `PROGRESS.yaml` / `NEXT-SESSION.md` refused (P2, A4); `adopt` A4 WARN on reversed or repeated markers; A5 names the files already written; duplicate front matter key and CRLF are named FAILs | `ticket` (all subcommands) | all of `tests/ticket-hardening.test.ts` |
 
 ## Global acceptance criteria
 

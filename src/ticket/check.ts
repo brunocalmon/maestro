@@ -1,18 +1,18 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
-import { readText, ticketDir, type Context } from "./context.js";
+import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
 
 const FILES = ["INDEX.md", "LOGBOOK.md", "PROGRESS.yaml", "NEXT-SESSION.md"] as const;
 const notChecked = (id: string, why: string): Step => warn(id, `not checked: ${why}`);
 
-/** T1: the front matter of INDEX.md names this ticket and a valid mode. */
+/** T1: the front matter of INDEX.md names this ticket and a valid mode. A file that is there but cannot be read is a FAIL. */
 function checkIndex(dir: string, id: string): Step {
   const text = readText(join(dir, "INDEX.md"));
-  if (text === null) return notChecked("T1", "INDEX.md cannot be read");
+  if (text === null) return fail("T1", "INDEX.md is not a readable file");
   const front = frontMatter(text);
-  if (front === null) return fail("T1", "INDEX.md has no front matter");
+  if (typeof front === "string") return fail("T1", `INDEX.md: ${front}`);
   if (front.ticket === undefined) return fail("T1", "INDEX.md front matter has no ticket line");
   if (front.ticket !== id) return fail("T1", `INDEX.md: ticket is ${front.ticket}, expected ${id}`);
   if (front.mode === undefined) return fail("T1", "INDEX.md front matter has no mode line");
@@ -75,14 +75,18 @@ function checkLogbook(logbook: string, phases: readonly number[]): Step[] {
 export function checkTicket(ctx: Context, id: string): Outcome {
   const dir = ticketDir(ctx, id);
   const missing = FILES.filter((f) => !existsSync(join(dir, f)));
+  const unreadable = FILES.filter((f) => !missing.includes(f) && !isReadableFile(join(dir, f)));
   const lack = (...files: string[]): string | null => {
     const absent = files.filter((f) => missing.includes(f as (typeof FILES)[number]));
-    return absent.length === 0 ? null : `${absent.join(", ")} missing`;
+    if (absent.length > 0) return `${absent.join(", ")} missing`;
+    const bad = files.filter((f) => unreadable.includes(f as (typeof FILES)[number]));
+    return bad.length === 0 ? null : `${bad.join(", ")} not a readable file`;
   };
   const steps: Step[] = [];
-  const stop = lack("INDEX.md");
+  const stop = missing.includes("INDEX.md") ? lack("INDEX.md") : null;
   steps.push(stop === null ? checkIndex(dir, id) : notChecked("T1", stop));
-  steps.push(missing.length === 0 ? ok("T2", "required files exist") : fail("T2", `missing: ${missing.join(", ")}`));
+  const t2 = [...(missing.length > 0 ? [`missing: ${missing.join(", ")}`] : []), ...(unreadable.length > 0 ? [`not a readable file: ${unreadable.join(", ")}`] : [])];
+  steps.push(t2.length === 0 ? ok("T2", "required files exist") : fail("T2", t2.join("; ")));
 
   let progress: Progress | null = null;
   const noProgress = lack("PROGRESS.yaml");

@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fsyncSync, openSync, renameSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, lstatSync, openSync, renameSync, unlinkSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { fail, ok, runSteps, type Outcome, type Step } from "../task/shell.js";
 import { readText, shownPath, ticketDir, type Context } from "./context.js";
@@ -47,6 +47,7 @@ export function setProgress(ctx: Context, id: string, entry: Entry): Outcome {
   let next: { progress: Progress; unchanged: boolean };
   const read = (): Step => {
     if (!existsSync(path)) return fail("P2", "PROGRESS.yaml missing; run maestro ticket init");
+    if (lstatSync(path).isSymbolicLink()) return fail("P2", `${shown} is a symlink; replacing it would drop the link, so it is refused; nothing was written`);
     const current = readProgress(readText(path) ?? "", id);
     if (typeof current === "string") return fail("P2", `PROGRESS.yaml is invalid: ${current}; nothing was written`);
     next = withEntry(current, entry);

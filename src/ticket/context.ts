@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
 import { git, type Outcome } from "../task/shell.js";
@@ -22,8 +22,26 @@ export function loadContext(cwd: string): Context | null {
   return { top: top.stdout, docsRoot: docs.root, pattern: new RegExp(ticket.pattern), branchPrefix: ticket.branch_prefix };
 }
 
-/** True when the whole of `text` is one match of the ticket pattern. */
-export const isTicketId = (ctx: Context, text: string): boolean => ctx.pattern.exec(text)?.[0] === text;
+/**
+ * True when the whole of `text` is one match of the ticket pattern and is one safe folder name:
+ * whatever the pattern allows, an id with a separator, `.` or `..` would leave the docs root.
+ */
+export const isTicketId = (ctx: Context, text: string): boolean =>
+  ctx.pattern.exec(text)?.[0] === text && text !== "" && text !== "." && text !== ".." && !text.includes("/") && !text.includes("\\");
+
+/** True when `path` is a regular file (a symlink to one counts) that can be opened for reading. */
+export function isReadableFile(path: string): boolean {
+  try {
+    if (!statSync(path).isFile()) return false;
+    closeSync(openSync(path, "r"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Why `path` could not be read: absent, or there but not a readable regular file. */
+export const unreadableWhy = (path: string): string => (existsSync(path) ? "not a readable file" : "file missing");
 
 export const docsDir = (ctx: Context): string => join(ctx.top, ctx.docsRoot);
 export const ticketDir = (ctx: Context, id: string): string => join(docsDir(ctx), id);
