@@ -466,3 +466,18 @@ Approved by the human in chat on 2026-12-09 ("certo, prossiga"), including my re
 
 **Decision:** approved by the human on 2026-12-09.
 - Result 089: R3-1 to R3-9 fixed, `npm run verify` re-run by the maestro: exit 0, 182 files, 1680 tests, version 2.1.92. Executor admits the red runs were partly clean (see `delegations/089-executor-result.md`). A short read-only check (090) is proposed to the human; the deliverable stays "round 3 fixed, not re-judged" until then.
+
+## Orchestration plan — Phase 7, check 090 (2026-12-09)
+
+Approved by the human in chat on 2026-12-09 ("pode").
+
+| Step | Work | Who | Antagonist |
+| --- | --- | --- | --- |
+| 090 | Short read-only check that R3-1 to R3-9 are really fixed, with probes against the new code | antagonist, sonnet | this is the check |
+
+- Reason (rule 8): the code removes files and the red runs of 089 were partly clean.
+- Rule 14a, self-check: `npm run verify` exit 0, 182 files, 1680 tests, re-run by the maestro at `7d42f75`; no `--force`, `-D` or `rm -rf` in `src/task` (grep).
+- Rule 14b, rough cost: one short round, sonnet, about 100k tokens, beyond the earlier budget, authorized by the human. Success bar (14c): no FAIL, every WARN fixed or accepted by the human.
+- Temporary files: made by `maestro task tmp new`; the maestro runs `maestro task tmp clean` afterwards.
+
+**Decision:** approved by the human on 2026-12-09.
