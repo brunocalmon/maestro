@@ -24,6 +24,7 @@ describe("workflow block", () => {
     expect(text).toMatch(/`maestro task open`.*`maestro task close`.*state each step/);
     expect(text).toMatch(/Clean up.*only after `verify` is green on the updated default branch/);
     expect(text).toMatch(/defect.*issue recording the origin.*priority decides/);
+    expect(text).toMatch(/Before `close`, list the ignored paths.*`--allow-ignored <path>`.*disposable.*never a `\.env`.*LOGBOOK.*by hand/);
     expect(text).toMatch(/Wayfinder block \(not the `wayfinder` skill\)[\s\S]*next-session prompt/);
     expect(text).toMatch(/`maestro ticket status`.*paste/);
     expect(text).toMatch(/`maestro ticket progress set`.*phase/);
