@@ -24,7 +24,7 @@ The ADRs of this project. The rules below are decided in
 | 0023 | `ask` confirms where the permission mode allows it; a push asks in mode local | ACCEPTED | Hooks, push | [0023-ask-decision-and-push-confirmation.md](0023-ask-decision-and-push-confirmation.md) |
 | 0024 | A delegation on a ticket needs a recorded, approved orchestration plan | ACCEPTED | Hooks, delegation | [0024-delegation-needs-recorded-plan.md](0024-delegation-needs-recorded-plan.md) |
 | 0025 | The task life cycle is a deterministic command, open and close | PROPOSED | Task life cycle, `maestro task` | [0025-task-life-cycle.md](0025-task-life-cycle.md) |
-| 0026 | Product principles stated by the human at the Phase 6 gate | PROPOSED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](0026-product-principles-of-the-phase-6-gate.md) |
+| 0026 | Product principles stated by the human at the Phase 6 gate | ACCEPTED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](0026-product-principles-of-the-phase-6-gate.md) |
 | 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | PROPOSED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](0027-maestro-ticket-and-progress-index.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in

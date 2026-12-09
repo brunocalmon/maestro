@@ -556,3 +556,4 @@ Approved by the human in chat on 2026-12-09 ("Aceito todas as recomendações": 
 - Rule 14b: no new antagonist round; bar 14c: every WARN of 097 fixed (B-1..B-3). Temporary files only through `maestro task tmp new`.
 - Result 096c: B-1..B-3 fixed and the lost parallel `progress set` fixed with a lock; `npm run verify` re-run by the maestro: exit 0, 189 files, 1839 tests, version 2.1.100; hand probes (6 parallel, FIFO) as expected. See `delegations/096c-executor-result.md`. Next: check 095.
 - Result 095: PASS on checks 1, 2, 4, 5, 6; check 3 was a false FAIL (the checker's shell quoting), re-run by the maestro with every `--help` exit 0 and every cited flag present. See `delegations/095-checker-result.md`.
+- Gate question 1 (2026-12-09): the human answered "A": ADR 0026 accepted as written, the three principles confirmed as his own. Status ACCEPTED in the ADR, `docs/adr/README.md` and `adr/000-index.md`.

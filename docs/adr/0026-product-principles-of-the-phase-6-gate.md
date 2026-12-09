@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-09
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-09
 
 ## Status
 
-PROPOSED on 2026-12-09. The human accepts it at the gate.
+ACCEPTED on 2026-12-09, by the human, at the Phase 7 gate (answer "A": accepted as written, the three principles confirmed as his own).
 Records principles; it adds no mechanism.
 
 ## Context
