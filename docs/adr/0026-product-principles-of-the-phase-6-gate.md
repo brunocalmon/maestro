@@ -76,11 +76,15 @@ Already recorded, referenced and not changed:
   evidence, probes that justify a verdict and findings are written in the
   repository (...), never only outside it."
 
-Open option for the human, not decided here: whether agreement 15 is promoted
-from a working agreement of this ticket to a product rule, one that the product's
-skills and guards state and check for every project that uses the kit. If it is
-promoted, FIND-INT-063 is the deterministic check that goes with it. If it is
-not, it stays a rule for how this repository builds the kit.
+Decided by the human (2026-12-09, "opção B"): working agreement 15 is promoted
+from a working agreement of this ticket to a product rule. The rule for every
+project that uses the kit: decisions, drafts of documents, evidence, probes that
+justify a verdict and findings are written in the repository, never only outside
+it; the temp space (ADR 0026) holds only what may be lost. FIND-INT-063 is the
+deterministic check that goes with it and stays open for the next phase; until it
+is built, the rule is stated and not yet enforced by a tool. Stating it in the
+product's skills and briefing templates is part of that same work, because
+`resources/` changes need a version bump and their own review.
 
 Trade-offs:
 
