@@ -1,5 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { oldLayoutFail, oldLayoutTickets, outsideLayout } from "../docs/scan.js";
+import { readWorkflow } from "../config/workflow.js";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
 import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
@@ -71,6 +73,60 @@ function checkLogbook(logbook: string, phases: readonly number[]): Step[] {
   return missing.map((n) => warn("L1", `phase ${n} is done in PROGRESS.yaml but LOGBOOK.md has no dated entry that mentions it; the LOGBOOK wins`));
 }
 
+/** A line that cites a place outside the repository: /tmp/, /var/tmp/, a scratchpad path, `mktemp` or a `~/` path that is not a dot-directory (`~/.claude`, `~/.config` name configuration, not evidence). */
+const OUTSIDE = /(^|[^\w.-])(\/tmp\/|\/var\/tmp\/|~\/(?!\.))|\/scratchpad\b|\bmktemp\b(?! -d\b)/;
+/** A line that only says what `/tmp` is for (logs, clones, command output) or names the tool that prints the directory. It is not evidence. */
+const DISPOSABLE = /\b(logs?|clones?|command output)\b|maestro task tmp/i;
+/** A line that forbids or instructs (never, do not, don't, must not, no ..., without) states a rule, not evidence. */
+const PROHIBITION = /\b(never|do not|don't|must not|no|without)\b/i;
+
+/** The record files O1 reads: *.md, *.yaml and *.yml in the ticket folder and in its delegations/, as names relative to it. */
+function recordFiles(dir: string): string[] | null {
+  try {
+    const own = readdirSync(dir).filter((n) => /\.(md|ya?ml)$/.test(n));
+    const sub = existsSync(join(dir, "delegations")) ? readdirSync(join(dir, "delegations")).filter((n) => /\.(md|ya?ml)$/.test(n)).map((n) => `delegations/${n}`) : [];
+    return [...own, ...sub].sort();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * O1: no record of the ticket cites evidence kept outside the repository (FIND-INT-063, working agreement 15).
+ * Flags a line with /tmp/, /var/tmp/, `~/`, a scratchpad path or `mktemp`, except a line that says logs, clones or command output, or names `maestro task tmp`,
+ * a line that forbids or instructs (never, do not, don't, must not, no, without), a bare `mktemp -d` mention, and `~/` followed by a dot (a configuration directory).
+ * A fenced block is not treated apart: it is flagged like any other line. One WARN per file with its first such line; never a FAIL.
+ */
+function checkOutside(dir: string): Step[] {
+  const files = recordFiles(dir);
+  if (files === null) return [notChecked("O1", "the ticket folder cannot be listed")];
+  const steps: Step[] = [];
+  for (const file of files) {
+    const text = readText(join(dir, file));
+    if (text === null) {
+      steps.push(notChecked("O1", `${file} not a readable file`));
+      continue;
+    }
+    const at = text.split("\n").findIndex((line) => OUTSIDE.test(line) && !DISPOSABLE.test(line) && !PROHIBITION.test(line));
+    if (at >= 0) steps.push(warn("O1", `${file}:${at + 1} cites evidence outside the repository (/tmp, scratchpad, mktemp or ~/); truth stays in the repository`));
+  }
+  return steps.length > 0 ? steps : [ok("O1", "no record cites evidence outside the repository")];
+}
+
+/**
+ * S1: the docs root has the layout of ADR 0028. FAIL in the old layout (a ticket at `<docs.root>/<ticket>/`), with the command that migrates it;
+ * WARN for each folder or loose file outside the ten kinds and for a tracked `findings/` at the repository root; never a FAIL for those.
+ */
+function checkLayout(ctx: Context): Step[] {
+  const docs = readWorkflow(ctx.top).settings.docs;
+  const old = oldLayoutTickets(ctx.top, docs, ctx.pattern);
+  if (old.length > 0) return [fail("S1", oldLayoutFail(docs, old))];
+  const outside = outsideLayout(ctx.top, docs);
+  return outside.length === 0
+    ? [ok("S1", `layout: ${ctx.docsRoot}/ holds only the kinds and README.md`)]
+    : outside.map((path) => warn("S1", `${path} is outside the layout (a new kind enters by ADR 0028; see \`maestro docs init\`)`));
+}
+
 /** `maestro ticket check`: every step runs; a step whose input failed earlier prints `not checked`. Read only. */
 export function checkTicket(ctx: Context, id: string): Outcome {
   const dir = ticketDir(ctx, id);
@@ -114,6 +170,9 @@ export function checkTicket(ctx: Context, id: string): Outcome {
   const noLogbook = lack("LOGBOOK.md");
   if (whyNot !== null || noLogbook !== null) steps.push(notChecked("L1", whyNot ?? noLogbook ?? ""));
   else steps.push(...checkLogbook(readText(join(dir, "LOGBOOK.md")) ?? "", done));
+
+  steps.push(...checkOutside(dir));
+  steps.push(...checkLayout(ctx));
 
   const count = (prefix: string): number => steps.filter((s) => s.line.startsWith(`${prefix} `)).length;
   const failures = count("FAIL");

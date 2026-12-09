@@ -17,6 +17,7 @@ import { createExtension, realTargetFileEnvironment, resolveTargetPath, listPres
 import { diagnoseExtensions } from "./extensions/diagnose.js";
 import { repairExtension, realQuarantineEnvironment } from "./extensions/repair.js";
 import { formatTask } from "./task/command.js";
+import { formatDocs } from "./docs/command.js";
 import { formatTicket } from "./ticket/command.js";
 import { GUARDS, runGuard, type GuardName } from "./guards/run.js";
 
@@ -90,7 +91,8 @@ const USAGE_TOP =
   "  extension <create|repair> ...   Manage one extension artifact.\n" +
   "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n" +
   "  task <open|close|tmp> ... Start or finish a task; a temporary root per project.\n" +
-  "  ticket <init|progress set|status|check> ... Start a ticket, keep its progress cache, print the Wayfinder.\n\n" +
+  "  ticket <init|progress set|status|check> ... Start a ticket, keep its progress cache, print the Wayfinder.\n" +
+  "  docs <init|migrate> ... Create or migrate to the docs layout (one folder per kind).\n\n" +
   "Run `maestro <command> --help` for a command's full usage.";
 
 /**
@@ -273,6 +275,7 @@ export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcom
   guard: formatGuard,
   task: formatTask,
   ticket: formatTicket,
+  docs: formatDocs,
 };
 
 const ALIASES: Record<string, string> = {
@@ -285,6 +288,7 @@ const ALIASES: Record<string, string> = {
   guard: "guard",
   task: "task",
   ticket: "ticket",
+  docs: "docs",
 };
 
 /** Resolves the received argument to a known command, or null. */

@@ -11,9 +11,9 @@ updated: 2026-12-09
 
 ACCEPTED on 2026-12-09, by the human, at the Phase 7 gate ("accepts everything as written").
 Records the human's decisions Q59, Q60, Q61 and Q62 of
-[QUESTIONS.md](../CLAUDE-KIT-001/QUESTIONS.md); Q20 and Q21 stand. Closes
+[QUESTIONS.md](../tickets/CLAUDE-KIT-001/QUESTIONS.md); Q20 and Q21 stand. Closes
 FIND-INT-018 once delivered (see
-[FINDINGS.md](../CLAUDE-KIT-001/FINDINGS.md), table row FIND-INT-018 and the
+[FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md), table row FIND-INT-018 and the
 FOLLOW-UP "structured progress index").
 
 ## Context
@@ -336,17 +336,17 @@ Done: phase 5, phase 6
 Now:  phase 7 (documentation: in-progress, implementation: pending)
 Next: phase 8
 
-Next-session prompt (docs/CLAUDE-KIT-001/NEXT-SESSION.md):
-Read docs/CLAUDE-KIT-001/INDEX.md and LOGBOOK.md, then continue Phase 7 at
+Next-session prompt (docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md):
+Read docs/tickets/CLAUDE-KIT-001/INDEX.md and LOGBOOK.md, then continue Phase 7 at
 the item "ticket check". Do not start Phase 8 before the human accepts ADR 0027.
 ```
 
 With a missing `PROGRESS.yaml` the three phase lines are:
 
 ```text
-Done: unknown (docs/CLAUDE-KIT-001/PROGRESS.yaml: file missing)
-Now:  unknown (docs/CLAUDE-KIT-001/PROGRESS.yaml: file missing)
-Next: unknown (docs/CLAUDE-KIT-001/PROGRESS.yaml: file missing)
+Done: unknown (docs/tickets/CLAUDE-KIT-001/PROGRESS.yaml: file missing)
+Now:  unknown (docs/tickets/CLAUDE-KIT-001/PROGRESS.yaml: file missing)
+Next: unknown (docs/tickets/CLAUDE-KIT-001/PROGRESS.yaml: file missing)
 ```
 
 Line shapes, for the tests: the header line `Wayfinder - <id>`; then the six
@@ -525,7 +525,7 @@ unless the human says otherwise.
 ## Implementation notes
 
 Choices the executor of 092 made where this ADR was silent (see
-`docs/CLAUDE-KIT-001/delegations/092-executor-result.md`); status stays PROPOSED.
+`docs/tickets/CLAUDE-KIT-001/delegations/092-executor-result.md`); status stays PROPOSED.
 
 1. Outside a git working tree every subcommand exits 2.
 2. A repeated flag exits 2 (strict parsing).

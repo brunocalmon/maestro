@@ -11,7 +11,7 @@ import { runScript, scriptFor, MCP_SHELL, TERMINAL } from "./helpers-shell-guard
 import { configuredProject, executableFile, installed, temporary } from "./helpers-workflow-guards";
 
 const EDIT_GUARDS = ["guard-ticket-branch", "guard-approval-gate"];
-const GUARDS = [...EDIT_GUARDS, "guard-pr-draft", "guard-push", "stop-logbook", "guard-delegation-plan"];
+const GUARDS = [...EDIT_GUARDS, "guard-pr-draft", "guard-push", "stop-logbook", "guard-delegation-plan", "guard-docs-layout"];
 const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
 describe("setup delivers the workflow guards", () => {
@@ -46,6 +46,8 @@ describe("setup delivers the workflow guards", () => {
     expect(matches("guard-pr-draft", "Edit")).toBe(false);
     for (const tool of ["Bash", MCP_SHELL, TERMINAL]) expect(matches("guard-push", tool)).toBe(true);
     expect(matches("guard-push", "Edit")).toBe(false);
+    for (const tool of ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash", MCP_SHELL, TERMINAL]) expect(matches("guard-docs-layout", tool)).toBe(true);
+    expect(matches("guard-docs-layout", "Read")).toBe(false);
   });
 
   it("doctor reports a missing script, and the fallback block names each", () => {

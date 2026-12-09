@@ -34,7 +34,7 @@ export interface Run {
 const GIT_LOCATION_VARIABLES = ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX"];
 
 /** The environment of a child: ours, without any inherited repository location. */
-function cleanEnv(): NodeJS.ProcessEnv {
+export function cleanEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   for (const name of GIT_LOCATION_VARIABLES) delete env[name];
   return env;

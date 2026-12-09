@@ -33,10 +33,11 @@ import { writeRecordFile, readRecordFile, writeSettings, writeHookScripts, hasUn
 import { realChecksumEnvironment } from "../extensions/registry.js";
 import { readBundledSkill, deliverBundledSkill, realSkillWriteEnvironment } from "../skills/deliver.js";
 import { ensureConfigFile, backfillConfigFile, describeInvalidBlock } from "../config/write.js";
-import { diagnoseWorkflow } from "../config/workflow.js";
+import { diagnoseWorkflow, readWorkflow } from "../config/workflow.js";
 import { AGENT_NAMES } from "../config/schema.js";
 import { seedAgentDefaults } from "../agents/seed.js";
 import { projectAgents, type ProjectAgentsResult } from "../agents/project.js";
+import { createLayout, oldLayoutBlock } from "../docs/init.js";
 import { deliverTemplates } from "./templates.js";
 import { assessConfiguration, nextStepsNote } from "./layout.js";
 
@@ -103,6 +104,14 @@ export interface SetupResult {
   report: string;
   bridged: boolean;
   exitCode: number;
+}
+
+/** Creates the docs skeleton; in the old layout it only warns (the migration comes first), and any failure becomes a note. */
+function docsLayoutNote(root: string): string | null {
+  const blocked = oldLayoutBlock(root);
+  if (blocked !== null) return `WARN docs: skeleton not created; ${blocked}; setup leaves the docs tree untouched and changes only the maestro configuration, so commit what setup wrote before \`maestro docs migrate\` (it refuses a dirty tree); a findings/ at the repository root also counts as the old layout`;
+  const layout = createLayout(root, readWorkflow(root).settings.docs);
+  return layout.exitCode !== 0 ? layout.output : null;
 }
 
 /**
@@ -342,8 +351,10 @@ export function runSetup(opts: SetupOptions): SetupResult {
       deliverLocalSkills(root, adapter.skillDirs);
       projection = projectSkillsForTarget(root, adapter, knownProjections(root, opts.previous ?? null));
       const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null)).records;
+      const layoutNote = docsLayoutNote(root);
       nextNote = nextStepsNote(assessConfiguration(root));
       configNotes = ensureConfigYaml(root);
+      if (layoutNote !== null) configNotes.push(layoutNote);
       const agentProjection = projectAgentsForTarget(root, adapter, knownAgents(root, opts.previous ?? null));
       agents = agentNotes(agentProjection);
       const stored = readRecordFile(root, RECORD_PATH) ?? readRecord(opts.previous ?? null);
@@ -511,6 +522,8 @@ export function runSetup(opts: SetupOptions): SetupResult {
     const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null));
     written.push(...templates.written);
     record.templates = templates.records;
+    const layoutNote = docsLayoutNote(root);
+    if (layoutNote !== null) notes.push(layoutNote);
     written.push(writeRecordFile(root, RECORD_PATH, record));
     // Same hook-plan approval already decided above — the router doesn't
     // go through the third-party batch dependency-approval registry,

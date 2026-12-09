@@ -37,7 +37,7 @@ table.
 - Paid: one approval per task before the first delegation, and a new approval
   when the plan changes model or cost (§5.10).
 - The values are explicit in the config, not implied
-  ([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q5). They are not there yet.
+  ([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q5). They are not there yet.
 - Open: model aliases are to be verified (§10, L11).
 
 ## Validation criteria

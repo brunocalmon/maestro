@@ -26,6 +26,7 @@ The ADRs of this project. The rules below are decided in
 | 0025 | The task life cycle is a deterministic command, open and close | ACCEPTED | Task life cycle, `maestro task` | [0025-task-life-cycle.md](0025-task-life-cycle.md) |
 | 0026 | Product principles stated by the human at the Phase 6 gate | ACCEPTED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](0026-product-principles-of-the-phase-6-gate.md) |
 | 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | ACCEPTED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](0027-maestro-ticket-and-progress-index.md) |
+| 0028 | Structure of the docs wiki, produced and kept by the tool | PROPOSED | Documentation, `maestro docs`, guards | [0028-docs-wiki-structure.md](0028-docs-wiki-structure.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
@@ -79,5 +80,5 @@ spec §9, and ADR 0020 amends the location set by D9.
 | D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
 | D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
 
-ADRs 0018–0027 have no spec or design number; ADR 0021 extends D15, ADR 0024
+ADRs 0018–0028 have no spec or design number; ADR 0021 extends D15, ADR 0024
 extends ADR 0017 and ADR 0026 only records principles.

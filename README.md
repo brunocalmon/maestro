@@ -14,14 +14,14 @@ Package: `@brunocalmon/maestro` | CLI binary: `maestro` | MCP binary: `maestro-m
 
 The repository is in transition to the Claude-only kit. The work is tracked as
 ticket **CLAUDE-KIT-001** in the Wiki:
-[docs/CLAUDE-KIT-001/INDEX.md](docs/CLAUDE-KIT-001/INDEX.md).
+[docs/tickets/CLAUDE-KIT-001/INDEX.md](docs/tickets/CLAUDE-KIT-001/INDEX.md).
 
 The commands and modules of the previous multi-agent design have been removed.
 The workflow kit is not delivered yet; later phases deliver it.
 
 ## Documentation
 
-- [docs/CLAUDE-KIT-001/](docs/CLAUDE-KIT-001/INDEX.md): the ticket Wiki. Overview,
+- [docs/tickets/CLAUDE-KIT-001/](docs/tickets/CLAUDE-KIT-001/INDEX.md): the ticket Wiki. Overview,
   methodology, requirements, findings, decisions (ADRs) and the log.
 - [docs/agents/](docs/agents/): how the repository's agent skills use the issue
   tracker, triage labels and the domain docs.

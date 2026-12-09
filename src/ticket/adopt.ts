@@ -1,7 +1,8 @@
 import { existsSync, lstatSync, type Stats, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fail, ok, runSteps, warn, type Outcome, type Step } from "../task/shell.js";
-import { readText, shownPath, ticketDir, type Context } from "./context.js";
+import { ticketFolder } from "../docs/layout.js";
+import { oldLayoutNote, readText, shownPath, ticketDir, type Context } from "./context.js";
 import { BEGIN_MARKER, END_MARKER, frontMatter, nextSessionBlock, renderNextSession, renderProgress, today } from "./files.js";
 
 /** A file to write: its name, its whole text, and what was done, for the message. */
@@ -55,12 +56,12 @@ export function writeAtomically(dir: string, writes: readonly Write[]): { error:
 /** `maestro ticket init --adopt`: A1-A4 check, A5 writes; stops at the first FAIL; adds only what is missing and never overwrites. */
 export function adoptTicket(ctx: Context, id: string): Outcome {
   const dir = ticketDir(ctx, id);
-  const shown = `${ctx.docsRoot}/${id}/`;
+  const shown = `${ticketFolder(ctx.docsRoot, id)}/`;
   const writes: Write[] = [];
   let mode = "";
   const a1 = (): Step => {
     const found = look(dir);
-    if (found === null) return fail("A1", `${shown} does not exist; run maestro ticket init --ticket ${id} --mode full|local without --adopt`);
+    if (found === null) return fail("A1", `${shown} does not exist${oldLayoutNote(ctx, id) || `; run maestro ticket init --ticket ${id} --mode full|local without --adopt`}`);
     if (!found.isDirectory()) return fail("A1", `${shown} is not a folder of its own (a file or a symlink); nothing was changed`);
     return ok("A1", `${shown} exists`);
   };

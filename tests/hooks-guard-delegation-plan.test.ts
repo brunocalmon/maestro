@@ -18,7 +18,7 @@ function ticket(audit: string | null, yaml = ENABLED): { project: string; tree: 
   const project = configuredProject();
   setWorkflow(project, yaml);
   const tree = worktree(project, "feat/AB-1");
-  const file = join(tree, "docs", "AB-1", "AUDIT.md");
+  const file = join(tree, "docs", "tickets", "AB-1", "AUDIT.md");
   if (audit !== null) write(file, audit);
   return { project, tree, file };
 }
@@ -49,6 +49,12 @@ describe("guard-delegation-plan judges the plan of the ticket", () => {
   it("refuses without an AUDIT.md or without the ticket folder", () => {
     rmSync(join(tree, "docs"), { recursive: true, force: true });
     refused(delegate(project, tree, "executor"), file, /missing or cannot be read/);
+  });
+
+  it("names the migrate dry run when the ticket is still at <docs.root>/<ticket>/", () => {
+    rmSync(join(tree, "docs"), { recursive: true, force: true });
+    write(join(tree, "docs", "AB-1", "INDEX.md"), "---\nticket: AB-1\n---\n");
+    refused(delegate(project, tree, "executor"), file, /maestro docs migrate --dry-run/);
   });
 
   it.each(["executor", "antagonist"])("refuses the %s on the unfilled template", (type) => {

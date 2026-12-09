@@ -28,7 +28,7 @@ const WIKI = [
 ];
 const SKILL_NAMES = ["ticket-init", "ticket-analyze", "ticket-tdd", "ticket-verify", "delegate"];
 const SKILLS = [...SKILL_NAMES.map((n) => `.claude/skills/${n}/SKILL.md`), ".claude/skills/delegate/workflow-rules.md"];
-const DELIVERED = [...WIKI.map((f) => `docs/_template/${f}`), "how-to/local.md", "how-to/docker.md", "how-to/session-directory.md", ...SKILLS].sort();
+const DELIVERED = [...WIKI.map((f) => `docs/tickets/_template/${f}`), "how-to/local.md", "how-to/docker.md", "how-to/session-directory.md", ...SKILLS].sort();
 
 const blank = (): string => mkdtempSync(join(tmpdir(), "crs-tpl-"));
 
@@ -133,10 +133,10 @@ describe("setup delivers the documentation templates, runbooks and workflow skil
   it("doctor reports a deleted file and does not recreate it; setup does", () => {
     const root = blank();
     setup(root);
-    rmSync(join(root, "docs/_template/AUDIT.md"));
+    rmSync(join(root, "docs/tickets/_template/AUDIT.md"));
 
-    expect(templateFindings(root).map((f) => f.message).join()).toContain("docs/_template/AUDIT.md");
-    expect(existsSync(join(root, "docs/_template/AUDIT.md"))).toBe(false);
+    expect(templateFindings(root).map((f) => f.message).join()).toContain("docs/tickets/_template/AUDIT.md");
+    expect(existsSync(join(root, "docs/tickets/_template/AUDIT.md"))).toBe(false);
 
     setup(root);
 
@@ -148,7 +148,7 @@ describe("setup delivers the documentation templates, runbooks and workflow skil
     const mine: Record<string, string> = {
       "docs/guide.md": "# guide\n",
       "docs/adr/0001-mine.md": "# decision\n",
-      "docs/_template/INDEX.md": "# my own index\n",
+      "docs/tickets/_template/INDEX.md": "# my own index\n",
       "how-to/docker.md": "# my own runbook\n",
     };
     for (const [path, content] of Object.entries(mine)) {
@@ -159,9 +159,9 @@ describe("setup delivers the documentation templates, runbooks and workflow skil
     setup(root);
 
     for (const [path, content] of Object.entries(mine)) expect(read(root, path), path).toBe(content);
-    expect(read(root, "docs/_template/OVERVIEW.md").trim().length).toBeGreaterThan(0);
+    expect(read(root, "docs/tickets/_template/OVERVIEW.md").trim().length).toBeGreaterThan(0);
     const paths = recorded(root).map((t) => t.path);
-    expect(paths).not.toContain("docs/_template/INDEX.md");
+    expect(paths).not.toContain("docs/tickets/_template/INDEX.md");
     expect(paths).not.toContain("how-to/docker.md");
     expect(assessConfiguration(root).divergentTemplates).toEqual([]);
   });
@@ -208,5 +208,37 @@ describe("workflow skills", () => {
     expect(skill).toContain("workflow-rules.md");
     expect(skill.slice(skill.indexOf("## End"))).toMatch(/Wayfinder.*next-session prompt/s);
     expect(skill).not.toMatch(/docs\/workflow\//);
+  });
+});
+
+describe("setup creates the docs layout of ADR 0028", () => {
+  it("a blank project gets the ten folders, their READMEs and docs/README.md, and a second run changes nothing", () => {
+    const root = blank();
+    setup(root);
+    for (const kind of ["tickets", "findings", "adr", "rfcs", "prds", "brainstorms", "discussions", "issues", "workflow", "agents"]) {
+      expect(read(root, `docs/${kind}/README.md`).trim().split("\n"), kind).toHaveLength(3);
+    }
+    expect(existsSync(join(root, "docs", "findings", "archived"))).toBe(true);
+    expect(read(root, "docs/README.md").length).toBeGreaterThan(0);
+    const tree = fileTree(root);
+    setup(root);
+    expect(fileTree(root)).toEqual(tree);
+  });
+
+  it("C-2: in the old layout setup skips the docs skeleton with a WARN naming the migration, and the rest proceeds", () => {
+    const root = blank();
+    try {
+      mkdirSync(join(root, "docs/T-1"), { recursive: true });
+      writeFileSync(join(root, "docs/T-1/INDEX.md"), "# T-1\n");
+      const result = setup(root);
+      expect(result.report).toContain("WARN docs: skeleton not created");
+      expect(result.report).toContain("maestro docs migrate --dry-run");
+      expect(existsSync(join(root, "docs/tickets"))).toBe(false);
+      expect(existsSync(join(root, "docs/findings"))).toBe(false);
+      expect(existsSync(join(root, "docs/README.md"))).toBe(false);
+      expect(existsSync(join(root, ".maestro/config.yaml"))).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

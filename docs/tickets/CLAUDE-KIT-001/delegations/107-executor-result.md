@@ -1,0 +1,23 @@
+# 107 - executor result: fixes for antagonist 106 (INCOMPLETE, stopped by the user)
+
+Branch `feat/claude-kit-phase8`. Nothing committed. The user stopped the run before `npm run build`, `npm run verify`, the version bump and `ticket check` were run, so none of them has a result. State: code and docs edited, 27 of 29 tests in `tests/docs-migrate.test.ts` pass, 2 fail (see Left).
+
+## Done
+
+| Decision | What changed | Evidence |
+|---|---|---|
+| 1 C-13 | `src/docs/migrate.ts`: `computeRewrites` runs only when `p.moves.length > 0` or the run resumes (`migrating`). Otherwise `OK M2 already in the new layout` and no rewrite and no link WARN, in dry-run too. | New test "C-13: a second run on a migrated tree rewrites nothing ..." passes (dry-run and real run, snapshot unchanged, old-path line kept). |
+| 2a C-1 preflight | Before any change, the docs root and every file to rewrite must be writable (`accessSync`), else `FAIL M6 <file> is not writable; nothing was changed` (`FAIL M4` for the docs root), dry-run included. | New test "a read-only file to rewrite fails up front ..." passes (read-only README.md, snapshot identical, then succeeds after chmod). |
+| 2b C-1 staging | New `stage()` runs `git add -- <paths>` after M6 (also on a write failure, for the files already written) and after M7 (new `skeletonFiles()` exported from `src/docs/init.ts`; only skeleton files not tracked before). Moves are staged by `git mv`. M8 only checks, there is no cleanup step, so nothing to stage. | Test "every step leaves one staged set" passes. |
+| 2c C-1 resume | `earlierRun` rewritten on `git diff --cached/--name-status --no-renames`, `git diff --name-status`, `git ls-files --others` (git's trimmed porcelain lost the first leading space). It accepts only: untracked or staged-added skeleton files; a staged `D` paired with its staged `A` at the planned path; staged or unstaged `M` of a `.md/.yaml/.yml`. Anything else is refused with `M1 ... (<XY> <path>: <reason>)`. A changed file is accepted only if its text equals its HEAD text or the rewrite of its HEAD text (`rewriteOne` in `computeRewrites`, `unexplained` list). | Tests pass for: M7 interruption, M8 interruption (loose folder, rerun after removing it), staged add inside a moving folder (before and after the move), staged deletion, unrelated edit to a markdown file beside a resumed migration. `committed()` helper added; `cleanEnv` exported from `src/task/shell.ts`. |
+| 3 WARNs | Link WARN: says `the path in it matches a cited path and was rewritten as text, check it` when a text rule hit it, else `left as it is` (test passes). Setup WARN in `src/setup/run.ts`: says setup leaves the docs tree untouched and changes only the maestro configuration, commit before `migrate` (it refuses a dirty tree), and that a root `findings/` also counts as old layout. ADR 0028: `git diff --staged` replaced by `git diff HEAD`; M1, M2, "After each of M4 to M7 the paths are staged" and the validation criteria reworded to match the behavior. | `git diff` of the ADR. |
+| 4 Tests | Added to `tests/docs-migrate.test.ts`: read-only README preflight, M6 interruption (staged and unstaged rewritten file), M7, M8, staged add inside a moving folder, staged deletion, unrelated markdown edit on resume, C-13 second run with an added old-path line, WARN wording. | 27 of 29 pass. |
+
+## Left
+
+1. Test "moves with git mv, shows renames only ..." (existing, line 72) now fails: with the rewritten files staged, small rewritten files show as `D` + `A` instead of `R`, so `R` lines are 4, not at least 7. The assertion should count renames plus the `A`/`D` pairs (or only the unrewritten moves); the behavior is right, the assertion's premise changed. It is the only existing assertion that needs a change.
+2. Test "C-1: an interruption in M6 ..." fails in the unstaged variant: the file the earlier run wrote but did not stage (` M AGENTS.md`) is accepted and left unstaged, so the final status differs from an uninterrupted run (` M` vs `M `). Fix in `migrateDocs`: also `stage()` the paths in `dirty` after M6 on a resume.
+3. Not run: `npm run build`, `npm run verify`, `npm version patch --no-git-tag-version` (once, after the last src/resources edit), rebuild and re-verify, `node dist/cli.js ticket check` on the worktree.
+4. Notes for the maestro: the test fixture (`tests/task-fixtures.ts`) already creates repos under the system temp dir (pre-existing, not touched); no Co-Authored-By was written anywhere; the `tickets` step ids M4/M5 still stage by `git mv` only.
+
+Files touched: `src/docs/migrate.ts`, `src/docs/init.ts` (`skeletonFiles`), `src/task/shell.ts` (export `cleanEnv`), `src/setup/run.ts` (WARN text), `docs/adr/0028-docs-wiki-structure.md`, `tests/docs-migrate.test.ts`, this file.

@@ -5,6 +5,7 @@
  * not run anything, so a directory it cannot work out from the text is unknown:
  * a commit or a `gh pr` call there is left unjudged, a push is still reported.
  */
+import { existsSync, statSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
 export interface CommitCall {
@@ -400,4 +401,74 @@ export function findPullRequestCalls(command: string, dir: string, variables: Re
     if (verb === "ready" && !on("undo")) found.push({ dir: shell.dir, action: "ready" });
   });
   return found;
+}
+
+/** The options of `mkdir`, `mv` and `cp` that take a value, so that a value is not read as an operand. */
+const PLACING_VALUES = new Set(["-m", "--mode", "-S", "--suffix", "-Z", "--context"]);
+
+/** The operands of a `mkdir`, `mv`, `cp` or `git mv` call, and the target directory given by `-t` or `--target-directory`, when there is one. */
+function placing(args: (string | null)[]): { operands: (string | null)[]; target: string | null | undefined } {
+  const operands: (string | null)[] = [];
+  let target: string | null | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] ?? null;
+    if (arg === "--") {
+      operands.push(...args.slice(i + 1).map((a) => a ?? null));
+      break;
+    }
+    if (arg === null || !arg.startsWith("-") || arg === "-") operands.push(arg);
+    else if (arg === "-t" || arg === "--target-directory") target = args[++i] ?? null;
+    else if (arg.startsWith("--target-directory=")) target = arg.slice("--target-directory=".length);
+    else if (arg.startsWith("-t") && !arg.startsWith("--")) target = arg.slice(2);
+    else if (PLACING_VALUES.has(arg)) i++;
+  }
+  return { operands, target };
+}
+
+const isFolder = (path: string): boolean => {
+  try {
+    return existsSync(path) && statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The paths a `mkdir`, `mv`, `cp` or `git mv` call would create or put something at, as absolute paths:
+ * each operand of `mkdir`; for the others, the destination, or `<destination>/<name>` for each source when the destination is an existing folder.
+ * An operand the text does not give (a variable, a command) is left out.
+ */
+export function findCreations(command: string, dir: string, variables: Record<string, string> = {}): string[] {
+  const found: string[] = [];
+  visitCalls(command, dir, variables, (name, args, shell, environment) => {
+    let base = shell.dir;
+    let rest = args;
+    if (name === "git") {
+      const call = gitCall(args, shell, environment);
+      if (call.subcommand !== "mv") return;
+      base = call.at?.dir ?? gitDirectory(args, shell);
+      rest = call.rest;
+    } else if (name !== "mkdir" && name !== "mv" && name !== "cp") return;
+    if (base === null) return;
+    const { operands, target } = placing(rest);
+    const path = (operand: string | null | undefined): string | null => into(base, operand ?? null);
+    if (name === "mkdir") {
+      for (const operand of operands) found.push(...[path(operand)].filter((p): p is string => p !== null));
+      return;
+    }
+    const sources = target === undefined ? operands.slice(0, -1) : operands;
+    const destination = path(target === undefined ? operands.at(-1) : target);
+    if (destination === null || sources.length === 0) return;
+    if (isFolder(destination)) {
+      for (const source of sources) if (source !== null) found.push(resolve(destination, basename(source)));
+    } else if (sources.length === 1) found.push(destination);
+  });
+  return found;
+}
+
+/** The directory `git -C` gives, when the call does not name a work tree. */
+function gitDirectory(args: (string | null)[], shell: Shell): string | null {
+  let dir = shell.dir;
+  for (let i = 0; i < args.length && args[i]?.startsWith("-"); i++) if (args[i] === "-C") dir = into(dir, args[++i] ?? null);
+  return dir;
 }

@@ -1,6 +1,7 @@
 import { diagnoseProjectedAgents } from "../agents/project.js";
-import { diagnoseWorkflow } from "../config/workflow.js";
+import { diagnoseWorkflow, readWorkflow } from "../config/workflow.js";
 import { describeInvalidBlock, diagnoseConfigFile } from "../config/write.js";
+import { oldLayoutFail, oldLayoutTickets } from "../docs/scan.js";
 import { assessConfiguration, nextStepsNote, type ConfigurationAssessment } from "../setup/layout.js";
 
 export type FindingLevel = "FAIL" | "WARN";
@@ -61,10 +62,17 @@ export function diagnoseMaestro(assessment: ConfigurationAssessment): MaestroFin
   return findings;
 }
 
+/** ADR 0028: a ticket at `<docs.root>/<ticket>/` is the old layout; FAIL with the command that migrates it. */
+function diagnoseLayout(root: string): MaestroFinding[] {
+  const { ticket, docs } = readWorkflow(root).settings;
+  const old = oldLayoutTickets(root, docs, new RegExp(ticket.pattern));
+  return old.length === 0 ? [] : [{ level: "FAIL", area: "docs", message: oldLayoutFail(docs, old) }];
+}
+
 /** Read-only entry point: reads the disk once, diagnoses, never writes. */
 export function diagnoseMaestroProject(root: string): MaestroFinding[] {
   const agents = diagnoseProjectedAgents(root).map((message): MaestroFinding => ({ level: "WARN", area: "agents", message }));
   const config = diagnoseConfigFile(root).map((block): MaestroFinding => ({ level: "WARN", area: "config", message: describeInvalidBlock(block) }));
   const workflow = diagnoseWorkflow(root).map((message): MaestroFinding => ({ level: "WARN", area: "config", message }));
-  return [...diagnoseMaestro(assessConfiguration(root)), ...config, ...workflow, ...agents];
+  return [...diagnoseMaestro(assessConfiguration(root)), ...config, ...workflow, ...diagnoseLayout(root), ...agents];
 }

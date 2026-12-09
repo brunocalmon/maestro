@@ -11,7 +11,7 @@ let indexFile: string;
 beforeAll(() => {
   main = configuredProject();
   tree = worktree(main, "feat/ABC-1");
-  indexFile = join(tree, "docs", "ABC-1", "INDEX.md");
+  indexFile = join(tree, "docs", "tickets", "ABC-1", "INDEX.md");
 });
 
 const ticket = (front: string) => write(indexFile, `---\n${front}\n---\n`);

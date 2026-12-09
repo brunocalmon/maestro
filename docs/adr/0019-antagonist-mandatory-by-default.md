@@ -21,16 +21,16 @@ The source spec requires the Antagonist (RF-10, RF-11), while the working
 agreement of this repository
 ([ADR 0018](0018-working-agreement-pair-and-phase-gate.md)) makes it optional.
 The question was whether it is mandatory in the workflow the kit delivers
-([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q7). The human answered on 2026-12-07 that it is, by default, and that the
+([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q7). The human answered on 2026-12-07 that it is, by default, and that the
 user must be able to make it optional in the config.
 
 That left open which gates apply when an optional Antagonist is skipped, since
 several gates require `APPROVED`
-([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q14).
+([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q14).
 
 It also left open whether the human can still close the gate once an optional
 Antagonist has run and not approved
-([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q17).
+([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q17).
 
 ## Options evaluated
 
@@ -50,7 +50,7 @@ The Antagonist is mandatory by default, and a project can make it optional in
 `.maestro/config.yaml`.
 
 An optional Antagonist runs on risk, ambiguity or the human's request
-([`QUESTIONS.md`](../CLAUDE-KIT-001/QUESTIONS.md), Q16).
+([`QUESTIONS.md`](../tickets/CLAUDE-KIT-001/QUESTIONS.md), Q16).
 
 When an optional Antagonist is skipped, the human approval alone closes any gate
 that requires `APPROVED`, and the Maestro records the skip and its reason in

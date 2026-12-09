@@ -56,7 +56,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 
 | Pillar | Mechanism |
 |---|---|
-| Memory and living context | `docs/<ticket-id>/` (root set by `workflow.docs.root`, §5.12) generated from `docs/_template/` |
+| Memory and living context | `docs/tickets/<ticket-id>/` (root set by `workflow.docs.root`, §5.12) generated from `<docs-root>/tickets/_template/` |
 | Refinement and grilling | Maestro (main agent, the only one that talks to the human) × Executor × Antagonist + grilling + Wayfinder, encoded in `CLAUDE.md`, agents and skills |
 | Clean context | New session for each delegation; self-sufficient briefing; only the Maestro has memory |
 | Quality and TDD | Real data, strict schema, Testcontainers/WireMock; data hierarchy for greenfield |
@@ -78,7 +78,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 |---|---|
 | **PRD** | Product Requirements Document — the source of the *why* |
 | **RFC** | Technical proposal derived from the PRD; once approved, it is the basis of the tickets |
-| **Ticket Wiki** | `docs/<ticket-id>/` (`docs` is the default of `workflow.docs.root`, §5.12) — persistent memory of everything that was read, found, decided and executed |
+| **Ticket Wiki** | `docs/tickets/<ticket-id>/` (`docs` is the default of `workflow.docs.root`, §5.12) — persistent memory of everything that was read, found, decided and executed |
 | **ADR** | Architecture Decision Record. **One file per decision**, with complete real payloads (or `Not applicable` with the reason, §5.3). Lives by default in `docs/adr/` (§5.3) |
 | **Finding** | A recorded and classified discovery. Never fixed silently |
 | **Logbook** | Append-only chronological diary; makes it possible to restart from zero |
@@ -129,7 +129,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | RF-22 | The ticket closes with a consolidated comment: implementation, findings, evidence and results. | 6 |
 | RF-23 | The execution mode (`FULL` / `LOCAL`) is declared at the start and recorded in `INDEX.md`. The default offered is `workflow.mode` (`local`); the human decides. | — |
 | RF-24 | Every delegation (Executor or Antagonist) uses a **clean session** and a **self-sufficient briefing** (§5.10); the Maestro brings the agent everything it needs. | — |
-| RF-25 | The Maestro records each briefing and each result in `docs/<ticket-id>/delegations/` (`NNN-<role>-brief.md` / `NNN-<role>-result.md`). | — |
+| RF-25 | The Maestro records each briefing and each result in `docs/tickets/<ticket-id>/delegations/` (`NNN-<role>-brief.md` / `NNN-<role>-result.md`). | — |
 | RF-26 | The Antagonist is read-only; the Maestro consolidates the verdict of each round in `AUDIT.md`. | — |
 | RF-27 | Agents are registered deterministically via `.maestro/config.yaml` → `.claude/agents/`, with model and tools per agent (§5.11). By default `maestro`, `executor` and `antagonist` are projected; a non-empty `maestro.subagents` list replaces the last two. The Maestro is started as the main agent by explicit flag (`claude --agent maestro`), without `"agent"` in `.claude/settings.json`. | 0 |
 | RF-28 | Before **any** delegation, the Maestro presents to the human an **orchestration plan** with the escalation table (the cheapest model that can handle the task) and delegates only after approval, recorded in `AUDIT.md` (`## Orchestration plan`). A hook enforces the record in part; `ticket check` and `doctor` are to fail without it and do not yet (§5.10). | — |
@@ -199,11 +199,12 @@ Each rule exists to neutralize a known failure mode of AI agents.
 ├── .env                              # secrets (gitignored)
 └── docs/
     ├── adr/                          # ADRs of the project, one NNNN series (§5.3)
-    ├── _template/                    # 10 docs + adr/ + delegations/
-    └── <ticket-id>/                  # live copy per ticket
+    └── tickets/
+        ├── _template/                # 10 docs + adr/ + delegations/
+        └── <ticket-id>/              # live copy per ticket
 ```
 
-**Branches.** By default there is one branch and one PR per ticket, `feat/<ticket-id>`. `workflow.ticket.branch_prefix` changes the prefix and `workflow.ticket.split_prs: true` allows a ticket to be split into several sequential PRs (§5.12). The tree above shows the default `workflow.docs.root` and `workflow.docs.adr`; `docs/_template/` stays where it is whatever the root.
+**Branches.** By default there is one branch and one PR per ticket, `feat/<ticket-id>`. `workflow.ticket.branch_prefix` changes the prefix and `workflow.ticket.split_prs: true` allows a ticket to be split into several sequential PRs (§5.12). The tree above shows the default `workflow.docs.root` and `workflow.docs.adr`; the ticket template is `<docs-root>/tickets/_template/` (ADR 0028).
 
 ### 5.2 Per-ticket Wiki contract
 
@@ -250,7 +251,7 @@ updated: 2026-12-06
 
 ### 5.3 ADR contract
 
-**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. The location is `workflow.docs.adr` (§5.12).
+**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/tickets/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. The location is `workflow.docs.adr` (§5.12).
 
 **Format.** The six fields below, with status `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. This format prevails over the one in the installed `domain-modeling` skill.
 
@@ -569,7 +570,7 @@ sequenceDiagram
     participant M as Maestro
     participant E as Executor
     participant X as Antagonist
-    participant W as Wiki (docs/ticket-id)
+    participant W as Wiki (docs/tickets/ticket-id)
 
     H->>M: ticket + MODE
     M->>H: grilling and Wayfinder
@@ -702,7 +703,7 @@ A `<placeholder>` left from a template is not filled. A skip or override of anot
 
 **Contract.** Every delegation is a new session, and an agent's session is **never** resumed, continued or reused (no resume and no message to an existing agent; RNF-13). The Maestro brings everything in the briefing (§5.10); the agent cannot depend on anything that is not in it or in the files it points to. If the Antagonist points out failures, the Maestro opens a **new** briefing to the Executor, including the points of the verdict.
 
-**Persistence.** Each briefing and each result are kept in `docs/<ticket>/delegations/NNN-<role>-brief.md` and `NNN-<role>-result.md`; the verdict of each round is consolidated by the Maestro in `AUDIT.md`. That way the memory the agent does not have is **recorded** and auditable.
+**Persistence.** Each briefing and each result are kept in `docs/tickets/<ticket>/delegations/NNN-<role>-brief.md` and `NNN-<role>-result.md`; the verdict of each round is consolidated by the Maestro in `AUDIT.md`. That way the memory the agent does not have is **recorded** and auditable.
 
 **Enforcement.** With `workflow.enabled`, the `guard-fresh-session` hook refuses a `SendMessage` to the ID or name of an `executor` or `antagonist` subagent of the same session, which is how such a session is resumed (verified on Claude Code 2.1.337). It is partial. It matches those two literal agent types only, so another type (a plugin's, one from `maestro.subagents`, a generic agent doing the same work) is not covered; its records can be edited or deleted; hooks can be disabled; and earlier output pasted into a new briefing is not seen. Not verified: a person messaging a subagent from the interface, IDs after `claude --resume`, and the workflow, team and fork paths. The full limits are in the [enforcement matrix](enforcement-matrix.md).
 
@@ -721,6 +722,7 @@ This spec describes the flow, not the implementation. The relation with Maestro 
 | Hook | Level | When it acts | Main gaps |
 |---|---|---|---|
 | `guard-ticket-branch` ¹ | hook | Before a file-tool edit or a shell `git commit`: refuses outside a linked worktree on a ticket branch (edits pass during a rebase of one) | Other shell writes; other commands that commit |
+| `guard-docs-layout` | hook | Before a file-tool edit or a shell `mkdir`, `mv`, `cp`, `git mv`: refuses a new folder or file directly under the docs root that is not one of the ten kinds or `README.md` (ADR 0028) | Programs not hooked (FIND-INT-001); MCP file tools |
 | `guard-approval-gate` ¹ | hook | Before a file-tool edit on a ticket with its folder: refuses outside `<docs.root>/` and `how-to/` before `APPROVED` | Shell writes; the agent can set the status |
 | `stop-logbook` ¹ | hook | At the end of a turn on a ticket with its folder: blocks once when work is not in `LOGBOOK.md` | Ignoring the one block; any edit of the logbook counts |
 | `guard-pr-draft` ¹ | hook | Before `gh pr create` or `gh pr ready` on a ticket with its folder: refuses without `--draft` or without the records of §7.6 | `gh api`, the web page; records the agent writes |

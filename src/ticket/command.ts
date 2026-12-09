@@ -10,7 +10,7 @@ import { ticketStatus } from "./status.js";
 export const USAGE_TICKET_INIT =
   "usage: maestro ticket init --ticket <id> --mode full|local\n" +
   "       maestro ticket init --ticket <id> --adopt\n\n" +
-  "Creates <docs-root>/<id>/ from docs/_template/ (without the ADR example) with PROGRESS.yaml and NEXT-SESSION.md,\n" +
+  "Creates <docs-root>/tickets/<id>/ from <docs-root>/tickets/_template/ (without the ADR example) with PROGRESS.yaml and NEXT-SESSION.md,\n" +
   "steps I2-I7, stopping at the first FAIL. It never overwrites: an existing folder is refused. It does not touch git.\n\n" +
   "--adopt is for a ticket folder that predates this command: it reads the mode from INDEX.md (so --mode is refused)\n" +
   "and creates only what is missing, PROGRESS.yaml (empty) and NEXT-SESSION.md, or appends an empty delimited block to a\n" +

@@ -39,6 +39,18 @@ whether this branch or something else caused it, open an issue that records the
 origin, and continue the cleanup only after it is recorded; priority decides
 whether to fix it now or later.
 
+Before `maestro task close`, list the ignored paths present in the worktree
+(`git status --ignored --short`) and name with `--allow-ignored <path>` only
+disposable build artifacts (`node_modules`, `dist`, caches); never name a `.env`
+or anything that may hold truth or secrets without asking the person. If `close`
+refuses anyway, read the command it prints, check that every path is
+disposable, and retry with it. In both cases write one line in `LOGBOOK.md`:
+`task close refused ignored path <path>, retried with --allow-ignored <path>,
+reason: <why disposable>` (or, when named beforehand, `task close run with
+--allow-ignored <path>, reason: <why disposable>`). Never work around the
+refusal by hand (no manual `rm`, no manual worktree removal) and never skip
+recording it.
+
 Start a ticket with `maestro ticket init`. When a phase changes state, run
 `maestro ticket progress set`; before a phase gate and before `gh pr ready`, run
 `maestro ticket check`, fix each `FAIL` and report each `WARN`. At the end of a
@@ -50,6 +62,11 @@ progress file and the prompt stale.
 Every briefing for the executor or the antagonist sends clones, logs and probes
 to the directory printed by `maestro task tmp new`, never to `mktemp -d`. Run
 `maestro task tmp clean` after the delegation result is recorded.
+
+Truth stays in the repository: decisions, drafts, evidence and probes live in
+the ticket folder, `<docs.root>/findings/{internal,external,archived}/` or `tests/`; `/tmp` and the scratchpad hold only
+what may be lost. `maestro ticket check` reports a record that cites them as
+`WARN O1`.
 
 Before any delegation, the plan is the escalation table of the `delegate`
 skill. State for each delegation what the agent receives, what it must return

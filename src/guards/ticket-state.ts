@@ -10,6 +10,7 @@ import { lstatSync, readFileSync, readlinkSync, statSync, type BigIntStats } fro
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parse } from "yaml";
 import type { WorkflowSection } from "../config/schema.js";
+import { ticketPath } from "../docs/layout.js";
 
 export interface Repository {
   /** Top of the working tree. */
@@ -208,7 +209,7 @@ export function ticketOf(branch: string | null, settings: WorkflowSection): stri
 
 export interface TicketState {
   ticket: string;
-  /** `<docs.root>/<ticket>` inside the working tree. */
+  /** `<docs.root>/tickets/<ticket>` inside the working tree. */
   folder: string;
   index: string;
   /** `status` of the front matter of `INDEX.md`, or `null` with the reason in `problem`. */
@@ -249,7 +250,7 @@ function readIndex(index: string): Pick<TicketState, "status" | "problem" | "mod
 export function ticketState(repository: Repository, settings: WorkflowSection): TicketState | null {
   const ticket = ticketOf(repository.branch, settings);
   if (ticket === null) return null;
-  const folder = join(repository.root, settings.docs.root, ticket);
+  const folder = ticketPath(repository.root, settings.docs.root, ticket);
   if (!isDirectory(folder)) return null;
   const index = join(folder, "INDEX.md");
   return { ticket, folder, index, ...readIndex(index) };

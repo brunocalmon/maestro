@@ -7,7 +7,7 @@ import type { TaskRepo } from "./task-fixtures";
 
 let repo: TaskRepo;
 afterEach(() => repo?.cleanup());
-const file = (): string => join(repo.project, "docs", ID, "PROGRESS.yaml");
+const file = (): string => join(repo.project, "docs", "tickets", ID, "PROGRESS.yaml");
 const text = (): string => readFileSync(file(), "utf8");
 const set = (phase: string, category: string, status: string, ...extra: string[]) =>
   ticket(repo.project, "progress", "set", "--phase", phase, "--category", category, "--status", status, ...extra);
@@ -60,9 +60,9 @@ describe("maestro ticket progress set", () => {
     seedTicket(repo);
     const head = git(repo.project, "rev-parse", "HEAD");
     set("1", "a", "done");
-    expect(readdirSync(join(repo.project, "docs", ID)).filter((f) => f.includes(".tmp-"))).toEqual([]);
+    expect(readdirSync(join(repo.project, "docs", "tickets", ID)).filter((f) => f.includes(".tmp-"))).toEqual([]);
     expect(git(repo.project, "rev-parse", "HEAD")).toBe(head);
-    expect(git(repo.project, "status", "--porcelain")).toBe("M docs/TKT-1/PROGRESS.yaml");
+    expect(git(repo.project, "status", "--porcelain")).toBe("M docs/tickets/TKT-1/PROGRESS.yaml");
   });
 
   it("P3 a failed write keeps the old file intact, removes nothing else and prints no P4", () => {
@@ -150,8 +150,8 @@ describe("maestro ticket progress set", () => {
     seedTicket(repo, { id: "BBB-2" });
     expect(set("1", "a", "done").exitCode).toBe(2);
     expect(set("1", "a", "done", "--ticket", "BBB-2").exitCode).toBe(0);
-    expect(readFileSync(join(repo.project, "docs", "BBB-2", "PROGRESS.yaml"), "utf8")).toContain("phase: 1");
-    expect(readFileSync(join(repo.project, "docs", "AAA-1", "PROGRESS.yaml"), "utf8")).toContain("entries: []");
+    expect(readFileSync(join(repo.project, "docs", "tickets", "BBB-2", "PROGRESS.yaml"), "utf8")).toContain("phase: 1");
+    expect(readFileSync(join(repo.project, "docs", "tickets", "AAA-1", "PROGRESS.yaml"), "utf8")).toContain("entries: []");
   });
 
   it("is not writing LOGBOOK.md or INDEX.md", () => {
