@@ -1,0 +1,104 @@
+import type { Outcome } from "../task/shell.js";
+import { isTicketId, loadContext, REFUSED_OUTSIDE_GIT, resolveTicket, type Context } from "./context.js";
+import { checkTicket } from "./check.js";
+import { CATEGORY_RE, PHASE_RE, STATUSES } from "./files.js";
+import { initTicket } from "./init.js";
+import { setProgress } from "./progress.js";
+import { ticketStatus } from "./status.js";
+
+export const USAGE_TICKET_INIT =
+  "usage: maestro ticket init --ticket <id> --mode full|local\n\n" +
+  "Creates <docs-root>/<id>/ from docs/_template/ (without the ADR example) with PROGRESS.yaml and NEXT-SESSION.md,\n" +
+  "steps I2-I7, stopping at the first FAIL. It never overwrites: an existing folder is refused. It does not touch git.";
+export const USAGE_TICKET_PROGRESS =
+  "usage: maestro ticket progress set --phase <n> --category <name> --status <pending|in-progress|done> [--ticket <id>]\n\n" +
+  "Sets one (phase, category) entry of PROGRESS.yaml, a cache of LOGBOOK.md, atomically; steps P2-P4, stopping at the first FAIL.";
+export const USAGE_TICKET_STATUS =
+  "usage: maestro ticket status [--ticket <id>]\n\n" +
+  "Prints the Wayfinder of the ticket. Read only; a datum it cannot read is printed as unknown (<file>: <why>).";
+export const USAGE_TICKET_CHECK =
+  "usage: maestro ticket check [--ticket <id>]\n\n" +
+  "Checks the ticket folder against itself and git (T1-T4 FAIL; G1-G3, L1 WARN); every step runs. Read only.";
+export const USAGE_TICKET =
+  "usage: maestro ticket <init|progress set|status|check> ...\n\n" +
+  "  init --ticket <id> --mode full|local   Create the ticket folder from the template.\n" +
+  "  progress set --phase <n> --category <name> --status <s>   Set one progress entry.\n" +
+  "  status                                 Print the Wayfinder.\n" +
+  "  check                                  Check the ticket folder.\n\n" +
+  "Run `maestro ticket <subcommand> --help` for a subcommand's full usage. The ticket is found from --ticket,\n" +
+  "else the branch, else the single folder under the docs root.";
+
+const isHelp = (a: string): boolean => a === "--help" || a === "-h";
+const usageError = (usage: string, why: string): Outcome => ({ output: `${usage}\n\n${why}`, exitCode: 2 });
+
+/** Strict `--flag value` pairs: each flag known and given once with a value; anything else is the reason it failed. */
+function parseFlags(args: readonly string[], allowed: readonly string[]): Record<string, string> | string {
+  const found: Record<string, string> = {};
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i]!;
+    const name = flag.slice(2);
+    if (!flag.startsWith("--") || !allowed.includes(name)) return `unrecognized: ${flag}`;
+    if (name in found) return `${flag} was given twice`;
+    const value = args[i + 1];
+    if (value === undefined) return `missing value for ${flag}`;
+    found[name] = value;
+  }
+  return found;
+}
+
+/** The subcommand's flags, then the context of the working tree; an Outcome when either is refused. */
+function prepare(args: readonly string[], allowed: readonly string[], usage: string, cwd: string): { flags: Record<string, string>; ctx: Context } | Outcome {
+  const flags = parseFlags(args, allowed);
+  if (typeof flags === "string") return usageError(usage, flags);
+  const ctx = loadContext(cwd);
+  return ctx === null ? usageError(usage, REFUSED_OUTSIDE_GIT) : { flags, ctx };
+}
+
+const isOutcome = (x: object): x is Outcome => "exitCode" in x;
+
+function init(args: readonly string[], cwd: string): Outcome {
+  const p = prepare(args, ["ticket", "mode"], USAGE_TICKET_INIT, cwd);
+  if (isOutcome(p)) return p;
+  const { ticket, mode } = p.flags;
+  if (ticket === undefined || mode === undefined) return usageError(USAGE_TICKET_INIT, "--ticket and --mode are required");
+  if (!isTicketId(p.ctx, ticket)) return usageError(USAGE_TICKET_INIT, `"${ticket}" does not match the ticket pattern ${p.ctx.pattern.source}`);
+  if (mode !== "full" && mode !== "local") return usageError(USAGE_TICKET_INIT, `--mode must be full or local, not "${mode}"`);
+  return initTicket(p.ctx, ticket, mode);
+}
+
+function progressSet(args: readonly string[], cwd: string): Outcome {
+  const p = prepare(args, ["phase", "category", "status", "ticket"], USAGE_TICKET_PROGRESS, cwd);
+  if (isOutcome(p)) return p;
+  const { phase, category, status, ticket } = p.flags;
+  if (phase === undefined || category === undefined || status === undefined) return usageError(USAGE_TICKET_PROGRESS, "--phase, --category and --status are required");
+  if (!PHASE_RE.test(phase)) return usageError(USAGE_TICKET_PROGRESS, `--phase must be a non-negative integer without leading zeros, not "${phase}"`);
+  if (!CATEGORY_RE.test(category)) return usageError(USAGE_TICKET_PROGRESS, `--category must match ${CATEGORY_RE.source}, not "${category}"`);
+  if (!(STATUSES as readonly string[]).includes(status)) return usageError(USAGE_TICKET_PROGRESS, `--status must be ${STATUSES.join(", ")}, not "${status}"`);
+  const id = resolveTicket(p.ctx, ticket, USAGE_TICKET_PROGRESS);
+  return typeof id === "string" ? setProgress(p.ctx, id, { phase: Number(phase), category, status }) : id;
+}
+
+/** `status` and `check`: only `--ticket` is known. */
+function readOnly(args: readonly string[], cwd: string, usage: string, run: (ctx: Context, id: string) => Outcome): Outcome {
+  const p = prepare(args, ["ticket"], usage, cwd);
+  if (isOutcome(p)) return p;
+  const id = resolveTicket(p.ctx, p.flags.ticket, usage);
+  return typeof id === "string" ? run(p.ctx, id) : id;
+}
+
+export function formatTicket(args: readonly string[], cwd: string = process.cwd()): Outcome {
+  const [sub, ...rest] = args;
+  const help = rest.some(isHelp);
+  if (sub === "progress") {
+    if (rest[0] !== "set") return { output: USAGE_TICKET_PROGRESS, exitCode: rest.length > 0 && isHelp(rest[0]!) ? 0 : 2 };
+    return help ? { output: USAGE_TICKET_PROGRESS, exitCode: 0 } : progressSet(rest.slice(1), cwd);
+  }
+  const subcommands: Record<string, [string, (rest: readonly string[]) => Outcome]> = {
+    init: [USAGE_TICKET_INIT, (r) => init(r, cwd)],
+    status: [USAGE_TICKET_STATUS, (r) => readOnly(r, cwd, USAGE_TICKET_STATUS, ticketStatus)],
+    check: [USAGE_TICKET_CHECK, (r) => readOnly(r, cwd, USAGE_TICKET_CHECK, checkTicket)],
+  };
+  const entry = sub === undefined ? undefined : subcommands[sub];
+  if (entry === undefined) return { output: USAGE_TICKET, exitCode: sub !== undefined && isHelp(sub) ? 0 : 2 };
+  return help ? { output: entry[0], exitCode: 0 } : entry[1](rest);
+}

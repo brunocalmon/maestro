@@ -1,0 +1,69 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { readWorkflow } from "../config/workflow.js";
+import { git, type Outcome } from "../task/shell.js";
+
+/** Where the ticket commands work: the git working tree and what `workflow` says about tickets and docs. */
+export interface Context {
+  top: string;
+  /** `workflow.docs.root` as written, for messages. */
+  docsRoot: string;
+  pattern: RegExp;
+  branchPrefix: string;
+}
+
+export const REFUSED_OUTSIDE_GIT = "not inside a git working tree; run maestro ticket from a worktree of the project";
+
+/** The context of the working tree holding `cwd`, or null outside one. */
+export function loadContext(cwd: string): Context | null {
+  const top = git(cwd, "rev-parse", "--show-toplevel");
+  if (top.status !== 0 || top.stdout === "") return null;
+  const { ticket, docs } = readWorkflow(top.stdout).settings;
+  return { top: top.stdout, docsRoot: docs.root, pattern: new RegExp(ticket.pattern), branchPrefix: ticket.branch_prefix };
+}
+
+/** True when the whole of `text` is one match of the ticket pattern. */
+export const isTicketId = (ctx: Context, text: string): boolean => ctx.pattern.exec(text)?.[0] === text;
+
+export const docsDir = (ctx: Context): string => join(ctx.top, ctx.docsRoot);
+export const ticketDir = (ctx: Context, id: string): string => join(docsDir(ctx), id);
+/** The path of a file of the ticket folder, as shown in messages. */
+export const shownPath = (ctx: Context, id: string, file: string): string => `${ctx.docsRoot}/${id}/${file}`;
+
+/** The text of a file, or null when it cannot be read. */
+export function readText(path: string): string | null {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+const usage = (text: string, why: string): Outcome => ({ output: `${text}\n\n${why}`, exitCode: 2 });
+
+/** The ticket folders under the docs root: names matching the pattern that hold an INDEX.md. */
+function candidates(ctx: Context): string[] {
+  try {
+    return readdirSync(docsDir(ctx)).filter((name) => isTicketId(ctx, name) && existsSync(join(ticketDir(ctx, name), "INDEX.md"))).sort();
+  } catch {
+    return [];
+  }
+}
+
+/** The id from `--ticket`, the branch or the single folder (ADR 0027, "How the ticket id is found"); an Outcome when it cannot be found. */
+export function resolveTicket(ctx: Context, flag: string | undefined, usageText: string): string | Outcome {
+  if (flag !== undefined) {
+    if (!isTicketId(ctx, flag)) return usage(usageText, `"${flag}" does not match the ticket pattern ${ctx.pattern.source}`);
+    if (!existsSync(ticketDir(ctx, flag))) return { output: `FAIL R1 ${ctx.docsRoot}/${flag}/ does not exist; run maestro ticket init --ticket ${flag} --mode full|local`, exitCode: 1 };
+    return flag;
+  }
+  const branch = git(ctx.top, "symbolic-ref", "-q", "--short", "HEAD");
+  if (branch.status === 0 && branch.stdout.startsWith(ctx.branchPrefix)) {
+    const rest = branch.stdout.slice(ctx.branchPrefix.length);
+    if (isTicketId(ctx, rest) && existsSync(ticketDir(ctx, rest))) return rest;
+  }
+  const found = candidates(ctx);
+  if (found.length === 1) return found[0]!;
+  const why = found.length === 0 ? `no ticket folder under ${ctx.docsRoot}/` : `more than one ticket folder under ${ctx.docsRoot}/: ${found.join(", ")}`;
+  return usage(usageText, `${why}; pass --ticket <id>`);
+}

@@ -51,6 +51,8 @@ export const git = (cwd: string, ...args: string[]): Run => exec(cwd, "git", arg
 
 export const ok = (id: string, what: string): Step => ({ ok: true, line: `OK ${id} ${what}` });
 export const fail = (id: string, why: string): Step => ({ ok: false, line: `FAIL ${id} ${why}` });
+/** A finding that is reported but does not stop or fail anything. */
+export const warn = (id: string, why: string): Step => ({ ok: true, line: `WARN ${id} ${why}` });
 
 /** Runs steps in order, one line each, stopping at the first FAIL. */
 export function runSteps(steps: readonly (() => Step | Step[])[]): Outcome {
