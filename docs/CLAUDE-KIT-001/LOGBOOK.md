@@ -964,3 +964,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The opening prompt ran cleanup before proving the updated `main` healthy, and the new branch was opened without proving `main` healthy. The human pointed it out and had already done the step by hand. `npm run verify` on the tree of `main` (`8e9c4d3`): exit 0, 179 files, 1585 tests, same as the end of Phase 6: no regression from the merge.
 - FIND-INT-064 widened to the whole task life cycle (open from a healthy `main`, close back to a healthy `main`, defect on `main` becomes a recorded issue). Priority set by the human: ADR with rigid process diagrams, maestro rules, deterministic step validated by the tool. The human asked to implement it in this same session.
+
+## 2026-12-09 — Antagonist round 1, fixes, and the temporary files (FIND-INT-065)
+
+- Round 1 (082): `CHANGES_REQUIRED`, six defects of `maestro task close` and `open` (F1 to F6), fixed in 084 (version 2.1.89, 1630 tests), re-judged in round 2 (085, running). Q58 opened (squash-merged branch).
+- The human asked why the maestro leaves temporary directories and why the guard does not let it remove them. Tried at his order: `rm -rf` of the two antagonist directories was stopped by `guard-destructive` ("Recursive force delete. Confirm the path is what you intend before continuing."), shown as a hook error, no prompt on screen, command not run. Not worked around. FIND-INT-065 opened; the human chose both: the test and the fix (a session temporary root plus a deterministic cleanup), to be done after round 2 so the two do not overlap.
