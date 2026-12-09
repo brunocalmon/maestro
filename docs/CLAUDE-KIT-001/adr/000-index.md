@@ -30,5 +30,6 @@ Status values for an ADR: `PROPOSED | ACCEPTED | SUPERSEDED | REJECTED`. Every A
 | 0024 | A delegation on a ticket needs a recorded, approved orchestration plan | ACCEPTED | Hooks, delegation | [0024-delegation-needs-recorded-plan.md](../../adr/0024-delegation-needs-recorded-plan.md) |
 | 0025 | The task life cycle is a deterministic command, open and close | PROPOSED | Task life cycle, `maestro task` | [0025-task-life-cycle.md](../../adr/0025-task-life-cycle.md) |
 | 0026 | Product principles stated by the human at the Phase 6 gate | PROPOSED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](../../adr/0026-product-principles-of-the-phase-6-gate.md) |
+| 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | PROPOSED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](../../adr/0027-maestro-ticket-and-progress-index.md) |
 
 Sync rule: an ADR status is written in four places: the front matter of the ADR file, its `## Status` section, the table above, and the table in `docs/adr/README.md`. Maestro changes all of them in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.
