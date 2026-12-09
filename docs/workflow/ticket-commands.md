@@ -26,6 +26,9 @@ Limits worth knowing:
 - A symlinked `PROGRESS.yaml` or `NEXT-SESSION.md` is never replaced: `progress set` (P2) and `init --adopt` (A4) refuse it and write nothing.
 - A duplicate key or CRLF line endings in the front matter of `INDEX.md` is `FAIL T1` (`FAIL A2` in `--adopt`).
 - `init --adopt` leaves a `NEXT-SESSION.md` whose markers are reversed or repeated untouched and prints `WARN A4`; `check` T4 fails until you fix it by hand. If a write fails after the first file was renamed, `FAIL A5` names the files already written; nothing is rolled back.
+- A FIFO, device or other non-regular file in place of `INDEX.md`, `PROGRESS.yaml` or `NEXT-SESSION.md` is never opened, so no command hangs on it: each reports `not a readable file`.
+- `progress set` takes the lock `PROGRESS.yaml.lock` next to `PROGRESS.yaml` for its read-modify-write and does not wait. When two run at once, the loser exits 1 with `FAIL P1 another maestro ticket progress set is writing ...; nothing was written; run it again`; run it again. A lock left by a killed process is cleared by the next call (its pid no longer exists, or the lock is empty and older than 10 seconds); one held by a live process is never removed.
+- A front matter key named like an object member (`constructor`, `toString`) is an ordinary key; CRLF on any line of the front matter delimiters is reported as CRLF.
 - `--help` and `-h` are help only where a flag would stand, not as the value of a flag.
 
 ## Flow

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeAtomically } from "../src/ticket/adopt";
+import { frontMatter, setFrontMatter } from "../src/ticket/files";
 import { git } from "./task-fixtures";
 import type { TaskRepo } from "./task-fixtures";
 import { BEGIN, END, ID, indexText, makeTicketRepo, nextSessionText, outLines, progressText, seedTicket, ticket } from "./ticket-fixtures";
@@ -249,5 +251,163 @@ describe("A-8 --help counts only where a flag stands", () => {
       expect(r.exitCode, args.join(" ")).toBe(0);
       expect(r.output).toContain("usage: maestro ticket");
     }
+  });
+});
+
+const CLI = join(__dirname, "..", "dist", "cli.js");
+const haveFifo = spawnSync("mkfifo", ["--version"]).error === undefined;
+const hasCli = existsSync(CLI);
+
+/** Runs the built CLI with a hard timeout, so a hang is a failure (status null, signal set), not a stuck suite. */
+const cli = (...args: string[]) => {
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd: repo.project, encoding: "utf8", timeout: 5000, killSignal: "SIGKILL" });
+  return { status: r.status, signal: r.signal, output: `${r.stdout}${r.stderr}` };
+};
+const mkfifo = (name: string): void => {
+  rmSync(join(folder(), name), { force: true });
+  expect(spawnSync("mkfifo", [join(folder(), name)]).status).toBe(0);
+};
+
+describe.skipIf(!haveFifo || !hasCli)("B-1 a FIFO in place of a required file never hangs a command", () => {
+  for (const name of ["INDEX.md", "PROGRESS.yaml", "NEXT-SESSION.md"]) {
+    it(`${name} as a FIFO: check, status, init --adopt and progress set return at once and say not a readable file`, () => {
+      stage();
+      mkfifo(name);
+      const c = cli("ticket", "check", "--ticket", ID);
+      expect(c.signal, "check hung").toBeNull();
+      expect(c.status).toBe(1);
+      expect(c.output).toContain(`FAIL T2 not a readable file: ${name}`);
+      const s = cli("ticket", "status", "--ticket", ID);
+      expect(s.signal, "status hung").toBeNull();
+      expect(s.output).toContain(`${name}: not a readable file`);
+      const a = cli("ticket", "init", "--ticket", ID, "--adopt");
+      expect(a.signal, "adopt hung").toBeNull();
+      if (name === "PROGRESS.yaml") expect(a.status).toBe(0);
+      else {
+        expect(a.status).toBe(1);
+        expect(a.output).toMatch(/not a readable file|cannot be read as a file/);
+      }
+      const p = cli("ticket", "progress", "set", "--phase", "1", "--category", "a", "--status", "done", "--ticket", ID);
+      expect(p.signal, "progress set hung").toBeNull();
+      if (name === "PROGRESS.yaml") {
+        expect(p.status).toBe(1);
+        expect(p.output).toContain("FAIL P2 docs/TKT-1/PROGRESS.yaml is not a readable file; nothing was written");
+      }
+      expect(lstatSync(join(folder(), name)).isFIFO()).toBe(true);
+      expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(false);
+    });
+  }
+});
+
+describe("B-2 front matter keys named like Object.prototype members are ordinary keys", () => {
+  for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+    it(`${key}: no duplicate FAIL in check, and setFrontMatter and frontMatter still agree`, () => {
+      const index = `---\nticket: TKT-1\nmode: full\n${key}: x\nstatus: IMPLEMENTING\nupdated: 2026-01-01\n---\n\n# t\n`;
+      stage({ index });
+      const c = ticket(repo.project, "check");
+      expect(line(c, "T1")).toBe("OK T1 INDEX.md: ticket TKT-1, mode full");
+      expect(c.output).not.toContain("more than once");
+      const fm = frontMatter(index);
+      expect(typeof fm).toBe("object");
+      expect(Object.hasOwn(fm as object, key)).toBe(true);
+      const edited = setFrontMatter(index, { [key]: "y" });
+      expect("text" in edited && edited.text).toContain(`\n${key}: y\n`);
+      expect(frontMatter(index.replace(`${key}: x`, `${key}: x\n${key}: z`))).toMatch(/more than once/);
+    });
+  }
+});
+
+describe("B-3 CRLF is detected on the closing line of the front matter too", () => {
+  it("--- LF opening with a CRLF closing line is reported as CRLF, in frontMatter, check T1 and adopt A2", () => {
+    const mixed = "---\nticket: TKT-1\nmode: full\nstatus: X\n---\r\n\n# t\n";
+    expect(frontMatter(mixed)).toMatch(/^CRLF/);
+    stage({ index: mixed, progress: null });
+    expect(line(ticket(repo.project, "check"), "T1")).toMatch(/^FAIL T1 INDEX\.md: CRLF/);
+    expect(adopt().output).toMatch(/FAIL A2 .*CRLF/);
+  });
+
+  it("a front matter that never closes is still no front matter", () => {
+    expect(frontMatter("---\nticket: x\n")).toBe("no front matter");
+  });
+});
+
+describe("parallel progress set", () => {
+  const args = (phase: number): string[] => [CLI, "ticket", "progress", "set", "--phase", String(phase), "--category", "a", "--status", "done", "--ticket", ID];
+  const runAll = async (count: number): Promise<{ status: number | null; output: string }[]> =>
+    Promise.all(Array.from({ length: count }, (_, i) => new Promise<{ status: number | null; output: string }>((resolve) => {
+      const child = spawn(process.execPath, args(i + 1), { cwd: repo.project });
+      let output = "";
+      child.stdout.on("data", (d) => (output += d));
+      child.stderr.on("data", (d) => (output += d));
+      child.on("close", (status) => resolve({ status, output }));
+    })));
+
+  it.skipIf(!hasCli)("6 real processes: every outcome is a clean write or a refusal naming the lock and saying nothing was written; the file is valid and holds exactly the winners", async () => {
+    stage();
+    const results = await runAll(6);
+    const winners = results.filter((r) => r.status === 0);
+    const losers = results.filter((r) => r.status !== 0);
+    expect(winners.length).toBeGreaterThanOrEqual(1);
+    for (const l of losers) {
+      expect(l.status).toBe(1);
+      expect(l.output).toContain("FAIL P1 another maestro ticket progress set is writing docs/TKT-1/PROGRESS.yaml");
+      expect(l.output).toContain("nothing was written");
+    }
+    const phases = [...read("PROGRESS.yaml").matchAll(/phase: (\d+)/g)].map((m) => Number(m[1]));
+    const claimed = results.flatMap((r, i) => (r.status === 0 ? [i + 1] : [])).sort();
+    expect(phases).toEqual(claimed);
+    expect(read("PROGRESS.yaml").startsWith("# Cache of LOGBOOK.md")).toBe(true);
+    expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(false);
+    expect(readdirSync(folder()).filter((n) => n.includes(".tmp-"))).toEqual([]);
+  });
+
+  it("a live lock refuses with exit 1, names the lock and writes nothing; the lock is not removed", () => {
+    stage();
+    const old = read("PROGRESS.yaml");
+    writeFileSync(join(folder(), "PROGRESS.yaml.lock"), `${process.pid}\n`);
+    const r = set("1");
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toContain("FAIL P1 another maestro ticket progress set is writing docs/TKT-1/PROGRESS.yaml");
+    expect(r.output).toContain("nothing was written");
+    expect(read("PROGRESS.yaml")).toBe(old);
+    expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(true);
+  });
+
+  it("a stale lock (its process is gone) is cleared by the tool and the write goes through", () => {
+    stage();
+    const dead = spawnSync(process.execPath, ["-e", "0"]);
+    expect(dead.status).toBe(0);
+    // A pid that no longer exists: the child above has exited and been reaped; probe a high unused one.
+    let pid = 4_000_000;
+    while (pid > 3_000_000) {
+      try {
+        process.kill(pid, 0);
+        pid--;
+      } catch {
+        break;
+      }
+    }
+    writeFileSync(join(folder(), "PROGRESS.yaml.lock"), `${pid}\n`);
+    const r = set("1");
+    expect(r.exitCode).toBe(0);
+    expect(read("PROGRESS.yaml")).toContain("phase: 1\n");
+    expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(false);
+  });
+
+  it("an empty lock is held while fresh and stale after ten seconds", () => {
+    stage();
+    const lock = join(folder(), "PROGRESS.yaml.lock");
+    writeFileSync(lock, "");
+    expect(set("1").exitCode).toBe(1);
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(lock, old, old);
+    expect(set("1").exitCode).toBe(0);
+    expect(existsSync(lock)).toBe(false);
+  });
+
+  it("the lock is released after a refusal inside the lock (an invalid PROGRESS.yaml)", () => {
+    stage({ progress: "garbage\n" });
+    expect(set("1").exitCode).toBe(1);
+    expect(existsSync(join(folder(), "PROGRESS.yaml.lock"))).toBe(false);
   });
 });

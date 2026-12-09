@@ -554,6 +554,14 @@ Fixes of the antagonist 094 (brief 096b), where the brief was silent:
 19. `--adopt` renames the files one after the other and does not roll back: when a later rename fails, `FAIL A5` names the files already written and the ones not; "nothing was changed" is printed only when that is true.
 20. Messages of `T1` and `A2` for a front matter problem now read `INDEX.md: <reason>` (was `INDEX.md has no front matter`); the reason text for a missing front matter is unchanged.
 
+Fixes of the re-check 097 (brief 096c), where the brief was silent:
+
+21. `readText` returns null unless the path is a regular file (`statSync`, a symlink to a file counts); a FIFO, device or directory is never opened, so `check`, `status`, `init --adopt` and `progress set` cannot hang on one. Every caller reports `not a readable file` (`progress set`: `FAIL P2 <file> is not a readable file; nothing was written`).
+22. The front matter reader keeps its keys in a null-prototype object and tests duplicates with `Object.hasOwn`, so `constructor`, `toString`, `__proto__` and the like are ordinary keys.
+23. A front matter that opens with `---` and closes with `---\r` is reported as CRLF, not as "no front matter".
+24. Parallel `progress set` was a silent lost update (6 parallel calls all exited 0 and only 2 phases survived). `progress set` now takes the lock `<docs-root>/<id>/PROGRESS.yaml.lock` (created with `wx`, holding the pid) in step `P1`, holds it across read and write, and removes it at the end. It does not wait: a loser exits 1 with `FAIL P1 another maestro ticket progress set is writing <file> (lock <file>.lock); nothing was written; run it again`, and writes nothing.
+25. A stale lock is cleared by the tool, once, on the next call: when the pid in it no longer exists (`kill(pid, 0)` gives `ESRCH`), or when it holds no pid and is older than 10 seconds. A lock whose pid is alive is never removed, so a killed writer cannot block the ticket for ever. Limits: the pid check is local to one machine and one pid namespace, and a reused pid keeps a dead writer's lock alive (remove `PROGRESS.yaml.lock` by hand if its process is clearly gone).
+
 ## Validation criteria
 
 - `maestro ticket init --ticket X --mode full` in a worktree with

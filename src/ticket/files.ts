@@ -38,12 +38,12 @@ function frontMatterEnd(lines: readonly string[]): number {
 export function frontMatter(text: string): Record<string, string> | string {
   const lines = text.split("\n");
   const end = frontMatterEnd(lines);
-  if (end < 0) return lines[0] === "---\r" ? "CRLF line endings are not accepted; the front matter must use LF" : "no front matter";
-  const out: Record<string, string> = {};
+  if (end < 0) return lines[0] === "---\r" || (lines[0] === "---" && lines.indexOf("---\r", 1) >= 0) ? "CRLF line endings are not accepted; the front matter must use LF" : "no front matter";
+  const out: Record<string, string> = Object.create(null) as Record<string, string>;
   for (const line of lines.slice(1, end)) {
     const m = /^([A-Za-z_-]+):(.*)$/.exec(line);
     if (m === null) continue;
-    if (m[1]! in out) return `the front matter has the key ${m[1]} more than once`;
+    if (Object.hasOwn(out, m[1]!)) return `the front matter has the key ${m[1]} more than once`;
     out[m[1]!] = m[2]!.replace(/\s+#.*$/, "").trim();
   }
   return out;

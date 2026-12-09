@@ -48,9 +48,10 @@ export const ticketDir = (ctx: Context, id: string): string => join(docsDir(ctx)
 /** The path of a file of the ticket folder, as shown in messages. */
 export const shownPath = (ctx: Context, id: string, file: string): string => `${ctx.docsRoot}/${id}/${file}`;
 
-/** The text of a file, or null when it cannot be read. */
+/** The text of a regular file (a symlink to one counts), or null when it cannot be read. A FIFO or device is never opened: opening a FIFO blocks. */
 export function readText(path: string): string | null {
   try {
+    if (!statSync(path).isFile()) return null;
     return readFileSync(path, "utf8");
   } catch {
     return null;

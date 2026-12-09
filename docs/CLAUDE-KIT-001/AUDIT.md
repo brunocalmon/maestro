@@ -554,3 +554,4 @@ Approved by the human in chat on 2026-12-09 ("Aceito todas as recomendações": 
 | 096c | Tests first, then B-1..B-3, check the losers of a parallel `progress set`, docs, version, `npm run verify` | executor, sonnet | none; the maestro re-runs verify and the targeted repros, then check 095 (haiku) |
 
 - Rule 14b: no new antagonist round; bar 14c: every WARN of 097 fixed (B-1..B-3). Temporary files only through `maestro task tmp new`.
+- Result 096c: B-1..B-3 fixed and the lost parallel `progress set` fixed with a lock; `npm run verify` re-run by the maestro: exit 0, 189 files, 1839 tests, version 2.1.100; hand probes (6 parallel, FIFO) as expected. See `delegations/096c-executor-result.md`. Next: check 095.
