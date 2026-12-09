@@ -4,7 +4,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync,
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { formatTask } from "../src/task/command";
-import { cleanTaskDirectories, tmpClean, tmpNew } from "../src/task/tmp";
+import { cleanTaskDirectories, taskLabel, tmpClean, tmpNew } from "../src/task/tmp";
 import { git, makeTaskRepo, withEnv, type TaskRepo } from "./task-fixtures";
 
 let repo: TaskRepo;
@@ -186,7 +186,7 @@ describe("maestro task tmp clean", () => {
   });
 
   it("cleanTaskDirectories reports the count for close", () => {
-    mk("a");
+    mk(taskLabel("a"));
     const s = inTmp(() => cleanTaskDirectories(repo.project, "a"));
     expect(s).toEqual({ ok: true, count: 1 });
   });
@@ -280,6 +280,16 @@ describe("maestro task tmp: command", () => {
     expect(c.exitCode).toBe(0);
     expect(c.output).toMatch(/OK single clean/);
     expect(formatTask(["tmp", "new", "--bogus", "x"]).exitCode).toBe(2);
+  });
+
+  it("R3-7: tmp new --branch <name> computes the label of that branch; with --label it is a usage error", () => {
+    const n = inTmp(() => withCwd(repo.project, () => formatTask(["tmp", "new", "--branch", "feat/x"])));
+    expect(n.exitCode).toBe(0);
+    expect(lastLine(n.output)).toContain(`/${taskLabel("feat/x")}-`);
+    const both = inTmp(() => withCwd(repo.project, () => formatTask(["tmp", "new", "--branch", "b", "--label", "z"])));
+    expect(both.exitCode).toBe(2);
+    expect(formatTask(["tmp", "new", "--branch"]).exitCode).toBe(2);
+    expect(formatTask(["tmp", "new", "--label", "z", "--label", "y"]).exitCode).toBe(2);
     expect(formatTask(["tmp"]).exitCode).toBe(2);
     expect(formatTask(["tmp", "--help"]).exitCode).toBe(0);
   });

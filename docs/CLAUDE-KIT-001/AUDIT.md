@@ -509,3 +509,4 @@ Approved by the human in chat on 2026-12-09 ("aprovado"), after Q59 to Q62. Scop
 - Temporary files only through `maestro task tmp new`; the maestro runs `maestro task tmp clean` after each result.
 
 **Decision:** approved by the human on 2026-12-09.
+- Result 091: R3-7, N1, N2, N3 fixed, N4 documented; `npm run verify` re-run by the maestro: exit 0, 182 files, 1691 tests, version 2.1.93. A new antagonist round on `task` is not planned; the human may ask for one at the gate (the deliverable is "fixed after round 3 and check 090, not re-judged").

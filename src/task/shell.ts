@@ -10,6 +10,8 @@ export interface TaskOptions {
   /** The verify command; undefined means "use `npm run verify` if package.json has it". */
   verify?: string | undefined;
   defaultBranch: string;
+  /** `close` only: the top-level ignored paths of the worktree the human allowed to be deleted. */
+  allowIgnored?: readonly string[] | undefined;
 }
 
 export interface Step {

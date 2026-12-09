@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, wr
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { readdirSync, realpathSync } from "node:fs";
-import { taskLabel, tmpNew } from "../src/task/tmp";
+import { cleanTaskDirectories, taskLabel, tmpNew } from "../src/task/tmp";
 import { run } from "../src/cli";
 import { closeTask, confirmSingleHealthy } from "../src/task/close";
 import { openTask } from "../src/task/open";
@@ -439,7 +439,7 @@ describe("maestro task close: F6 temporary files", () => {
     const tmp = join(repo.base, "tmp");
     mkdirSync(tmp);
     const r = withEnv({ TMPDIR: tmp }, () => {
-      const n = tmpNew(repo.project, "feat-x");
+      const n = tmpNew(repo.project, taskLabel("feat/x"));
       expect(n.exitCode).toBe(0);
       return close();
     });
@@ -521,8 +521,148 @@ describe("maestro task close: defects of round 3 (R3-1, R3-4, R3-7)", () => {
     expect(existsSync(other)).toBe(true);
   });
 
-  it("R3-7: the label is the branch lowercased with every character outside [a-z0-9-] turned into -", () => {
-    expect(taskLabel("feat/x")).toBe("feat-x");
-    expect(taskLabel("Fix/Bug_1.2")).toBe("fix-bug-1-2");
+  it("R3-7: the label is the simplified branch plus 6 hex of the sha1 of the exact branch", () => {
+    const hex = (b: string): string => createHash("sha1").update(b).digest("hex").slice(0, 6);
+    expect(taskLabel("feat/x")).toBe(`feat-x-${hex("feat/x")}`);
+    expect(taskLabel("Fix/Bug_1.2")).toBe(`fix-bug-1-2-${hex("Fix/Bug_1.2")}`);
+    expect(new Set(["Feat_X", "feat-x", "feat/x"].map(taskLabel)).size).toBe(3);
+  });
+
+  it("R3-7: close of feat/x keeps the directories of Feat_X, feat-x, a plain --label feat-x and the default label", () => {
+    mergedTask();
+    const tmp = join(repo.base, "tmp");
+    mkdirSync(tmp);
+    const mk = (label: string): string => lastLineOf(tmpNew(repo.project, label).output);
+    const [mine, others, r] = withEnv({ TMPDIR: tmp }, () => {
+      const m = mk(taskLabel("feat/x"));
+      const o = [mk(taskLabel("Feat_X")), mk(taskLabel("feat-x")), mk("feat-x"), lastLineOf(tmpNew(repo.project).output)];
+      return [m, o, close()] as const;
+    });
+    expect(r.exitCode).toBe(0);
+    expect(r.output.split("\n").at(-1)).toBe("OK F6 temporary files removed (1)");
+    expect(existsSync(mine)).toBe(false);
+    for (const d of others) expect(existsSync(d)).toBe(true);
+  });
+
+  it("R3-7: a branch named tmp does not take the default-label directories", () => {
+    mergedTask();
+    const tmp = join(repo.base, "tmp");
+    mkdirSync(tmp);
+    const d = withEnv({ TMPDIR: tmp }, () => {
+      const kept = lastLineOf(tmpNew(repo.project).output);
+      expect(cleanTaskDirectories(repo.project, "tmp")).toEqual({ ok: true, count: 0 });
+      return kept;
+    });
+    expect(existsSync(d)).toBe(true);
+  });
+});
+
+describe("maestro task close: N1, no deadlock when the registration is already gone", () => {
+  const staleOther = (): string => {
+    const stale = join(repo.base, "stale");
+    git(repo.project, "worktree", "add", stale, "-b", "feat/stale", "main");
+    rmSync(stale, { recursive: true, force: true });
+    return stale;
+  };
+
+  it("N1: two stale registrations, a refusal that names the other one, then a prune, then close completes", () => {
+    mergedTask();
+    const stale = staleOther();
+    rmSync(repo.worktree, { recursive: true, force: true });
+    const refused = close();
+    expect(refused.exitCode).toBe(1);
+    expect(refused.output).toMatch(/^FAIL F1b .*other stale registration.*nothing was removed/m);
+    expect(refused.output).toContain(stale);
+    git(repo.project, "worktree", "prune");
+    const r = close();
+    expect(r.exitCode).toBe(0);
+    expect(r.output).toMatch(/^OK F5 single healthy main$/m);
+    expect(r.output.split("\n").at(-1)).toMatch(/^OK F6 /);
+    expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+  });
+
+  it("N1: a git worktree remove before close still lets close finish", () => {
+    mergedTask();
+    git(repo.project, "worktree", "remove", repo.worktree);
+    const r = close();
+    expect(r.exitCode).toBe(0);
+    expect(r.output).toMatch(/^OK F4 branch feat\/x deleted$/m);
+    expect(git(repo.project, "branch", "--list", "feat/x")).toBe("");
+  });
+
+  it("N1: with the registration gone, another stale registration is neither a refusal nor pruned", () => {
+    mergedTask();
+    const stale = staleOther();
+    git(repo.project, "worktree", "remove", repo.worktree);
+    const r = close();
+    expect(r.exitCode).toBe(0);
+    expect(r.output).toMatch(/^OK F5 /m);
+    expect(git(repo.project, "worktree", "list", "--porcelain")).toContain(stale);
+  });
+
+  it("N1: a gone path that is no registration while the branch is checked out elsewhere is still refused", () => {
+    mergedTask();
+    const r = close("true", { worktree: join(repo.base, "wt-typo") });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1b .*no such worktree registered/m);
+    expectNothingRemoved();
+  });
+});
+
+describe("maestro task close: N2, --allow-ignored", () => {
+  const ignoreNodeModules = (): void => {
+    mergedTask();
+    writeFileSync(join(repo.project, ".git", "info", "exclude"), "node_modules/\n.env\n");
+    mkdirSync(join(repo.worktree, "node_modules"));
+    writeFileSync(join(repo.worktree, "node_modules", "p.js"), "x\n");
+  };
+  const withCwd = <T>(dir: string, fn: () => T): T => {
+    const before = process.cwd();
+    process.chdir(dir);
+    try {
+      return fn();
+    } finally {
+      process.chdir(before);
+    }
+  };
+
+  it("N2: without the flag the refusal lists the ignored paths and prints the ready command", () => {
+    ignoreNodeModules();
+    const r = close();
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1b .*ignored.*node_modules.*nothing was removed/m);
+    expect(r.output).toContain(`maestro task close --branch feat/x --worktree ${repo.worktree} --allow-ignored node_modules`);
+    expectNothingRemoved();
+  });
+
+  it("N2: naming node_modules (with or without the slash) lets the close finish", () => {
+    for (const named of ["node_modules", "node_modules/"]) {
+      ignoreNodeModules();
+      const r = close("true", { allowIgnored: [named] });
+      expect(r.exitCode).toBe(0);
+      expect(existsSync(repo.worktree)).toBe(false);
+      repo.cleanup();
+    }
+  });
+
+  it("N2: a .env that is not named stays protected even when node_modules is named", () => {
+    ignoreNodeModules();
+    writeFileSync(join(repo.worktree, ".env"), "SECRET=1\n");
+    const r = close("true", { allowIgnored: ["node_modules"] });
+    expect(r.exitCode).toBe(1);
+    expect(r.output).toMatch(/^FAIL F1b .*\.env.*nothing was removed/m);
+    expect(r.output).toContain("--allow-ignored .env");
+    expect(readFileSync(join(repo.worktree, ".env"), "utf8")).toBe("SECRET=1\n");
+    expectNothingRemoved();
+  });
+
+  it("N2: strict parsing, a missing value or an unknown flag exits 2, a repeated flag is accepted", () => {
+    repo = makeTaskRepo();
+    const wt = repo.worktree;
+    expect(run(["task", "close", "--branch", "b", "--worktree", wt, "--allow-ignored"]).exitCode).toBe(2);
+    expect(run(["task", "close", "--branch", "b", "--worktree", wt, "--force", "x"]).exitCode).toBe(2);
+    expect(run(["task", "close", "--help"]).output).toContain("--allow-ignored");
+    const r = withCwd(repo.project, () => run(["task", "close", "--branch", "nope", "--worktree", wt, "--allow-ignored", "a", "--allow-ignored", "b"]));
+    expect(r.exitCode).toBe(1);
   });
 });

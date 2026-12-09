@@ -7,14 +7,15 @@ import { fail, git, isInside, realPath, type Outcome } from "./shell.js";
 export const MARKER = ".maestro-tmp-root";
 
 export const USAGE_TASK_TMP =
-  "usage: maestro task tmp new [--label <name>]\n" +
+  "usage: maestro task tmp new [--label <name> | --branch <name>]\n" +
   "       maestro task tmp clean [--path <dir>]\n\n" +
   "Run inside the project (any of its worktrees). The temporary root of a project is\n" +
   "<tmpdir>/maestro-<uid>/<8 hex of sha1 of the realpath of the git common dir>, mode 0700, with a marker\n" +
   `file ${MARKER} holding that path. <tmpdir> is TMPDIR (absolute, else refused) or /tmp, symlinks resolved.\n` +
   "  new     Creates <root>/<label>-<random> (label in [a-z0-9-], default tmp) and prints its path last.\n" +
-  "          `task close` removes only the directories labelled with its branch (lowercase, every character\n" +
-  "          outside [a-z0-9-] turned into -), so give your task's label to --label.\n" +
+  "          --branch <name> computes the task label of that exact branch (the simplified name plus 6 hex of the\n" +
+  "          sha1 of the branch); `task close` removes only the directories carrying it. Use --branch for a task's\n" +
+  "          files, never build the label by hand; --label stays for any other directory, which close never removes.\n" +
   "  clean   Removes everything inside the root (or only --path, which must resolve inside it) with Node's\n" +
   "          fs.rm; a symlink is removed as a link, never followed. Refuses a root or parent that is a symlink,\n" +
   "          is not yours, is open to group or others, has no marker or has another repository's marker,\n" +
@@ -151,9 +152,9 @@ export function tmpClean(cwd: string, path?: string): Outcome {
   return { output: `removed ${r.count} ${r.count === 1 ? "entry" : "entries"}\nOK single clean`, exitCode: 0 };
 }
 
-/** The label `tmp new --label` must carry for `task close` to clean the directory: the branch, lowercased, with every character outside [a-z0-9-] turned into -. */
+/** The label of a task's directories: the branch simplified (lowercase, every character outside [a-z0-9-] turned into -) plus 6 hex of the sha1 of the exact branch name, so `Feat_X`, `feat-x` and `feat/x` never share one. */
 export function taskLabel(branch: string): string {
-  return branch.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  return `${branch.toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${createHash("sha1").update(branch).digest("hex").slice(0, 6)}`;
 }
 
 /** The cleanup of the temporary directories of one task for `maestro task close` (F6); other tasks' directories stay. */

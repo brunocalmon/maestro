@@ -41,7 +41,7 @@
 
 - <scope, allowed and forbidden files, what not to do>
 - Outward actions allowed (push, PR, merge, deploy, shared data, tracker): <list, or none>
-- Temporary files (clones, logs, probes): only in the directory printed by `maestro task tmp new [--label <name>]` (its last line); never `mktemp -d`. The maestro runs `maestro task tmp clean` after the result is recorded.
+- Temporary files (clones, logs, probes): only in the directory printed by `maestro task tmp new --branch <branch>` (its last line; the tool computes the label, never build it by hand); never `mktemp -d`. The maestro runs `maestro task tmp clean` after the result is recorded.
 <!-- Antagonist: read-only; it writes nothing to disk. -->
 
 ## Verification

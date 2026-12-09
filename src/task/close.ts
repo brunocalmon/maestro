@@ -57,8 +57,9 @@ export function closeTask(o: TaskOptions): Outcome {
     (): Step | Step[] => {
       const steps: Step[] = [];
       if (gone) {
-        git(o.cwd, "worktree", "prune"); // global, but the preflight proved this task's is the only prunable registration
-        steps.push(ok("F4", `worktree directory ${wt} is already gone; stale registration pruned`));
+        const registered = registrationAt(registrations(o.cwd) ?? [], wt) !== undefined;
+        if (registered) git(o.cwd, "worktree", "prune"); // global, but the preflight proved this task's is the only prunable registration; never run when it is already gone
+        steps.push(ok("F4", `worktree directory ${wt} is already gone; ${registered ? "stale registration pruned" : "no registration left to prune"}`));
       } else {
         const rm = git(o.cwd, "worktree", "remove", wt);
         if (rm.status !== 0) return fail("F4", `git worktree remove failed (${rm.stderr}); nothing was removed by this command`);
@@ -75,21 +76,33 @@ export function closeTask(o: TaskOptions): Outcome {
   ]);
 }
 
-/** The paths of the prunable registrations of `git worktree list --porcelain` and which of them is this task's (this path and this branch); null when git cannot list. */
-function prunableRegistrations(o: TaskOptions, wt: string): { mine: boolean; others: string[] } | null {
-  const list = git(o.cwd, "worktree", "list", "--porcelain");
+const withoutSlash = (p: string): string => p.replace(/\/+$/, "");
+
+interface Registration {
+  path: string;
+  branch: string | undefined;
+  prunable: boolean;
+}
+
+/** The registrations of `git worktree list --porcelain`; null when git cannot list. */
+function registrations(cwd: string): Registration[] | null {
+  const list = git(cwd, "worktree", "list", "--porcelain");
   if (list.status !== 0) return null;
-  const paths = new Set([wt, realPath(wt)]);
-  let mine = false;
-  const others: string[] = [];
+  const out: Registration[] = [];
   for (const block of list.stdout.split(/\n\n+/)) {
     const lines = block.split("\n");
     const path = lines.find((l) => l.startsWith("worktree "))?.slice("worktree ".length);
-    if (path === undefined || !lines.some((l) => l.startsWith("prunable"))) continue;
-    if (paths.has(path) && lines.includes(`branch refs/heads/${o.branch}`)) mine = true;
-    else others.push(path);
+    if (path === undefined) continue;
+    const branch = lines.find((l) => l.startsWith("branch refs/heads/"))?.slice("branch refs/heads/".length);
+    out.push({ path, branch, prunable: lines.some((l) => l.startsWith("prunable")) });
   }
-  return { mine, others };
+  return out;
+}
+
+/** The registration at `wt` (as given or resolved), if any. */
+function registrationAt(all: readonly Registration[], wt: string): Registration | undefined {
+  const paths = new Set([wt, realPath(wt)]);
+  return all.find((r) => paths.has(r.path));
 }
 
 /** Every check that does not depend on the merge, run before F2 and F3 so a refusal leaves the default branch untouched; null when all pass, else the FAIL that says nothing was removed. */
@@ -104,10 +117,18 @@ function preflight(o: TaskOptions, wt: string, gone: boolean): Step | null {
     if (isInside(target, dir)) return refuse(`"${wt}" resolves to ${target}, under .claude/worktrees/, which is never removed by this command`);
   }
   if (gone) {
-    const stale = prunableRegistrations(o, wt);
-    if (stale === null || !stale.mine) return refuse(`no such worktree registered: "${wt}" does not exist and git has no prunable registration of it for ${o.branch}; check the path`);
-    if (stale.others.length > 0) {
-      return refuse(`other stale registration(s) would be pruned with this one (${stale.others.join(", ")}); run \`git worktree prune\` yourself, then close again`);
+    const all = registrations(o.cwd);
+    if (all === null) return refuse(`cannot list the worktrees: git failed; check the path "${wt}"`);
+    const at = registrationAt(all, wt);
+    const others = all.filter((r) => r.prunable && r !== at).map((r) => r.path);
+    const elsewhere = all.find((r) => r.branch === o.branch && r !== at);
+    if (at !== undefined && at.branch !== o.branch) return refuse(`no such worktree registered: "${wt}" is registered for ${at.branch ?? "another branch"}, not ${o.branch}; check the path`);
+    if (at === undefined && elsewhere !== undefined) return refuse(`no such worktree registered: "${wt}" does not exist and is no registration, and ${o.branch} is checked out in ${elsewhere.path}; check the path`);
+    if (at !== undefined && others.length > 0) {
+      return refuse(
+        `other stale registration(s) exist (${others.join(", ")}); \`git worktree prune\` would drop them together with this task's, and close still finishes afterwards. ` +
+          "If they are dead, run it and close again; if their directories are on a disk that is only unmounted, mount it first",
+      );
     }
   }
   if (!gone) {
@@ -117,9 +138,14 @@ function preflight(o: TaskOptions, wt: string, gone: boolean): Step | null {
     if (status.status !== 0) return refuse(`cannot read the worktree status: git failed (${status.stderr})`);
     const lines = status.stdout.split("\n").filter((l) => l !== "");
     if (lines.some((l) => !l.startsWith("!! "))) return refuse("worktree is dirty; commit or discard its changes");
-    if (lines.length > 0) {
-      const first = lines.slice(0, 5).map((l) => l.slice(3));
-      return refuse(`worktree holds ${lines.length} ignored path(s) that git worktree remove would delete (first: ${first.join(", ")}); move or delete them yourself`);
+    const named = new Set((o.allowIgnored ?? []).map(withoutSlash));
+    const unnamed = lines.map((l) => l.slice(3)).filter((p) => !named.has(withoutSlash(p)));
+    if (unnamed.length > 0) {
+      const flags = unnamed.map((p) => `--allow-ignored ${withoutSlash(p)}`).join(" ");
+      return refuse(
+        `worktree holds ${unnamed.length} ignored path(s) that git worktree remove would delete (${unnamed.join(", ")}); ` +
+          `if they are disposable, run: maestro task close --branch ${o.branch} --worktree ${wt} ${flags}`,
+      );
     }
     const unpushed = git(wt, "rev-list", "HEAD", "--not", "--remotes", "--count");
     if (unpushed.status !== 0) return refuse(`cannot count unpushed commits: git failed (${unpushed.stderr})`);
@@ -142,7 +168,7 @@ function preflight(o: TaskOptions, wt: string, gone: boolean): Step | null {
 export function confirmSingleHealthy(cwd: string, branch: string, wt: string, d: string): Step {
   if (git(cwd, "branch", "--list", branch).stdout !== "") return fail("F5", `branch ${branch} still exists`);
   if (existsSync(wt)) return fail("F5", `path ${wt} still exists`);
-  if (/^prunable/m.test(git(cwd, "worktree", "list", "--porcelain").stdout)) return fail("F5", "a prunable worktree registration remains; run `git worktree prune`");
+  if (registrationAt(registrations(cwd) ?? [], wt)?.prunable === true) return fail("F5", "a prunable worktree registration remains for this task's path; run `git worktree prune`");
   const ab = aheadBehind(cwd, d);
   if (ab === null || ab[0] !== 0 || ab[1] !== 0) return fail("F5", `${d} does not equal origin/${d}`);
   if (git(cwd, "status", "--porcelain").stdout !== "") return fail("F5", "working tree is not clean");
