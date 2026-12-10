@@ -489,6 +489,8 @@ export function migrateDocs(cwd: string, dryRun: boolean): Outcome {
   }
 
   const total = rewrites.files.reduce((sum, f) => sum + f.count, 0);
+  // A resumed run accepts files the earlier run already rewrote but did not stage.
+  if (!dryRun) stage(top, [...dirty.keys()].map((f) => rel(top, f)));
   if (rewrites.files.length === 0) {
     if (p.moves.length > 0 || resumed.length > 0) say("OK", "M6", "no path to rewrite");
   } else {
