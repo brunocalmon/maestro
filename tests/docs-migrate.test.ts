@@ -69,7 +69,11 @@ describe("maestro docs migrate", () => {
     for (const p of ["docs/tickets/T-1/INDEX.md", "docs/tickets/T-2/INDEX.md", "docs/tickets/_template/INDEX.md", "docs/findings/internal/FIND-INT-001-x.md", "docs/findings/archived/FIND-INT-000-y.md"])
       expect(existsSync(join(repo.project, p)), p).toBe(true);
     const status = git(repo.project, "status", "--porcelain").split("\n");
-    expect(status.filter((l) => l.startsWith("R")).length).toBeGreaterThanOrEqual(7);
+    // rewritten files are staged, so small ones show as a D + A pair instead of an R
+    const renamed = status.filter((l) => l.startsWith("R")).length;
+    const added = status.filter((l) => l.startsWith("A ")).map((l) => l.slice(3).split("/").pop());
+    const pairs = status.filter((l) => l.startsWith("D ") && added.includes(l.slice(3).split("/").pop())).length;
+    expect(renamed + pairs).toBeGreaterThanOrEqual(7);
     // every kind exists now (M7) and nothing is loose
     expect(readdirSync(join(repo.project, "docs")).sort()).toEqual(["README.md", "adr", "agents", "brainstorms", "discussions", "findings", "issues", "prds", "rfcs", "tickets", "workflow"]);
     // relative links
