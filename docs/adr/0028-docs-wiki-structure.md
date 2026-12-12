@@ -340,10 +340,17 @@ open")
   (FIND-INT-001: guards intercept Bash and the file tools they are registered
   for); the rewrite finds what it recognises, not every prose mention; that an
   existing project runs `migrate` is not forced beyond the FAIL.
-- **Producers, not yet enforced:** `docs new` and `docs status` exist. The
-  checks of the producers table and the `Records:` field (in `ticket check` and
-  the `stop-logbook` hook) are delivered by a later step of this phase, not yet
-  by this one; until then the producers are only stated.
+- **Producers, checked:** `docs new` and `docs status` exist. `ticket check`
+  warns (never fails, Q72) when the last `LOGBOOK.md` entry has no valid
+  `Records:` line (`L2`), a listed path does not exist (`L3`), an ADR of the
+  ticket cites no RFC or discussion (`K1`), an accepted RFC of the ticket is
+  cited by no ADR (`K2`), or a `type: new-task` ticket links no PRD (`K3`). The
+  `stop-logbook` hook blocks the end of a turn, once, when the work is recorded
+  and the last entry lacks a valid `Records:` line.
+- **Producers, only stated:** that a document is created when its moment comes
+  (no check finds a brainstorm or discussion never written), that the reason of
+  a `none` is true, that a finding marked "new ticket: yes" cites its issue or
+  tracker number, and that `type:` says what the ticket is.
 
 ### What `migrate` does to this repository
 

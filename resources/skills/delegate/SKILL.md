@@ -36,7 +36,7 @@ Any work of a ticket goes to the `executor` or the `antagonist`.
 4. Open a new session of a subagent that fills that role, with the approved model and give it the briefing.
 5. Write what it returned to `NNN-<role>-result.md`. For a verdict, also add `## Round N — <delivery>` to `AUDIT.md` (analysis, implementation or verification): numbers run on across the ticket, and the 3-round limit counts per delivery.
    After the result is recorded, the maestro runs `maestro task tmp clean`: the tool removes only what is inside the project's temporary root.
-6. Record the delegation in `LOGBOOK.md`; record what it reported out of scope in `FINDINGS.md`.
+6. Record the delegation in `LOGBOOK.md`, with its `Records:` line (the brief and result files, and any other document produced); record what it reported out of scope in `FINDINGS.md`. A finding marked "new ticket: yes" cites its `issues/` file (`maestro docs new issue <slug> --ticket <ticket-id>`) or the tracker number.
 
 ## Exit criterion
 

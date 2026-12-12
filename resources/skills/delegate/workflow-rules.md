@@ -25,6 +25,7 @@ Take these from the `workflow` block of `.maestro/config.yaml` and apply them yo
 - **Status going back.** On `BLOCKED`, record the previous status in `LOGBOOK.md` and restore it only on the human's word. A contract found wrong after approval goes back to `status: ANALYSIS`, also on their word.
 - **Runbooks.** A `how-to/` runbook still holding angle-bracket placeholders counts as missing: ask the human.
 - **No step closes without updating the wiki.** What is not documented did not happen. `LOGBOOK.md` is append-only.
+- **Each `LOGBOOK.md` entry says what it produced**, in one line: `- Records: <path>, <path>` (repository-relative) or `- Records: none: <reason>`. Create the documents with `maestro docs new <kind> <slug> [--ticket <ticket-id>]`, then list them: `brainstorm` at the end of a grilling or exploration that explored options, `discussion` for a conversation with a decision that becomes no ADR, `rfc` for a proposal that may become an ADR, `prd` before the `ticket-init` of a new task, `issue` for a finding marked "new ticket: yes" (the finding cites that file or the tracker number). `ticket check` and `stop-logbook` report a missing field.
 - **Never display secrets.** They live in `.env` or `.zshrc`; write `${VAR}` in commands and never read or print a value, in the terminal or in the wiki.
 - **Records belong to the Maestro:** `delegations/`, `AUDIT.md`, `LOGBOOK.md` and the `status` and `updated` fields of `INDEX.md`.
 - **Gates are binary.** Never advance on "looks ok".

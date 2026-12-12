@@ -35,12 +35,12 @@ describe("maestro ticket init", () => {
     expect(existsSync(join(repo.project, "docs", "tickets", "_template", "adr", "0001-decision-template.md"))).toBe(true);
   });
 
-  it("I5 replaces the four front matter lines whole and leaves the body alone", () => {
+  it("I5 replaces the four front matter lines whole and leaves type and the body alone", () => {
     repo = makeTicketRepo();
     init();
     const text = readFileSync(join(folder(), "INDEX.md"), "utf8");
     const [, fm, body] = text.split(/^---$/m);
-    expect(fm).toBe(`\nticket: ${ID}\nmode: full\nstatus: DRAFT\nupdated: ${today()}\n`);
+    expect(fm).toBe(`\nticket: ${ID}\nmode: full\nstatus: DRAFT\ntype: other           # new-task | other; new-task requires a PRD (docs/prds/) linked here; absent means no PRD check\nupdated: ${today()}\n`);
     const original = readFileSync(join(repo.project, "docs", "tickets", "_template", "INDEX.md"), "utf8").split(/^---$/m)[2];
     expect(body).toBe(original);
   });

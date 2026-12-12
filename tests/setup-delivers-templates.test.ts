@@ -183,7 +183,7 @@ describe("template content follows the spec", () => {
 
   it("INDEX.md has the front matter and METHODOLOGY.md directly below ARCHITECTURE.md", () => {
     const index = template("INDEX.md");
-    expect(index).toMatch(/^---\nticket: .*\nmode: .*\nstatus: .*\nupdated: .*\n---\n/);
+    expect(index).toMatch(/^---\nticket: .*\nmode: .*\nstatus: .*\ntype: .*\nupdated: .*\n---\n/);
     const rows = index.split("\n").filter((l) => l.startsWith("| ["));
     const at = rows.findIndex((l) => l.includes("(ARCHITECTURE.md)"));
     expect(rows[at + 1]).toContain("(METHODOLOGY.md)");

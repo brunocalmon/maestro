@@ -10,11 +10,34 @@ of redoing the work by hand. The decision is
 | Command | What it does |
 | --- | --- |
 | `maestro docs init` | Creates what is missing of the docs layout of ADR 0028 under `<docs-root>`: the ten kinds, each with a 3-line `README.md`, `tickets/_template/` and `README.md` as the index. Never overwrites; called by `maestro setup`. In the old layout (`<docs-root>/<id>/`) it refuses and says to run `maestro docs migrate --dry-run` first; `maestro setup` then skips the docs step with a `WARN`. No command reads a ticket in the old layout. |
+| `maestro docs new <kind> <slug> [--ticket <id>]` | Creates one record of the wiki (ADR 0028): `brainstorm`, `discussion`, `rfc`, `prd` or `issue`, in `<docs-root>/<kind>s/`, with a front matter (`author`, `participants`, `date`, `ticket`, `status: open`, `origin`) and the sections of the folder's README; brainstorm and discussion names start with the date. Never overwrites. |
+| `maestro docs status` | Read only. One line per kind of the layout with its number of documents; empty kinds are marked. |
 | `maestro ticket init --ticket <id> --mode full\|local` | In the worktree that `maestro task open` made: copies `<docs-root>/tickets/_template/` to `<docs-root>/tickets/<id>/` (without the ADR example), sets `ticket`, `mode`, `status: DRAFT` and `updated` in `INDEX.md`, creates `PROGRESS.yaml` and `NEXT-SESSION.md`. Never overwrites a ticket folder. |
 | `maestro ticket init --ticket <id> --adopt` | For a ticket folder that predates the tool: reads the mode from `INDEX.md` and creates only what is missing, an empty `PROGRESS.yaml` and `NEXT-SESSION.md` (or appends an empty delimited block to a `NEXT-SESSION.md` without markers). Never overwrites, never edits `INDEX.md`, no git; with nothing missing it says so and exits 0. |
 | `maestro ticket progress set --phase <n> --category <name> --status <s> [--ticket <id>]` | The only writer of `PROGRESS.yaml`; `<s>` is `pending`, `in-progress` or `done`. |
 | `maestro ticket status [--ticket <id>]` | Read only. Prints the Wayfinder block and the next-session prompt; a datum it cannot read is `unknown (<file>: <why>)`, never inferred. |
-| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Exit 1 only with a `FAIL`. |
+| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Exit 1 only with a `FAIL`. The record checks are below. |
+
+`ticket check` also checks what was recorded. Each finding is a `WARN`, never a
+`FAIL`:
+
+| Step | `WARN` when | What to do |
+| --- | --- | --- |
+| `L2` | the last dated entry of `LOGBOOK.md` has no valid `Records:` line | add `- Records: <path>, <path>` or `- Records: none: <reason>` to it |
+| `L3` | a path listed in the `Records:` of any entry does not exist | create or restore the file, or correct the path |
+| `K1` | an ADR under `<docs.adr>` with `ticket:` of this ticket cites no file of `rfcs/` or `discussions/` | link its origin |
+| `K2` | an RFC of this ticket with `status: accepted` is cited by no ADR | write the ADR with a link to it, or change the status |
+| `K3` | `INDEX.md` has `type: new-task` and links no existing file under `prds/` | `maestro docs new prd <slug>` and link it |
+
+A `LOGBOOK.md` entry is a `## <YYYY-MM-DD> ...` section; its `Records:` line
+starts with `- Records:`, and lines in fences or comments are not read. Paths are
+relative to the repository, without spaces, backticks optional. `type:` is
+`new-task` or `other`; absent means no PRD check. `K1` and `K2` match the text of
+a link or path, not whether it is the right one.
+
+The `stop-logbook` hook also blocks the end of a turn, once, when this branch's
+work is recorded in `LOGBOOK.md` but its last entry has no valid `Records:` line.
+It does not check that the listed paths exist.
 
 Output and exit codes follow `maestro task`: `OK`, `WARN` or `FAIL` per step;
 exit 0, 1 (a refusal or a `FAIL`) or 2 (a usage error).

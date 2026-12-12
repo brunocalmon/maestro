@@ -177,19 +177,31 @@ export function isNewerThan(repository: Repository, change: Change, file: string
   return gone.some((name) => (statOf(nearestDirectory(dirname(name)))?.mtimeNs ?? 0n) > written);
 }
 
+/** The default branches that exist, local and of `origin`. */
+function baseRefs({ root, defaultBranches }: Repository): string[] {
+  return defaultBranches
+    .flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])
+    .filter((ref) => git(root, ["rev-parse", "--verify", "--quiet", ref]) !== null);
+}
+
+/** Whether a commit of this branch, one no default branch holds, touched `file`. */
+export function committedOwn(repository: Repository, file: string): boolean {
+  const { root } = repository;
+  if (!isInside(file, root) || git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]) === null) return false;
+  return Boolean(git(root, ["rev-list", "-1", "HEAD", "--not", ...baseRefs(repository), "--", `:(top,literal)${relative(root, file)}`]));
+}
+
 /**
  * The files other than `file` changed by commits of this branch made after the
  * last one that touched `file`. A commit of this branch is one no default
  * branch holds; merge commits are not read. Empty when git ignores `file`.
  */
 export function committedAfter(repository: Repository, file: string): string[] {
-  const { root, defaultBranches } = repository;
+  const { root } = repository;
   const path = relative(root, file);
   if (!isInside(file, root) || git(root, ["check-ignore", "-q", "--", path]) !== null) return [];
   if (git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]) === null) return [];
-  const bases = defaultBranches
-    .flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])
-    .filter((ref) => git(root, ["rev-parse", "--verify", "--quiet", ref]) !== null);
+  const bases = baseRefs(repository);
   const spec = `:(top,literal)${path}`;
   const last = gitOutput(root, ["rev-list", "-1", "HEAD", "--not", ...bases, "--", spec]).trim();
   const names = gitOutput(root, [
@@ -261,7 +273,7 @@ export function ticketState(repository: Repository, settings: WorkflowSection): 
  * blank, and a line of a fenced block keeps its place but is neither a heading
  * nor a list item.
  */
-function markdownLines(text: string): string[] {
+export function markdownLines(text: string): string[] {
   let fence: string | null = null;
   let comment = false;
   return text.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => {

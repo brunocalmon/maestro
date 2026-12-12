@@ -173,3 +173,57 @@ describe("committed work", () => {
     allowed(stop(tree, {}, own));
   });
 });
+
+describe("the Records line of the last entry", () => {
+  const entry = (date: string, ...lines: string[]) => `\n## ${date} — work\n\n${lines.join("\n")}\n`;
+  const log = (...entries: string[]) => `# Logbook\n${entries.join("")}`;
+  const refused = (r: RunResult): void => {
+    expect(r.status, r.stderr).toBe(2);
+    expect(r.stderr).toContain("stop-logbook: end of turn refused, once.");
+    expect(r.stderr).toMatch(/Found: .*LOGBOOK\.md:\d+: the last entry has no valid Records line/);
+    expect(r.stderr).toContain("`- Records: <path>, <path>`");
+    expect(r.stderr).toContain("`- Records: none: <reason>`");
+  };
+
+  it("blocks recorded work whose last entry lacks it, once, and allows each accepted form", () => {
+    const { tree, logbook, code } = ticket();
+    write(code, "changed");
+    tick();
+    write(logbook, log(entry("2026-01-01", "- Records: none: old"), entry("2026-01-02", "done")));
+    refused(stop(tree));
+    allowed(stop(tree, { stop_hook_active: true }));
+    for (const bad of ["- Records: none:", "- Records: <path>", "```\n- Records: none: fenced\n```"]) {
+      write(logbook, log(entry("2026-01-02", bad)));
+      refused(stop(tree));
+    }
+    for (const good of ["- Records: none: nothing produced", "- Records: `src/a.ts`, docs/x.md"]) {
+      write(logbook, log(entry("2026-01-01", "no field"), entry("2026-01-02", good)));
+      allowed(stop(tree));
+    }
+  });
+
+  it("blocks it when work and logbook are committed", () => {
+    const { tree, logbook, code } = ticket();
+    write(code, "changed");
+    write(logbook, log(entry("2026-01-02", "done")));
+    commit(tree);
+    refused(stop(tree));
+  });
+
+  it("allows a branch that did nothing, whatever the logbook it inherited says", () => {
+    const own = configuredProject();
+    write(join(own, "docs", "tickets", "OLD-1", "LOGBOOK.md"), log(entry("2026-01-01", "no field")));
+    git(own, "add", "docs");
+    git(own, "commit", "-q", "-m", "old ticket");
+    allowed(stop(worktree(own, "feat/OLD-1"), {}, own));
+  });
+
+  it("names the field when it blocks work that is not recorded at all", () => {
+    const { tree, logbook, code } = ticket();
+    age(logbook, 60);
+    write(code, "changed");
+    const r = stop(tree);
+    blocked(r, /src\/a\.ts/);
+    expect(r.stderr).toContain("`- Records:");
+  });
+});

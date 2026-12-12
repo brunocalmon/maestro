@@ -65,4 +65,8 @@ describe("every command documents its own usage", () => {
     expect(r.exitCode).toBe(0);
     expect(r.output).toMatch(/usage: maestro version/);
   });
+
+  it("the top level help names every docs subcommand", () => {
+    expect(run(["--help"]).output).toContain("docs <init|migrate|new|status>");
+  });
 });

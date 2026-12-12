@@ -1096,3 +1096,19 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Executor 109: resume gap closed, `maestro docs new` and `docs status`, ADR 0028 producers. Maestro re-run: `npx tsc` ok, `npx vitest run` 1955/1960; the 5 failures need the timings record that only `npm run verify` writes.
 - Left for step 110: `docs` help in `src/cli.ts`, `docs/workflow/ticket-commands.md`. For step 113: mode-only change on a moved markdown file is accepted; misleading `WARN M6` on resume.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/109-executor-result.md`.
+
+## 2026-12-12 — Phase 8c: step 110 delegated
+
+- Step 109 committed locally (`9f2ca08`), not pushed.
+- Step 110 starts: executor (sonnet), `Records:` field, `ticket check` WARNs, `stop-logbook`, skill text, leftovers of 109; briefing `delegations/110-executor-brief.md`. The third-party `grilling` skill is not edited (noted in `AUDIT.md`).
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/110-executor-brief.md`.
+
+## 2026-12-12 — Phase 8c: step 110 delivered
+
+- Executor 110: `Records:` field, five `ticket check` WARNs, `stop-logbook`, skill text. Maestro re-run: `npx tsc` ok, `npx vitest run` 1998/2003 (timing tests), `ticket check` 18 `WARN K1` for ADRs 0010 to 0027, left for the human at the gate.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/110-executor-result.md`.
+
+## 2026-12-12 — Phase 8c: step 111 delegated
+
+- Step 111 starts: executor (sonnet), alias, `setup` exit 1 outside Claude Code, compatibility matrix; briefing `delegations/111-executor-brief.md`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-brief.md`.

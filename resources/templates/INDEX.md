@@ -2,6 +2,7 @@
 ticket: <TICKET-ID>
 mode: local           # full | local, as the human chose
 status: DRAFT         # DRAFT | ANALYSIS | APPROVED | IMPLEMENTING | VERIFYING | DONE | BLOCKED
+type: other           # new-task | other; new-task requires a PRD (docs/prds/) linked here; absent means no PRD check
 updated: <YYYY-MM-DD>
 ---
 

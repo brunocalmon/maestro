@@ -158,7 +158,7 @@ describe("maestro ticket progress set", () => {
     repo = makeTicketRepo();
     const dir = seedTicket(repo);
     set("1", "a", "done");
-    expect(readFileSync(join(dir, "LOGBOOK.md"), "utf8")).toBe("# Logbook\n\n## 2026-01-01 - Phase 1: start\n\nwork\n");
+    expect(readFileSync(join(dir, "LOGBOOK.md"), "utf8")).toBe("# Logbook\n\n## 2026-01-01 - Phase 1: start\n\nwork\n- Records: none: fixture\n");
     expect(git(repo.project, "status", "--porcelain")).not.toContain("INDEX.md");
   });
 });

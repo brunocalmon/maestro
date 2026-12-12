@@ -9,10 +9,11 @@ import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow, workflowSubagents } from "../config/workflow.js";
 import { acceptedNames, KINDS_TEXT, oldLayoutHint, ROOT_FILE, ticketPath } from "../docs/layout.js";
+import { logEntries, RECORDS_FORMS } from "../ticket/records.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
 import { findCommits, findCreations, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
-  belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
+  belongsToProject, committedAfter, committedOwn, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
   lastVerification, nearestDirectory, orchestrationPlan, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
   repositoryAt, ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
@@ -194,14 +195,30 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
     found = `commits of ${repository.branch} changed files after the last one that touched ${logbook}`;
   }
   // A logbook that was deleted and not replaced is unrecorded by itself.
-  if (files.length === 0 && !(missing && changes.length > 0)) return null;
+  if (files.length === 0 && !(missing && changes.length > 0)) {
+    // Recorded: by this branch's work, so its last entry must say what it produced. An inherited logbook is not judged.
+    const worked = changes.length > 0 || committedOwn(repository, logbook);
+    return worked ? recordsDenial(repository, logbook) : null;
+  }
   const shown = files.slice(0, 3).join(", ");
   const rest = files.length > 3 ? ` and ${files.length - 3} more` : "";
   return [
     `stop-logbook: end of turn refused, once.`,
     `Rule: with workflow.enabled, work on a ticket is recorded in its LOGBOOK.md before the turn ends.`,
     `Found: ${found}${shown ? `: ${shown}${rest}` : ""} (repository ${repository.root}).`,
-    `Do: append what was done, with its results, to ${logbook}, then end the turn.`,
+    `Do: append what was done, with its results and ${RECORDS_FORMS}, to ${logbook}, then end the turn.`,
+  ].join("\n");
+}
+
+/** Why the last entry of a logbook that records the work does not end the turn, or `null`. */
+function recordsDenial(repository: Repository, logbook: string): string | null {
+  const last = logEntries(readRecord(logbook) ?? "").at(-1);
+  if (last === undefined || last.recorded) return null;
+  return [
+    `stop-logbook: end of turn refused, once.`,
+    `Rule: with workflow.enabled, each entry of a ticket's LOGBOOK.md says in a Records: line which documents it produced.`,
+    `Found: ${logbook}:${last.line}: the last entry has no valid Records line (repository ${repository.root}).`,
+    `Do: add to that entry ${RECORDS_FORMS}, then end the turn.`,
   ].join("\n");
 }
 
