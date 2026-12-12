@@ -1067,3 +1067,5 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The skills step of `setup` refused the whole set on a name clash and wrote nothing (FIND-INT-073, live); the skills already present were kept.
 - The orchestration table written in chat before the guards existed is a suggestion, not an approval: `AUDIT.md` has no approved plan, and the maestro must present its own.
 - Records: none created by this entry.
+
+- 2026-12-12, same day: the human asked to record the cause as FIND-INT-077 (`setup` never reapplied after a new version, the repository not using its own kit). Records: `docs/findings/internal/FIND-INT-077-setup-is-not-reapplied-and-the-repository-does-not-use-its-own-kit.md`.
