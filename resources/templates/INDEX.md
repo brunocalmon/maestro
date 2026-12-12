@@ -29,6 +29,7 @@ updated: <YYYY-MM-DD>
 | [Logbook](LOGBOOK.md) | Immutable diary of actions, results and decisions |
 | [Audit](AUDIT.md) | Orchestration plan and audit verdicts |
 | [Delegations](delegations/000-README.md) | Briefings and results of each delegation |
+| [Next session](NEXT-SESSION.md) | The prompt for the next session |
 
 ## Status
 

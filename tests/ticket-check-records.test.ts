@@ -324,12 +324,12 @@ describe("ticket check: the checks_from cut-off", () => {
 });
 
 describe("ticket check: records made from the delivered files", () => {
-  it("a ticket made by init has no WARN or FAIL", () => {
+  it("a ticket made by init has no FAIL and only the WARN of its undeclared scope", () => {
     repo = makeTicketRepo();
     git(repo.project, "checkout", "-b", "feat/TKT-1");
     expect(ticket(repo.project, "init", "--ticket", "TKT-1", "--mode", "full").exitCode).toBe(0);
     commit("init");
-    expect(check().filter((l) => /^(WARN|FAIL) C|check:/.test(l))).toEqual([expect.stringMatching(/ 0 WARN, 0 FAIL$/)]);
+    expect(check().filter((l) => /^(WARN|FAIL) C|check:/.test(l))).toEqual([expect.stringMatching(/^WARN C9 /), expect.stringMatching(/ 1 WARN, 0 FAIL$/)]);
   });
 
   it("the templates, filled in, are accepted", () => {
@@ -349,6 +349,6 @@ describe("ticket check: records made from the delivered files", () => {
     write(dir, { "001-antagonist-brief.md": brief, "001-antagonist-result.md": audit.slice(audit.indexOf("## Round 1")) });
     cpSync(join(RESOURCES, "delegations", "000-README.md"), join(dir, "delegations", "000-README.md"));
     commit("delegation");
-    expect(check().filter((l) => /^\w+ (C\d+|D1) /.test(l)).map((l) => l.split(" ").slice(0, 2).join(" "))).toEqual(["OK D1", "OK C6", "OK C11", "OK C12", "OK C13", "OK C14"]);
+    expect(check().filter((l) => /^\w+ (C(6|1[1-4])|D1) /.test(l)).map((l) => l.split(" ").slice(0, 2).join(" "))).toEqual(["OK D1", "OK C6", "OK C11", "OK C12", "OK C13", "OK C14"]);
   });
 });

@@ -256,7 +256,9 @@ maestro ticket check --ticket DEMO-7
 
 `--adopt` adds `PROGRESS.yaml` and `NEXT-SESSION.md`. It does not create
 `LOGBOOK.md`, which the check requires, so copy it from the template when the
-folder has none.
+folder has none. The check also fails (`C1`, `C10`) until every other page of
+`docs/tickets/_template/` is in the folder and each page is linked by `INDEX.md`;
+copy what is missing and list it.
 
 ### 4. Turn the workflow on and run a ticket
 

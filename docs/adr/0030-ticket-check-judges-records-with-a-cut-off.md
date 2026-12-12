@@ -13,8 +13,9 @@ ACCEPTED on 2026-12-12 by the human: the cut-off, option A of the
 [discussion](../discussions/2026-12-12-record-checks-severity.md), which is the
 origin. The details under "Settled while implementing" were not put to the human.
 Extends [ADR 0029](0029-ticket-check-judges-plan-and-model.md) for a ticket with
-the `checks_from` key. Addresses part of FIND-INT-091 (checks 6 and 11 to 14;
-see [FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md)).
+the `checks_from` key. Addresses FIND-INT-091: checks 6 and 11 to 14 first, then
+checks 1 to 5 and 7 to 10 (the extension below, not put to the human; see
+[FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md)).
 
 ## Context
 
@@ -93,8 +94,51 @@ plan:
 `D1` with the key: its `FAIL` lines become `WARN` while every delegation record is
 below N. Without the key, `D1` is as ADR 0029 says.
 
+## Extension: checks of the wiki and the repository
+
+Steps `C1` to `C5` and `C7` to `C10`, numbered as in FIND-INT-091. All judge the
+present state and ignore `checks_from`, except `C5`: a finding carries no
+delegation number, so with a valid key its `FAIL` is a `WARN`, and without it a
+`FAIL`. Settled while implementing:
+
+- `C1`: the pages are the files of the installed template folder
+  `<docs.root>/tickets/_template/`, without the example decision, plus
+  `adr/000-index.md`, `PROGRESS.yaml` and `NEXT-SESSION.md`. Without that folder
+  the step is a `WARN` (not checked). The template `INDEX.md` now lists
+  `NEXT-SESSION.md`.
+- `C2`: the seven states, in that letter case. Whether the status is coherent
+  with the records stays with `C6`; transitions are not judged.
+- `C3`: inline links, images and reference definitions outside fences, comments
+  and code spans; URLs and bare anchors are skipped; `#` and `?` parts are cut; a
+  leading `/` is the repository root.
+- `C4`: rows of the tables with a `Status` column. A row links a file directly in
+  the ADR folder. The ADRs of the ticket are those whose front matter has
+  `ticket: <id>`; rows for other ADRs are allowed. The status of the row is not
+  compared with the status inside the ADR.
+- `C5`: a finding is a `###` section of `FINDINGS.md`. The fields are a
+  `| Label | value |` row or a `**Label:** value` line, with the labels of the
+  template. Summary rows, other prose and the value of the type are not judged.
+- `C7`: the file of `HEAD` must be a prefix of the working file, line by line,
+  CRLF read as LF. A line inserted before the end fails too.
+- `C8`: tracked and untracked files that git does not ignore. Each pattern is a
+  regular expression matched line by line; one place per file and pattern is
+  listed.
+- `C9`: the globs are the texts between backticks under a `## Scope` heading of
+  `OVERVIEW.md`: `**/` any folders, `**` anything, `*` and `?` within a name,
+  `{a,b}`, a trailing `/` all below. Changed files are those that differ from the
+  merge base with the default branch, plus untracked ones; the ticket folder is
+  always in scope.
+- `C10`: every `.md` file below the ticket folder but `INDEX.md`. A link to
+  `delegations/` or to `delegations/000-README.md` covers the records there, which
+  grow with every delegation. Other files and hidden ones are not pages.
+
 ## Consequences / trade-offs
 
+- A ticket made before these steps, or adopted, can fail `C1` and `C10` until the
+  missing pages are copied and listed.
+- A repository that tests the test lint itself must not write a forbidden pattern
+  literally in a file the lint reads; this one builds it from two parts.
+- A `LOGBOOK.md` change that is already committed is not seen by `C7`.
 - A ticket without the key is judged strictly from its first record, so an
   existing ticket can fail until it declares `checks_from`. `doctor` reports the
   same steps.
@@ -110,6 +154,8 @@ below N. Without the key, `D1` is as ADR 0029 says.
 
 `tests/ticket-check-records.test.ts`: each step passing and failing, the cut-off,
 a ticket made by `ticket init` and the delivered templates filled in.
+`tests/ticket-check-wiki.test.ts`: `C1` to `C5` and `C7` to `C10`, passing and
+failing.
 
 ## Contracts and payloads
 

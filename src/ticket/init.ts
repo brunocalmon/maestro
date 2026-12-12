@@ -6,7 +6,7 @@ import { readText, ticketDir, ticketsDir, type Context } from "./context.js";
 import { renderNextSession, renderProgress, setFrontMatter, today } from "./files.js";
 
 /** The ADR example: the one file of the template that a ticket does not start with. */
-const ADR_EXAMPLE = "adr/0001-decision-template.md";
+export const ADR_EXAMPLE = "adr/0001-decision-template.md";
 
 /** True when anything is at `path`, a dangling symlink included. */
 function taken(path: string): boolean {

@@ -24,10 +24,12 @@ export const USAGE_TICKET_STATUS =
   "Prints the Wayfinder of the ticket. Read only; a datum it cannot read is printed as unknown (<file>: <why>).";
 export const USAGE_TICKET_CHECK =
   "usage: maestro ticket check [--ticket <id>]\n\n" +
-  "Checks the ticket folder against itself and git (T1-T4 FAIL; G1-G3, L1 WARN), and the\n" +
-  "orchestration plan against the delegation records and the agents' models (D1 FAIL), the rounds and verdict of AUDIT.md (C6),\n" +
-  "a result for each briefing (C11), its seven sections (C12), the verdict of an antagonist result (C13) and the plan's\n" +
-  "columns, date and order (C14); checks_from in INDEX.md turns the FAIL of older delegations into WARN. Every step runs. Read only.";
+  "Checks the ticket folder, git and the records. FAIL: structure (T1-T4), the pages, front matter, links, ADR index,\n" +
+  "LOGBOOK.md history and listed pages (C1-C4, C7, C10), the finding fields (C5), the test lint (C8), the orchestration\n" +
+  "plan and the agents' models (D1), verdict rounds, briefings, results and the plan's form (C6, C11-C14). WARN: git\n" +
+  "(G1-G3), progress against LOGBOOK.md (L1-L3), the docs layout (S1; the old one is a FAIL), origins (K1-K3),\n" +
+  "temporary paths (O1), files outside the declared scope (C9). checks_from in INDEX.md turns into WARN the FAIL of C5,\n" +
+  "and of C6, C11-C14 and D1 for older delegations. Every step runs. Read only.";
 export const USAGE_TICKET =
   "usage: maestro ticket <init|progress set|status|check> ...\n\n" +
   "  init --ticket <id> --mode full|local   Create the ticket folder from the template.\n" +

@@ -12,9 +12,9 @@ import { isReadableFile, readText, ticketDir, type Context } from "./context.js"
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
 import { checkDelegationRecords, NOT_A_DELEGATION } from "./record-checks.js";
 import { logEntries, notFiles, RECORDS_FORMS } from "./records.js";
+import { checkWiki, documentsOf, isFile, lf, notChecked, unquoted } from "./wiki-checks.js";
 
 const FILES = ["INDEX.md", "LOGBOOK.md", "PROGRESS.yaml", "NEXT-SESSION.md"] as const;
-const notChecked = (id: string, why: string): Step => warn(id, `not checked: ${why}`);
 
 /** T1: the front matter of INDEX.md names this ticket and a valid mode. A file that is there but cannot be read is a FAIL. */
 function checkIndex(dir: string, id: string): Step {
@@ -96,36 +96,11 @@ function checkRecords(top: string, logbook: string): Step[] {
   return [l2, ...missing.map((m) => warn("L3", `LOGBOOK.md:${m.line}: Records lists ${m.path}, which does not exist as a file; create or restore it, or append to the entry a new Records line with the correct path`))];
 }
 
-/** The `*.md` files directly in `<top>/<folder>`, the README aside, with their text and front matter (empty when there is none). */
-function documentsOf(top: string, folder: string): { path: string; text: string; front: Record<string, string> }[] {
-  let names: string[];
-  try {
-    names = readdirSync(join(top, folder)).filter((n) => n.endsWith(".md") && n !== ROOT_FILE).sort();
-  } catch {
-    return [];
-  }
-  return names.flatMap((name) => {
-    const raw = readText(join(top, folder, name));
-    if (raw === null) return [];
-    const text = lf(raw);
-    const front = frontMatter(text);
-    return [{ path: `${folder}/${name}`, text, front: typeof front === "string" ? {} : front }];
-  });
-}
-
-/** A CRLF file is read like an LF one. */
-const lf = (text: string): string => text.replace(/\r\n/g, "\n");
-
-/** A front matter value without its YAML quotes. */
-const unquoted = (value: string | undefined): string | undefined => value?.replace(/^(["'])(.*)\1$/, "$2");
-
 /** A path, as written or linked, that ends in a file of `rfcs/` or `discussions/`. */
 const ORIGIN = /(?<![\w./-])(?:[\w.-]*\/)*(?:rfcs|discussions)\/[\w.-]+\.md(?![\w-])/g;
 
 /** The text a reader sees: nothing inside a code fence or an HTML comment. */
 const shownText = (text: string): string => markdownLines(text).join("\n").replace(/<!--[\s\S]*?-->/g, "");
-
-const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
 
 /**
  * Whether the ADR at `path` cites an RFC or a discussion that exists, from its own folder, the repository root or the docs root.
@@ -374,6 +349,7 @@ export function ticketSteps(ctx: Context, id: string): Step[] {
   steps.push(...checkOutside(dir));
   steps.push(...checkOrigins(ctx, id), checkPrd(ctx, dir));
   steps.push(...checkLayout(ctx));
+  steps.push(...checkWiki(ctx, id, defaultBranch(ctx.top)));
   steps.push(...checkDelegationRecords(ctx.top, dir, checkPlan(ctx.top, dir)));
   return steps;
 }

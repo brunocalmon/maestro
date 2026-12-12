@@ -211,15 +211,21 @@ function checkPlanRecord(top: string, dir: string, records: readonly string[], f
   return [ok("C14", `the plan has its columns and a date; ${when}; who wrote the approval cannot be judged`)];
 }
 
+/** `checks_from` of INDEX.md: what is written, and the number it means (`null` when absent or not a positive integer). */
+export function cutOff(dir: string): { declared: string | undefined; from: number | null } {
+  const index = frontMatter(readText(join(dir, "INDEX.md")) ?? "");
+  const declared = typeof index === "string" ? undefined : index.checks_from?.replace(/^(["'])(.*)\1$/, "$2");
+  return { declared, from: declared !== undefined && /^[1-9]\d*$/.test(declared) ? Number(declared) : null };
+}
+
 /**
  * Checks 6 and 11 to 14, after `plan`, the steps of D1. A record of a delegation below `checks_from` of INDEX.md is
  * WARN where it would be FAIL; an invalid value is a WARN and everything is judged strictly.
  */
 export function checkDelegationRecords(top: string, dir: string, plan: readonly Step[]): Step[] {
+  const { declared, from } = cutOff(dir);
   const index = frontMatter(readText(join(dir, "INDEX.md")) ?? "");
   const value = (key: string): string | undefined => (typeof index === "string" ? undefined : index[key]?.replace(/^(["'])(.*)\1$/, "$2"));
-  const declared = value("checks_from");
-  const from = declared !== undefined && /^[1-9]\d*$/.test(declared) ? Number(declared) : null;
   const steps: Step[] = [];
   if (declared !== undefined && from === null) steps.push(warn("C0", `INDEX.md: checks_from "${declared}" is not a positive integer; every record is judged strictly`));
 

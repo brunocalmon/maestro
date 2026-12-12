@@ -1252,3 +1252,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Steps `C6` and `C11` to `C14` with the `checks_from` cut-off (2.1.115, ADR 0030); `ticket check` 17 OK, 4 WARN, 0 FAIL.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/123-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/124-executor-brief.md`, `docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md`
+
+## 2026-12-12 — Step 124 delivered
+
+- Steps `C1` to `C5` and `C7` to `C10` (2.1.116): the 14 checks of criterion 9 exist. `npm run verify` exit 0, 2218 tests.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/124-executor-result.md`, `docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md`

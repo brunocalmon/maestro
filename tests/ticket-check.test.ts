@@ -22,10 +22,10 @@ describe("maestro ticket check", () => {
     good();
     const r = check();
     expect(r.exitCode).toBe(0);
-    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "OK T4", "OK G1", "OK G2", "OK G3", "OK L1", "OK L2", "OK L3", "OK O1", "OK K1", "OK K2", "OK K3", "OK S1", "OK D1", "OK C6", "OK C11", "OK C12", "OK C13", "OK C14"]);
+    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "OK T4", "OK G1", "OK G2", "OK G3", "OK L1", "OK L2", "OK L3", "OK O1", "OK K1", "OK K2", "OK K3", "OK S1", "OK C1", "OK C2", "OK C3", "OK C4", "OK C5", "OK C7", "OK C8", "OK C9", "OK C10", "OK D1", "OK C6", "OK C11", "OK C12", "OK C13", "OK C14"]);
     expect(find(r, "T1")).toBe("OK T1 INDEX.md: ticket TKT-1, mode full");
     expect(find(r, "T3")).toBe("OK T3 PROGRESS.yaml valid, 1 entries");
-    expect(outLines(r).at(-1)).toBe("check: 21 OK, 0 WARN, 0 FAIL");
+    expect(outLines(r).at(-1)).toBe("check: 30 OK, 0 WARN, 0 FAIL");
   });
 
   it("does not stop at the first FAIL, exits 1, and counts each level", () => {
@@ -34,8 +34,8 @@ describe("maestro ticket check", () => {
     const r = check();
     expect(r.exitCode).toBe(1);
     expect(find(r, "T4")).toBe("FAIL T4 NEXT-SESSION.md has no maestro:next-session:end marker");
-    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "FAIL T4", "OK G1", "OK G2", "OK G3", "WARN L1", "OK L2", "OK L3", "OK O1", "OK K1", "OK K2", "OK K3", "OK S1", "OK D1", "OK C6", "OK C11", "OK C12", "OK C13", "OK C14"]);
-    expect(outLines(r).at(-1)).toBe("check: 19 OK, 1 WARN, 1 FAIL");
+    expect(kinds(r)).toEqual(["OK T1", "OK T2", "OK T3", "FAIL T4", "OK G1", "OK G2", "OK G3", "WARN L1", "OK L2", "OK L3", "OK O1", "OK K1", "OK K2", "OK K3", "OK S1", "OK C1", "OK C2", "OK C3", "OK C4", "OK C5", "OK C7", "OK C8", "OK C9", "OK C10", "OK D1", "OK C6", "OK C11", "OK C12", "OK C13", "OK C14"]);
+    expect(outLines(r).at(-1)).toBe("check: 28 OK, 1 WARN, 1 FAIL");
   });
 
   it("WARNs alone keep exit 0", () => {
@@ -345,7 +345,7 @@ describe("maestro ticket check", () => {
 
     it("does not flag a word that only contains tmp, and keeps exit 0 with the WARN", () => {
       expect(o1({ "a.md": "see src/tmp/x and mytmp/y and https://e.com/tmp/z\n" })).toEqual(["OK O1 no record cites evidence outside the repository"]);
-      o1({ "a.md": "/tmp/x\n" });
+      o1({ "QUESTIONS.md": "/tmp/x\n" });
       expect(check().exitCode).toBe(0);
     });
 

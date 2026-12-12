@@ -27,3 +27,11 @@ The prompt also asks for read-only MCP tools `ticket_status` and `ticket_check`;
 Records of CLAUDE-KIT-001 made before these checks would not pass them: of 115
 briefs, 84 have the 7 sections in order and 13 have no result file; of 24
 antagonist results, 15 have a `VERDICT:` line.
+
+## Status
+
+2026-12-12: the table above is the state before the work. Checks 6 and 11 to 14
+were implemented in step 123, checks 1 to 5 and 7 to 10 in step 124
+([ADR 0030](../../adr/0030-ticket-check-judges-records-with-a-cut-off.md)). Open
+until step 124 is reviewed. The MCP tools `ticket_status` and `ticket_check` are
+still not there.

@@ -19,7 +19,7 @@ The tests are green with evidence, and the ticket is to be verified, delivered o
   - `full`: the last `## Round <N> — verification` section of `AUDIT.md` ends in the line `VERDICT: APPROVED`. Only with an optional antagonist, a row under `## Skips and overrides` whose "Skip or override" starts with `skip verification` or `override verification`, with its reason, does instead.
   - `local`: the last `## Delivery checklist` section of `LOGBOOK.md` has at least one item, and every item is `- [x] <criterion> — <evidence>` on one line, both parts filled.
 - Merge only with peer approval. Cleanup only after `verify` is green on the updated default branch (`maestro task close`).
-- Run `maestro ticket check` before the PR is made ready (`gh pr ready`) and before any phase gate: fix every `FAIL`, report every `WARN` to the human (the `LOGBOOK.md` wins over `PROGRESS.yaml`). The command checks structure, git and drift; it cannot force the call, so run it yourself.
+- Run `maestro ticket check` before the PR is made ready (`gh pr ready`) and before any phase gate: fix every `FAIL`, report every `WARN` to the human (the `LOGBOOK.md` wins over `PROGRESS.yaml`). The command checks the structure and records of the ticket (`LOGBOOK.md` only gains lines), the test lint, the files outside the `## Scope` of `OVERVIEW.md`, git and drift; it cannot force the call, so run it yourself.
 - A conformance failure is a finding: set `status: IMPLEMENTING` and go back to `ticket-tdd`.
 
 ## Steps

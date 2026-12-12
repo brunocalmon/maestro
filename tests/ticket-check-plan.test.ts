@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stringify } from "yaml";
 import { AGENTS_DIR, defaultAgentDeclarations } from "../src/config/schema";
@@ -54,6 +54,7 @@ describe("ticket check D1: the orchestration plan", () => {
   it("FAILs when there is a delegation record and no AUDIT.md", () => {
     setup();
     record();
+    rmSync(join(dir, "AUDIT.md"));
     const r = d1();
     expect(r.exitCode).toBe(1);
     expect(r.lines).toHaveLength(1);

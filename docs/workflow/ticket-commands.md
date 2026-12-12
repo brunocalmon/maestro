@@ -16,7 +16,7 @@ of redoing the work by hand. The decision is
 | `maestro ticket init --ticket <id> --adopt` | For a ticket folder that predates the tool: reads the mode from `INDEX.md` and creates only what is missing, an empty `PROGRESS.yaml` and `NEXT-SESSION.md` (or appends an empty delimited block to a `NEXT-SESSION.md` without markers). Never overwrites, never edits `INDEX.md`, no git; with nothing missing it says so and exits 0. |
 | `maestro ticket progress set --phase <n> --category <name> --status <s> [--ticket <id>]` | The only writer of `PROGRESS.yaml`; `<s>` is `pending`, `in-progress` or `done`. |
 | `maestro ticket status [--ticket <id>]` | Read only. Prints the Wayfinder block and the next-session prompt; a datum it cannot read is `unknown (<file>: <why>)`, never inferred. |
-| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Step `D1`: the orchestration plan and the agents' models (`FAIL`, see below). Steps `C6` and `C11` to `C14`: verdict rounds, briefings, results and the form of the plan (`FAIL`, see below). Exit 1 only with a `FAIL`. The record checks, `D1` and the `C` steps are below. |
+| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Step `D1`: the orchestration plan and the agents' models (`FAIL`, see below). Steps `C1` to `C5` and `C7` to `C10`: the wiki and the repository (see below). Steps `C6` and `C11` to `C14`: verdict rounds, briefings, results and the form of the plan (`FAIL`, see below). Exit 1 only with a `FAIL`. The record checks, `D1` and the `C` steps are below. |
 
 `ticket check` also checks what was recorded. Each finding of these steps is a
 `WARN`, never a `FAIL`:
@@ -80,8 +80,27 @@ holds the exact rules):
 | `C13` | a `NNN-antagonist-result.md` lacks the table of 9 criteria or a valid `VERDICT:` line | record the verdict as returned |
 | `C14` | the approved plan lacks a column or a date, or git shows the first delegation record committed before an approved plan | complete the plan; the order cannot be repaired |
 
+The other `C` steps judge the wiki and the repository as they are now; the exact
+rules are in the same ADR:
+
+| Step | Reports | Level |
+| --- | --- | --- |
+| `C1` | a page `ticket init` creates is missing: the files of the template folder but the example decision, `adr/000-index.md`, `PROGRESS.yaml`, `NEXT-SESSION.md` | `FAIL`; `WARN` when the template folder is missing |
+| `C2` | the front matter of `INDEX.md` does not parse, or `status` is not `DRAFT`, `ANALYSIS`, `APPROVED`, `IMPLEMENTING`, `VERIFYING`, `DONE` or `BLOCKED` | `FAIL` |
+| `C3` | a relative link, image or reference of `INDEX.md` does not resolve (anchors are not checked) | `FAIL` |
+| `C4` | a row of a `Status` table of `adr/000-index.md` links no file of the ADR folder or its status is not `PROPOSED`, `ACCEPTED`, `SUPERSEDED` or `REJECTED`; an ADR with `ticket: <id>` has no row | `FAIL` |
+| `C5` | a `###` block of `FINDINGS.md` lacks a filled type, evidence, new ticket or before/after the merge | `FAIL`; `WARN` with `checks_from` |
+| `C7` | `LOGBOOK.md` no longer starts with every line of its version in `HEAD` | `FAIL` |
+| `C8` | a regular expression of `workflow.test_lint.forbidden_patterns` matches a line of a file of `workflow.test_lint.paths` (tracked or untracked, not ignored) | `FAIL`; `WARN` when the config is invalid, and the defaults are used |
+| `C9` | a file changed since the branch left the default branch, uncommitted ones included, matches no glob written between backticks under `## Scope` in `OVERVIEW.md` (the ticket folder always counts as in scope); or there is no such glob | `WARN` |
+| `C10` | a `.md` file of the ticket folder is not linked by `INDEX.md` (a link to `delegations/` or its `000-README.md` covers that folder) | `FAIL` |
+
+A ticket adopted with `--adopt`, or made before these steps, can fail `C1` and
+`C10` until the missing pages are copied from the template and listed.
+
 `checks_from: <N>` in the front matter of `INDEX.md` turns the `FAIL` of records
-of delegations numbered below N into `WARN`, for `C6`, `C11` to `C14` and `D1`.
+of delegations numbered below N into `WARN`, for `C6`, `C11` to `C14` and `D1`,
+and every `FAIL` of `C5`, whose findings carry no number.
 Any value that is not a positive integer is `WARN C0`, and everything is judged
 strictly.
 
