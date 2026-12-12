@@ -1229,3 +1229,16 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `ticket check` D1 and `doctor` judge the approved plan and the declared models (2.1.114); `ticket check` 15 OK, 1 WARN (ADR 0029 cites no origin). ADR 0029 is PROPOSED.
 - `doctor` exit 1 here is FIND-INT-044, present before step 119. The 0028 row of the ticket's ADR index was added.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/120-antagonist-brief.md`, `docs/adr/0029-ticket-check-judges-plan-and-model.md`
+
+## 2026-12-12 — Phase 9: round 1 rejected; step 122 delegated
+
+- The antagonist rejected: criterion 9 not met as written, spec and matrix behind the code, ADR 0029 not accepted, evidence pending. Code and tests green (2139).
+- Waiting for the human: criterion 9 and ADR 0029. Step 122 fixes the documentation and records the small findings.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/120-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/122-executor-brief.md`
+
+## 2026-12-12 — Human decided criterion 9 and ADR 0029
+
+- Criterion 9: option B, implement the checks now. ADR 0029 accepted, with its discussion record.
+- The list of the 14 checks was found in the transcript of the first session and saved as FIND-INT-091.
+- The implementation plan is presented to the human; nothing is delegated yet.
+- Records: `docs/findings/internal/FIND-INT-091-ticket-check-lacks-most-of-the-14-checks.md`, `docs/adr/0029-ticket-check-judges-plan-and-model.md`, `docs/discussions/2026-12-12-ticket-check-plan-and-model.md`

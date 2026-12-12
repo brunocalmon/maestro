@@ -1,0 +1,29 @@
+# FIND-INT-091 — `ticket check` lacks most of the 14 checks of criterion 9
+
+Found on 2026-12-12, when the human asked for criterion 9 to be implemented as
+written. The list is translated from the task prompt, which is not in the
+repository. State read in `src/ticket/check.ts` at afd79ed.
+
+| # | Check of the task prompt | Today |
+| --- | --- | --- |
+| 1 | All pages and `adr/000-index.md` present | Partial: `T2`, four files |
+| 2 | Front matter of `INDEX.md` valid, `status` coherent with the state machine | Partial: `T1`, ticket and mode |
+| 3 | Relative links of `INDEX.md` resolve | Missing |
+| 4 | ADR index lists exactly the ticket's ADRs, each with a valid status | Missing |
+| 5 | Each finding of `FINDINGS.md` has the fields of the contract | Missing |
+| 6 | Each round of `AUDIT.md` has the 9 criteria; `APPROVED` only with 9 `PASS`; at most 3 rounds before escalation; `status` from `APPROVED` on needs an approved verdict | Missing |
+| 7 | `LOGBOOK.md` is append-only against `HEAD` | Missing |
+| 8 | Test lint: forbidden patterns in the configured paths fail | Missing; the config keys exist |
+| 9 | Changed files outside the scope of `OVERVIEW.md` warn | Missing |
+| 10 | Every page of the ticket folder is listed in `INDEX.md` | Missing |
+| 11 | Every delegation brief has its result | Missing |
+| 12 | Every brief has the 7 sections, in order | Missing |
+| 13 | Every antagonist result has the 9 criteria and a `VERDICT:` line | Missing |
+| 14 | Approved orchestration plan before the first delegation; model above default needs approval | Partial: `D1` |
+
+The prompt also asks for read-only MCP tools `ticket_status` and `ticket_check`;
+`src/mcp/` has neither. Criterion 9 does not name them.
+
+Records of CLAUDE-KIT-001 made before these checks would not pass them: of 115
+briefs, 84 have the 7 sections in order and 13 have no result file; of 24
+antagonist results, 15 have a `VERDICT:` line.

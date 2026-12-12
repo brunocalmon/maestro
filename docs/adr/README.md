@@ -27,7 +27,7 @@ The ADRs of this project. The rules below are decided in
 | 0026 | Product principles stated by the human at the Phase 6 gate | ACCEPTED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](0026-product-principles-of-the-phase-6-gate.md) |
 | 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | ACCEPTED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](0027-maestro-ticket-and-progress-index.md) |
 | 0028 | Structure of the docs wiki, produced and kept by the tool | ACCEPTED | Documentation, `maestro docs`, guards | [0028-docs-wiki-structure.md](0028-docs-wiki-structure.md) |
-| 0029 | `ticket check` and `doctor` judge the orchestration plan and the declared models | PROPOSED | Delegation, `maestro ticket` | [0029-ticket-check-judges-plan-and-model.md](0029-ticket-check-judges-plan-and-model.md) |
+| 0029 | `ticket check` and `doctor` judge the orchestration plan and the declared models | ACCEPTED | Delegation, `maestro ticket` | [0029-ticket-check-judges-plan-and-model.md](0029-ticket-check-judges-plan-and-model.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change

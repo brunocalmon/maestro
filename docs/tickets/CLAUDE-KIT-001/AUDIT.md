@@ -645,8 +645,18 @@ The maestro then checks the result by repeating the main commands. No antagonist
 | 120 | `antagonist`, sonnet (reads and judges) | native subagent | nine criteria, the code diff, the evidence | verdict |
 | fixes | `executor`, sonnet | native subagent | the findings | fix; at most 3 rounds of verdict |
 | 121 | `executor`, sonnet (one workflow file) | native subagent, in parallel with 119 | `delegations/121-executor-brief.md` | short coverage comment in the CI, no ANSI, updated in place |
+| 122 | `executor`, sonnet (documentation; fix of round 1) | native subagent | `delegations/122-executor-brief.md` | spec and matrix agree with the code; non-blocking findings recorded |
 | maestro | this session | — | the results | evidence, matrix, final report, CI, `gh pr ready` |
 
 **Decision:** approved by the human (2026-12-12, "concordo"): implement criterion 9, run the antagonist and mark PR 13 ready when it approves. Stop only for a decision the verdict asks of the human or after 3 rounds. No merge.
 
 Row 121 was added on 2026-12-12 at the human's request ("urgente ... tem como consertar isso rapido não em paralelo por um subagent?"): the CI pasted the whole test output into a new PR comment on every run.
+
+## Round 1 — Phase 9 verification (delegation 120, 2026-12-12)
+
+Result: `delegations/120-antagonist-result.md`. Criterion 9 is not met as written (F1,
+human decision), the spec and matrix contradict the code (F2), ADR 0029 waits for the
+human (F3) and the maestro's records and evidence are pending (F4). Fix of F2 and the
+record of the non-blocking findings: step 122.
+
+VERDICT: REJECTED

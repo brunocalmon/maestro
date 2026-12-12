@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-12
 ---
 
@@ -9,7 +9,8 @@ updated: 2026-12-12
 
 ## Status
 
-PROPOSED on 2026-12-12. Not yet accepted by the human.
+ACCEPTED on 2026-12-12 by the human. Origin:
+[discussion](../discussions/2026-12-12-ticket-check-plan-and-model.md).
 Extends [ADR 0017](0017-cheapest-model-approved-plan.md) and
 [ADR 0024](0024-delegation-needs-recorded-plan.md): it replaces the consequence
 of ADR 0024 that says `ticket check` and `doctor` do not check the plan.
