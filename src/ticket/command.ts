@@ -24,7 +24,8 @@ export const USAGE_TICKET_STATUS =
   "Prints the Wayfinder of the ticket. Read only; a datum it cannot read is printed as unknown (<file>: <why>).";
 export const USAGE_TICKET_CHECK =
   "usage: maestro ticket check [--ticket <id>]\n\n" +
-  "Checks the ticket folder against itself and git (T1-T4 FAIL; G1-G3, L1 WARN); every step runs. Read only.";
+  "Checks the ticket folder against itself and git (T1-T4 FAIL; G1-G3, L1 WARN), and the\n" +
+  "orchestration plan against the delegation records and the agents' models (D1 FAIL); every step runs. Read only.";
 export const USAGE_TICKET =
   "usage: maestro ticket <init|progress set|status|check> ...\n\n" +
   "  init --ticket <id> --mode full|local   Create the ticket folder from the template.\n" +

@@ -636,3 +636,17 @@ The maestro then checks the result by repeating the main commands. No antagonist
 | maestro | this session | — | the result | check, gate 8, push, draft PR |
 
 **Decision:** approved by the human (2026-12-12): fix the installation, then, without asking again, close the Phase 8 gate and open the PR. The maestro opens it as a draft, because Phase 9 and FIND-INT-086 are open. No merge.
+
+## Orchestration plan — Phase 9, to `gh pr ready` (2026-12-12)
+
+| Agent | Profile and model | Route | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 119 | `executor`, sonnet (bounded code change) | native subagent | `delegations/119-executor-brief.md` | global criterion 9 implemented, with tests |
+| 120 | `antagonist`, sonnet (reads and judges) | native subagent | nine criteria, the code diff, the evidence | verdict |
+| fixes | `executor`, sonnet | native subagent | the findings | fix; at most 3 rounds of verdict |
+| 121 | `executor`, sonnet (one workflow file) | native subagent, in parallel with 119 | `delegations/121-executor-brief.md` | short coverage comment in the CI, no ANSI, updated in place |
+| maestro | this session | — | the results | evidence, matrix, final report, CI, `gh pr ready` |
+
+**Decision:** approved by the human (2026-12-12, "concordo"): implement criterion 9, run the antagonist and mark PR 13 ready when it approves. Stop only for a decision the verdict asks of the human or after 3 rounds. No merge.
+
+Row 121 was added on 2026-12-12 at the human's request ("urgente ... tem como consertar isso rapido não em paralelo por um subagent?"): the CI pasted the whole test output into a new PR comment on every run.

@@ -1206,3 +1206,26 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Branch pushed and PR 13 opened as a draft; the `test` job passed, `docker` and `release` were skipped.
 - Records: `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Phase 9 started: step 119 delegated
+
+- The human approved the plan up to `gh pr ready`, implementing global criterion 9 (FIND-INT-086).
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-brief.md`
+
+## 2026-12-12 — Step 121 delegated: short CI coverage comment
+
+- The human asked for an urgent fix, in parallel with step 119: the CI pasted the raw test output into a new PR comment on every run.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/121-executor-brief.md`
+
+## 2026-12-12 — Step 121 pushed; step 119 still running
+
+- CI fix committed (8bcc5b7) and pushed from a clean temporary worktree: the pre-push hook checks the working tree, which held the unfinished step 119; the hook ran and passed on the pushed commit.
+- `tests/rename-ci-workflow.test.ts` 8 of 8. The comment from a real CI run is not yet checked.
+- Step 119 (executor) still has uncommitted changes in `src/` and `tests/`, not reviewed.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/121-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-brief.md`
+
+## 2026-12-12 — Step 119 checked; step 120 delegated
+
+- `ticket check` D1 and `doctor` judge the approved plan and the declared models (2.1.114); `ticket check` 15 OK, 1 WARN (ADR 0029 cites no origin). ADR 0029 is PROPOSED.
+- `doctor` exit 1 here is FIND-INT-044, present before step 119. The 0028 row of the ticket's ADR index was added.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/120-antagonist-brief.md`, `docs/adr/0029-ticket-check-judges-plan-and-model.md`

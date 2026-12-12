@@ -31,4 +31,4 @@ entries:
     status: done
   - phase: 9
     category: phase
-    status: pending
+    status: in-progress

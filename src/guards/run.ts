@@ -14,7 +14,7 @@ import { freshSession, type SessionEvent } from "./fresh-session.js";
 import { findCommits, findCreations, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
   belongsToProject, committedAfter, committedOwn, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
-  lastVerification, nearestDirectory, orchestrationPlan, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
+  lastVerification, nearestDirectory, planObstacle, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
   repositoryAt, ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
 
@@ -222,21 +222,6 @@ function recordsDenial(repository: Repository, logbook: string): string | null {
     `Found: ${logbook}:${last.line}: the last entry has no valid Records line${absent.length > 0 ? ` (not an existing file: ${absent.join(", ")})` : ""} (repository ${repository.root}).`,
     `Do: append to that entry a new Records line (the last one counts), ${RECORDS_FORMS}, then end the turn.`,
   ].join("\n");
-}
-
-/** The word `approved` alone, or followed by one of `,` `.` `;` `:`, by `—` (after optional spaces), or by a space and `by`, `on` or `per`. */
-const APPROVAL = /^approved(?:$|[,.;:]|\s*—|\s+(?:by|on|per)(?![\p{L}\p{N}_]))/iu;
-const APPROVAL_WORDING = "\"approved\", \"approved,\" (or . ; :), \"approved —\" (the dash may follow after spaces), \"approved by\", \"approved on\" or \"approved per\"";
-
-/** What the ticket's `AUDIT.md` lacks to show an approved plan, or `null` when it shows one. */
-function planObstacle(file: string): string | null {
-  const audit = readRecord(file);
-  if (audit === null) return "the file is missing or cannot be read";
-  const plan = orchestrationPlan(audit);
-  if (plan === null) return "there is no \"## Orchestration plan\" section";
-  if (!plan.filled) return "the \"## Orchestration plan\" section has no filled row in its table";
-  if (plan.decision === null) return "the \"## Orchestration plan\" section has no \"**Decision:**\" line";
-  return APPROVAL.test(plan.decision) ? null : `the line "**Decision:** ${plan.decision}" is not "approved" alone or followed as ${APPROVAL_WORDING}`;
 }
 
 /** A ticket branch without its folder has no `AUDIT.md`, so it has no approved plan either. */

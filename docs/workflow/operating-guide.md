@@ -339,6 +339,12 @@ maestro asks again when the model or the cost changes. With the workflow on, the
 ticket branch until the plan is recorded as approved. It does not compare the
 call with the rows or check the model, and other agent types are not covered.
 
+After the fact, `maestro ticket check` fails (`D1`) when the ticket has a
+delegation record and no approved plan, or when an agent declares a model above
+the factory default of its role and no approved plan has a row for that role and
+model. `maestro doctor` reports the same on a ticket branch with the workflow on.
+The rules are in [ticket commands](ticket-commands.md).
+
 ### Profiles and how a model is chosen
 
 The `agents` block of `.maestro/config.yaml` defines each agent's description,
@@ -357,7 +363,7 @@ definition edited by hand is kept and `doctor` warns that it differs. A
 The model for a task is the cheapest one that can handle it (usually `haiku` or
 `sonnet`). A larger one is used only when you ask for it explicitly. The maestro
 states the recommended model in the table and why; you decide. Nothing checks the
-model used.
+model used in a call; `ticket check` judges the model an agent definition declares.
 
 ### The briefing
 
@@ -422,7 +428,7 @@ command checks that the antagonist ran, the number of rounds or the briefing.
 | Command | Purpose |
 | --- | --- |
 | `maestro setup [--target claude-code] [--alias <name>]` | Install or refresh the kit in a project |
-| `maestro doctor` | Report missing or edited parts |
+| `maestro doctor` | Report missing or edited parts; on a ticket branch with the workflow on, also the `ticket check` findings |
 | `maestro docs init` | Create the missing folders and pages of the docs layout |
 | `maestro docs new brainstorm\|discussion\|prd\|rfc\|issue <topic> [--ticket <id>]` | New document with the right name and front matter |
 | `maestro docs status` | List the documents and their status |
@@ -474,8 +480,9 @@ anomaly in FINDINGS.md and tell the human. Commit these records on that branch; 
   installed, permanent copy, not from a temporary worktree of the kit. On a
   machine where that path does not exist, `maestro` must be on `PATH`, or the
   workflow hooks allow the action with a warning.
-- `maestro doctor` does not run `ticket check` and does not look at the
-  orchestration plan or the model. `ticket check` does not check the plan,
+- `ticket check` (step `D1`) and `doctor` judge the orchestration plan and the
+  model each agent of the project declares, not the model passed in one call, and
+  they see a delegation only by its record in `delegations/`. No command checks
   verdicts or briefings.
 - The hooks are partial. Read their limits in the
   [enforcement matrix](enforcement-matrix.md) before relying on one.

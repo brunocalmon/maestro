@@ -16,10 +16,10 @@ of redoing the work by hand. The decision is
 | `maestro ticket init --ticket <id> --adopt` | For a ticket folder that predates the tool: reads the mode from `INDEX.md` and creates only what is missing, an empty `PROGRESS.yaml` and `NEXT-SESSION.md` (or appends an empty delimited block to a `NEXT-SESSION.md` without markers). Never overwrites, never edits `INDEX.md`, no git; with nothing missing it says so and exits 0. |
 | `maestro ticket progress set --phase <n> --category <name> --status <s> [--ticket <id>]` | The only writer of `PROGRESS.yaml`; `<s>` is `pending`, `in-progress` or `done`. |
 | `maestro ticket status [--ticket <id>]` | Read only. Prints the Wayfinder block and the next-session prompt; a datum it cannot read is `unknown (<file>: <why>)`, never inferred. |
-| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Exit 1 only with a `FAIL`. The record checks are below. |
+| `maestro ticket check [--ticket <id>]` | Read only. Structure (`FAIL`), coherence with git (`WARN`) and drift against `LOGBOOK.md` (`WARN`, the LOGBOOK wins). Step `S1`: a drift of the docs layout is a `WARN`; the old layout is a `FAIL` (every path is wrong until `maestro docs migrate` runs). Step `D1`: the orchestration plan and the agents' models (`FAIL`, see below). Exit 1 only with a `FAIL`. The record checks and `D1` are below. |
 
-`ticket check` also checks what was recorded. Each finding is a `WARN`, never a
-`FAIL`:
+`ticket check` also checks what was recorded. Each finding of these steps is a
+`WARN`, never a `FAIL`:
 
 | Step | `WARN` when | What to do |
 | --- | --- | --- |
@@ -55,6 +55,22 @@ have no RFC or discussion. An ADR whose file name starts with a lower `NNNN-` is
 ignored by `K1`; a file without that number is checked. Absent, every ADR is
 checked. Any other value is reported by `check`, `setup` and `doctor`, and every
 ADR is checked. `setup` never adds the key and keeps the one you wrote.
+
+Step `D1` judges the orchestration plan
+([ADR 0029](../adr/0029-ticket-check-judges-plan-and-model.md), proposed):
+
+| `D1` | When | What to do |
+| --- | --- | --- |
+| `FAIL` | the ticket has a delegation record (a file in `delegations/` other than `README.md`, `000-README.md` and `briefing.md`) and `AUDIT.md` has no approved plan, read as `guard-delegation-plan` reads it | present the plan and record the person's decision |
+| `FAIL` | an agent of the project declares a model ranked above the factory default of its role and no approved plan section of `AUDIT.md` has a row with the role under `Agent` and the model under `Chosen model` | get the model approved in a plan, or lower it |
+| `WARN` | a model name is outside the ranking, or the agents' models cannot be read | use a ranked name, or fix the config |
+
+The rank is `haiku` < `sonnet` < `opus`, `fable`; `inherit` is never judged. A
+model passed in one delegation call is not seen.
+
+With `workflow.enabled`, on a ticket branch whose ticket folder exists,
+`maestro doctor` runs this check too: each `FAIL` step is a doctor `FAIL` (exit
+1) and each `WARN` step a doctor `WARN`. It writes nothing.
 
 The `stop-logbook` hook also blocks the end of a turn, once, when this branch's
 work is recorded in `LOGBOOK.md` but its last entry has no valid `Records:` line,

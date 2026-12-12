@@ -175,6 +175,32 @@ function plan(root: string, config: ConfigData): { agents: Rendered[] } | { refu
   };
 }
 
+/** The model one enabled agent declares, under the role whose factory default it is measured against. */
+export interface DeclaredModel {
+  name: string;
+  role: AgentName;
+  model: string;
+}
+
+/**
+ * The models of the agents `plan` renders: the maestro and the `maestro.subagents` entries, or the three default agents.
+ * Without a config file there are none; `problem` says why they cannot be told. Reads only.
+ */
+export function declaredModels(root: string): { agents: DeclaredModel[]; problem: string | null } {
+  const loaded = loadConfigFile(join(root, CONFIG_PATH));
+  if (loaded === null) return { agents: [], problem: null };
+  if ("reason" in loaded) return { agents: [], problem: `${CONFIG_PATH} ${loaded.reason}` };
+  const config = loaded.data as ConfigData;
+  const list = resolveSubagents(root, config.maestro?.subagents, realAgentEnvironment());
+  if (list.problems.length > 0) return { agents: [], problem: list.problems.map(describeProblem).join("; ") };
+  const names: readonly AgentName[] = list.agents.length === 0 ? AGENT_NAMES : ["maestro"];
+  const defaults = names.flatMap((name) => {
+    const { enabled, model } = config.agents?.[name] ?? {};
+    return enabled === true && typeof model === "string" && model ? [{ name, role: name, model }] : [];
+  });
+  return { agents: [...defaults, ...list.agents.map(({ name, role, model }) => ({ name, role, model }))], problem: null };
+}
+
 /** `lstat`, so a symlink counts as something already there, dangling or not. */
 function stat(path: string): Stats | null {
   try {

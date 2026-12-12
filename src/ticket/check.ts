@@ -1,10 +1,12 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { declaredModels, type DeclaredModel } from "../agents/project.js";
+import { defaultAgentDeclarations } from "../config/schema.js";
 import { oldLayoutFail, oldLayoutTickets, outsideLayout } from "../docs/scan.js";
 import { readWorkflow } from "../config/workflow.js";
 import { CONFIG_PATH } from "../config/write.js";
 import { kindFolder, ROOT_FILE, type DocsSettings } from "../docs/layout.js";
-import { isInside, markdownLines } from "../guards/ticket-state.js";
+import { isApproved, isInside, markdownLines, orchestrationPlans, planObstacle, type OrchestrationPlan } from "../guards/ticket-state.js";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
 import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
@@ -253,8 +255,76 @@ function checkLayout(ctx: Context): Step[] {
     : outside.map((path) => warn("S1", `${path} is outside the layout (a new kind enters by ADR 0028; see \`maestro docs init\`)`));
 }
 
+/** The files of `delegations/` that record no delegation: the READMEs and the briefing template `ticket init` copies. */
+const NOT_A_DELEGATION = new Set(["README.md", "000-README.md", "briefing.md"]);
+
+/** The first delegation record of the ticket, by name, or `null`. */
+function delegationRecord(dir: string): string | null {
+  try {
+    const found = readdirSync(join(dir, "delegations"), { withFileTypes: true })
+      .filter((e) => !e.isDirectory() && !e.name.startsWith(".") && !NOT_A_DELEGATION.has(e.name))
+      .map((e) => `delegations/${e.name}`)
+      .sort();
+    return found[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The ranking of model names; `inherit` is not a model and is never judged. */
+const MODEL_RANK: Readonly<Record<string, number>> = { haiku: 1, sonnet: 2, opus: 3, fable: 3 };
+
+/** Whether a row of the plan has the role under "Agent" and the model under "Chosen model". */
+function approves(plan: OrchestrationPlan, { role, model }: DeclaredModel): boolean {
+  const starts = (cell: string | undefined, word: string): boolean => new RegExp(`^[\\s\`*_]*${word}(?![\\w-])`, "i").test(cell ?? "");
+  return plan.rows.some((row) => starts(row["agent"], role) && starts(row["chosen model"], model));
+}
+
+/**
+ * D1 (ADR 0029): a ticket with a delegation record has an approved orchestration plan, and a model ranked above the
+ * factory default of its role is in a row of an approved plan of the ticket. A model outside the ranking is a WARN.
+ */
+function checkPlan(top: string, dir: string): Step[] {
+  const file = join(dir, "AUDIT.md");
+  const steps: Step[] = [];
+  const record = delegationRecord(dir);
+  const obstacle = record === null ? null : planObstacle(file);
+  if (obstacle !== null) steps.push(fail("D1", `${record} is a delegation record and AUDIT.md has no approved plan: ${obstacle}`));
+  const { agents, problem } = declaredModels(top);
+  if (problem !== null) steps.push(warn("D1", `not checked: the models of the agents, ${problem}`));
+  const approved = orchestrationPlans(readText(file) ?? "").filter(isApproved);
+  const factory = defaultAgentDeclarations();
+  for (const agent of agents) {
+    const { name, role, model } = agent;
+    if (model === "inherit") continue;
+    const rank = MODEL_RANK[model];
+    if (rank === undefined) {
+      steps.push(warn("D1", `agent ${name} declares model ${model}, which is not ranked (${Object.keys(MODEL_RANK).join(", ")}); it is not judged`));
+      continue;
+    }
+    // A role whose default is not ranked (the maestro's `inherit`) has nothing to be above.
+    const base = MODEL_RANK[factory[role].model];
+    if (base === undefined || rank <= base || approved.some((plan) => approves(plan, agent))) continue;
+    steps.push(
+      fail("D1", `agent ${name} declares model ${model}, above the default ${factory[role].model} of the ${role} role, and no approved plan in AUDIT.md has a row with ${role} under "Agent" and ${model} under "Chosen model"`),
+    );
+  }
+  if (steps.length > 0) return steps;
+  const found = record === null ? "no delegation is recorded" : "AUDIT.md records an approved orchestration plan";
+  return [ok("D1", `${found} and no agent is above its default model`)];
+}
+
 /** `maestro ticket check`: every step runs; a step whose input failed earlier prints `not checked`. Read only. */
 export function checkTicket(ctx: Context, id: string): Outcome {
+  const steps = ticketSteps(ctx, id);
+  const count = (prefix: string): number => steps.filter((s) => s.line.startsWith(`${prefix} `)).length;
+  const failures = count("FAIL");
+  const summary = `check: ${count("OK")} OK, ${count("WARN")} WARN, ${failures} FAIL`;
+  return { output: [...steps.map((s) => s.line), summary].join("\n"), exitCode: failures === 0 ? 0 : 1 };
+}
+
+/** The steps of `ticket check`, which `doctor` also reads. */
+export function ticketSteps(ctx: Context, id: string): Step[] {
   const dir = ticketDir(ctx, id);
   const missing = FILES.filter((f) => !existsSync(join(dir, f)));
   const unreadable = FILES.filter((f) => !missing.includes(f) && !isReadableFile(join(dir, f)));
@@ -305,9 +375,6 @@ export function checkTicket(ctx: Context, id: string): Outcome {
   steps.push(...checkOutside(dir));
   steps.push(...checkOrigins(ctx, id), checkPrd(ctx, dir));
   steps.push(...checkLayout(ctx));
-
-  const count = (prefix: string): number => steps.filter((s) => s.line.startsWith(`${prefix} `)).length;
-  const failures = count("FAIL");
-  const summary = `check: ${count("OK")} OK, ${count("WARN")} WARN, ${failures} FAIL`;
-  return { output: [...steps.map((s) => s.line), summary].join("\n"), exitCode: failures === 0 ? 0 : 1 };
+  steps.push(...checkPlan(ctx.top, dir));
+  return steps;
 }
