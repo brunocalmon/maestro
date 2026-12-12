@@ -1132,3 +1132,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - My run: `npm run verify` exit 0, 2055 passed; `ticket check` 15 OK, 0 WARN, 0 FAIL.
 - Step 113 delegated (antagonist, sonnet, read only) over steps 109 to 112.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/112-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/113-antagonist-brief.md`
+
+## 2026-12-12 — Phase 8c: step 113 verdict CHANGES_REQUIRED
+
+- 1 FAIL (F1, ADR origin rules do not see ADRs in the delivered format) and 8 WARN. A correction round is outside the approved steps 108 to 113 and waits for the human.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/113-antagonist-result.md`
