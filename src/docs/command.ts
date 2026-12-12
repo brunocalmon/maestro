@@ -1,6 +1,7 @@
 import type { Outcome } from "../task/shell.js";
 import { initDocs } from "./init.js";
 import { migrateDocs } from "./migrate.js";
+import { docsStatus, isRecordName, isSlug, newDoc } from "./record.js";
 
 export const USAGE_DOCS_INIT =
   "usage: maestro docs init\n\n" +
@@ -18,13 +19,51 @@ export const USAGE_DOCS_MIGRATE =
   "the root that is neither a kind nor a ticket, a ticket-pattern folder without INDEX.md. --dry-run writes and moves nothing\n" +
   "and prints the plan with the DRY prefix. It never commits. Exit codes: 0 migrated, already migrated or a clean dry run;\n" +
   "1 a refusal or a FAIL; 2 usage.";
+export const USAGE_DOCS_NEW =
+  "usage: maestro docs new <brainstorm|discussion|rfc|prd|issue> <slug> [--ticket <id>]\n\n" +
+  "Creates one record in its folder under workflow.docs.root: <kind>s/<YYYY-MM-DD>-<slug>.md for brainstorm and discussion,\n" +
+  "<kind>s/<slug>.md for rfc, prd and issue. The slug is lowercase letters, digits and hyphens. The file has a header (author,\n" +
+  "participants, date, ticket, status open, origin), a title and the sections of the folder's README. The author is a slug of\n" +
+  "git config user.name, else of the system login. --ticket names a folder of <docs.root>/tickets/. Steps N1-N5. It never\n" +
+  "overwrites. Exit codes: 0 created; 1 a FAIL (nothing written); 2 usage.";
+export const USAGE_DOCS_STATUS =
+  "usage: maestro docs status\n\n" +
+  "Prints one line per kind of the layout with the number of documents and marks the empty ones: the *.md files of the folder\n" +
+  "(README.md does not count), for findings those of its three subfolders, for tickets the ticket folders. Steps S1-S2. Read\n" +
+  "only. Exit codes: 0 reported; 1 a FAIL (not a git tree); 2 usage.";
 export const USAGE_DOCS =
-  "usage: maestro docs <init|migrate> ...\n\n" +
+  "usage: maestro docs <init|migrate|new|status> ...\n\n" +
   "  init      Create the missing folders of the docs layout, each with its README.\n" +
-  "  migrate   Move an old docs tree into the layout with git mv (--dry-run to see the plan).\n\n" +
+  "  migrate   Move an old docs tree into the layout with git mv (--dry-run to see the plan).\n" +
+  "  new       Create a brainstorm, discussion, rfc, prd or issue with its header.\n" +
+  "  status    Count the documents of each kind.\n\n" +
   "Run `maestro docs <subcommand> --help` for the full usage.";
 
 const isHelp = (a: string): boolean => a === "--help" || a === "-h";
+
+/** `docs new`: two positionals and at most one `--ticket <id>`, in any order. */
+function formatNew(args: readonly string[]): Outcome {
+  const usage = (why: string): Outcome => ({ output: `${USAGE_DOCS_NEW}\n\n${why}`, exitCode: 2 });
+  const words: string[] = [];
+  let ticket: string | undefined;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i]!;
+    if (isHelp(arg)) return { output: USAGE_DOCS_NEW, exitCode: 0 };
+    if (arg === "--ticket") {
+      if (ticket !== undefined) return usage("--ticket was given twice");
+      i += 1;
+      ticket = args[i];
+      if (ticket === undefined || ticket.startsWith("-")) return usage("missing value for --ticket");
+    } else if (arg.startsWith("-")) return usage(`unrecognized: ${arg}`);
+    else words.push(arg);
+  }
+  const [kind, slug, extra] = words;
+  if (kind === undefined || slug === undefined) return usage("a kind and a slug are required");
+  if (extra !== undefined) return usage(`unrecognized: ${extra}`);
+  if (!isRecordName(kind)) return usage(`unknown kind: ${kind}`);
+  if (!isSlug(slug)) return usage(`bad slug "${slug}": lowercase letters, digits and hyphens only`);
+  return newDoc(process.cwd(), kind, slug, ticket);
+}
 
 /** `maestro docs`: strict, an unknown flag, a flag without a value or an unknown subcommand is a usage error. */
 export function formatDocs(args: readonly string[]): Outcome {
@@ -36,6 +75,12 @@ export function formatDocs(args: readonly string[]): Outcome {
     const unknown = rest.find((a) => a !== "--dry-run");
     if (unknown !== undefined) return { output: `${USAGE_DOCS_MIGRATE}\n\nunrecognized: ${unknown}`, exitCode: 2 };
     return migrateDocs(process.cwd(), rest.length > 0);
+  }
+  if (sub === "new") return formatNew(rest);
+  if (sub === "status") {
+    if (rest.some(isHelp)) return { output: USAGE_DOCS_STATUS, exitCode: 0 };
+    if (rest.length > 0) return { output: `${USAGE_DOCS_STATUS}\n\nunrecognized: ${rest[0]}`, exitCode: 2 };
+    return docsStatus(process.cwd());
   }
   if (sub !== "init") return { output: `${USAGE_DOCS}\n\nunrecognized subcommand: ${sub}`, exitCode: 2 };
   if (rest.some(isHelp)) return { output: USAGE_DOCS_INIT, exitCode: 0 };

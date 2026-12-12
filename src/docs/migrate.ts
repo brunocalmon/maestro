@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
 import { cleanEnv, git, type Outcome } from "../task/shell.js";
-import { createLayout, skeletonFiles } from "./init.js";
+import { createLayout, skeletonContents, skeletonFiles } from "./init.js";
 import { FINDINGS_PARTS, KINDS, ROOT_FILE, TEMPLATE_DIR, type DocsSettings } from "./layout.js";
 
 /** One `git mv`, both paths relative to the working tree. */
@@ -316,7 +316,16 @@ function earlierRun(top: string, docs: DocsSettings, pattern: string, list: read
   const isTicket = new RegExp(`^(?:${pattern})$`);
   const rootPrefix = `${docs.root}/`;
   const byPath = new Map(list.map((c) => [c.path, c]));
-  const skeleton = new Set(skeletonFiles(docs));
+  const skeleton = skeletonContents(docs);
+  /** True when the working tree holds, at this skeleton path, exactly what `docs init` writes. */
+  const asInit = (path: string): boolean => {
+    try {
+      return readFileSync(join(top, path)).equals(skeleton.get(path)!);
+    } catch {
+      return false;
+    }
+  };
+  const EDITED_SKELETON = "a skeleton file whose content is not what docs init writes";
   const movable = (name: string): boolean => name === TEMPLATE_DIR || isTicket.test(name);
   /** The path an old-layout path moves to, or null when it does not move. */
   const newOf = (path: string): string | null => {
@@ -331,12 +340,16 @@ function earlierRun(top: string, docs: DocsSettings, pattern: string, list: read
     const [first, ...rest] = path.slice(`${rootPrefix}tickets/`.length).split("/");
     return rest.length > 0 && movable(first!) ? `${rootPrefix}${first}/${rest.join("/")}` : null;
   };
+  const sameBlob = (path: string, headPath: string): boolean => git(top, "rev-parse", `:${path}`).stdout === git(top, "rev-parse", `HEAD:${headPath}`).stdout;
+  // the run stages what it writes: where index and working tree differ, the index still holds the committed text
+  const STAGED_EDIT = "a staged change the migration does not make";
   const done = new Map<string, Done>();
   const dirty = new Map<string, string>();
   for (const c of list) {
     const why = (reason: string): string => `${describe(c)}: ${reason}`;
     if (c.staged === "?") {
       if (!skeleton.has(c.path)) return why("an untracked file the migration does not create");
+      if (!asInit(c.path)) return why(EDITED_SKELETON);
       continue;
     }
     if (c.unstaged !== "" && c.unstaged !== "M") return why("changed in the working tree in a way the migration does not make");
@@ -353,13 +366,20 @@ function earlierRun(top: string, docs: DocsSettings, pattern: string, list: read
         const source = join(top, folder);
         const dest = join(top, from.startsWith("findings/") ? `${rootPrefix}findings` : `${rootPrefix}tickets/${name}`);
         if (!exists(source) && exists(dest)) done.set(folder, { from: source, to: dest });
-        if (MD_LIKE.test(c.path)) dirty.set(join(top, c.path), from);
-        else if (git(top, "rev-parse", `:${c.path}`).stdout !== git(top, "rev-parse", `HEAD:${from}`).stdout) return why("a moved file whose content was changed");
+        if (MD_LIKE.test(c.path)) {
+          if (c.unstaged !== "" && !sameBlob(c.path, from)) return why(STAGED_EDIT);
+          dirty.set(join(top, c.path), from);
+        }
+        // any other file is never rewritten: the index and the working tree both hold what HEAD holds
+        else if (c.unstaged !== "" || !sameBlob(c.path, from)) return why("a moved file whose content was changed");
       } else if (!skeleton.has(c.path)) return why("a staged add the plan does not list");
+      // `init` stages what it writes: a difference between index and working tree is someone else's edit
+      else if (c.unstaged !== "" || !asInit(c.path)) return why(EDITED_SKELETON);
       continue;
     }
     if (c.staged === "" || c.staged === "M") {
       if (!MD_LIKE.test(c.path)) return why("a changed file the migration does not write");
+      if (c.unstaged !== "" && !sameBlob(c.path, c.path)) return why(STAGED_EDIT);
       dirty.set(join(top, c.path), c.path);
       continue;
     }

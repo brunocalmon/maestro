@@ -559,3 +559,29 @@ Approved by the human in chat on 2026-12-09 ("Aceito todas as recomendações": 
 - Gate question 1 (2026-12-09): the human answered "A": ADR 0026 accepted as written, the three principles confirmed as his own. Status ACCEPTED in the ADR, `docs/adr/README.md` and `adr/000-index.md`.
 - Gate decisions (2026-12-09), human: "eu já disse que eu aceito tudo, como escrito": ADRs 0025 and 0027 ACCEPTED (0026 earlier); FIND-INT-018, 064, 065, 066 and the PROGRESS.yaml FOLLOW-UP marked fixed and archived; the relaxed assertion in `tests/setup-delivers-templates.test.ts` accepted as is; FIND-INT-067 opened for the silent pattern fallback; working agreement 15 not promoted (left as written, no change). Next: `gh pr ready` and notify.
 - Gate decision (2026-12-09), human: "opção B": working agreement 15 promoted to a product rule (ADR 0026, METHODOLOGY rule 15, FIND-INT-063); docs only, the check and the skill text stay for the next phase.
+
+## Orchestration plan — Phase 8c, records flow (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 ("Aprovo a alternativa A, abra o FIND-INT-078. Sem opus, minha quota n aguenta."): alternative A, sonnet only, no opus.
+
+**Scope:** items 1 to 7 of the 8c scope in `NEXT-SESSION.md`. The rest of the RFC is ticket 2.
+
+| Step | Work | Who | Route |
+| --- | --- | --- | --- |
+| 108 | Re-check C-1 and C-13 of 106 on the current `docs migrate` (read only) | antagonist, sonnet | native subagent |
+| 109 | Tests first, then ADR 0028 amendment, `maestro docs new`, `maestro docs status` | executor, sonnet | native subagent |
+| 110 | Tests first, then `Records:` field, `ticket check` rule, ADR-origin and PRD-link WARNs, `stop-logbook`, skill text (`grilling`, `ticket-init`, `ticket-analyze`, `delegate`) | executor, sonnet | native subagent |
+| 111 | Tests first, then alias (`.maestro/state/user.yaml`, document metadata), `setup` exit 1 outside Claude Code, compatibility matrix in `docs/workflow/` | executor, sonnet | native subagent |
+| 112 | Tests first, then `setup` refresh of a never-edited seeded agent text (FIND-INT-035, 071), skills step name clash (FIND-INT-073, only if small), the single version bump | executor, sonnet | native subagent |
+| 113 | Antagonist on 109 to 112 | antagonist, sonnet | native subagent |
+
+- Sequential: every step touches `src/` or `resources/` and the version bump is single. The maestro re-runs `npm run verify` after each step.
+- A step that reaches about two thirds of its context stops and returns what it did.
+- Findings opened in this phase: FIND-INT-078 (versioned maestro state, empty code graph).
+- Temporary files only through `maestro task tmp new`. No Co-Authored-By trailer and no mention of an AI in commits or PRs.
+
+## Round 1 — Phase 8c step 108, re-check of C-1 and C-13 (2026-12-12)
+
+Antagonist 108 (sonnet, read only): C-1 and C-13 fixed in every case a real interruption produces (criteria 1 to 3, 5 to 8 PASS). Verdict CHANGES_REQUIRED on two WARN: criterion 4 (an unstaged edit to a non-markdown moved file or a skeleton file is accepted on resume) and criterion 9 (ADR 0028 line 218 says M8 checks links, it checks loose folders only; line 206 "anything else is refused" is wider than the check). Rule 14c: each WARN is fixed or accepted by the human. See `delegations/108-antagonist-result.md`. Waiting for the human's decision.
+- Decision on round 1 (2026-12-12), human: "a": option A, both WARN are fixed. The fix of `earlierRun` with tests and the ADR 0028 wording join step 109 (executor, sonnet); step 113 reviews them. No change of model or number of steps.
+- Correction to the 8c plan (2026-12-12, maestro): `npm run build` refuses a changed `src/` or `resources/` without a version bump, so `npm run verify` cannot run between steps while the bump stays single. Steps 109 to 111 are verified with `npx tsc` and `npx vitest run`; step 112 bumps the version and runs `npm run verify`.

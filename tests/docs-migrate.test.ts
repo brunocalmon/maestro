@@ -476,4 +476,74 @@ describe("maestro docs migrate", () => {
     expect(r.output).toMatch(/link to gone\.md does not resolve; left as it is/);
     expect(read("docs/workflow/y.md")).toBe("[x](docs/tickets/T-1/nope.md) and [z](gone.md)\n");
   });
+
+  /** A migration whose run finished: every move staged, the skeleton added, nothing committed. */
+  const migratedUncommitted = (): void => {
+    repo = makeTaskRepo();
+    oldLayout();
+    put("docs/T-1/data.png", "original bytes\n");
+    commit();
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+  };
+  const refusesUntouched = (expected: string): void => {
+    const state = (): string => `${snapshot()}\n${git(repo.project, "diff")}\n${git(repo.project, "diff", "--cached")}`;
+    const before = state();
+    for (const dry of [true, false]) {
+      const r = migrateDocs(repo.project, dry);
+      expect(r.exitCode, r.output).toBe(1);
+      expect(r.output).toContain(expected);
+      expect(state()).toBe(before);
+    }
+  };
+
+  it("resume: an unstaged edit to a non-markdown file of a moved folder is refused", () => {
+    migratedUncommitted();
+    put("docs/tickets/T-1/data.png", "edited bytes\n");
+    refusesUntouched("FAIL M1 the working tree is not clean (AM docs/tickets/T-1/data.png: a moved file whose content was changed");
+    expect(read("docs/tickets/T-1/data.png")).toBe("edited bytes\n");
+  });
+
+  it("resume: an unstaged edit to a skeleton file is refused", () => {
+    migratedUncommitted();
+    put("docs/tickets/_template/ARCHITECTURE.md", "my own edit\n");
+    refusesUntouched("FAIL M1 the working tree is not clean (AM docs/tickets/_template/ARCHITECTURE.md: a skeleton file whose content is not what docs init writes");
+  });
+
+  it("resume: a staged edit hidden by restoring the skeleton file in the working tree is refused", () => {
+    migratedUncommitted();
+    const written = read("docs/rfcs/README.md");
+    put("docs/rfcs/README.md", "my own edit\n");
+    git(repo.project, "add", "docs/rfcs/README.md");
+    put("docs/rfcs/README.md", written);
+    refusesUntouched("docs/rfcs/README.md: a skeleton file whose content is not what docs init writes");
+  });
+
+  it("resume: an edited untracked skeleton file is refused and not staged", () => {
+    migratedUncommitted();
+    git(repo.project, "reset", "-q", "--", "docs/issues/README.md");
+    put("docs/issues/README.md", "my own text\n");
+    refusesUntouched("?? docs/issues/README.md: a skeleton file whose content is not what docs init writes");
+  });
+
+  it("resume: an unrelated untracked file is refused", () => {
+    migratedUncommitted();
+    put("notes.txt", "mine\n");
+    refusesUntouched("FAIL M1 the working tree is not clean (?? notes.txt: an untracked file the migration does not create");
+  });
+
+  it("resume: an unrelated staged rename is refused", () => {
+    migratedUncommitted();
+    git(repo.project, "mv", "src/a.ts", "src/b.ts");
+    refusesUntouched("src/a.ts: a staged deletion that is not a move of the plan");
+  });
+
+  it("resume: a staged edit hidden by restoring a rewritten markdown file is refused, not overwritten in the index", () => {
+    migratedUncommitted();
+    const written = read("docs/workflow/spec.md");
+    put("docs/workflow/spec.md", "my own edit\n");
+    git(repo.project, "add", "docs/workflow/spec.md");
+    put("docs/workflow/spec.md", written);
+    refusesUntouched("MM docs/workflow/spec.md: a staged change the migration does not make");
+  });
 });

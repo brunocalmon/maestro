@@ -1069,3 +1069,30 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Records: none created by this entry.
 
 - 2026-12-12, same day: the human asked to record the cause as FIND-INT-077 (`setup` never reapplied after a new version, the repository not using its own kit). Records: `docs/findings/internal/FIND-INT-077-setup-is-not-reapplied-and-the-repository-does-not-use-its-own-kit.md`.
+
+## 2026-12-12 — Phase 8c: plan approved, FIND-INT-078 opened, step 108 delegated
+
+- Conference of the previous session: commits `b921eaf`, `8395d59`, `234c2e1` carry no trailer and no mention of an AI; `npm run build` ok (2.1.109), `ticket check` 10 OK, `doctor` shows nothing about the workflow. Points found: quarantine file and `install.json` tracked although `config.yaml` marks them `ignored: true`; `approved-commands.json` lost its final newline; `.dev-bootstrap-built-sha` sits in the shared `.git/info/exclude`; the code graph has 0 nodes.
+- Human decision: alternative A of the 8c plan, sonnet only (no opus, quota), and FIND-INT-078 opened for the points above. Plan recorded in `AUDIT.md` under `## Orchestration plan — Phase 8c` with its `**Decision:**` line; steps 108 to 113, sequential, native subagents. Step 111 and 112 split the old 111 (item 7 is its own step).
+- Step 108 starts: antagonist (sonnet, read only) re-checks C-1 and C-13 of 106 on the current `docs migrate`; briefing `delegations/108-antagonist-brief.md`. Result pending.
+- Nothing in `src/` or `resources/` changed. Nothing committed.
+- Records: `docs/findings/internal/FIND-INT-078-maestro-state-is-versioned-and-the-code-graph-is-empty.md`, `docs/tickets/CLAUDE-KIT-001/delegations/108-antagonist-brief.md`.
+
+## 2026-12-12 — Phase 8c: result of step 108
+
+- Antagonist 108 returned CHANGES_REQUIRED: 0 FAIL, 2 WARN (criteria 4 and 9). C-1 resume (M6, M7, M8) and C-13 (second run a no-op) hold; the gap is an unstaged edit to a non-markdown moved file or a skeleton file accepted on resume, plus two ADR 0028 wordings. The staged-add WARN of 106 is closed.
+- No decision taken on the WARNs: the plan has no step for them, and rule 14c needs the human to accept or order the fix. Nothing in `src/` changed; nothing committed.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/108-antagonist-result.md`, `AUDIT.md` Round 1.
+
+## 2026-12-12 — Phase 8c: round 1 decided, step 109 delegated
+
+- Human decision ("a"): both WARN of 108 are fixed; the fix joins step 109.
+- Plan correction: the build refuses a changed `src/` without a version bump, so steps 109 to 111 are verified with `npx tsc` and `npx vitest run`; step 112 bumps once and runs `npm run verify`.
+- Step 109 starts: executor (sonnet), `earlierRun` gap, `docs new`, `docs status`, ADR 0028 amendment; briefing `delegations/109-executor-brief.md`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/109-executor-brief.md`.
+
+## 2026-12-12 — Phase 8c: step 109 delivered
+
+- Executor 109: resume gap closed, `maestro docs new` and `docs status`, ADR 0028 producers. Maestro re-run: `npx tsc` ok, `npx vitest run` 1955/1960; the 5 failures need the timings record that only `npm run verify` writes.
+- Left for step 110: `docs` help in `src/cli.ts`, `docs/workflow/ticket-commands.md`. For step 113: mode-only change on a moved markdown file is accepted; misleading `WARN M6` on resume.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/109-executor-result.md`.

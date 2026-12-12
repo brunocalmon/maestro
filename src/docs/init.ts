@@ -1,4 +1,4 @@
-import { accessSync, constants, copyFileSync, lstatSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { accessSync, constants, copyFileSync, lstatSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
 import { filesUnder, RESOURCES } from "../setup/templates.js";
@@ -68,15 +68,19 @@ const INDEX_README = readme([
   `Format: ${KINDS.join(", ")}; each folder has a README.md of three lines.`,
 ]);
 
-/** The files `docs init` can create, relative to the working tree: the README of each kind and of the root, and the ticket template. */
-export function skeletonFiles(docs: DocsSettings): string[] {
+/** The files `docs init` can create, by path relative to the working tree, each with the bytes it writes: the README of each kind and of the root, and the ticket template. */
+export function skeletonContents(docs: DocsSettings): Map<string, Buffer> {
   const template = templateFolder(docs.root);
-  return [
-    ...KINDS.map((kind) => `${kindFolder(docs, kind)}/${ROOT_FILE}`),
-    `${docs.root}/${ROOT_FILE}`,
-    ...filesUnder(join(RESOURCES, "templates")).map((file) => `${template}/${file}`),
-  ];
+  const source = join(RESOURCES, "templates");
+  return new Map<string, Buffer>([
+    ...KINDS.map((kind) => [`${kindFolder(docs, kind)}/${ROOT_FILE}`, Buffer.from(readme(READMES[kind]))] as const),
+    [`${docs.root}/${ROOT_FILE}`, Buffer.from(INDEX_README)],
+    ...filesUnder(source).map((file) => [`${template}/${file}`, readFileSync(join(source, file))] as const),
+  ]);
 }
+
+/** The paths of `skeletonContents`. */
+export const skeletonFiles = (docs: DocsSettings): string[] => [...skeletonContents(docs).keys()];
 
 /** True when anything is at `path`, a dangling symlink included. */
 function taken(path: string): boolean {
