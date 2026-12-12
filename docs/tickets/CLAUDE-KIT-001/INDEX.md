@@ -32,6 +32,8 @@ opens the PR and notifies the human when it is ready for review on GitHub.
 | [NEXT-SESSION.md](NEXT-SESSION.md) | The prompt for the next session |
 | [ISSUE-DRAFT-records-index.md](ISSUE-DRAFT-records-index.md) | Body of GitHub issue #9 (records index); nothing in it is decided |
 | [baseline-verify.txt](baseline-verify.txt) | Raw output of `npm run verify` taken in Phase 0 (baseline) |
+| [e2e-phase9.txt](e2e-phase9.txt) | Phase 9 end-to-end runs, empty and existing project |
+| [phase1-search-phase9.txt](phase1-search-phase9.txt) | Phase 9 output of the Phase 1 search |
 
 ## Status
 

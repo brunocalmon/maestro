@@ -1257,3 +1257,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Steps `C1` to `C5` and `C7` to `C10` (2.1.116): the 14 checks of criterion 9 exist. `npm run verify` exit 0, 2218 tests.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/124-executor-result.md`, `docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md`
+
+## 2026-12-12 — Phase 9 evidence: end-to-end runs and the Phase 1 search
+
+- Both runs (2.1.116, temporary `HOME`): `setup` twice, `ticket init|status|check`, `doctor`; exit 0, no `FAIL`. Files of the existing project kept. The second `setup` changes only `.maestro/install.json` (FIND-INT-092).
+- Phase 1 search, the command of `REQUIREMENTS.md` (Phase 1, item 2): 59 lines, all the word "recommend(ed)", a `cursor` variable, or "Codex" in the brainstorm that records the human's own request. No unjustified occurrence.
+- Records: `docs/tickets/CLAUDE-KIT-001/e2e-phase9.txt`, `docs/tickets/CLAUDE-KIT-001/phase1-search-phase9.txt`, `docs/findings/internal/FIND-INT-092-second-setup-rewrites-install-record.md`

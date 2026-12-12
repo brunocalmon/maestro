@@ -1,0 +1,46 @@
+== Empty project
+$ echo {"approved": true} | maestro setup --target claude-code --alias e2e
+[exit 0] 18 lines of output
+$ echo {"approved": true} | maestro setup --target claude-code --alias e2e
+[exit 0] 18 lines of output
+files changed by the second setup: 1
+$ maestro ticket init --ticket EMPTY-1 --mode local
+next: fill the placeholders of INDEX.md, then run maestro ticket status
+[exit 0]
+$ maestro ticket status
+
+Next-session prompt (docs/tickets/EMPTY-1/NEXT-SESSION.md):
+unknown (docs/tickets/EMPTY-1/NEXT-SESSION.md: the block is empty)
+[exit 0]
+$ maestro ticket check
+WARN C9 OVERVIEW.md has no `## Scope` section with globs between backticks; changed files are not judged
+check: 29 OK, 1 WARN, 0 FAIL
+[exit 0]
+$ maestro doctor
+WARN   configuration — AGENTS.md has no "## Agent skills" section — run /setup-matt-pocock-skills
+[exit 0]
+== Existing project
+$ echo {"approved": true} | maestro setup --target claude-code --alias e2e
+[exit 0] 18 lines of output
+own instructions kept: CLAUDE.md:1 AGENTS.md:0 
+own permission kept: 1
+own files changed: 0
+$ echo {"approved": true} | maestro setup --target claude-code --alias e2e
+[exit 0] 18 lines of output
+files changed by the second setup: 1
+$ maestro ticket init --ticket EXIST-1 --mode local
+next: fill the placeholders of INDEX.md, then run maestro ticket status
+[exit 0]
+$ maestro ticket status
+
+Next-session prompt (docs/tickets/EXIST-1/NEXT-SESSION.md):
+unknown (docs/tickets/EXIST-1/NEXT-SESSION.md: the block is empty)
+[exit 0]
+$ maestro ticket check
+WARN S1 docs/notes/ is outside the layout (a new kind enters by ADR 0028; see `maestro docs init`)
+WARN C9 OVERVIEW.md has no `## Scope` section with globs between backticks; changed files are not judged
+check: 28 OK, 2 WARN, 0 FAIL
+[exit 0]
+$ maestro doctor
+WARN   configuration — AGENTS.md has no "## Agent skills" section — run /setup-matt-pocock-skills
+[exit 0]
