@@ -79,7 +79,7 @@ function checkLogbook(logbook: string, phases: readonly number[]): Step[] {
 
 /**
  * L2 and L3 judge the last dated entry only: older entries are not required to say anything, and a file they list may have moved.
- * L2: it has a Records line that is `none: <reason>` or lists only existing files. L3: one WARN for each listed path that is not a file.
+ * L2: its last Records line is `none: <reason>` or lists only existing files. L3: one WARN for each path of that line that is not a file.
  */
 function checkRecords(top: string, logbook: string): Step[] {
   const last = logEntries(logbook).at(-1);
@@ -88,9 +88,9 @@ function checkRecords(top: string, logbook: string): Step[] {
   const l2 =
     last.recorded && missing.length === 0
       ? ok("L2", "the last LOGBOOK.md entry has its Records line")
-      : warn("L2", `LOGBOOK.md:${last.line}: the last entry has no valid Records line; add to it ${RECORDS_FORMS}`);
+      : warn("L2", `LOGBOOK.md:${last.line}: the last entry has no valid Records line; append to it a new Records line (the last one counts): ${RECORDS_FORMS}`);
   if (missing.length === 0) return [l2, ok("L3", "every path listed in the last entry's Records line exists")];
-  return [l2, ...missing.map((m) => warn("L3", `LOGBOOK.md:${m.line}: Records lists ${m.path}, which does not exist as a file; create or restore it, or correct the path`))];
+  return [l2, ...missing.map((m) => warn("L3", `LOGBOOK.md:${m.line}: Records lists ${m.path}, which does not exist as a file; create or restore it, or append to the entry a new Records line with the correct path`))];
 }
 
 /** The `*.md` files directly in `<top>/<folder>`, the README aside, with their text and front matter (empty when there is none). */
@@ -124,24 +124,29 @@ const shownText = (text: string): string => markdownLines(text).join("\n").repla
 
 const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
 
-/** Whether the ADR at `path` cites an RFC or a discussion that exists, from its own folder, the repository root or the docs root. */
+/**
+ * Whether the ADR at `path` cites an RFC or a discussion that exists, from its own folder, the repository root or the docs root.
+ * A leading `/` is the repository root. A URL is no origin: what follows its scheme starts with `//`.
+ */
 function citesOrigin(top: string, docs: DocsSettings, path: string, shown: string): boolean {
   const folders = [join(top, kindFolder(docs, "rfcs")), join(top, kindFolder(docs, "discussions"))];
   const bases = [dirname(join(top, path)), top, join(top, docs.root)];
-  return [...shown.matchAll(ORIGIN)].some(([cited]) =>
-    bases.some((base) => {
-      const file = resolve(base, cited);
-      return folders.includes(dirname(file)) && !file.endsWith(`/${ROOT_FILE}`) && isFile(file);
-    }),
-  );
+  const isOrigin = (file: string): boolean => folders.includes(dirname(file)) && !file.endsWith(`/${ROOT_FILE}`) && isFile(file);
+  return [...shown.matchAll(ORIGIN)].some(([cited]) => {
+    if (cited.startsWith("//")) return false;
+    return cited.startsWith("/") ? isOrigin(join(top, cited)) : bases.some((base) => isOrigin(resolve(base, cited)));
+  });
 }
 
-/** The files the ADR index of the ticket links, inline or by reference, as absolute paths. */
-function linkedByIndex(dir: string): Set<string> {
+/**
+ * The files the ADR index of the ticket links, inline or by reference, as absolute paths. A target is read from the
+ * index's folder and from the repository root; with a leading `/`, from the repository root only.
+ */
+function linkedByIndex(top: string, dir: string): Set<string> {
   const index = join(dir, "adr", "000-index.md");
   const shown = shownText(lf(readText(index) ?? ""));
   const targets = [...shown.matchAll(/\]\(\s*<?([^)\s#?>]+)|^ {0,3}\[[^\]]+\]:\s*<?([^\s#?>]+)/gm)].map((m) => m[1] ?? m[2]!);
-  return new Set(targets.map((target) => resolve(dirname(index), target)));
+  return new Set(targets.flatMap((target) => (target.startsWith("/") ? [join(top, target)] : [resolve(dirname(index), target), join(top, target)])));
 }
 
 /** The `NNNN` of an ADR file name; a file without one counts as higher than any number, so it is always checked. */
@@ -159,7 +164,7 @@ function checkOrigins(ctx: Context, id: string): Step[] {
     .map((p) => warn("K1", `${CONFIG_PATH}: ${p.path} ${p.reason}: every ADR is checked`));
   const from = docs.adr_origin_from ?? 0;
   const adrs = documentsOf(ctx.top, kindFolder(docs, "adr"));
-  const linked = linkedByIndex(ticketDir(ctx, id));
+  const linked = linkedByIndex(ctx.top, ticketDir(ctx, id));
   const orphans = adrs.filter(
     (a) => adrNumber(a.path) >= from && (unquoted(a.front.ticket) === id || linked.has(join(ctx.top, a.path))) && !citesOrigin(ctx.top, docs, a.path, shownText(a.text)),
   );

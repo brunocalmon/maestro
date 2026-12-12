@@ -23,23 +23,29 @@ of redoing the work by hand. The decision is
 
 | Step | `WARN` when | What to do |
 | --- | --- | --- |
-| `L2` | the last dated entry of `LOGBOOK.md` has no valid `Records:` line: neither `none: <reason>` nor only existing files | add `- Records: <path>, <path>` or `- Records: none: <reason>` to it |
-| `L3` | a path listed in the `Records:` of the last dated entry is not an existing file | create or restore the file, or correct the path |
+| `L2` | the last dated entry of `LOGBOOK.md` has no valid `Records:` line: neither `none: <reason>` nor only existing files | append to that entry a new line, `- Records: <path>, <path>` or `- Records: none: <reason>` |
+| `L3` | a path listed in the `Records:` of the last dated entry is not an existing file | create or restore the file, or append to the entry a new `Records:` line with the correct path |
 | `K1` | an ADR of this ticket cites no existing file of `rfcs/` or `discussions/` (from `workflow.docs.adr_origin_from` on), or that key is invalid | link its origin, or fix the key |
 | `K2` | an RFC of this ticket with `status: accepted` is cited by no ADR | write the ADR with a link to it, or change the status |
 | `K3` | `INDEX.md` has `type: new-task` and links no existing file under `prds/` | `maestro docs new prd <slug>` and link it |
 
 A `LOGBOOK.md` entry is a `## <YYYY-MM-DD> ...` section; its `Records:` line
-starts with `- Records:`, and lines in fences or comments are not read. Paths are
-relative to the repository, without spaces, backticks optional; a folder, a
-missing file or a word such as `nothing` or `pending` makes the line invalid. A
-`##` heading that is not dated ends the entry. `type:` is `new-task` or `other`;
+starts with `- Records:`, and lines in fences or comments are not read. The
+logbook is append-only, so when an entry has more than one such line, the last
+one is the one judged. Paths are relative to the repository, without spaces,
+backticks optional; `path#anchor` checks the file, and a Markdown link stands for
+its target, read from the repository root (a leading `/` allowed there; `../` is
+refused). A folder, a missing file or a word such as `nothing` or `pending` makes
+the line invalid. A `##` heading that is not dated ends the entry. `type:` is `new-task` or `other`;
 absent means no PRD check.
 
 An ADR is one of the ticket's when `<docs.root>/tickets/<id>/adr/000-index.md`
-links it or its front matter has `ticket:` with the id. `K1` wants a link or path
-(relative to the ADR, the repository or the docs root) to a file that exists in
-`rfcs/` or `discussions/`; `K2` wants the RFC's `rfcs/<name>.md` in some ADR.
+links it or its front matter has `ticket:` with the id. An index link is written
+from the index's folder or from the repository root (`/docs/...` or `docs/...`).
+`K1` wants a link or path (relative to the ADR, the repository or the docs root;
+`/docs/...` is from the repository root) to a file that exists in `rfcs/` or
+`discussions/`. A URL does not count as origin, even one that points at such a
+file. `K2` wants the RFC's `rfcs/<name>.md` in some ADR.
 Neither reads inside HTML comments or code fences, and neither judges whether the
 document cited is the right one.
 

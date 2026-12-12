@@ -1158,3 +1158,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The human approved alternative A: step 116 (executor) corrects the findings of step 115; no third antagonist round, the orchestrator reproduces the two FAIL.
 - Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/116-executor-brief.md`
+
+## 2026-12-12 — Phase 8c delivered
+
+- Step 116 corrected the findings of review 115, version 2.1.112. My run: `npm run verify` 2102 passed, `ticket check` 15 OK; the two FAIL reproduced as fixed in temporary repositories. Leftovers in FIND-INT-080.
+- Phase 8 stays in progress: the gate is next.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/116-executor-result.md`, `docs/findings/internal/FIND-INT-080-records-and-origin-link-leftovers.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`

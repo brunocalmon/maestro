@@ -59,20 +59,51 @@ describe("two sets compete for the same directory name", () => {
   });
 });
 
+type Command = { kind: string; label: string; args: string[] };
+
+/** One `setup` of `root`, answering the approval with `answer` and recording what had been called on the source by then. */
+function setup(root: string, execute: ReturnType<typeof fakeExecutor>, answer = true) {
+  const shown: Command[] = [];
+  const atApproval: number[] = [];
+  const source = {
+    ask: (_: unknown, commands: Command[]): boolean => {
+      atApproval.push(execute.calls.length);
+      shown.push(...commands.filter((c) => c.kind === "skills"));
+      return answer;
+    },
+  };
+  const result = runSetup({ env: detectEnvironment(root), root, write: true, approval: { source }, skills: { execute: execute.fn, sources: ["mattpocock/skills"] } });
+  return { result, shown, atApproval };
+}
+
 describe("the plan of a setup with a name clash", () => {
-  it("shows the command that runs", () => {
+  it("shows the whole set, says a clashing skill is skipped, and skips it", () => {
     const root = withConflict();
     const execute = fakeExecutor("success", root);
-    const shown: string[][] = [];
-    const source = { ask: (_: unknown, commands: { kind: string; args: string[] }[]): boolean => (shown.push(...commands.filter((c) => c.kind === "skills").map((c) => c.args)), true) };
 
-    const r = runSetup({ env: detectEnvironment(root), root, write: true, approval: { source }, skills: { execute: execute.fn, sources: ["mattpocock/skills"] } });
+    const { result, shown, atApproval } = setup(root, execute);
 
-    expect(r.exitCode, r.report).toBe(0);
+    expect(result.exitCode, result.report).toBe(0);
+    expect(atApproval).toEqual([0]);
+    expect(shown.map((c) => c.args)).toEqual([["add", "mattpocock/skills", "-a", "universal", "--skill", "*", "--copy", "-y"]]);
+    expect(shown[0]!.label).toMatch(/name clashes with a folder you already have is skipped/);
     const ran = execute.calls.filter((args) => !args.includes("--list"));
     expect(ran).toHaveLength(1);
-    expect(shown).toEqual(ran);
     expect(ran[0]).not.toContain("*");
     expect(ran[0]).not.toContain(MATTPOCOCK_SET[0]);
+  });
+
+  it("calls nothing on the source before approval on a second setup", () => {
+    const root = projectWithSkills();
+    const execute = fakeExecutor("success", root);
+    expect(setup(root, execute).result.exitCode).toBe(0);
+    // `setup` itself delivers a skill the lock does not list.
+    expect(existsSync(join(root, ".agents", "skills", "maestro-extension-creator"))).toBe(true);
+    execute.calls.length = 0;
+
+    const second = setup(root, execute, false);
+
+    expect(second.atApproval).toEqual([0]);
+    expect(execute.calls).toEqual([]);
   });
 });

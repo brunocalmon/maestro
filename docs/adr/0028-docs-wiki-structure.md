@@ -127,12 +127,16 @@ Each `LOGBOOK.md` entry carries `Records:` with the created paths or
 `none: <reason>`. A hook cannot know that a discussion happened: no check can
 find the brainstorm or discussion that was never written down. The checks can
 only require that the field is filled and that the paths in it exist; a `none`
-and its reason are judged by a person at the gate.
+and its reason are judged by a person at the gate. The logbook is append-only,
+so the last `Records:` line of an entry is the one judged; it takes paths,
+`path#anchor` and Markdown links.
 
 An ADR belongs to a ticket when the ticket's `adr/000-index.md` links it or its
 front matter has `ticket:` with the id; the delivered ADR template has no front
 matter, so the index is the usual way. An origin is a link or path to a file of
-`rfcs/` or `discussions/` that exists, outside HTML comments and code fences.
+`rfcs/` or `discussions/` that exists, outside HTML comments and code fences;
+a URL does not count as origin. Links written from the repository root
+(`/docs/...` or `docs/...`) work in the index and as origins.
 The optional key `workflow.docs.adr_origin_from` (a positive integer) is the
 first ADR number that `K1` checks, for a project whose older ADRs have no origin;
 absent, every ADR is checked, and an invalid value is a `WARN` and every ADR is
@@ -355,7 +359,7 @@ open")
   existing project runs `migrate` is not forced beyond the FAIL.
 - **Producers, checked:** `docs new` and `docs status` exist. `ticket check`
   warns (never fails, Q72) when the last `LOGBOOK.md` entry has no valid
-  `Records:` line (`L2`; valid is `none: <reason>` or only existing files), a
+  `Records:` line (`L2`; the last such line of the entry is judged, and valid is `none: <reason>` or only existing files), a
   path listed by that entry is not an existing file (`L3`), an ADR of the ticket
   from `workflow.docs.adr_origin_from` on cites no existing RFC or discussion
   (`K1`), an accepted RFC of the ticket is

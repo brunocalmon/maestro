@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { type TaskRepo } from "./task-fixtures";
 import { ID, indexText, makeTicketRepo, outLines, seedTicket, ticket } from "./ticket-fixtures";
@@ -90,10 +90,10 @@ describe("ticket check L2: the last LOGBOOK.md entry has a Records line", () => 
 
 describe("ticket check L3: the paths of the last dated entry exist", () => {
   it("WARNs for each missing path of the last entry, once, naming the file and the line", () => {
-    seed({ logbook: logbook(entry("2026-01-01", "- Records: docs/gone.md, docs/tickets/TKT-1/INDEX.md", "- Records: `docs/gone.md`, docs/also-gone.md")) });
+    seed({ logbook: logbook(entry("2026-01-01", "- Records: docs/gone.md, docs/tickets/TKT-1/INDEX.md, `docs/gone.md`, docs/also-gone.md")) });
     expect(step(check(), "L3")).toEqual([
       expect.stringMatching(/^WARN L3 LOGBOOK\.md:5: .*docs\/gone\.md.*does not exist.*create/),
-      expect.stringMatching(/^WARN L3 LOGBOOK\.md:6: .*docs\/also-gone\.md.*does not exist/),
+      expect.stringMatching(/^WARN L3 LOGBOOK\.md:5: .*docs\/also-gone\.md.*does not exist/),
     ]);
     expect(check().exitCode).toBe(0);
   });
@@ -113,6 +113,74 @@ describe("ticket check L3: the paths of the last dated entry exist", () => {
   it("reads the Records line below a ## subheading of the entry as before: not part of it", () => {
     seed({ logbook: logbook(entry("2026-01-01", "text", "## Notes", "- Records: none: below a subheading")) });
     expect(step(check(), "L2")).toEqual([expect.stringMatching(/^WARN L2 /)]);
+  });
+});
+
+describe("ticket check L2 and L3: the last Records line of an entry is the one judged", () => {
+  const LOG = `docs/tickets/${ID}/LOGBOOK.md`;
+  const append = (line: string): void => appendFileSync(join(repo.project, LOG), `${line}\n`);
+  const both = (): string[] => {
+    const r = check();
+    return [...step(r, "L2"), ...step(r, "L3")];
+  };
+  const fine = [...ok("L2"), ...ok("L3")];
+
+  it("clears an invalid path when a new line is appended to the same entry", () => {
+    seed({ logbook: "# Logbook\n\n## 2026-01-01 — work\n\n- Records: docs/gone.md\n" });
+    expect(both()).not.toEqual(fine);
+    append("- Records: docs/tickets/TKT-1/INDEX.md");
+    expect(both()).toEqual(fine);
+  });
+
+  it("clears a moved path when the new one is appended to the same entry", () => {
+    seed({ logbook: "# Logbook\n\n## 2026-01-01 — work\n\n- Records: docs/a.md\n" });
+    put("docs/a.md", "# A\n");
+    expect(both()).toEqual(fine);
+    renameSync(join(repo.project, "docs/a.md"), join(repo.project, "docs/b.md"));
+    expect(both()).not.toEqual(fine);
+    append("- Records: docs/b.md");
+    expect(both()).toEqual(fine);
+  });
+
+  it("WARNs when the last line is invalid, whatever an earlier one said", () => {
+    seed({ logbook: logbook(entry("2026-01-01", "- Records: none: x", "- Records: nothing")) });
+    expect(step(check(), "L2")).toEqual([expect.stringMatching(/^WARN L2 LOGBOOK\.md:3: .*new .*Records.*line/)]);
+  });
+});
+
+describe("ticket check L2 and L3: a Markdown link or a path with an anchor in Records", () => {
+  const INDEX = `docs/tickets/${ID}/INDEX.md`;
+  const run = (line: string): string[] => {
+    seed({ logbook: logbook(entry("2026-01-01", line)) });
+    const r = check();
+    return [...step(r, "L2"), ...step(r, "L3")];
+  };
+
+  it.each([
+    ["a link", `- Records: [the index](${INDEX})`],
+    ["a link from the repository root", `- Records: [the index](/${INDEX}).`],
+    ["two links with a comma in a title", `- Records: [a, b](${INDEX}), [c](docs/tickets/TKT-1/LOGBOOK.md#top "t")`],
+    ["a path with an anchor", `- Records: ${INDEX}#section-1`],
+    ["a link with an anchor, beside a path", `- Records: [x](<${INDEX}#a>), \`docs/tickets/TKT-1/LOGBOOK.md#b\``],
+  ])("is OK with %s", (_, line) => {
+    expect(run(line)).toEqual([...ok("L2"), ...ok("L3")]);
+  });
+
+  it("checks the target of a link and the file before the anchor", () => {
+    expect(run("- Records: [x](docs/gone.md), docs/also-gone.md#a")).toEqual([
+      expect.stringMatching(/^WARN L2 /),
+      expect.stringMatching(/^WARN L3 .*lists docs\/gone\.md,/),
+      expect.stringMatching(/^WARN L3 .*lists docs\/also-gone\.md,/),
+    ]);
+  });
+
+  it.each([
+    ["only an anchor", "- Records: #section"],
+    ["an empty link target", "- Records: [x]()"],
+    ["a link inside a sentence", `- Records: see [x](${INDEX})`],
+    ["an absolute path that is not a link", `- Records: /${INDEX}`],
+  ])("WARNs on %s", (_, line) => {
+    expect(run(line)[0]).toMatch(/^WARN L2 /);
   });
 });
 
@@ -138,6 +206,8 @@ describe("ticket check K1: an ADR of the ticket cites its origin", () => {
     ["a repository path to a discussion", "Origin: docs/discussions/2026-01-01-b.md."],
     ["a path from the docs root", "Origin: `rfcs/a.md`"],
     ["a reference link", "[rfc]\n\n[rfc]: ../rfcs/a.md"],
+    ["a link from the repository root", "[rfc](/docs/rfcs/a.md)"],
+    ["a written path from the repository root", "Origin: /docs/discussions/2026-01-01-b.md."],
   ])("is OK with %s", (_, body) => {
     expect(linked(body)).toEqual(ok("K1"));
   });
@@ -148,8 +218,18 @@ describe("ticket check K1: an ADR of the ticket cites its origin", () => {
     ["an HTML comment", "<!-- [rfc](../rfcs/a.md) -->"],
     ["a comment opened in the middle of a line", "text <!-- see\ndocs/rfcs/a.md\n-->"],
     ["a code fence", "```text\ndocs/rfcs/a.md\n```"],
+    ["a URL", "[rfc](https://example.com/org/repo/blob/main/docs/rfcs/a.md)"],
+    ["a URL whose host is the docs folder", "http://docs/rfcs/a.md"],
   ])("WARNs when the origin is %s", (_, body) => {
     expect(linked(body)).toEqual(warned);
+  });
+
+  it.each([
+    ["an inline link from the repository root with a slash", "[ADR](/docs/adr/0001-a.md)"],
+    ["an inline link from the repository root", "[ADR](docs/adr/0001-a.md#context)"],
+    ["a reference link from the repository root", "[ADR]\n\n[ADR]: /docs/adr/0001-a.md"],
+  ])("takes an ADR the index links with %s", (_, link) => {
+    expect(k1({ [INDEX_PATH]: `${delivered("adr/000-index.md")}\n${link}\n`, "docs/adr/0001-a.md": adr() })).toEqual(warned);
   });
 
   it("reads CRLF front matter like LF", () => {

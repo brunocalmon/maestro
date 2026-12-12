@@ -86,6 +86,7 @@ recorded as a file in `docs/findings/internal/`, following its format.
 | FIND-INT-077 | `setup` is never reapplied after a new version and this repository does not use the kit it ships (8 of 17 hooks, no workflow block, install recorded as 2.1.34) | open, priority high; repaired here on 2026-12-12, the checks in ticket 2 and a gate rule in the Phase 8 gate | Phase 8c, human |
 | FIND-INT-078 | maestro state is versioned against its own config (quarantine, install.json), no final newline in `approved-commands.json`, empty code graph, shared exclude | open, priority low; ticket 2 | Phase 8c, maestro |
 | FIND-INT-079 | A resumed `docs migrate` warns about links that are already rewritten | open, priority low; ticket 2 | Phase 8c, review 113 (F6) |
+| FIND-INT-080 | Leftovers of the records and origin rules (append after an undated section, K3 root links, K2 URL, `spec.md` row) | open, priority low; ticket 2 | Phase 8c, executor 116 |
 
 The files of the open rows above are in `docs/findings/internal/`; fixed ones are in `docs/findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

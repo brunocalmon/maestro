@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { renameSync, rmSync, utimesSync } from "node:fs";
+import { appendFileSync, renameSync, rmSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { runScript, type RunResult } from "./helpers-shell-guards";
 import { ENABLED, configuredProject, git, installed, repository, setWorkflow, temporary, worktree, write } from "./helpers-workflow-guards";
@@ -206,6 +206,24 @@ describe("the Records line of the last entry", () => {
       write(logbook, log(entry("2026-01-01", "no field"), entry("2026-01-02", good)));
       allowed(stop(tree));
     }
+  });
+
+  it.each([
+    ["an invalid path", (_: string) => {}],
+    ["a moved path", (tree: string) => renameSync(join(tree, "docs", "a.md"), join(tree, "docs", "b.md"))],
+  ])("allows once a new line is appended to the entry that has %s", (kind, move) => {
+    const { tree, logbook, code } = ticket();
+    const moved = kind === "a moved path";
+    if (moved) write(join(tree, "docs", "a.md"), "# A\n");
+    write(code, "changed");
+    tick();
+    write(logbook, log(entry("2026-01-02", moved ? "- Records: docs/a.md" : "- Records: docs/gone.md")));
+    move(tree);
+    refused(stop(tree));
+    allowed(stop(tree, { stop_hook_active: true }));
+    tick();
+    appendFileSync(logbook, `- Records: ${moved ? "[b](docs/b.md#top)" : "src/a.ts"}\n`);
+    allowed(stop(tree));
   });
 
   it("blocks it when work and logbook are committed", () => {

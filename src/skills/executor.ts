@@ -55,12 +55,11 @@ export function realSkillsExecutor(root: string = packageRoot()): Executor {
 
 /**
  * The command `realSkillsExecutor` would actually fire for `source`,
- * without running it — for the approval plan. `args` are those of the
- * install plan when a name clash narrows them. `null`
+ * without running it — for the approval plan. `null`
  * when the binary doesn't exist, same convention as `Executor`.
  */
-export function describeSkillsCommand(source: string, root: string = packageRoot(), args: string[] = buildSkillsAddArgs(source)): { bin: string; args: string[] } | null {
+export function describeSkillsCommand(source: string, root: string = packageRoot()): { bin: string; args: string[] } | null {
   const bin = resolveSkillsBin(root);
   if (bin === null) return null;
-  return { bin, args };
+  return { bin, args: buildSkillsAddArgs(source) };
 }

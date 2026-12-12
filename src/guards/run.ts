@@ -220,7 +220,7 @@ function recordsDenial(repository: Repository, logbook: string): string | null {
     `stop-logbook: end of turn refused, once.`,
     `Rule: with workflow.enabled, each entry of a ticket's LOGBOOK.md says in a Records: line which documents it produced.`,
     `Found: ${logbook}:${last.line}: the last entry has no valid Records line${absent.length > 0 ? ` (not an existing file: ${absent.join(", ")})` : ""} (repository ${repository.root}).`,
-    `Do: add to that entry ${RECORDS_FORMS}, then end the turn.`,
+    `Do: append to that entry a new Records line (the last one counts), ${RECORDS_FORMS}, then end the turn.`,
   ].join("\n");
 }
 
