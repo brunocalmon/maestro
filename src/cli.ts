@@ -6,6 +6,9 @@ import { defaultEnvironment, inspectDependencies, type Report } from "./doctor.j
 import { formatAgentProblems } from "./agents/diagnose.js";
 import { runSetup, TARGET_SETTINGS, loadHooks } from "./setup/run.js";
 import { detectEnvironment } from "./setup/env.js";
+import { ALIAS_RULE, isAlias } from "./setup/alias.js";
+import { realTerminalContext } from "./approval/context.js";
+import { defaultStdinReader } from "./approval/decide.js";
 import { KNOWN_TARGETS } from "./hooks/detect.js";
 import { readRecordFile } from "./setup/write.js";
 import { RECORD_PATH } from "./setup/record.js";
@@ -47,7 +50,7 @@ const USAGE_DOCTOR =
   "Reports every dependency this project's layers need, whether each is present,\n" +
   "and its version. Exits non-zero when something required is missing.";
 const USAGE_SETUP =
-  "usage: maestro setup [--target claude-code]\n\n" +
+  "usage: maestro setup [--target claude-code] [--alias <name>]\n\n" +
   "Installs the hooks that connect this project's subsystems to the agent's\n" +
   "cycle, plus the skills, then records the\n" +
   "installation so a later run is a no-op when nothing changed.\n\n" +
@@ -57,9 +60,14 @@ const USAGE_SETUP =
   ".\n" +
   "                     Required on a project that has never been configured\n" +
   "                     for it yet — evidence-based detection can never find\n" +
-  "                     .claude/ before this command has run once to create it.\n\n" +
-  "Without --target, detection falls back to filesystem evidence and does\n" +
-  "nothing when none is found — that's a normal exit, not a failure.\n\n" +
+  "                     .claude/ before this command has run once to create it.\n" +
+  "  --alias <name>     Your alias (" + ALIAS_RULE + "), recorded as author by\n" +
+  "                     `maestro docs new`. Written to .maestro/state/user.yaml (not\n" +
+  "                     versioned) only when that file does not exist. Without it, a\n" +
+  "                     terminal asks; otherwise a slug of git config user.name, else\n" +
+  "                     of the system login, is taken. Never the e-mail.\n\n" +
+  "Only Claude Code is supported. Without --target, detection looks for .claude/\n" +
+  "and, when there is none, writes nothing and exits 1.\n\n" +
   "Prompts for approval on a real terminal; reads a JSON document\n" +
   '({"approved": true}) from standard input otherwise.';
 const USAGE_EXTENSION_CREATE =
@@ -130,7 +138,7 @@ function formatReport(args: readonly string[] = []): CommandOutcome {
 }
 
 /** Flags `setup` recognizes; anything else is refused, not silently dropped (see `HELP_FLAGS`'s comment for why). */
-const SETUP_FLAGS = new Set(["target"]);
+const SETUP_FLAGS = new Set(["target", "alias"]);
 
 /**
  * Formats the setup result, without deciding anything about it.
@@ -165,6 +173,12 @@ function formatSetup(args: readonly string[] = []): CommandOutcome {
     return { output: `${USAGE_SETUP}\n\nknown targets: ${KNOWN_TARGETS.join(", ")}`, exitCode: 2 };
   }
 
+  const { alias } = flags;
+  // A trailing `--alias` has no value, and `--alias --target` would read a flag as the name.
+  if (args.includes("--alias") && (alias === undefined || alias.startsWith("--") || !isAlias(alias))) {
+    return { output: `${USAGE_SETUP}\n\n--alias needs a name of ${ALIAS_RULE}`, exitCode: 2 };
+  }
+
   // Reading the previous record is what makes idempotency hold in
   // practice: without it the command reinstalls and reports an
   // installation on every run, even though the result on disk is the same.
@@ -176,6 +190,8 @@ function formatSetup(args: readonly string[] = []): CommandOutcome {
     write: true,
     previous,
     target,
+    alias,
+    askAlias: realTerminalContext().hasTerminal() ? askAlias : undefined,
     skills: { execute: realSkillsExecutor() },
     bridgeEnv: realBridgeEnvironment(),
     approval: {},
@@ -183,6 +199,13 @@ function formatSetup(args: readonly string[] = []): CommandOutcome {
   if (r.installed.length === 0) return { output: r.report, exitCode: r.exitCode };
   const lines = r.installed.map((h) => `  ${h.name} — event ${h.event}, in ${TARGET_SETTINGS}`);
   return { output: [r.report, ...lines].join("\n"), exitCode: r.exitCode };
+}
+
+/** The terminal prompt for the alias; an empty answer keeps the suggestion. */
+function askAlias(suggestion: string | null): string {
+  const hint = suggestion === null ? "" : ` [${suggestion}]`;
+  stdout.write(`Your alias, recorded as author of your documents (${ALIAS_RULE})${hint}: `);
+  return defaultStdinReader.read();
 }
 
 /** Reads `--flag value` from the command line; flags with no following value are ignored. */

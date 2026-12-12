@@ -69,6 +69,50 @@ describe("maestro docs new", () => {
     expect(header("docs/rfcs/x.md")["author"]).toBe(login);
   });
 
+  it("takes author and participants from the alias of the person", () => {
+    initialised();
+    put(".maestro/state/user.yaml", "alias: bru-9\n");
+    expect(newDoc(repo.project, "rfc", "x", undefined).exitCode).toBe(0);
+    expect(header("docs/rfcs/x.md")).toMatchObject({ author: "bru-9", participants: ["bru-9"] });
+  });
+
+  it("an alias of digits stays text", () => {
+    initialised();
+    put(".maestro/state/user.yaml", "alias: 007\n");
+    expect(newDoc(repo.project, "rfc", "x", undefined).exitCode).toBe(0);
+    expect(header("docs/rfcs/x.md")["author"]).toBe("007");
+  });
+
+  it.each(["alias: Not Valid\n", "alias: a@b.org\n", "alias: [a]\n", "other: x\n", "", ": : :\n"])("falls back to git user.name when the file is invalid: %j", (text) => {
+    initialised();
+    put(".maestro/state/user.yaml", text);
+    const r = newDoc(repo.project, "rfc", "x", undefined);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(header("docs/rfcs/x.md")["author"]).toBe("test");
+  });
+
+  it("in a linked worktree reads the alias of the main checkout, its own file first", () => {
+    initialised();
+    put(".maestro/state/user.yaml", "alias: main-one\n");
+    git(repo.project, "worktree", "add", repo.worktree, "-b", "side");
+    expect(initDocs(repo.worktree).exitCode).toBe(0);
+    const author = (slug: string): unknown => {
+      expect(newDoc(repo.worktree, "rfc", slug, undefined).exitCode).toBe(0);
+      return parse(/^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(repo.worktree, `docs/rfcs/${slug}.md`), "utf8"))![1]!).author;
+    };
+    expect(author("x")).toBe("main-one");
+    mkdirSync(join(repo.worktree, ".maestro", "state"), { recursive: true });
+    writeFileSync(join(repo.worktree, ".maestro", "state", "user.yaml"), "alias: own\n");
+    expect(author("y")).toBe("own");
+  });
+
+  it("never takes a git name that looks like an e-mail", () => {
+    initialised();
+    git(repo.project, "config", "user.name", "jose@example.org");
+    expect(newDoc(repo.project, "rfc", "x", undefined).exitCode).toBe(0);
+    expect(read("docs/rfcs/x.md")).not.toContain("example");
+  });
+
   it("refuses a duplicate and leaves the file as it is", () => {
     initialised();
     put("docs/rfcs/x.md", "mine\n");

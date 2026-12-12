@@ -1112,3 +1112,16 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - Step 111 starts: executor (sonnet), alias, `setup` exit 1 outside Claude Code, compatibility matrix; briefing `delegations/111-executor-brief.md`.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-brief.md`.
+
+## 2026-12-12 — Phase 8c: step 111 delivered, ADR origin decision
+
+- Step 111 (executor, sonnet) returned: `--alias` and prompt, `setup` exits 1 without target evidence, compatibility matrix. Its report: `tsc` ok, 2030 passed and 5 expected failures. My own verification is still running; nothing is committed yet.
+- Left out by the executor: `executeSetup` in `src/mcp/tool.ts` returns a success-shaped result when the exit code is not 0; added to step 112.
+- Human decision: the ADR origin rule (K1) applies from ADR 0028; 0010 to 0027 are exempt. Implementation joins step 112 as an optional `docs.adr_origin_from` key in `.maestro/config.yaml`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-brief.md`
+
+## 2026-12-12 — Phase 8c: step 111 verified, step 112 delegated
+
+- My run after step 111: `tsc` ok, 2030 passed and the 5 expected timing failures.
+- Step 112 delegated (executor, sonnet): refresh of never-edited agent texts, skill name clash, MCP setup error, `adr_origin_from`, the single version bump and `npm run verify`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/112-executor-brief.md`

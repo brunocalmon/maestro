@@ -10,16 +10,23 @@ describe("with no target evidence, nothing is written", () => {
     expect(detectTarget(noEvidence).found).toBe(false);
   });
 
-  it("writes no file at all and ends without error", () => {
+  it("writes no file at all and fails", () => {
     const r = runSetup({ env: noEvidence, write: false });
     expect(r.written).toEqual([]);
-    expect(r.exitCode).toBe(0);
+    expect(r.exitCode).toBe(1);
   });
 
-  it("names the ignored target and the missing evidence", () => {
+  it("says only Claude Code is supported, what was looked for and how to force it", () => {
     const r = runSetup({ env: noEvidence, write: false });
-    expect(r.report).toMatch(/claude/i);
-    expect(r.report).toMatch(/evid/i);
+    expect(r.report).toContain("only Claude Code is supported");
+    expect(r.report).toContain(".claude/");
+    expect(r.report).toContain("maestro setup --target claude-code");
+  });
+
+  it("a dry run follows the same rule", () => {
+    const r = runSetup({ env: noEvidence, write: true, dryRun: true });
+    expect(r.exitCode).toBe(1);
+    expect(r.planned).toEqual([]);
   });
 
   it("doesn't create a local subsystem copy", () => {

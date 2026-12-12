@@ -287,8 +287,12 @@ tree, so the commands work from any subfolder of it.
   README: prd: Problem, Users, Requirements, Out of scope; rfc: Problem,
   Proposal, Alternatives, Open questions; discussion: Question, Positions,
   Outcome; issue: Evidence, State; brainstorm: none (free text).
-- `author` is a slug of `git config user.name`, else of the system login; never
-  the e-mail. If neither gives a slug, it is a `FAIL N4`.
+- `author` is the person's alias: `alias:` of `.maestro/state/user.yaml`
+  (lowercase letters, digits and hyphens; local state written by
+  `maestro setup`; a linked worktree without the file reads the main
+  checkout's). With no file, or an invalid alias, it is a slug of
+  `git config user.name`, else of the system login; a name that holds `@` is
+  skipped. Never the e-mail. If none gives a value, it is a `FAIL N4`.
 - Steps: N1 the git tree and the docs root resolve; N2 the kind folder exists
   (otherwise `FAIL`, pointing to `maestro docs init`; nothing is created); N3,
   only with `--ticket`, `<docs.root>/tickets/<id>/` exists; N4 the author; N5

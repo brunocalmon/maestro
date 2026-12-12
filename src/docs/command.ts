@@ -23,9 +23,9 @@ export const USAGE_DOCS_NEW =
   "usage: maestro docs new <brainstorm|discussion|rfc|prd|issue> <slug> [--ticket <id>]\n\n" +
   "Creates one record in its folder under workflow.docs.root: <kind>s/<YYYY-MM-DD>-<slug>.md for brainstorm and discussion,\n" +
   "<kind>s/<slug>.md for rfc, prd and issue. The slug is lowercase letters, digits and hyphens. The file has a header (author,\n" +
-  "participants, date, ticket, status open, origin), a title and the sections of the folder's README. The author is a slug of\n" +
-  "git config user.name, else of the system login. --ticket names a folder of <docs.root>/tickets/. Steps N1-N5. It never\n" +
-  "overwrites. Exit codes: 0 created; 1 a FAIL (nothing written); 2 usage.";
+  "participants, date, ticket, status open, origin), a title and the sections of the folder's README. The author is the alias\n" +
+  "in .maestro/state/user.yaml (of this worktree, else of the main checkout), else a slug of git config user.name, else of the\n" +
+  "system login; never an e-mail. --ticket names a folder of <docs.root>/tickets/. Steps N1-N5. It never overwrites. Exit codes: 0 created; 1 a FAIL (nothing written); 2 usage.";
 export const USAGE_DOCS_STATUS =
   "usage: maestro docs status\n\n" +
   "Prints one line per kind of the layout with the number of documents and marks the empty ones: the *.md files of the folder\n" +

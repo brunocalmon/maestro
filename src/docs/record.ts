@@ -3,10 +3,10 @@
  * and how many documents each kind holds.
  */
 import { lstatSync, readdirSync, statSync, writeFileSync, type Dirent } from "node:fs";
-import { userInfo } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { readWorkflow } from "../config/workflow.js";
+import { findUserFile, suggestAlias } from "../setup/alias.js";
 import { fail, git, ok, runSteps, type Outcome, type Step } from "../task/shell.js";
 import { FINDINGS_PARTS, KINDS, kindFolder, ROOT_FILE, TEMPLATE_DIR, ticketFolder, ticketPath, oldLayoutHint, type Kind } from "./layout.js";
 
@@ -40,24 +40,8 @@ const isFolder = (path: string): boolean => {
   }
 };
 
-const slugOf = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-/** Who writes a record: a slug of `git config user.name`, else of the system login; never the e-mail. */
-function authorOf(top: string): string | null {
-  const name = slugOf(git(top, "config", "user.name").stdout);
-  if (name !== "") return name;
-  try {
-    return slugOf(userInfo().username) || null;
-  } catch {
-    return null;
-  }
-}
+/** Who writes a record: the person's alias, else a slug of `git config user.name`, else of the system login; never the e-mail. */
+const authorOf = (top: string): string | null => findUserFile(top)?.alias ?? suggestAlias(top)?.alias ?? null;
 
 const localDate = (now: Date): string => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
@@ -113,7 +97,7 @@ export function newDoc(cwd: string, name: RecordName, slug: string, ticket: stri
   steps.push(
     () => {
       const found = authorOf(top);
-      if (found === null) return fail("N4", "no author: set git config user.name");
+      if (found === null) return fail("N4", "no author: set git config user.name, or `alias:` in .maestro/state/user.yaml");
       author = found;
       return ok("N4", `author ${author}`);
     },

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runSetup } from "../src/setup/run";
 import { detectEnvironment } from "../src/setup/env";
-import { project, decisionThatThrowsIfCalled } from "./aprovacao-fixtures";
+import { fileTree, project, decisionThatThrowsIfCalled } from "./aprovacao-fixtures";
 
 describe("with no evidence of target use, nothing is decided", () => {
   const noTarget = () => mkdtempSync(join(tmpdir(), "crs-ap-no-target-"));
@@ -14,10 +14,10 @@ describe("with no evidence of target use, nothing is decided", () => {
     expect(() => runSetup({ env: detectEnvironment(root), root, write: true, approval: { source: decisionThatThrowsIfCalled() } })).not.toThrow();
   });
 
-  it("the report states the target was ignored", () => {
+  it("the report states that only Claude Code is supported", () => {
     const root = noTarget();
     const r = runSetup({ env: detectEnvironment(root), root, write: true, approval: { source: decisionThatThrowsIfCalled() } });
-    expect(r.report).toMatch(/ignored/i);
+    expect(r.report).toContain("only Claude Code is supported");
   });
 
   it("control: the same source is actually consulted with a target present, proving the mechanism exists", () => {
@@ -26,9 +26,10 @@ describe("with no evidence of target use, nothing is decided", () => {
     expect(r.exitCode).not.toBe(0);
   });
 
-  it("the exit code is zero", () => {
+  it("the exit code is 1 and nothing is written", () => {
     const root = noTarget();
     const r = runSetup({ env: detectEnvironment(root), root, write: true, approval: { source: decisionThatThrowsIfCalled() } });
-    expect(r.exitCode).toBe(0);
+    expect(r.exitCode).toBe(1);
+    expect(fileTree(root)).toEqual([]);
   });
 });
