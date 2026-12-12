@@ -29,6 +29,9 @@ jobs:
       TRACEABILITY_NPX_COMMAND: ${{ github.workspace }}/scripts/pinned-skills.mjs
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The history test of src/agents/delivered.ts reads earlier commits.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:

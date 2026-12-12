@@ -1142,3 +1142,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The human approved alternative A: step 114 (executor) corrects the review findings, step 115 (antagonist) checks them.
 - Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/114-executor-brief.md`
+
+## 2026-12-12 — Phase 8c: step 114 verified, step 115 delegated
+
+- Step 114 corrected F1 to F5 and F7 to F9, recorded F6 as FIND-INT-079, version 2.1.111. My run: `npm run verify` 2079 passed; `ticket check` 15 OK, 0 WARN, 0 FAIL.
+- Step 115 delegated (antagonist, sonnet, read only).
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/114-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/115-antagonist-brief.md`, `docs/findings/internal/FIND-INT-079-migrate-resume-false-m6-warnings.md`

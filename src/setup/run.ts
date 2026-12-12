@@ -10,8 +10,9 @@ import { translateForClaudeCode, renderSettings, type Settings, type TranslatedH
 import { resolveHookCommand, resolveDispatchCommand } from "../hooks/resolve.js";
 import type { SkippedHook } from "../targets/adapter.js";
 import { realSource, type TraceSource } from "../telemetry/trace.js";
-import { installSkills, type Executor as SkillsExecutor, type InstallResult as SkillsInstallResult } from "../skills/install.js";
+import { installSkills, type Executor as SkillsExecutor, type InstallResult as SkillsInstallResult, planSkillsInstall, type SkillsPlan } from "../skills/install.js";
 import { OFFICIAL_SOURCES } from "../skills/source.js";
+import { inspectSkills } from "../skills/inventory.js";
 import { readLock, toRecordEntries } from "../skills/record.js";
 import { SKILLS_DIR } from "../skills/inventory.js";
 import { projectSkills } from "../skills/project.js";
@@ -404,10 +405,12 @@ export function runSetup(opts: SetupOptions): SetupResult {
     };
   }
 
-  // Dependency candidates: bin/args resolved without running anything
+  // Dependency candidates: bin/args resolved without installing anything
   // — this is what makes the approval plan show the
   // real command, not a parallel description of what skills/the
-  // bridge would do.
+  // bridge would do. Only when a skill name clash is possible (a skill
+  // folder the lock does not list) is a source enumerated first (`--list`,
+  // which writes nothing), because the clash narrows the argv that runs.
   //
   // Skills enter as candidates whenever configured — the same
   // pattern as `installSkills` below, which runs
@@ -416,12 +419,18 @@ export function runSetup(opts: SetupOptions): SetupResult {
   // THIS specific command was already approved before is the registry,
   // via `partitionByApproval` — not the hooks shortcut above.
   const candidates: CommandCandidate[] = [];
+  const skillPlans = new Map<string, SkillsPlan>();
   if (opts.skills) {
+    const recorded = toRecordEntries(readLock(root));
+    const names = new Set(recorded.map((e) => e.name));
+    const clashPossible = inspectSkills(root).dirs.some((name) => !names.has(name));
     for (const source of opts.skills.sources ?? OFFICIAL_SOURCES) {
+      const plan = clashPossible ? planSkillsInstall({ root, source, execute: opts.skills.execute, previous: recorded }) : null;
+      if (plan !== null) skillPlans.set(source, plan);
       candidates.push({
         kind: "skills",
         label: `install skills from ${source}`,
-        command: describeSkillsCommand(source),
+        command: plan === null ? describeSkillsCommand(source) : plan.ok ? describeSkillsCommand(source, undefined, plan.args) : null,
         pending: true,
       });
     }
@@ -489,7 +498,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
           source: src,
           execute: opts.skills.execute,
           previous: toRecordEntries(readLock(root)),
-        }),
+        }, skillPlans.get(src)),
       );
     }
   }

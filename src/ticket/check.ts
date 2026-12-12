@@ -1,14 +1,14 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { oldLayoutFail, oldLayoutTickets, outsideLayout } from "../docs/scan.js";
 import { readWorkflow } from "../config/workflow.js";
 import { CONFIG_PATH } from "../config/write.js";
-import { kindFolder, ROOT_FILE } from "../docs/layout.js";
+import { kindFolder, ROOT_FILE, type DocsSettings } from "../docs/layout.js";
 import { isInside, markdownLines } from "../guards/ticket-state.js";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
 import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
-import { logEntries, RECORDS_FORMS } from "./records.js";
+import { logEntries, notFiles, RECORDS_FORMS } from "./records.js";
 
 const FILES = ["INDEX.md", "LOGBOOK.md", "PROGRESS.yaml", "NEXT-SESSION.md"] as const;
 const notChecked = (id: string, why: string): Step => warn(id, `not checked: ${why}`);
@@ -77,19 +77,20 @@ function checkLogbook(logbook: string, phases: readonly number[]): Step[] {
   return missing.map((n) => warn("L1", `phase ${n} is done in PROGRESS.yaml but LOGBOOK.md has no dated entry that mentions it; the LOGBOOK wins`));
 }
 
-/** L2: the last dated entry of LOGBOOK.md says what it produced. Older entries are not required to. */
-function checkRecords(logbook: string): Step {
+/**
+ * L2 and L3 judge the last dated entry only: older entries are not required to say anything, and a file they list may have moved.
+ * L2: it has a Records line that is `none: <reason>` or lists only existing files. L3: one WARN for each listed path that is not a file.
+ */
+function checkRecords(top: string, logbook: string): Step[] {
   const last = logEntries(logbook).at(-1);
-  if (last === undefined) return ok("L2", "LOGBOOK.md has no dated entry that needs a Records line");
-  return last.recorded ? ok("L2", "the last LOGBOOK.md entry has its Records line") : warn("L2", `LOGBOOK.md:${last.line}: the last entry has no valid Records line; add to it ${RECORDS_FORMS}`);
-}
-
-/** L3: every path listed in any entry's Records line exists. */
-function checkListed(top: string, logbook: string): Step[] {
-  const listed = logEntries(logbook).flatMap((e) => e.paths);
-  const missing = listed.filter((l, i) => !existsSync(join(top, l.path)) && listed.findIndex((o) => o.path === l.path) === i);
-  if (missing.length === 0) return [ok("L3", "every path listed in a Records line exists")];
-  return missing.map((m) => warn("L3", `LOGBOOK.md:${m.line}: Records lists ${m.path}, which does not exist; create or restore it, or correct the path`));
+  if (last === undefined) return [ok("L2", "LOGBOOK.md has no dated entry that needs a Records line"), ok("L3", "no Records line lists a path")];
+  const missing = notFiles(top, last.paths);
+  const l2 =
+    last.recorded && missing.length === 0
+      ? ok("L2", "the last LOGBOOK.md entry has its Records line")
+      : warn("L2", `LOGBOOK.md:${last.line}: the last entry has no valid Records line; add to it ${RECORDS_FORMS}`);
+  if (missing.length === 0) return [l2, ok("L3", "every path listed in the last entry's Records line exists")];
+  return [l2, ...missing.map((m) => warn("L3", `LOGBOOK.md:${m.line}: Records lists ${m.path}, which does not exist as a file; create or restore it, or correct the path`))];
 }
 
 /** The `*.md` files directly in `<top>/<folder>`, the README aside, with their text and front matter (empty when there is none). */
@@ -101,24 +102,53 @@ function documentsOf(top: string, folder: string): { path: string; text: string;
     return [];
   }
   return names.flatMap((name) => {
-    const text = readText(join(top, folder, name));
-    if (text === null) return [];
+    const raw = readText(join(top, folder, name));
+    if (raw === null) return [];
+    const text = lf(raw);
     const front = frontMatter(text);
     return [{ path: `${folder}/${name}`, text, front: typeof front === "string" ? {} : front }];
   });
 }
 
+/** A CRLF file is read like an LF one. */
+const lf = (text: string): string => text.replace(/\r\n/g, "\n");
+
 /** A front matter value without its YAML quotes. */
 const unquoted = (value: string | undefined): string | undefined => value?.replace(/^(["'])(.*)\1$/, "$2");
 
-/** A link or path to a document of `rfcs/` or `discussions/`; their README is not an origin. */
-const ORIGIN = /(?<![\w-])(rfcs|discussions)\/(?!README\.md)[\w.-]+\.md(?![\w-])/;
+/** A path, as written or linked, that ends in a file of `rfcs/` or `discussions/`. */
+const ORIGIN = /(?<![\w./-])(?:[\w.-]*\/)*(?:rfcs|discussions)\/[\w.-]+\.md(?![\w-])/g;
+
+/** The text a reader sees: nothing inside a code fence or an HTML comment. */
+const shownText = (text: string): string => markdownLines(text).join("\n").replace(/<!--[\s\S]*?-->/g, "");
+
+const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
+
+/** Whether the ADR at `path` cites an RFC or a discussion that exists, from its own folder, the repository root or the docs root. */
+function citesOrigin(top: string, docs: DocsSettings, path: string, shown: string): boolean {
+  const folders = [join(top, kindFolder(docs, "rfcs")), join(top, kindFolder(docs, "discussions"))];
+  const bases = [dirname(join(top, path)), top, join(top, docs.root)];
+  return [...shown.matchAll(ORIGIN)].some(([cited]) =>
+    bases.some((base) => {
+      const file = resolve(base, cited);
+      return folders.includes(dirname(file)) && !file.endsWith(`/${ROOT_FILE}`) && isFile(file);
+    }),
+  );
+}
+
+/** The files the ADR index of the ticket links, inline or by reference, as absolute paths. */
+function linkedByIndex(dir: string): Set<string> {
+  const index = join(dir, "adr", "000-index.md");
+  const shown = shownText(lf(readText(index) ?? ""));
+  const targets = [...shown.matchAll(/\]\(\s*<?([^)\s#?>]+)|^ {0,3}\[[^\]]+\]:\s*<?([^\s#?>]+)/gm)].map((m) => m[1] ?? m[2]!);
+  return new Set(targets.map((target) => resolve(dirname(index), target)));
+}
 
 /** The `NNNN` of an ADR file name; a file without one counts as higher than any number, so it is always checked. */
 const adrNumber = (path: string): number => Number(/\/(\d{4})-[^/]*$/.exec(path)?.[1] ?? Infinity);
 
 /**
- * K1 and K2 (ADR 0028): an ADR of the ticket cites its origin, and each accepted RFC of the ticket is cited by an ADR.
+ * K1 and K2 (ADR 0028): an ADR of the ticket (linked by the ticket's `adr/000-index.md`, or with its id in the front matter) cites its origin, and each accepted RFC of the ticket is cited by an ADR.
  * K1 starts at `workflow.docs.adr_origin_from`; an invalid value is a WARN and every ADR is checked.
  */
 function checkOrigins(ctx: Context, id: string): Step[] {
@@ -129,12 +159,15 @@ function checkOrigins(ctx: Context, id: string): Step[] {
     .map((p) => warn("K1", `${CONFIG_PATH}: ${p.path} ${p.reason}: every ADR is checked`));
   const from = docs.adr_origin_from ?? 0;
   const adrs = documentsOf(ctx.top, kindFolder(docs, "adr"));
-  const orphans = adrs.filter((a) => adrNumber(a.path) >= from && unquoted(a.front.ticket) === id && !ORIGIN.test(a.text));
+  const linked = linkedByIndex(ticketDir(ctx, id));
+  const orphans = adrs.filter(
+    (a) => adrNumber(a.path) >= from && (unquoted(a.front.ticket) === id || linked.has(join(ctx.top, a.path))) && !citesOrigin(ctx.top, docs, a.path, shownText(a.text)),
+  );
   const missing = orphans.map((a) => warn("K1", `${a.path} cites no origin; add a link to its RFC in ${docs.root}/rfcs/ or its discussion in ${docs.root}/discussions/`));
   const k1 = [...invalid, ...missing];
   const cites = (name: string): boolean => {
     const re = new RegExp(`(?<![\\w-])rfcs/${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
-    return adrs.some((a) => re.test(a.text));
+    return adrs.some((a) => re.test(shownText(a.text)));
   };
   const uncited = documentsOf(ctx.top, kindFolder(docs, "rfcs")).filter(
     (r) => unquoted(r.front.ticket) === id && unquoted(r.front.status) === "accepted" && !cites(r.path.slice(r.path.lastIndexOf("/") + 1)),
@@ -148,8 +181,9 @@ function checkOrigins(ctx: Context, id: string): Step[] {
 
 /** K3 (ADR 0028): a ticket whose INDEX.md says `type: new-task` links a PRD that exists. */
 function checkPrd(ctx: Context, dir: string): Step {
-  const text = readText(join(dir, "INDEX.md"));
-  if (text === null) return notChecked("K3", "INDEX.md is not a readable file");
+  const raw = readText(join(dir, "INDEX.md"));
+  if (raw === null) return notChecked("K3", "INDEX.md is not a readable file");
+  const text = lf(raw);
   const front = frontMatter(text);
   if (typeof front === "string" || unquoted(front.type) !== "new-task") return ok("K3", "not a new task; no PRD required");
   const prds = kindFolder(readWorkflow(ctx.top).settings.docs, "prds");
@@ -260,7 +294,7 @@ export function checkTicket(ctx: Context, id: string): Outcome {
   if (noLogbook !== null) steps.push(notChecked("L2", noLogbook), notChecked("L3", noLogbook));
   else {
     const logbook = readText(join(dir, "LOGBOOK.md")) ?? "";
-    steps.push(checkRecords(logbook), ...checkListed(ctx.top, logbook));
+    steps.push(...checkRecords(ctx.top, logbook));
   }
 
   steps.push(...checkOutside(dir));

@@ -23,17 +23,25 @@ of redoing the work by hand. The decision is
 
 | Step | `WARN` when | What to do |
 | --- | --- | --- |
-| `L2` | the last dated entry of `LOGBOOK.md` has no valid `Records:` line | add `- Records: <path>, <path>` or `- Records: none: <reason>` to it |
-| `L3` | a path listed in the `Records:` of any entry does not exist | create or restore the file, or correct the path |
-| `K1` | an ADR under `<docs.adr>` with `ticket:` of this ticket cites no file of `rfcs/` or `discussions/` (from `workflow.docs.adr_origin_from` on), or that key is invalid | link its origin, or fix the key |
+| `L2` | the last dated entry of `LOGBOOK.md` has no valid `Records:` line: neither `none: <reason>` nor only existing files | add `- Records: <path>, <path>` or `- Records: none: <reason>` to it |
+| `L3` | a path listed in the `Records:` of the last dated entry is not an existing file | create or restore the file, or correct the path |
+| `K1` | an ADR of this ticket cites no existing file of `rfcs/` or `discussions/` (from `workflow.docs.adr_origin_from` on), or that key is invalid | link its origin, or fix the key |
 | `K2` | an RFC of this ticket with `status: accepted` is cited by no ADR | write the ADR with a link to it, or change the status |
 | `K3` | `INDEX.md` has `type: new-task` and links no existing file under `prds/` | `maestro docs new prd <slug>` and link it |
 
 A `LOGBOOK.md` entry is a `## <YYYY-MM-DD> ...` section; its `Records:` line
 starts with `- Records:`, and lines in fences or comments are not read. Paths are
-relative to the repository, without spaces, backticks optional. `type:` is
-`new-task` or `other`; absent means no PRD check. `K1` and `K2` match the text of
-a link or path, not whether it is the right one.
+relative to the repository, without spaces, backticks optional; a folder, a
+missing file or a word such as `nothing` or `pending` makes the line invalid. A
+`##` heading that is not dated ends the entry. `type:` is `new-task` or `other`;
+absent means no PRD check.
+
+An ADR is one of the ticket's when `<docs.root>/tickets/<id>/adr/000-index.md`
+links it or its front matter has `ticket:` with the id. `K1` wants a link or path
+(relative to the ADR, the repository or the docs root) to a file that exists in
+`rfcs/` or `discussions/`; `K2` wants the RFC's `rfcs/<name>.md` in some ADR.
+Neither reads inside HTML comments or code fences, and neither judges whether the
+document cited is the right one.
 
 `workflow.docs.adr_origin_from` in `.maestro/config.yaml` is optional: a positive
 integer, the first ADR number that `K1` checks, for a project whose older ADRs
@@ -43,8 +51,8 @@ checked. Any other value is reported by `check`, `setup` and `doctor`, and every
 ADR is checked. `setup` never adds the key and keeps the one you wrote.
 
 The `stop-logbook` hook also blocks the end of a turn, once, when this branch's
-work is recorded in `LOGBOOK.md` but its last entry has no valid `Records:` line.
-It does not check that the listed paths exist.
+work is recorded in `LOGBOOK.md` but its last entry has no valid `Records:` line,
+judged as `L2` judges it.
 
 Output and exit codes follow `maestro task`: `OK`, `WARN` or `FAIL` per step;
 exit 0, 1 (a refusal or a `FAIL`) or 2 (a usage error).

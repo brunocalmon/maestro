@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { installSkills } from "../src/skills/install";
+import { runSetup } from "../src/setup/run";
+import { detectEnvironment } from "../src/setup/env";
 import { readLock, toRecordEntries } from "../src/skills/record";
 import { projectWithSkills, fakeExecutor, MATTPOCOCK_SET } from "./skills-fixtures";
 
@@ -54,5 +56,23 @@ describe("two sets compete for the same directory name", () => {
     await installSkills({ root, source: "mattpocock/skills", execute: fakeExecutor("success", root).fn });
     const p = join(root, ".agents", "skills", MATTPOCOCK_SET[0]!, "SKILL.md");
     expect(readFileSync(p, "utf8")).toContain("preexisting-content");
+  });
+});
+
+describe("the plan of a setup with a name clash", () => {
+  it("shows the command that runs", () => {
+    const root = withConflict();
+    const execute = fakeExecutor("success", root);
+    const shown: string[][] = [];
+    const source = { ask: (_: unknown, commands: { kind: string; args: string[] }[]): boolean => (shown.push(...commands.filter((c) => c.kind === "skills").map((c) => c.args)), true) };
+
+    const r = runSetup({ env: detectEnvironment(root), root, write: true, approval: { source }, skills: { execute: execute.fn, sources: ["mattpocock/skills"] } });
+
+    expect(r.exitCode, r.report).toBe(0);
+    const ran = execute.calls.filter((args) => !args.includes("--list"));
+    expect(ran).toHaveLength(1);
+    expect(shown).toEqual(ran);
+    expect(ran[0]).not.toContain("*");
+    expect(ran[0]).not.toContain(MATTPOCOCK_SET[0]);
   });
 });

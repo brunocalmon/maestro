@@ -341,7 +341,9 @@ function earlierRun(top: string, docs: DocsSettings, pattern: string, list: read
     return rest.length > 0 && movable(first!) ? `${rootPrefix}${first}/${rest.join("/")}` : null;
   };
   const sameBlob = (path: string, headPath: string): boolean => git(top, "rev-parse", `:${path}`).stdout === git(top, "rev-parse", `HEAD:${headPath}`).stdout;
-  // the run stages what it writes: where index and working tree differ, the index still holds the committed text
+  // modes are not compared (ADR 0028): a mode-only difference between index and working tree edits nothing
+  const sameContent = (path: string): boolean => git(top, "rev-parse", `:${path}`).stdout === git(top, "hash-object", "--", path).stdout;
+  // the run stages what it writes: where the content of index and working tree differs, the index still holds the committed text
   const STAGED_EDIT = "a staged change the migration does not make";
   const done = new Map<string, Done>();
   const dirty = new Map<string, string>();
@@ -367,7 +369,7 @@ function earlierRun(top: string, docs: DocsSettings, pattern: string, list: read
         const dest = join(top, from.startsWith("findings/") ? `${rootPrefix}findings` : `${rootPrefix}tickets/${name}`);
         if (!exists(source) && exists(dest)) done.set(folder, { from: source, to: dest });
         if (MD_LIKE.test(c.path)) {
-          if (c.unstaged !== "" && !sameBlob(c.path, from)) return why(STAGED_EDIT);
+          if (c.unstaged !== "" && !sameContent(c.path) && !sameBlob(c.path, from)) return why(STAGED_EDIT);
           dirty.set(join(top, c.path), from);
         }
         // any other file is never rewritten: the index and the working tree both hold what HEAD holds
@@ -379,7 +381,7 @@ function earlierRun(top: string, docs: DocsSettings, pattern: string, list: read
     }
     if (c.staged === "" || c.staged === "M") {
       if (!MD_LIKE.test(c.path)) return why("a changed file the migration does not write");
-      if (c.unstaged !== "" && !sameBlob(c.path, c.path)) return why(STAGED_EDIT);
+      if (c.unstaged !== "" && !sameContent(c.path) && !sameBlob(c.path, c.path)) return why(STAGED_EDIT);
       dirty.set(join(top, c.path), c.path);
       continue;
     }

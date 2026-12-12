@@ -120,14 +120,23 @@ empty, so each one now has a producer, a moment and a check:
 | brainstorm | at the end of a grilling or exploration session | the maestro | the `Records:` field of the `LOGBOOK.md` entry |
 | discussion | a conversation with a decision that does not become an ADR | the maestro, from the conversation | the same field |
 | rfc | any proposal that may become an ADR; `open`, `accepted` or `rejected` | the maestro with the human | WARN for an ADR without an origin RFC or discussion; WARN for an accepted RFC without an ADR |
-| prd | before `ticket-init` of a new task | the human with the maestro | WARN when the `INDEX.md` of the ticket links none |
-| issue | a finding with "new ticket: yes" | the maestro | the finding cites the `issues/` file or the tracker number |
+| prd | during `ticket-init` of a new task | the human with the maestro | WARN when the `INDEX.md` of the ticket links none |
+| issue | a finding with "new ticket: yes" | the maestro | no check (only stated, see "Enforced vs only stated") |
 
 Each `LOGBOOK.md` entry carries `Records:` with the created paths or
 `none: <reason>`. A hook cannot know that a discussion happened: no check can
 find the brainstorm or discussion that was never written down. The checks can
 only require that the field is filled and that the paths in it exist; a `none`
 and its reason are judged by a person at the gate.
+
+An ADR belongs to a ticket when the ticket's `adr/000-index.md` links it or its
+front matter has `ticket:` with the id; the delivered ADR template has no front
+matter, so the index is the usual way. An origin is a link or path to a file of
+`rfcs/` or `discussions/` that exists, outside HTML comments and code fences.
+The optional key `workflow.docs.adr_origin_from` (a positive integer) is the
+first ADR number that `K1` checks, for a project whose older ADRs have no origin;
+absent, every ADR is checked, and an invalid value is a `WARN` and every ADR is
+checked.
 
 ## Consequences / trade-offs
 
@@ -346,8 +355,10 @@ open")
   existing project runs `migrate` is not forced beyond the FAIL.
 - **Producers, checked:** `docs new` and `docs status` exist. `ticket check`
   warns (never fails, Q72) when the last `LOGBOOK.md` entry has no valid
-  `Records:` line (`L2`), a listed path does not exist (`L3`), an ADR of the
-  ticket cites no RFC or discussion (`K1`), an accepted RFC of the ticket is
+  `Records:` line (`L2`; valid is `none: <reason>` or only existing files), a
+  path listed by that entry is not an existing file (`L3`), an ADR of the ticket
+  from `workflow.docs.adr_origin_from` on cites no existing RFC or discussion
+  (`K1`), an accepted RFC of the ticket is
   cited by no ADR (`K2`), or a `type: new-task` ticket links no PRD (`K3`). The
   `stop-logbook` hook blocks the end of a turn, once, when the work is recorded
   and the last entry lacks a valid `Records:` line.

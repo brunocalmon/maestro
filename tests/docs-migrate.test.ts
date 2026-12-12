@@ -225,6 +225,29 @@ describe("maestro docs migrate", () => {
     expect(formatDocs(["--help"]).output).toContain("migrate");
   });
 
+  it("a resume accepts a mode-only change on a rewritten file, and still refuses a content change", () => {
+    repo = makeTaskRepo();
+    oldLayout();
+    moveAll();
+    // an interrupted run that staged the rewrite of a moved file and of one that does not move
+    put("docs/tickets/T-1/LOGBOOK.md", "log, cites docs/tickets/T-1/INDEX.md and docs/findings/internal/FIND-INT-001-x.md\n");
+    put("AGENTS.md", "Tickets in docs/tickets/T-1/ and docs/findings/ at the root.\n");
+    git(repo.project, "add", "docs/tickets/T-1/LOGBOOK.md", "AGENTS.md");
+    chmodSync(join(repo.project, "docs/tickets/T-1/LOGBOOK.md"), 0o755);
+    chmodSync(join(repo.project, "AGENTS.md"), 0o755);
+
+    put("docs/tickets/T-1/LOGBOOK.md", "edited by someone else\n");
+    const refused = migrateDocs(repo.project, false);
+    expect(refused.exitCode, refused.output).toBe(1);
+    expect(refused.output).toContain("docs/tickets/T-1/LOGBOOK.md");
+    put("docs/tickets/T-1/LOGBOOK.md", "log, cites docs/tickets/T-1/INDEX.md and docs/findings/internal/FIND-INT-001-x.md\n");
+
+    const r = migrateDocs(repo.project, false);
+    expect(r.exitCode, r.output).toBe(0);
+    expect(r.output).toContain("OK M1 resuming:");
+    expect(read("docs/tickets/T-1/LOGBOOK.md")).toBe("log, cites docs/tickets/T-1/INDEX.md and docs/findings/internal/FIND-INT-001-x.md\n");
+  });
+
   it("C-1: a run interrupted after M4 is resumed by a rerun and ends as an uninterrupted run", () => {
     repo = makeTaskRepo();
     oldLayout();

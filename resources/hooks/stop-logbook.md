@@ -15,7 +15,7 @@ self_check:
 
 What is not documented did not happen. The ticket's `LOGBOOK.md` is what lets
 the next session restart from zero. Each entry also says which documents it
-produced: `- Records: <path>, <path>` or `- Records: none: <reason>`.
+produced: `- Records: <path>, <path>` (existing files) or `- Records: none: <reason>`.
 
 The rules are in the `maestro guard stop-logbook` command; this script only calls it.
 When `maestro` cannot be found or the call fails, the turn ends with a

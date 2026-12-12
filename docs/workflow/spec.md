@@ -251,7 +251,7 @@ updated: 2026-12-06
 
 ### 5.3 ADR contract
 
-**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/tickets/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. The location is `workflow.docs.adr` (§5.12).
+**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/tickets/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. `ticket check` takes an ADR as the ticket's when that index links it or its front matter has `ticket:` with the id. The location is `workflow.docs.adr` (§5.12).
 
 **Format.** The six fields below, with status `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. This format prevails over the one in the installed `domain-modeling` skill.
 

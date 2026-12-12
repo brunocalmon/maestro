@@ -196,7 +196,13 @@ describe("the Records line of the last entry", () => {
       write(logbook, log(entry("2026-01-02", bad)));
       refused(stop(tree));
     }
-    for (const good of ["- Records: none: nothing produced", "- Records: `src/a.ts`, docs/x.md"]) {
+    for (const bad of ["- Records: nothing", "- Records: n/a", "- Records: pending", "- Records: `src/a.ts`, docs/gone.md", "- Records: src"]) {
+      write(logbook, log(entry("2026-01-02", bad)));
+      const r = stop(tree);
+      refused(r);
+      allowed(stop(tree, { stop_hook_active: true }));
+    }
+    for (const good of ["- Records: none: nothing produced", "- Records: `src/a.ts`"]) {
       write(logbook, log(entry("2026-01-01", "no field"), entry("2026-01-02", good)));
       allowed(stop(tree));
     }

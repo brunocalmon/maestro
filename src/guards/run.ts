@@ -9,7 +9,7 @@ import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow, workflowSubagents } from "../config/workflow.js";
 import { acceptedNames, KINDS_TEXT, oldLayoutHint, ROOT_FILE, ticketPath } from "../docs/layout.js";
-import { logEntries, RECORDS_FORMS } from "../ticket/records.js";
+import { logEntries, notFiles, RECORDS_FORMS } from "../ticket/records.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
 import { findCommits, findCreations, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
@@ -213,11 +213,13 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
 /** Why the last entry of a logbook that records the work does not end the turn, or `null`. */
 function recordsDenial(repository: Repository, logbook: string): string | null {
   const last = logEntries(readRecord(logbook) ?? "").at(-1);
-  if (last === undefined || last.recorded) return null;
+  if (last === undefined) return null;
+  const absent = notFiles(repository.root, last.paths).map((listed) => listed.path);
+  if (last.recorded && absent.length === 0) return null;
   return [
     `stop-logbook: end of turn refused, once.`,
     `Rule: with workflow.enabled, each entry of a ticket's LOGBOOK.md says in a Records: line which documents it produced.`,
-    `Found: ${logbook}:${last.line}: the last entry has no valid Records line (repository ${repository.root}).`,
+    `Found: ${logbook}:${last.line}: the last entry has no valid Records line${absent.length > 0 ? ` (not an existing file: ${absent.join(", ")})` : ""} (repository ${repository.root}).`,
     `Do: add to that entry ${RECORDS_FORMS}, then end the turn.`,
   ].join("\n");
 }
