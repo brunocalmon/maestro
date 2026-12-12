@@ -41,7 +41,7 @@ recorded as a file in `docs/findings/internal/`, following its format.
 | FIND-INT-032 | `context_budget` and `reasoning_effort` are never read | **priority low**, not blocking | Phase 5, Q24 |
 | FIND-INT-033 | `setup` and `doctor` throw on a malformed config file | fixed 2026-12-08 (048, 049, 051, 2.1.67); a read-only file is FIND-INT-039; archived | Phase 5, delegation 043 |
 | FIND-INT-034 | Enforcement matrix rows still say the Phase 4 kit is not delivered | **priority low**, not blocking | Phase 5, delegation 046 |
-| FIND-INT-035 | Projects already set up keep the old agent texts | **priority low**, not blocking | Phase 5, delegation 046 |
+| FIND-INT-035 | Projects already set up keep the old agent texts | **priority raised to high on 2026-12-12** (see FIND-INT-071): this repository's maestro runs the old text; the refresh is in phase 8c | Phase 5, delegation 046 |
 | FIND-INT-036 | Some wrong-typed agent values are ignored without a warning | **priority low**, not blocking | Phase 5, delegation 049 |
 | FIND-INT-037 | Parallel `setup` runs on one project can crash | **priority low**, accepted (Q29) | Phase 5, review 050 |
 | FIND-INT-038 | Some odd `workflow` values are accepted | fixed 2026-12-08 (055, 2.1.69); archived | Phase 5, review 050 |
@@ -75,6 +75,14 @@ recorded as a file in `docs/findings/internal/`, following its format.
 | FIND-INT-066 | A ticket created before `maestro ticket` (CLAUDE-KIT-001 itself) cannot adopt the tool: `progress set` needs `PROGRESS.yaml`, `init` refuses an existing folder; found by dogfooding on 2026-12-09 | fixed 2026-12-09, accepted by the human at the Phase 7 gate; archived in `docs/findings/archived/` | Phase 7, dogfooding |
 | FIND-INT-067 | A `workflow.ticket.pattern` that matches blank text (such as `.+`) is rejected by the config validation and silently replaced by the default pattern, with no message | open, scope not decided | Phase 7, antagonist 096b result |
 | FIND-INT-068 | The maestro does not anticipate or recover from `task close` refusing an ignored path (typically `node_modules`) and leaves no trace; extends archived FIND-INT-064 without reopening it; text in `behavior.md`, the `ticket-verify` skill and the router rules block: list ignored paths before `close`, name only disposable ones, on refusal read the printed command and retry, always one LOGBOOK line, never work around by hand | fixed, pending human acceptance at the Phase 8 gate | Phase 8, human |
+| FIND-INT-069 | Five wiki kinds (`prds`, `rfcs`, `brainstorms`, `discussions`, `issues`) have no producer and nothing requires them; ADR 0028 created the folders without producers | open, priority high; planned fix in phase 8c, before ADR 0028 is accepted | Phase 8c, human |
+| FIND-INT-070 | `.maestro/config.yaml` is created once and never maintained or read by hooks | open, priority high; ticket 2 | Phase 8c, human |
+| FIND-INT-071 | Agent definitions have no single source of truth; this repository's generated maestro carries the old text; no executor or antagonist is generated here (raises FIND-INT-035) | open, priority high; the text refresh in phase 8c, the redesign in ticket 2 | Phase 8c, human |
+| FIND-INT-072 | Subagent tools, skills and limits are not declared in a visible place; `capability.skills` and `mcp_servers` are not applied | open, priority medium; ticket 2 | Phase 8c, human |
+| FIND-INT-073 | Skills: one source, no override, a name clash aborts the whole set | open, priority medium; ticket 2 | Phase 8c, human |
+| FIND-INT-074 | Nothing guides the user or the maestro to the right skill for the request and the stage | open, priority medium; ticket 2 | Phase 8c, human |
+| FIND-INT-075 | `maestro setup` outside Claude Code does nothing and exits 0 | open, priority medium; planned fix in phase 8c | Phase 8c, human |
+| FIND-INT-076 | No ticket close with consolidation, no reconcile for a first install, no owner or alias | open, priority high; ticket 2, first manual consolidation before ticket 1 closes | Phase 8c, human |
 
 The files of the open rows above are in `docs/findings/internal/`; fixed ones are in `docs/findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 
