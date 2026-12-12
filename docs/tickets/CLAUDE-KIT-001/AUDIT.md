@@ -597,3 +597,13 @@ Antagonist 108 (sonnet, read only): C-1 and C-13 fixed in every case a real inte
 | 115 | antagonist, native subagent, read only | sonnet | the diff of 114 | verdict on F1 and on the fixed warnings only |
 
 Sequential. A step reaching about two thirds of its context stops and returns.
+
+## Orchestration plan — Phase 8c, correction round 3 (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A, after the step 115 verdict).
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 116 | executor, native subagent | sonnet | `delegations/115-antagonist-result.md` and the brief | tests first, fixes for A1 and A3 to A6, the early listing of A2 removed, version 2.1.112, `npm run verify` green |
+
+No third antagonist round: the orchestrator reproduces A1 and A2 itself after the step.

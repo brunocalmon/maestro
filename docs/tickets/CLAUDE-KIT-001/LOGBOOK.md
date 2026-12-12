@@ -1153,3 +1153,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - 2 FAIL (A1, `Records:` messages do not clear the warning; A2, the skills source is queried before approval) and 4 WARN. Another correction step is outside the approved plan and waits for the human.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/115-antagonist-result.md`
+
+## 2026-12-12 — Phase 8c: correction round 3 approved, step 116 delegated
+
+- The human approved alternative A: step 116 (executor) corrects the findings of step 115; no third antagonist round, the orchestrator reproduces the two FAIL.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/116-executor-brief.md`
