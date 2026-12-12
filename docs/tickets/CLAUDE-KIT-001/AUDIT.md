@@ -586,3 +586,14 @@ Antagonist 108 (sonnet, read only): C-1 and C-13 fixed in every case a real inte
 - Decision on round 1 (2026-12-12), human: "a": option A, both WARN are fixed. The fix of `earlierRun` with tests and the ADR 0028 wording join step 109 (executor, sonnet); step 113 reviews them. No change of model or number of steps.
 - Correction to the 8c plan (2026-12-12, maestro): `npm run build` refuses a changed `src/` or `resources/` without a version bump, so `npm run verify` cannot run between steps while the bump stays single. Steps 109 to 111 are verified with `npx tsc` and `npx vitest run`; step 112 bumps the version and runs `npm run verify`.
 - Scope note (2026-12-12, maestro): `grilling` is a third-party skill that `setup` reinstalls, so item 4 does not edit it; its rules go in `ticket-init` and `ticket-analyze`, which open it. An `extends` of skills is ticket 2.
+
+## Orchestration plan — Phase 8c, correction round 2 (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A, after the step 113 verdict).
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 114 | executor, native subagent | sonnet | `delegations/113-antagonist-result.md` and the brief | tests first, fixes for F1 to F5 and F7 to F9, FIND-INT-079 for F6, version 2.1.111, `npm run verify` green |
+| 115 | antagonist, native subagent, read only | sonnet | the diff of 114 | verdict on F1 and on the fixed warnings only |
+
+Sequential. A step reaching about two thirds of its context stops and returns.

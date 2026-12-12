@@ -1137,3 +1137,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - 1 FAIL (F1, ADR origin rules do not see ADRs in the delivered format) and 8 WARN. A correction round is outside the approved steps 108 to 113 and waits for the human.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/113-antagonist-result.md`
+
+## 2026-12-12 — Phase 8c: correction round 2 approved, step 114 delegated
+
+- The human approved alternative A: step 114 (executor) corrects the review findings, step 115 (antagonist) checks them.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/114-executor-brief.md`
