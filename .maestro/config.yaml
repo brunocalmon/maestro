@@ -118,6 +118,7 @@ workflow:
   docs:
     root: docs
     adr: docs/adr
+    adr_origin_from: 28
   antagonist:
     mandatory: true
   test_lint:

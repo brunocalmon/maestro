@@ -6,6 +6,7 @@ import { loadConfigFile, type ConfigFiles } from "./yaml.js";
 type Check = (value: unknown) => boolean;
 
 const isBoolean: Check = (v) => typeof v === "boolean";
+const isPositiveInteger: Check = (v) => Number.isInteger(v) && (v as number) > 0;
 const isFilled: Check = (v) => typeof v === "string" && v.trim() !== "";
 const isListOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check);
 const isRegExp: Check = (v) => {
@@ -44,6 +45,7 @@ const RULES: Record<string, [Check, string]> = {
   "ticket.split_prs": [isBoolean, "true or false"],
   "docs.root": [isFolder, FOLDER],
   "docs.adr": [isFolder, FOLDER],
+  "docs.adr_origin_from": [isPositiveInteger, "a positive integer"],
   "antagonist.mandatory": [isBoolean, "true or false"],
   "test_lint.forbidden_patterns": [isListOf(isRegExp), "a list of regular expressions that compile"],
   "test_lint.paths": [isListOf(isFilled), "a list of globs"],

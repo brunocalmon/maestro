@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { oldLayoutFail, oldLayoutTickets, outsideLayout } from "../docs/scan.js";
 import { readWorkflow } from "../config/workflow.js";
+import { CONFIG_PATH } from "../config/write.js";
 import { kindFolder, ROOT_FILE } from "../docs/layout.js";
 import { isInside, markdownLines } from "../guards/ticket-state.js";
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
@@ -113,12 +114,24 @@ const unquoted = (value: string | undefined): string | undefined => value?.repla
 /** A link or path to a document of `rfcs/` or `discussions/`; their README is not an origin. */
 const ORIGIN = /(?<![\w-])(rfcs|discussions)\/(?!README\.md)[\w.-]+\.md(?![\w-])/;
 
-/** K1 and K2 (ADR 0028): an ADR of the ticket cites its origin, and each accepted RFC of the ticket is cited by an ADR. */
+/** The `NNNN` of an ADR file name; a file without one counts as higher than any number, so it is always checked. */
+const adrNumber = (path: string): number => Number(/\/(\d{4})-[^/]*$/.exec(path)?.[1] ?? Infinity);
+
+/**
+ * K1 and K2 (ADR 0028): an ADR of the ticket cites its origin, and each accepted RFC of the ticket is cited by an ADR.
+ * K1 starts at `workflow.docs.adr_origin_from`; an invalid value is a WARN and every ADR is checked.
+ */
 function checkOrigins(ctx: Context, id: string): Step[] {
-  const { docs } = readWorkflow(ctx.top).settings;
+  const { settings, problems } = readWorkflow(ctx.top);
+  const { docs } = settings;
+  const invalid = problems
+    .filter((p) => p.path === "workflow.docs.adr_origin_from")
+    .map((p) => warn("K1", `${CONFIG_PATH}: ${p.path} ${p.reason}: every ADR is checked`));
+  const from = docs.adr_origin_from ?? 0;
   const adrs = documentsOf(ctx.top, kindFolder(docs, "adr"));
-  const orphans = adrs.filter((a) => unquoted(a.front.ticket) === id && !ORIGIN.test(a.text));
-  const k1 = orphans.map((a) => warn("K1", `${a.path} cites no origin; add a link to its RFC in ${docs.root}/rfcs/ or its discussion in ${docs.root}/discussions/`));
+  const orphans = adrs.filter((a) => adrNumber(a.path) >= from && unquoted(a.front.ticket) === id && !ORIGIN.test(a.text));
+  const missing = orphans.map((a) => warn("K1", `${a.path} cites no origin; add a link to its RFC in ${docs.root}/rfcs/ or its discussion in ${docs.root}/discussions/`));
+  const k1 = [...invalid, ...missing];
   const cites = (name: string): boolean => {
     const re = new RegExp(`(?<![\\w-])rfcs/${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
     return adrs.some((a) => re.test(a.text));

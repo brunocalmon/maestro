@@ -25,7 +25,7 @@ of redoing the work by hand. The decision is
 | --- | --- | --- |
 | `L2` | the last dated entry of `LOGBOOK.md` has no valid `Records:` line | add `- Records: <path>, <path>` or `- Records: none: <reason>` to it |
 | `L3` | a path listed in the `Records:` of any entry does not exist | create or restore the file, or correct the path |
-| `K1` | an ADR under `<docs.adr>` with `ticket:` of this ticket cites no file of `rfcs/` or `discussions/` | link its origin |
+| `K1` | an ADR under `<docs.adr>` with `ticket:` of this ticket cites no file of `rfcs/` or `discussions/` (from `workflow.docs.adr_origin_from` on), or that key is invalid | link its origin, or fix the key |
 | `K2` | an RFC of this ticket with `status: accepted` is cited by no ADR | write the ADR with a link to it, or change the status |
 | `K3` | `INDEX.md` has `type: new-task` and links no existing file under `prds/` | `maestro docs new prd <slug>` and link it |
 
@@ -34,6 +34,13 @@ starts with `- Records:`, and lines in fences or comments are not read. Paths ar
 relative to the repository, without spaces, backticks optional. `type:` is
 `new-task` or `other`; absent means no PRD check. `K1` and `K2` match the text of
 a link or path, not whether it is the right one.
+
+`workflow.docs.adr_origin_from` in `.maestro/config.yaml` is optional: a positive
+integer, the first ADR number that `K1` checks, for a project whose older ADRs
+have no RFC or discussion. An ADR whose file name starts with a lower `NNNN-` is
+ignored by `K1`; a file without that number is checked. Absent, every ADR is
+checked. Any other value is reported by `check`, `setup` and `doctor`, and every
+ADR is checked. `setup` never adds the key and keeps the one you wrote.
 
 The `stop-logbook` hook also blocks the end of a turn, once, when this branch's
 work is recorded in `LOGBOOK.md` but its last entry has no valid `Records:` line.

@@ -495,6 +495,7 @@ workflow:
 | `ticket.split_prs` | `true` or `false` | Several sequential PRs per ticket (§5.1) | The skills' text |
 | `docs.root` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` or `.git` segment; not starting with `-` or `/`; not empty | Folder of the ticket Wikis | `guard-approval-gate`, `guard-pr-draft`, `guard-push`, `stop-logbook`, `guard-delegation-plan`; the skills' text |
 | `docs.adr` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` or `.git` segment; not starting with `-` or `/`; not empty | Folder of the ADRs (§5.3) | The skills' text |
+| `docs.adr_origin_from` | A positive integer; optional, no default | First ADR number that step K1 of `ticket check` checks; absent: every ADR | `ticket check`; `setup` never adds it |
 | `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the generated maestro definition (§5.11); `guard-pr-draft` (§7.6); the skills' text |
 | `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | Nothing |
 | `test_lint.paths` | A list of globs | Where those patterns are forbidden | Nothing |

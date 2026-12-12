@@ -1125,3 +1125,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - My run after step 111: `tsc` ok, 2030 passed and the 5 expected timing failures.
 - Step 112 delegated (executor, sonnet): refresh of never-edited agent texts, skill name clash, MCP setup error, `adr_origin_from`, the single version bump and `npm run verify`.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/112-executor-brief.md`
+
+## 2026-12-12 — Phase 8c: step 112 verified, step 113 delegated
+
+- Step 112 delivered: refresh of never-edited agent texts, skill name clash, MCP setup error, `adr_origin_from: 28`, version 2.1.110.
+- My run: `npm run verify` exit 0, 2055 passed; `ticket check` 15 OK, 0 WARN, 0 FAIL.
+- Step 113 delegated (antagonist, sonnet, read only) over steps 109 to 112.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/112-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/113-antagonist-brief.md`

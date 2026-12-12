@@ -18,8 +18,8 @@ export type Executor = (args: string[], cwd: string) => { status: number; skills
  * know the command without running it — the approval plan from fatia 1i
  * (what's shown is what runs, never a parallel description).
  */
-export function buildSkillsAddArgs(source: string): string[] {
-  return ["add", source, "-a", TARGET_AGENT, "--skill", "*", "--copy", "-y"];
+export function buildSkillsAddArgs(source: string, skills: readonly string[] = ["*"]): string[] {
+  return ["add", source, "-a", TARGET_AGENT, "--skill", ...skills, "--copy", "-y"];
 }
 
 export interface InstallOptions {
@@ -66,13 +66,18 @@ export function installSkills(opts: InstallOptions): InstallResult {
   const present = new Set(inspectSkills(opts.root).dirs);
   const previous = new Set((opts.previous ?? []).map((e) => e.name));
   const conflicts = candidates.filter((n) => present.has(n) && !previous.has(n));
-  if (conflicts.length > 0) {
+  // A conflicting name is left out of the install; the others still go in.
+  const wanted = candidates.filter((n) => !conflicts.includes(n));
+  if (conflicts.length > 0 && wanted.length === 0) {
     return failure(`name conflict with content already present: ${conflicts.join(", ")}. Nothing was written`);
   }
+  const skipped =
+    conflicts.length > 0 ? `; skipped ${conflicts.join(", ")} (already present and not installed by maestro: left untouched)` : "";
 
-  const alreadyDone = candidates.length > 0 && candidates.every((n) => previous.has(n));
+  const alreadyDone = wanted.length > 0 && wanted.every((n) => previous.has(n));
 
-  const execution = opts.execute(["add", ...base], opts.root);
+  const args = conflicts.length > 0 ? buildSkillsAddArgs(source.source, wanted) : ["add", ...base];
+  const execution = opts.execute(args, opts.root);
   if (execution === null) {
     return failure(`the official installer isn't available: no set was installed from ${source.source}`);
   }
@@ -81,10 +86,11 @@ export function installSkills(opts: InstallOptions): InstallResult {
   }
 
   return {
-    installed: candidates,
-    report: alreadyDone
-      ? `already configured: ${candidates.length} skills unchanged from ${source.source}`
-      : `${candidates.length} skills copied from ${source.source}`,
+    installed: wanted,
+    report:
+      (alreadyDone
+        ? `already configured: ${wanted.length} skills unchanged from ${source.source}`
+        : `${wanted.length} skills copied from ${source.source}`) + skipped,
     isError: false,
     changed: !alreadyDone,
   };

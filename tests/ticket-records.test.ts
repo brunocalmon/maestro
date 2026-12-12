@@ -115,6 +115,30 @@ describe("ticket check K1: an ADR of the ticket cites its origin", () => {
     expect(r).toEqual(ok("K1"));
   });
 
+  describe("from the number of workflow.docs.adr_origin_from", () => {
+    const orphan = front({ ticket: ID });
+    const from = (value: string): string => `workflow:\n  docs:\n    adr_origin_from: ${value}\n`;
+
+    it("ignores a lower number, and checks that number, higher ones and a file without one", () => {
+      const r = k1({
+        ".maestro/config.yaml": from("28"),
+        "docs/adr/0027-old.md": orphan,
+        "docs/adr/0028-first.md": orphan,
+        "docs/adr/0100-later.md": orphan,
+        "docs/adr/unnumbered.md": orphan,
+      });
+      expect(r.map((l) => l.split(" ")[2])).toEqual(["docs/adr/0028-first.md", "docs/adr/0100-later.md", "docs/adr/unnumbered.md"]);
+    });
+
+    it.each(["0", "-1", "2.5", '"28"', "all", ""])("reports the invalid value %s and checks every ADR", (value) => {
+      const r = k1({ ".maestro/config.yaml": from(value), "docs/adr/0001-a.md": orphan });
+      expect(r).toEqual([
+        expect.stringMatching(/^WARN K1 \.maestro\/config\.yaml: workflow\.docs\.adr_origin_from must be a positive integer/),
+        expect.stringMatching(/^WARN K1 docs\/adr\/0001-a\.md /),
+      ]);
+    });
+  });
+
   it("reads the configured docs.adr", () => {
     const r = k1({ ".maestro/config.yaml": "workflow:\n  docs:\n    adr: docs/decisions\n", "docs/decisions/0001-a.md": front({ ticket: ID }) });
     expect(r).toEqual([expect.stringMatching(/^WARN K1 docs\/decisions\/0001-a\.md /)]);

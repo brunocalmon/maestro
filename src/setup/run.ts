@@ -124,17 +124,20 @@ function docsLayoutNote(root: string): string | null {
  *
  * Also seeds each agent's factory files: the
  * `maestro:` section the schema declares points at real files, so those files
- * have to exist for the configuration to resolve. Seeding only writes what's
- * absent, for the same reason the config itself does.
+ * have to exist for the configuration to resolve. Seeding writes what's absent
+ * and refreshes a delivered text the person never edited.
  *
- * Returns a report line for each block that could not be completed and each
- * refused workflow setting.
+ * Returns a report line for each block that could not be completed, each
+ * refused workflow setting and each agent text refreshed or kept as different.
  */
 function ensureConfigYaml(root: string): string[] {
   ensureConfigFile(root);
   const invalid = backfillConfigFile(root);
-  for (const name of AGENT_NAMES) seedAgentDefaults(root, name);
-  return [...invalid.map(describeInvalidBlock), ...diagnoseWorkflow(root)];
+  const texts = AGENT_NAMES.map((name) => seedAgentDefaults(root, name)).flatMap((seed) => [
+    ...seed.refreshed.map((path) => `${path} refreshed to the delivered text (it was never edited)`),
+    ...seed.kept.map((path) => `${path} kept: it differs from the delivered text`),
+  ]);
+  return [...invalid.map(describeInvalidBlock), ...diagnoseWorkflow(root), ...texts];
 }
 
 /** Where hooks keep per-session state (graph hash, one-time hints). Never versioned. */
