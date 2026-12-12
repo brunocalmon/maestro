@@ -617,3 +617,13 @@ No third antagonist round: the orchestrator reproduces A1 and A2 itself after th
 | gate | maestro, no subagent | session model | the findings and ADR 0028 | acceptances recorded, findings archived, `setup` run here, gate rule, next-session prompt |
 
 **Decision:** on 2026-12-12 the human chose to run `maestro setup` on this repository only after the merge, from the main checkout; the gate may pass with that item declared pending (exception to methodology rule 16 for Phase 8).
+
+## Orchestration plan — Phase 8, step 117 (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A).
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 117 | executor, native subagent | sonnet | `delegations/117-executor-brief.md` | the operating guide with the section "How the Maestro delegates", commands run in temporary repositories, the result of Phase 8 criteria 2 and 3 |
+
+The maestro then checks the result by repeating the main commands. No antagonist in this step; Phase 9 carries its verdict.

@@ -5,7 +5,10 @@ Checked against the code on 2026-12-09. Phases 6 and 9 of building the kit updat
 this page.
 
 "Phase" here means a phase of building the kit, not a phase of the workflow.
-Phases 4, 5 and 6 are delivered; 7 and 8 are not.
+Phases 4, 5 and 6 are delivered. Phase 7 is delivered in part: the `maestro ticket`
+and `maestro task` commands exist; the checks of the orchestration plan, verdicts,
+briefings, finding fields and tests do not, and `doctor` does not run `ticket check`.
+Of phase 8, the [operating guide](operating-guide.md) is written.
 
 ## Values
 
@@ -33,7 +36,7 @@ or without a ticket folder; the others act only on an active ticket. `guard-docs
 | RF-03 | Cold Start before any action | guidance | `resources/skills/delegate/workflow-rules.md` | skill | 4 | Delivered |
 | RF-04 | Discovery cross-check against documents, tickets, code, logs, database | guidance | Partial: `resources/skills/ticket-init/` gathers sources by type and delegates reading code, logs and database | not covered | — | No phase delivers the cross-check as such |
 | RF-05 | Grilling until no doubts remain | guidance | `.claude/skills/grilling/SKILL.md`; `resources/skills/ticket-init/` and `ticket-analyze` open the grilling | skill | 4 | Delivered |
-| RF-06 | Wayfinder block ends every analysis step | guidance | `resources/skills/delegate/workflow-rules.md`, closing a session or phase; the installed `wayfinder` skill is a different concept | skill | 4 | Delivered as text; nothing checks the steps. Phase 7 (ADR 0027, PROPOSED): `maestro ticket status` prints the block and the prompt from `INDEX.md`, git, `PROGRESS.yaml` and the delimited block of `NEXT-SESSION.md`, never inferring a datum (deterministic output); that the agent runs it and pastes it, calls `ticket progress set` and writes the prompt block is instruction only, and `ticket check` (structure, git, drift against `LOGBOOK.md`) runs only when called. See [ticket-commands.md](ticket-commands.md) |
+| RF-06 | Wayfinder block ends every analysis step | guidance | `resources/skills/delegate/workflow-rules.md`, closing a session or phase; the installed `wayfinder` skill is a different concept | skill | 4 | Delivered as text; nothing checks the steps. Phase 7 (ADR 0027): `maestro ticket status` prints the block and the prompt from `INDEX.md`, git, `PROGRESS.yaml` and the delimited block of `NEXT-SESSION.md`, never inferring a datum (deterministic output); that the agent runs it and pastes it, calls `ticket progress set` and writes the prompt block is instruction only, and `ticket check` (structure, git, drift against `LOGBOOK.md`) runs only when called. See [ticket-commands.md](ticket-commands.md) |
 | RF-07 | Wiki with the root documents, `adr/`, `delegations/` | guidance | `resources/templates/`; `resources/skills/ticket-init/` and `ticket-analyze` | check | 7 | `ticket check` structure; templates delivered (4) |
 | RF-08 | One ADR per decision, with status and payloads | guidance | ADR template in `resources/templates/adr/` and format in `resources/skills/delegate/workflow-rules.md`; the installed `domain-modeling` skill uses another format (ADR 0020) | check | 7 | Index and status only; one decision per ADR and real payloads are not checked. ADR template delivered (4) |
 | RF-09 | `METHODOLOGY.md` right below `ARCHITECTURE.md` | guidance | `INDEX.md` and `METHODOLOGY.md` templates | check | 7 | Presence of the page; its content and position come from the templates (4) |
@@ -48,7 +51,7 @@ or without a ticket folder; the others act only on an active ticket. `guard-docs
 | RF-18 | Unrelated log errors in their own `FINDINGS.md` section | guidance | `resources/skills/ticket-verify/`; "Unrelated errors" in the `FINDINGS.md` template | skill | 4 | Delivered |
 | RF-19 | PR leaves draft only with conformance and evidence | hook | Partial: `resources/hooks/guard-pr-draft.md` refuses `gh pr ready` until the status and the records of the ticket allow it. It checks the form of the records, not that they are true or that the evidence supports them, and the agent can write them itself | hook | 6 | Delivered, with those limits |
 | RF-20 | Review comments and decisions recorded | guidance | `resources/skills/ticket-verify/` | skill | 4 | Delivered |
-| RF-21 | Sentinel every 15 min after the merge | guidance | `resources/skills/ticket-verify/`; nothing schedules or checks it | skill | 4, 8 | The procedure is delivered (4); the guide (8, ADR 0014) is not |
+| RF-21 | Sentinel every 15 min after the merge | guidance | `resources/skills/ticket-verify/`; nothing schedules or checks it | skill | 4, 8 | The procedure (4) and the [guide](operating-guide.md#scheduling-the-sentinel) (8, ADR 0014) are delivered; they are text |
 | RF-22 | Closing comment on the ticket | guidance | `resources/skills/ticket-verify/` | skill | 4 | Delivered |
 | RF-23 | Mode declared at the start, in `INDEX.md` | guidance | `resources/skills/ticket-init/` offers `workflow.mode` and the human decides; the value is validated (`src/config/workflow.ts`), nothing checks `INDEX.md` | check | 7 | `INDEX.md` front matter; `ticket-init` sets the mode (4) |
 | RF-24 | Clean session and self-sufficient briefing | guidance | `resources/skills/delegate/` and the briefing template (`resources/templates/delegations/`) | check | 7 | Seven briefing sections in order; self-sufficiency itself is not checkable. Clean session: RNF-13 |

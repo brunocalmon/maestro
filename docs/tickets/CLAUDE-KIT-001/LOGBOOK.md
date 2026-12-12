@@ -1177,3 +1177,15 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human chose to run `setup` after the merge, from the main checkout. Until then the live guards here run the 2.1.109 build (FIND-INT-082).
 - Checking the Phase 8 criteria before closing it: no operating guide and no section "How the Maestro delegates" were found (FIND-INT-083). Phase 8 stays in progress.
 - Records: `docs/findings/internal/FIND-INT-083-operating-guide-is-missing.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-12 — Phase 8: step 117 delegated
+
+- The human approved alternative A: the executor (sonnet) writes the operating guide and checks criteria 2 and 3; the maestro reviews, no antagonist.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/117-executor-brief.md`
+
+## 2026-12-12 — Phase 8: step 117 checked, operating guide delivered
+
+- Both walkthroughs of the guide were replayed by the maestro in temporary repositories; `npm run verify` green (2102 tests).
+- Global criterion 9 is not met (FIND-INT-086); install and adopt gaps recorded (FIND-INT-084, 085).
+- Phase 8 stays in progress until the human passes the gate.
+- Records: `docs/workflow/operating-guide.md`, `docs/tickets/CLAUDE-KIT-001/delegations/117-executor-result.md`, `docs/findings/internal/FIND-INT-086-doctor-does-not-meet-global-criterion-9.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`

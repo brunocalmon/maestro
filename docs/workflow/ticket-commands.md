@@ -5,7 +5,7 @@
 `maestro ticket` starts a ticket, keeps a small progress cache and prints the
 Wayfinder block and the next-session prompt, so the agent calls a tool instead
 of redoing the work by hand. The decision is
-[ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md) (PROPOSED).
+[ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md).
 
 | Command | What it does |
 | --- | --- |

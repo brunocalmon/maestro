@@ -4,7 +4,7 @@
 >
 > **Task life cycle:** opening and closing a task are described, with diagrams, in [`task-life-cycle.md`](task-life-cycle.md) ([ADR 0025](../adr/0025-task-life-cycle.md)).
 >
-> **Ticket commands:** starting a ticket, the progress cache `PROGRESS.yaml` and the Wayfinder and next-session prompt printed by the tool are described in [`ticket-commands.md`](ticket-commands.md) ([ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md), PROPOSED).
+> **Ticket commands:** starting a ticket, the progress cache `PROGRESS.yaml` and the Wayfinder and next-session prompt printed by the tool are described in [`ticket-commands.md`](ticket-commands.md) ([ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md)).
 >
 > **Origin:** structured extraction from a workflow design conversation. This spec describes an agentic way of working, independent of any company and project; executed by Claude Code.
 > **State:** v2.2 · Claude-only, 3 roles (Maestro, Executor, Antagonist), one agent each by default (§5.11); the Maestro is the session's main agent (`claude --agent maestro`). Decisions are cited as `D1…D17` (§9). Points the conversation left open are in [§10](#10-gaps-and-open-points).
@@ -194,7 +194,8 @@ Each rule exists to neutralize a known failure mode of AI agents.
 │       └── delegate/
 ├── how-to/
 │   ├── local.md                      # build, tests, logs, queries via ${VAR}
-│   └── docker.md
+│   ├── docker.md
+│   └── session-directory.md          # which directory a session starts in
 ├── scripts/init-agent-env.sh         # idempotent bootstrap (not delivered yet, L5)
 ├── .env                              # secrets (gitignored)
 └── docs/
@@ -689,7 +690,7 @@ A `<placeholder>` left from a template is not filled. A skip or override of anot
 
 - **Review:** each comment goes through analysis, clarification and, if confirmed, correction. Everything is recorded in `QUESTIONS.md` and `LOGBOOK.md` with the why.
 - **Merge:** the deploy to STG/PROD only happens after the merge.
-- **Sentinel:** documented procedure (part of the `ticket-verify` skill; the separate guide is not written yet), **no daemon**, scheduled with Claude Code's mechanisms (`/loop` or a scheduled task) every 15 min, looking for problems tied to the merge that did not show up in DEV. Each run is a new session. It is not one of the 3 standard agents.
+- **Sentinel:** documented procedure (part of the `ticket-verify` skill and of the [operating guide](operating-guide.md#scheduling-the-sentinel)), **no daemon**, scheduled with Claude Code's mechanisms (`/loop` or a scheduled task) every 15 min, looking for problems tied to the merge that did not show up in DEV. Each run is a new session. It is not one of the 3 standard agents.
 - **Closing:** a comment on the ticket with implementation, findings, evidence and results; the ticket goes to Done.
 
 ### 7.8 Security and context economy
@@ -792,7 +793,7 @@ Things the conversation **did not resolve**, listed for the next analysis step. 
 | L6 | "Wayfinder" only has an operational definition (the block); its origin and the expected behavior when producing it are not specified; the Wayfinder is delivered by the Maestro (the Executor, at most, provides input). | Ambiguity for whoever implements it |
 | L7 | *Removed: out of scope (Claude-only design, D10).* | — |
 | L8 | *Resolved:* `CHANGES_REQUIRED` and `ESCALATE_TO_HUMAN` are now part of the Antagonist's contract (§5.4). | Determinism of the loop |
-| L9 | *Resolved (D14):* the Sentinel is a skill + guide, no daemon, scheduled with `/loop` or a Claude Code scheduled task. The procedure is in `ticket-verify`; the guide is not written yet. | Implementation |
+| L9 | *Resolved (D14):* the Sentinel is a skill + guide, no daemon, scheduled with `/loop` or a Claude Code scheduled task. The procedure is in `ticket-verify` and in the [operating guide](operating-guide.md#scheduling-the-sentinel). | Implementation |
 | L10 | **Reach of the `guard-fresh-session` hook** (§7.9; the only gap about it): it is feasible and delivered for `SendMessage` to a recorded `executor` or `antagonist`. Still to be verified: a person messaging a subagent from the interface, IDs after `claude --resume`, and the workflow, team and fork paths. Other agent types, including those of `maestro.subagents`, are not covered. | Enforcement of context isolation (RNF-13) |
 | L11 | **To be verified against the installed Claude Code:** default models (`sonnet`/`haiku`/`inherit`) and aliases; exact tool names (`Read`, `Grep`, `Glob`, `Bash`, `Agent(...)`); the `guard-fresh-session` hook (handled only in L10); `omitClaudeMd: true` in `executor`/`antagonist` and the absence of `memory`; `Agent(executor, antagonist)` and `AskUserQuestion` in the `maestro`'s `tools`; `Bash` in the `antagonist`'s `tools`; and whether any mechanism can keep the Antagonist read-only when running `Verification` (none is delivered for `Bash`, §5.11). | Avoid a nonexistent name in the agent registry (§5.11) and enforcement that is only apparent |
 | L12 | *Decided (D16):* the Maestro is the main agent (`claude --agent maestro`). To be verified: that `Agent(executor, antagonist)` restricts delegation in the main agent. `guard-fresh-session` is delivered, with the limits of L10. | Defines where the Maestro's rules actually take effect |
