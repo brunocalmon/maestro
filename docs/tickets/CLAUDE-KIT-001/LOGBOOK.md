@@ -1263,3 +1263,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Both runs (2.1.116, temporary `HOME`): `setup` twice, `ticket init|status|check`, `doctor`; exit 0, no `FAIL`. Files of the existing project kept. The second `setup` changes only `.maestro/install.json` (FIND-INT-092).
 - Phase 1 search, the command of `REQUIREMENTS.md` (Phase 1, item 2): 59 lines, all the word "recommend(ed)", a `cursor` variable, or "Codex" in the brainstorm that records the human's own request. No unjustified occurrence.
 - Records: `docs/tickets/CLAUDE-KIT-001/e2e-phase9.txt`, `docs/tickets/CLAUDE-KIT-001/phase1-search-phase9.txt`, `docs/findings/internal/FIND-INT-092-second-setup-rewrites-install-record.md`
+
+## 2026-12-12 — Step 125 delegated: antagonist, round 2 of Phase 9
+
+- FIND-INT-086 and `NEXT-SESSION.md` brought up to date.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
