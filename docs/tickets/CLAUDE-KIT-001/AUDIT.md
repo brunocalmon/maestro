@@ -615,3 +615,5 @@ No third antagonist round: the orchestrator reproduces A1 and A2 itself after th
 | Step | Agent | Model | Receives | Returns |
 | --- | --- | --- | --- | --- |
 | gate | maestro, no subagent | session model | the findings and ADR 0028 | acceptances recorded, findings archived, `setup` run here, gate rule, next-session prompt |
+
+**Decision:** on 2026-12-12 the human chose to run `maestro setup` on this repository only after the merge, from the main checkout; the gate may pass with that item declared pending (exception to methodology rule 16 for Phase 8).

@@ -1171,3 +1171,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Process change: methodology rule 16 (a phase that delivers hooks, skills or blocks ends with `setup` run here).
 - `setup` was rehearsed in temporary clones and not run here: it either disowns 35 recorded skills (FIND-INT-081) or rewrites the vendored ones, and it points the hooks at this worktree (FIND-INT-082). The gate stays open until the human decides.
 - Records: `docs/adr/0028-docs-wiki-structure.md`, `docs/findings/internal/FIND-INT-081-a-fresh-worktree-loses-skill-ownership.md`, `docs/findings/internal/FIND-INT-082-hook-scripts-hold-an-absolute-cli-path.md`, `docs/tickets/CLAUDE-KIT-001/METHODOLOGY.md`
+
+## 2026-12-12 — Phase 8 gate: `setup` moved to after the merge, guide found missing
+
+- The human chose to run `setup` after the merge, from the main checkout. Until then the live guards here run the 2.1.109 build (FIND-INT-082).
+- Checking the Phase 8 criteria before closing it: no operating guide and no section "How the Maestro delegates" were found (FIND-INT-083). Phase 8 stays in progress.
+- Records: `docs/findings/internal/FIND-INT-083-operating-guide-is-missing.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
