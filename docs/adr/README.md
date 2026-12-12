@@ -28,6 +28,7 @@ The ADRs of this project. The rules below are decided in
 | 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | ACCEPTED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](0027-maestro-ticket-and-progress-index.md) |
 | 0028 | Structure of the docs wiki, produced and kept by the tool | ACCEPTED | Documentation, `maestro docs`, guards | [0028-docs-wiki-structure.md](0028-docs-wiki-structure.md) |
 | 0029 | `ticket check` and `doctor` judge the orchestration plan and the declared models | ACCEPTED | Delegation, `maestro ticket` | [0029-ticket-check-judges-plan-and-model.md](0029-ticket-check-judges-plan-and-model.md) |
+| 0030 | `ticket check` judges the records, strictly from a delegation number on | ACCEPTED | Ticket records, `maestro ticket` | [0030-ticket-check-judges-records-with-a-cut-off.md](0030-ticket-check-judges-records-with-a-cut-off.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
@@ -38,7 +39,7 @@ all of them in the same step.
 - One sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file
   per decision.
 - ADRs 0010–0018 keep the numbers they had before they moved here. The next ADR
-  is `0030`.
+  is `0031`.
 
 ## Format
 
@@ -81,6 +82,6 @@ spec §9, and ADR 0020 amends the location set by D9.
 | D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
 | D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
 
-ADRs 0018–0029 have no spec or design number; ADR 0021 extends D15, ADR 0024
-extends ADR 0017, ADR 0029 extends ADRs 0017 and 0024, and ADR 0026 only records
-principles.
+ADRs 0018–0030 have no spec or design number; ADR 0021 extends D15, ADR 0024
+extends ADR 0017, ADR 0029 extends ADRs 0017 and 0024, ADR 0030 extends ADR 0029,
+and ADR 0026 only records principles.

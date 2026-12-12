@@ -10,6 +10,7 @@ import { isApproved, isInside, markdownLines, orchestrationPlans, planObstacle, 
 import { fail, git, ok, realPath, warn, type Outcome, type Step } from "../task/shell.js";
 import { isReadableFile, readText, ticketDir, type Context } from "./context.js";
 import { frontMatter, nextSessionBlock, phaseStates, readProgress, type Progress } from "./files.js";
+import { checkDelegationRecords, NOT_A_DELEGATION } from "./record-checks.js";
 import { logEntries, notFiles, RECORDS_FORMS } from "./records.js";
 
 const FILES = ["INDEX.md", "LOGBOOK.md", "PROGRESS.yaml", "NEXT-SESSION.md"] as const;
@@ -255,8 +256,6 @@ function checkLayout(ctx: Context): Step[] {
     : outside.map((path) => warn("S1", `${path} is outside the layout (a new kind enters by ADR 0028; see \`maestro docs init\`)`));
 }
 
-/** The files of `delegations/` that record no delegation: the READMEs and the briefing template `ticket init` copies. */
-const NOT_A_DELEGATION = new Set(["README.md", "000-README.md", "briefing.md"]);
 
 /** The first delegation record of the ticket, by name, or `null`. */
 function delegationRecord(dir: string): string | null {
@@ -375,6 +374,6 @@ export function ticketSteps(ctx: Context, id: string): Step[] {
   steps.push(...checkOutside(dir));
   steps.push(...checkOrigins(ctx, id), checkPrd(ctx, dir));
   steps.push(...checkLayout(ctx));
-  steps.push(...checkPlan(ctx.top, dir));
+  steps.push(...checkDelegationRecords(ctx.top, dir, checkPlan(ctx.top, dir)));
   return steps;
 }

@@ -2,6 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: VERIFYING
+checks_from: 123
 updated: 2026-12-09
 ---
 

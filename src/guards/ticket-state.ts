@@ -299,7 +299,7 @@ export function markdownLines(text: string): string[] {
 }
 
 /** The sections whose `##` heading matches, each up to the next heading of its level or above. */
-function sections(text: string, heading: RegExp): { heading: string; lines: string[] }[] {
+export function sections(text: string, heading: RegExp): { heading: string; lines: string[] }[] {
   const found: { heading: string; lines: string[] }[] = [];
   let current: string[] | null = null;
   for (const line of markdownLines(text)) {
@@ -324,7 +324,7 @@ export function lastVerification(audit: string): { heading: string; end: string 
   return { heading: round.heading, end: round.lines.map((line) => line.trim()).filter(Boolean).at(-1) ?? "" };
 }
 
-const cellsOf = (line: string): string[] => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+export const cellsOf = (line: string): string[] => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
 
 /** One `## Orchestration plan` section of an `AUDIT.md`. */
 export interface OrchestrationPlan {

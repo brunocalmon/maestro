@@ -482,7 +482,7 @@ anomaly in FINDINGS.md and tell the human. Commit these records on that branch; 
   workflow hooks allow the action with a warning.
 - `ticket check` (step `D1`) and `doctor` judge the orchestration plan and the
   model each agent of the project declares, not the model passed in one call, and
-  they see a delegation only by its record in `delegations/`. No command checks
-  verdicts or briefings.
+  they see a delegation only by its record in `delegations/`. The `C` steps judge
+  the form of the recorded verdicts and briefings, not what they say.
 - The hooks are partial. Read their limits in the
   [enforcement matrix](enforcement-matrix.md) before relying on one.

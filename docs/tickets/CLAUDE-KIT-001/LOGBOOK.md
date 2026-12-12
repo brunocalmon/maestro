@@ -1242,3 +1242,13 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The list of the 14 checks was found in the transcript of the first session and saved as FIND-INT-091.
 - The implementation plan is presented to the human; nothing is delegated yet.
 - Records: `docs/findings/internal/FIND-INT-091-ticket-check-lacks-most-of-the-14-checks.md`, `docs/adr/0029-ticket-check-judges-plan-and-model.md`, `docs/discussions/2026-12-12-ticket-check-plan-and-model.md`
+
+## 2026-12-12 — Plan for the 14 checks approved; step 123 delegated
+
+- Option A: strict from a delegation number recorded in the ticket, `WARN` before it.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/123-executor-brief.md`, `docs/discussions/2026-12-12-record-checks-severity.md`
+
+## 2026-12-12 — Step 123 delivered; step 124 delegated
+
+- Steps `C6` and `C11` to `C14` with the `checks_from` cut-off (2.1.115, ADR 0030); `ticket check` 17 OK, 4 WARN, 0 FAIL.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/123-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/124-executor-brief.md`, `docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md`

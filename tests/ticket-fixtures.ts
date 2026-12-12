@@ -53,6 +53,7 @@ export function makeTicketRepo(): TaskRepo {
 export interface Seed {
   id?: string;
   mode?: string;
+  /** DRAFT by default: a later status needs an approved round in AUDIT.md (ADR 0030). */
   status?: string;
   entries?: Entry[];
   /** Lines between the markers of NEXT-SESSION.md. */
@@ -72,7 +73,7 @@ export function seedTicket(repo: TaskRepo, s: Seed = {}): string {
   const put = (name: string, text: string | null | undefined): void => {
     if (text !== null && text !== undefined) writeFileSync(join(dir, name), text);
   };
-  put("INDEX.md", s.index === undefined ? indexText(id, s.mode, s.status) : s.index);
+  put("INDEX.md", s.index === undefined ? indexText(id, s.mode, s.status ?? "DRAFT") : s.index);
   put("LOGBOOK.md", s.logbook === undefined ? "# Logbook\n\n## 2026-01-01 - Phase 1: start\n\nwork\n- Records: none: fixture\n" : s.logbook);
   put("PROGRESS.yaml", s.progress === undefined ? progressText(id, s.entries ?? []) : s.progress);
   put("NEXT-SESSION.md", s.nextSession === undefined ? nextSessionText(id, s.block) : s.nextSession);

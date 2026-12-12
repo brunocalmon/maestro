@@ -25,7 +25,9 @@ export const USAGE_TICKET_STATUS =
 export const USAGE_TICKET_CHECK =
   "usage: maestro ticket check [--ticket <id>]\n\n" +
   "Checks the ticket folder against itself and git (T1-T4 FAIL; G1-G3, L1 WARN), and the\n" +
-  "orchestration plan against the delegation records and the agents' models (D1 FAIL); every step runs. Read only.";
+  "orchestration plan against the delegation records and the agents' models (D1 FAIL), the rounds and verdict of AUDIT.md (C6),\n" +
+  "a result for each briefing (C11), its seven sections (C12), the verdict of an antagonist result (C13) and the plan's\n" +
+  "columns, date and order (C14); checks_from in INDEX.md turns the FAIL of older delegations into WARN. Every step runs. Read only.";
 export const USAGE_TICKET =
   "usage: maestro ticket <init|progress set|status|check> ...\n\n" +
   "  init --ticket <id> --mode full|local   Create the ticket folder from the template.\n" +

@@ -660,3 +660,13 @@ human (F3) and the maestro's records and evidence are pending (F4). Fix of F2 an
 record of the non-blocking findings: step 122.
 
 VERDICT: REJECTED
+
+## Orchestration plan — Phase 9, the 14 checks of criterion 9 (2026-12-12)
+
+| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+| --- | --- | --- | --- | --- | --- |
+| executor | step 123: record checks 6 and 11 to 14, the cut-off, ADR 0030 | brief 123, FIND-INT-091, `src/ticket/check.ts` | sonnet | sonnet | the behaviour is specified; haiku is weak for this many rules |
+| executor | step 124: wiki and repository checks 1 to 5 and 7 to 10, docs | brief 124, result of 123 | sonnet | sonnet | same; after 123 because both change the same file |
+| antagonist | step 125: round 2 of at most 3, read only | nine criteria, the diff, the evidence | sonnet | sonnet | reads and judges |
+
+**Decision:** approved by the human (2026-12-12, "aprovo"), with option A: `FAIL` as the task prompt asks from a delegation number recorded in the ticket, `WARN` before it. Native subagents. Commit and push to `feat/CLAUDE-KIT-001`. No merge.
