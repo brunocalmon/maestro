@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { resolveSkillsBin, stripAnsi } from "../skills/executor.js";
 
 export type SubsystemStatus = "OK" | "FAIL" | "ABSENT";
 
@@ -33,8 +34,11 @@ export const realSubsystemExecutor: SubsystemExecutor = (bin, args, timeoutMs) =
 
 interface SubsystemSpec {
   name: string;
-  bin: string;
+  /** `null` when there is nothing to run. */
+  bin: string | null;
   args: readonly string[];
+  /** What to report when `bin` is `null` or can't be run. */
+  missing: string;
   /** Wraps the output of a successful run, when the output alone would mislead. */
   okDetail?: (output: string) => string;
 }
@@ -46,13 +50,25 @@ interface SubsystemSpec {
  *
  * `code-review-graph status` creates the graph it reports on, so a project
  * without one is only asked for the version: `doctor` writes nothing.
+ *
+ * `skills` is the copy bundled with the package, the one `setup` runs, so
+ * it doesn't have to be on `PATH`.
  */
-function subsystemSpecs(root: string): readonly SubsystemSpec[] {
+function subsystemSpecs(root: string, skillsBin: string | null): readonly SubsystemSpec[] {
+  const graph = { name: "code-review-graph", bin: "code-review-graph", missing: "code-review-graph not found on PATH" };
   return [
-    { name: "skills", bin: "skills", args: ["list"] },
+    {
+      name: "skills",
+      bin: skillsBin,
+      args: ["list"],
+      missing:
+        skillsBin === null
+          ? "bundled copy not found in the maestro package (node_modules/skills/bin/cli.mjs)"
+          : `bundled copy could not be run: ${skillsBin}`,
+    },
     existsSync(join(root, ".code-review-graph", "graph.db"))
-      ? { name: "code-review-graph", bin: "code-review-graph", args: ["status"] }
-      : { name: "code-review-graph", bin: "code-review-graph", args: ["--version"], okDetail: (output) => `no graph yet (${output})` },
+      ? { ...graph, args: ["status"] }
+      : { ...graph, args: ["--version"], okDetail: (output) => `no graph yet (${output})` },
   ];
 }
 
@@ -63,12 +79,20 @@ export const SUBSYSTEM_TIMEOUT_MS = 20_000;
  * Runs every sub-doctor and reports each one's own status — never lets one
  * subsystem's absence or failure keep the others from being checked.
  */
-export function runSubsystemDoctors(root: string, executor: SubsystemExecutor, timeoutMs: number = SUBSYSTEM_TIMEOUT_MS): SubsystemResult[] {
-  return subsystemSpecs(root).map((spec) => {
+export function runSubsystemDoctors(
+  root: string,
+  executor: SubsystemExecutor,
+  timeoutMs: number = SUBSYSTEM_TIMEOUT_MS,
+  skillsBin: string | null = resolveSkillsBin(),
+): SubsystemResult[] {
+  return subsystemSpecs(root, skillsBin).map((spec) => {
+    const absent = { name: spec.name, status: "ABSENT" as const, detail: spec.missing };
+    if (spec.bin === null) return absent;
     const outcome = executor(spec.bin, spec.args, timeoutMs);
-    if (outcome.status === null) return { name: spec.name, status: "ABSENT" as const, detail: `${spec.bin} not found on PATH` };
+    const output = stripAnsi(outcome.output).trim();
+    if (outcome.status === null) return absent;
     if (outcome.status === "timeout") return { name: spec.name, status: "FAIL" as const, detail: `timeout after ${timeoutMs}ms` };
-    if (outcome.status === 0) return { name: spec.name, status: "OK" as const, detail: spec.okDetail?.(outcome.output) ?? (outcome.output || undefined) };
-    return { name: spec.name, status: "FAIL" as const, detail: outcome.output || `exit ${outcome.status}` };
+    if (outcome.status === 0) return { name: spec.name, status: "OK" as const, detail: spec.okDetail?.(output) ?? (output || undefined) };
+    return { name: spec.name, status: "FAIL" as const, detail: output || `exit ${outcome.status}` };
   });
 }

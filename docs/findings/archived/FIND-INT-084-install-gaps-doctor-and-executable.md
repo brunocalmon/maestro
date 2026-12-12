@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-084 |
-| Status | open, priority medium |
+| Status | fixed by step 118 (2.1.113) |
 | Target | `src/doctor/subsystems.ts`, `src/skills/executor.ts`, build output `dist/cli.js` |
 | Evidence | 2026-12-12: in an empty project set up from this build, `maestro doctor` exits 1 with `skills not found on PATH` and exits 0 once `node_modules/.bin` is on PATH, while `setup` uses the bundled copy. Reported by the step 117 executor and not re-run by the maestro: `dist/cli.js` is built without the executable bit, and `doctor` passes the ANSI codes of `skills list` through. |
 | Local mitigation | The operating guide has both steps (second link, `chmod +x`). |

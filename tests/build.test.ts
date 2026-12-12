@@ -30,4 +30,9 @@ describe("build produces an executable", () => {
     expect(target).toBeDefined();
     expect(statSync(resolve(ROOT, String(target))).size).toBeGreaterThan(0);
   });
+
+  it.skipIf(process.platform === "win32")("leaves the binary executable, so a link to it runs", () => {
+    expect(statSync(resolve(ROOT, String(binTarget()))).mode & 0o111).toBe(0o111);
+    expect(statSync(resolve(ROOT, "dist/mcp/main.js")).mode & 0o111).toBe(0o111);
+  });
 });

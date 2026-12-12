@@ -14,6 +14,11 @@ export function resolveSkillsBin(root: string = packageRoot()): string | null {
   return existsSync(bin) ? bin : null;
 }
 
+/** Removes the ANSI codes a command writes for a terminal. */
+export function stripAnsi(text: string): string {
+  return text.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "");
+}
+
 /**
  * Recognizes a skill name on a line of `--list`'s listing.
  *
@@ -24,7 +29,7 @@ export function resolveSkillsBin(root: string = packageRoot()): string | null {
  * apart.
  */
 function parseSkillNames(stdout: string): string[] {
-  const withoutAnsi = stdout.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "");
+  const withoutAnsi = stripAnsi(stdout);
   const line = /^│ {4}([a-z0-9][\w.-]*)\s*$/gm;
   const names: string[] = [];
   for (const m of withoutAnsi.matchAll(line)) names.push(m[1]!);

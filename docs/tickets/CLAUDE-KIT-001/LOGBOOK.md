@@ -1189,3 +1189,15 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Global criterion 9 is not met (FIND-INT-086); install and adopt gaps recorded (FIND-INT-084, 085).
 - Phase 8 stays in progress until the human passes the gate.
 - Records: `docs/workflow/operating-guide.md`, `docs/tickets/CLAUDE-KIT-001/delegations/117-executor-result.md`, `docs/findings/internal/FIND-INT-086-doctor-does-not-meet-global-criterion-9.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Phase 8: step 118 delegated, gate and PR approved
+
+- The human asked for the install fix (FIND-INT-084) first, then the Phase 8 gate and the PR without further confirmation.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/118-executor-brief.md`
+
+## 2026-12-12 — Phase 8 closed: install fixed, gate passed
+
+- Step 118 fixed the install gaps (FIND-INT-084); both walkthroughs replayed without workarounds, `npm run verify` green with 2107 tests (2.1.113).
+- The human passed the Phase 8 gate. FIND-INT-083 and 084 archived; FIND-INT-087 opened.
+- Next: push and a draft PR; Phase 9 and FIND-INT-086 stay open.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/118-executor-result.md`, `docs/findings/archived/FIND-INT-083-operating-guide-is-missing.md`, `docs/findings/archived/FIND-INT-084-install-gaps-doctor-and-executable.md`, `docs/findings/internal/FIND-INT-087-a-hoisted-skills-package-is-not-found.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`

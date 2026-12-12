@@ -89,10 +89,11 @@ recorded as a file in `docs/findings/internal/`, following its format.
 | FIND-INT-080 | Leftovers of the records and origin rules (append after an undated section, K3 root links, K2 URL, `spec.md` row) | open, priority low; ticket 2 | Phase 8c, executor 116 |
 | FIND-INT-081 | A clone or worktree has no `skills-lock.json`, so `setup` disowns the installed skills | open, priority high | Phase 8 gate, maestro |
 | FIND-INT-082 | Versioned hook scripts hold the absolute path of the CLI that ran `setup` | open, priority high | Phase 8 gate, maestro |
-| FIND-INT-083 | The operating guide and the section "How the Maestro delegates" were not found | fixed by step 117; archive when the human passes the gate | Phase 8 gate, maestro |
-| FIND-INT-084 | A normal install needs `skills` on PATH for `doctor`, and `chmod +x` | open, priority medium | Phase 8 gate, executor |
+| FIND-INT-083 | The operating guide and the section "How the Maestro delegates" were not found | fixed by step 117; Phase 8 gate passed 2026-12-12 | Phase 8 gate, maestro |
+| FIND-INT-084 | A normal install needs `skills` on PATH for `doctor`, and `chmod +x` | fixed by step 118 (2.1.113) | Phase 8 gate, executor |
 | FIND-INT-085 | `ticket init --adopt` does not create `LOGBOOK.md` | open, priority low; ticket 2 | Phase 8 gate, executor |
 | FIND-INT-086 | `doctor` does not run the ticket check (global criterion 9) | open, priority high | Phase 8 gate, executor |
+| FIND-INT-087 | A hoisted `skills` package would be reported missing by `setup` and `doctor` | open, priority low; not reproduced | Step 118, executor |
 
 The files of the open rows above are in `docs/findings/internal/`; fixed ones are in `docs/findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

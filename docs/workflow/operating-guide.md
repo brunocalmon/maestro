@@ -7,7 +7,7 @@ close, and schedule the Sentinel. Reference pages: [ticket commands](ticket-comm
 [task life cycle](task-life-cycle.md), [enforcement matrix](enforcement-matrix.md),
 [spec](spec.md).
 
-The commands were run on 2026-12-12 with version 2.1.112, on Linux, in temporary
+The commands were run on 2026-12-12 with version 2.1.113, on Linux, in temporary
 git repositories with a temporary `HOME` and a local bare repository as `origin`.
 What needs GitHub, a live agent session or a real push to a server is marked
 **(not run)**.
@@ -33,16 +33,12 @@ git clone <repository> ~/maestro-kit      # from GitHub (not run; a local clone 
 cd ~/maestro-kit
 npm ci
 npm run build
-chmod +x dist/cli.js
 ln -s ~/maestro-kit/dist/cli.js ~/.local/bin/maestro
-ln -s ~/maestro-kit/node_modules/.bin/skills ~/.local/bin/skills
 maestro version
 ```
 
 - `~/.local/bin` must be on `PATH`. `npm link` in the clone is the usual
-  alternative to the first link **(not run)**.
-- The second link is for `maestro doctor`, which looks for `skills` on `PATH`
-  (see [Known limits](#known-limits)).
+  alternative to the link **(not run)**.
 - Install from a clone that stays where it is: `setup` records its path in the
   hooks it writes.
 
@@ -478,8 +474,6 @@ anomaly in FINDINGS.md and tell the human. Commit these records on that branch; 
   installed, permanent copy, not from a temporary worktree of the kit. On a
   machine where that path does not exist, `maestro` must be on `PATH`, or the
   workflow hooks allow the action with a warning.
-- `maestro doctor` needs `skills` on `PATH` and exits 1 without it, although
-  `setup` uses the copy inside the kit.
 - `maestro doctor` does not run `ticket check` and does not look at the
   orchestration plan or the model. `ticket check` does not check the plan,
   verdicts or briefings.

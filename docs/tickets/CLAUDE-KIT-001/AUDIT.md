@@ -627,3 +627,12 @@ No third antagonist round: the orchestrator reproduces A1 and A2 itself after th
 | 117 | executor, native subagent | sonnet | `delegations/117-executor-brief.md` | the operating guide with the section "How the Maestro delegates", commands run in temporary repositories, the result of Phase 8 criteria 2 and 3 |
 
 The maestro then checks the result by repeating the main commands. No antagonist in this step; Phase 9 carries its verdict.
+
+## Orchestration plan — Phase 8, step 118 and the PR (2026-12-12)
+
+| Agent | Profile and model | Route | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 118 | `executor`, sonnet (small, well-bounded code fix) | native subagent | `delegations/118-executor-brief.md` | the fix of FIND-INT-084 with tests |
+| maestro | this session | — | the result | check, gate 8, push, draft PR |
+
+**Decision:** approved by the human (2026-12-12): fix the installation, then, without asking again, close the Phase 8 gate and open the PR. The maestro opens it as a draft, because Phase 9 and FIND-INT-086 are open. No merge.
