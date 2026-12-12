@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-075 |
-| Status | open, priority medium; planned fix in phase 8c |
+| Status | fixed 2026-12-12 (phase 8c): `setup` without `.claude/` exits 1 and names `--target claude-code`; matrix in `docs/workflow/compatibility.md` |
 | Target | `src/setup/run.ts:259-267`, `src/targets/registry.ts`, the enforcement matrix (RNF-01) |
 | Evidence | 2026-12-12: with no `.claude/` evidence and no explicit target, `runSetup` returns `target claude-code ignored: …` with exit 0 and writes nothing; `--target codex` is refused as unknown. The CLI commands are portable, but hooks, subagents and enforcement exist only for Claude Code, and no document says so. RNF-01 is `none / not covered`. |
 | Local mitigation | None. |

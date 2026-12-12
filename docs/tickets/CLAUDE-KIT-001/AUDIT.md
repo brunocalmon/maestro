@@ -607,3 +607,11 @@ Sequential. A step reaching about two thirds of its context stops and returns.
 | 116 | executor, native subagent | sonnet | `delegations/115-antagonist-result.md` and the brief | tests first, fixes for A1 and A3 to A6, the early listing of A2 removed, version 2.1.112, `npm run verify` green |
 
 No third antagonist round: the orchestrator reproduces A1 and A2 itself after the step.
+
+## Orchestration plan — Phase 8 gate (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A). The same answer accepts ADR 0028 and FIND-INT-062, 063 and 068.
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| gate | maestro, no subagent | session model | the findings and ADR 0028 | acceptances recorded, findings archived, `setup` run here, gate rule, next-session prompt |

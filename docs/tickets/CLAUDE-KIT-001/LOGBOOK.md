@@ -1164,3 +1164,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Step 116 corrected the findings of review 115, version 2.1.112. My run: `npm run verify` 2102 passed, `ticket check` 15 OK; the two FAIL reproduced as fixed in temporary repositories. Leftovers in FIND-INT-080.
 - Phase 8 stays in progress: the gate is next.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/116-executor-result.md`, `docs/findings/internal/FIND-INT-080-records-and-origin-link-leftovers.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Phase 8 gate: acceptances recorded, `setup` held back
+
+- The human accepted ADR 0028 and FIND-INT-062, 063, 068. FIND-INT-035 and 075 were fixed in 8c and are archived with them.
+- Process change: methodology rule 16 (a phase that delivers hooks, skills or blocks ends with `setup` run here).
+- `setup` was rehearsed in temporary clones and not run here: it either disowns 35 recorded skills (FIND-INT-081) or rewrites the vendored ones, and it points the hooks at this worktree (FIND-INT-082). The gate stays open until the human decides.
+- Records: `docs/adr/0028-docs-wiki-structure.md`, `docs/findings/internal/FIND-INT-081-a-fresh-worktree-loses-skill-ownership.md`, `docs/findings/internal/FIND-INT-082-hook-scripts-hold-an-absolute-cli-path.md`, `docs/tickets/CLAUDE-KIT-001/METHODOLOGY.md`

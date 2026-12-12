@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-12
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-12
 
 ## Status
 
-PROPOSED on 2026-12-09, after the design discussion of Phase 8, item 4.
+ACCEPTED by the human on 2026-12-12 (Phase 8 gate). Proposed on 2026-12-09, after the design discussion of Phase 8, item 4.
 Records the human's decisions Q63, Q64, Q65, Q66 and Q67 of
 [QUESTIONS.md](../tickets/CLAUDE-KIT-001/QUESTIONS.md), all five taken as recommended.
 Resolves FIND-INT-062 once delivered (see
