@@ -1201,3 +1201,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The human passed the Phase 8 gate. FIND-INT-083 and 084 archived; FIND-INT-087 opened.
 - Next: push and a draft PR; Phase 9 and FIND-INT-086 stay open.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/118-executor-result.md`, `docs/findings/archived/FIND-INT-083-operating-guide-is-missing.md`, `docs/findings/archived/FIND-INT-084-install-gaps-doctor-and-executable.md`, `docs/findings/internal/FIND-INT-087-a-hoisted-skills-package-is-not-found.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Draft PR 13 open, CI green
+
+- Branch pushed and PR 13 opened as a draft; the `test` job passed, `docker` and `release` were skipped.
+- Records: `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
