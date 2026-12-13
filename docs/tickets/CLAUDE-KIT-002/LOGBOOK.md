@@ -107,3 +107,16 @@
 - Delegation 008: `CHANGES_REQUIRED` (F-07). Verification used its three rounds without approval; the maestro stops and asks.
 - Phase 2 stays in progress; PR 16 stays draft.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/008-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`
+
+## 2026-12-13 — one more round accepted; F-07 fix delegated
+
+- The human accepted one fix and one verification round beyond the limit.
+- Delegation 009 (executor, sonnet): F-07.
+- Records: `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/delegations/009-executor-brief.md`
+
+## 2026-12-13 — F-07 fixed; fourth verification delegated
+
+- Delegation 009 (executor, sonnet): fix in version 2.1.125, verify exit 0.
+- F-08 (`docs migrate`, older than this ticket) and F-09 recorded as follow-ups.
+- Delegation 010 (antagonist, sonnet): verification, the round beyond the limit that the human accepted.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/009-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/010-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/issues/docs-migrate-corrupts-non-utf8-files.md`

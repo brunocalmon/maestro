@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseDocument } from "yaml";
 import { CONFIG, DEFAULT_CONFIG, REPO, folder, repositoryCopy, runIn, snapshot } from "./config-fixtures";
@@ -156,6 +157,17 @@ describe("context with every kind of drift", () => {
         "config drift: .maestro/config.yaml has no workflow block",
         "fix: run maestro config sync; run maestro setup; edit .maestro/config.yaml",
       ),
+    );
+  });
+});
+
+describe("context and a config that is not valid UTF-8", () => {
+  it("reports it as a config that cannot be read", () => {
+    const root = folder({ [CONFIG]: "", "tsconfig.json": "{}" });
+    writeFileSync(join(root, CONFIG), Buffer.from("# configura\u00e7\u00e3o\nproject: {}\n", "latin1"));
+
+    expect(context(root)).toEqual(
+      lines("config drift: .maestro/config.yaml cannot be read: is not valid UTF-8", "fix: edit .maestro/config.yaml"),
     );
   });
 });

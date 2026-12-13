@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, lstatSync, readdirSync, statSync, symlinkSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { backfillConfigFile, describeInvalidBlock, diagnoseConfigFile } from "../src/config/write";
 import { CONFIG, DEFAULT_CONFIG, REPO, config, folder, repositoryCopy, runIn } from "./config-fixtures";
 
 const sync = (root: string) => runIn(root, "config", "sync");
@@ -443,6 +444,52 @@ at: !!timestamp 2001-01-01T10:00:00.123456Z
     const text = `${EMPTY_LANG}a: 007\nb: >\n  one\n  two\n`;
 
     const { r, written } = synced(text.replaceAll("\n", "\r\n"));
+
+    expect(r.exitCode).toBe(0);
+    expect(written).toBe(filled(text));
+  });
+});
+
+/** A config saved as Latin-1: `0xE7 0xE3` in a comment, `0xE9` in a value, `prog_lang` empty. */
+const LATIN1 = Buffer.from('# configuração\nproject:\n  prog_lang: ""\n  framework: Exprés\n', "latin1");
+const NOT_UTF8 = ".maestro/config.yaml: not read: is not valid UTF-8";
+
+const latin1 = () => {
+  const root = folder({ [CONFIG]: "", "tsconfig.json": "{}" });
+  writeFileSync(join(root, CONFIG), LATIN1);
+  return root;
+};
+const bytes = (root: string) => readFileSync(join(root, CONFIG));
+
+describe("a config that is not valid UTF-8", () => {
+  it("is not written by config sync, which says why in one line and exits 1", () => {
+    const root = latin1();
+
+    const r = sync(root);
+
+    expect(bytes(root)).toEqual(LATIN1);
+    expect(r).toEqual({ output: NOT_UTF8, exitCode: 1 });
+  });
+
+  it("is not written by the backfill of setup, which reports the whole file", () => {
+    const root = latin1();
+
+    const invalid = backfillConfigFile(root);
+
+    expect(bytes(root)).toEqual(LATIN1);
+    expect(invalid.map(describeInvalidBlock)).toEqual([NOT_UTF8]);
+    expect(diagnoseConfigFile(root)).toEqual(invalid);
+  });
+});
+
+describe("a config with accented UTF-8 text", () => {
+  const text = '# configuração �\nproject:\n  prog_lang: ""\n  framework: Exprés\n';
+
+  it.each([
+    ["without a byte order mark", ""],
+    ["with a byte order mark", "﻿"],
+  ])("is written %s", (_name, mark) => {
+    const { r, written } = synced(`${mark}${text}`);
 
     expect(r.exitCode).toBe(0);
     expect(written).toBe(filled(text));

@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { CST, Document, isAlias, isMap, isScalar, isSeq, Lexer, parseDocument, visit, type Node } from "yaml";
@@ -180,7 +181,16 @@ export interface ConfigFiles {
   read(path: string): string;
 }
 
-const realFiles: ConfigFiles = { exists: existsSync, read: (path) => readFileSync(path, "utf8") };
+const NOT_UTF8 = "NOT_UTF8";
+
+/** Decoding would turn any other byte into U+FFFD, and a later write would save that. */
+function readUtf8(path: string): string {
+  const bytes = readFileSync(path);
+  if (!isUtf8(bytes)) throw Object.assign(new Error(), { code: NOT_UTF8 });
+  return bytes.toString("utf8");
+}
+
+const realFiles: ConfigFiles = { exists: existsSync, read: readUtf8 };
 
 /** Whether anything is at the path: a symlink counts, even a dangling one. */
 export function isPresent(path: string, files: ConfigFiles = realFiles): boolean {
@@ -196,6 +206,7 @@ const OPEN_ERRORS: Record<string, string> = {
   EISDIR: "is a directory, not a file",
   EACCES: "permission denied",
   ENOENT: "is a symbolic link to a file that does not exist",
+  [NOT_UTF8]: "is not valid UTF-8",
 };
 
 /** The file at `path` as text and data, why it cannot be read, or `null` when there is none. Never throws. */

@@ -36,7 +36,7 @@ None.
 | Evidence | delegation 008: a Latin-1 config is written with exit 0 and its bytes `0xE7`, `0xE3`, `0xE9` replaced by U+FFFD |
 | Needs a new ticket? | No |
 | Order relative to the merge | Pre-merge |
-| Instructions | refuse to write when the bytes are not valid UTF-8, with a test on bytes; then one more verification round, which needs the human's word |
+| Instructions | fixed by delegation 009 (version 2.1.125): a config that is not UTF-8 is not read; verified by the round after it |
 
 ## Out-of-Scope Bug Findings
 
@@ -103,6 +103,26 @@ None.
 | Needs a new ticket? | No |
 | Order relative to the merge | Post-merge follow-up |
 | Instructions | reuse `replaceFile` and `keepScalarText` for the backfill, in the next ticket that touches the config |
+
+### F-08 — `maestro docs migrate` corrupts a file that is not UTF-8
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | delegation 009: reproduced on a Latin-1 config; `src/docs/migrate.ts` is older than this ticket. Issue: `docs/issues/docs-migrate-corrupts-non-utf8-files.md` |
+| Needs a new ticket? | Yes |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | skip or refuse non-UTF-8 files in `docs migrate` |
+
+### F-09 — Some layout changes of a write are not listed in ADR 0035
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | delegation 009: a comment at a key's level or beside a key can move under the written value and gain a blank line; the text is kept |
+| Needs a new ticket? | No |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | add the cases to "What a write changes" when the config is next touched |
 
 ## Unrelated errors
 

@@ -58,6 +58,9 @@ change and each difference, and does not write a config it cannot read.
   beside an alias that gets a value) or a detected key whose value refers to
   itself makes the command write nothing; the person has to edit the file by
   hand.
+- **Paid:** a config saved in another encoding (Latin-1, UTF-16) is not read, so
+  neither this command nor the backfill of `setup` writes it; the person has to
+  save it as UTF-8.
 
 ## Validation criteria
 
@@ -137,12 +140,13 @@ included.
 Not written, exit code 1, one line on standard error:
 
 ```text
+.maestro/config.yaml: not read: is not valid UTF-8
 .maestro/config.yaml: not read: invalid YAML: Nested mappings are not allowed in compact mappings at line 3, column 14
 .maestro/config.yaml: project not completed: is a single value, not a block of keys
 .maestro/config.yaml: not found; run maestro setup
 ```
 
-The first two come from `describeInvalidBlock`, and so do the other reasons a
+The first three come from `describeInvalidBlock`, and so do the other reasons a
 `project` holds no keys: `is a list, not a block of keys`, `has no value` and,
 when there is a value to write, `is an alias, not a block of keys`. An alias with
 nothing to write is only reported. `project: {}` is a block with four empty keys.
@@ -164,6 +168,10 @@ The anchor line is for a `project`, or a key to be written, that has an anchor;
 any other difference in the data or in the text of a key or value gives the line
 about the value read back.
 
+A config is read only when its bytes are valid UTF-8, with or without a byte
+order mark. Any other file is left byte for byte by this command and by the
+backfill of `setup`.
+
 A file with no content is readable: the four keys are empty, its comments are
 kept, and it receives only a `project` block with the detected keys.
 
@@ -180,6 +188,8 @@ them may change:
 - indentation becomes two spaces per level, a list under a key is indented, and
   the following lines of a wrapped or block string move with it;
 - text that starts on the line after its key may move up to the line of the key;
+- a comment below a key with nothing after its `:` can move up to the line of the
+  written value;
 - runs of blank lines become one, and spaces at the end of a line or before a
   comment are removed or reduced;
 - `[a,b]` and `{a: b}` become `[ a, b ]` and `{ a: b }`, and a flow list or map

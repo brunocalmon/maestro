@@ -14,6 +14,8 @@
 **Date:** 2026-12-13
 **Decision:** approved by the human in advance ("até chegar lá eu aprovo toda sugestão recomendada"), in the chat session.
 
+**Extension, 2026-12-13:** after the round limit, the human accepted ("ok, aceito") one F-07 fix (executor, sonnet) and one verification round beyond the limit (antagonist, sonnet). If that round does not approve, the maestro stops and asks again.
+
 ## Skips and overrides
 
 | Date | Skip or override | Reason |
