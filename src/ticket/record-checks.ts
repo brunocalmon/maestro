@@ -111,13 +111,14 @@ function deliveryOf(name: string): string {
 
 /**
  * C6: each round is sound, no delivery passes 3 rounds without an escalation, and the status has the verdict it needs.
- * Round numbers run on across the ticket, so a delivery's rounds are counted and not read from the heading.
+ * Round numbers run on across the ticket, so a delivery's rounds are counted and not read from the heading. They are
+ * counted since its last approved round: a sound `APPROVED` one restarts the count and the escalation.
  */
 function checkRounds(top: string, audit: string, status: string, records: readonly string[], from: number | null): Step[] {
   const bare = (n: string): string => n.replace(/^0+/, "");
   const antagonists = new Set(records.flatMap((name) => /^(\d+[a-z]?)-antagonist-brief\.md$/i.exec(name)?.slice(1).map(bare) ?? []));
   const findings: Finding[] = [];
-  /** Per delivery: its round numbers, the antagonist delegations it cites, its escalation and its last round. */
+  /** Per delivery: since its last sound approval, round numbers, cited antagonist delegations and escalation; its last round. */
   const deliveries = new Map<string, { numbers: Set<number>; cited: Set<string>; escalated: boolean; last: { name: string; old: boolean; approved: boolean } }>();
   let approved = false;
   const rounds = sections(audit, /^Round\s+\d+\b/i).map(({ heading, lines }) => {
@@ -134,9 +135,15 @@ function checkRounds(top: string, audit: string, status: string, records: readon
     delivery.numbers.add(Number(/^Round\s+(\d+)/i.exec(name)![1]));
     for (const n of numbers.map(bare)) if (antagonists.has(n)) delivery.cited.add(n);
     const beyond = Math.max(delivery.numbers.size, delivery.cited.size) > 3 && !delivery.escalated;
-    const detail = [unsound(said), beyond ? "beyond 3 rounds of the delivery without an earlier VERDICT: ESCALATE_TO_HUMAN" : ""].filter(Boolean).join("; ");
+    const why = unsound(said);
+    const detail = [why, beyond ? "beyond 3 rounds of the delivery without an earlier VERDICT: ESCALATE_TO_HUMAN" : ""].filter(Boolean).join("; ");
     if (detail !== "") findings.push({ old, name: `"${name}"`, detail });
     delivery.escalated ||= said.verdicts.includes("ESCALATE_TO_HUMAN");
+    if (passed && why === "") {
+      delivery.numbers.clear();
+      delivery.cited.clear();
+      delivery.escalated = false;
+    }
     approved ||= passed;
     return { old };
   });

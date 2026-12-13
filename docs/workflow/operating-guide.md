@@ -415,15 +415,19 @@ with `VERDICT: APPROVED`, `CHANGES_REQUIRED` or `ESCALATE_TO_HUMAN`. `APPROVED`
 needs nine `PASS`. The maestro records it in `AUDIT.md` as
 `## Round N — <delivery>` (analysis, implementation or verification).
 
-- Rounds are numbered across the ticket. A delivery gets at most three, then it
-  goes to you.
+- Rounds are numbered across the ticket. A delivery gets at most three since its
+  last approved round, then it goes to you.
 - The antagonist is mandatory by default, and a mandatory verdict cannot be
   overridden. With `workflow.antagonist.mandatory: false` you may skip it or
   override it, and the maestro records that under `## Skips and overrides`.
 
 Apart from the hooks named above and `gh pr ready` (refused by `guard-pr-draft`
-without the records of the [spec](spec.md)), this section is instruction: no
-command checks that the antagonist ran, the number of rounds or the briefing.
+without the records of the [spec](spec.md)), `maestro ticket check` judges what
+is written, when it is run: `C6` the rounds of `AUDIT.md`, their limit and the
+approved verdict that an approved or later status needs; `C11` that each briefing
+has a result; `C12` the seven sections of a briefing; `C13` the criteria and
+verdict of an antagonist result. Nothing proves that the antagonist ran or who
+gave a verdict. The rest of this section is instruction.
 
 ## The commands a person needs
 

@@ -74,7 +74,7 @@ holds the exact rules):
 
 | Step | `FAIL` when | What to do |
 | --- | --- | --- |
-| `C6` | a `## Round <N>` section of `AUDIT.md` lacks the table of 9 criteria or a valid `VERDICT:` line, says `APPROVED` without 9 `PASS`, or passes 3 rounds of a delivery without an earlier `ESCALATE_TO_HUMAN` (the delivery is what `## Round <N> — <delivery>` names, up to a `:` or a `(`; numbers run on across the ticket); `status` is `APPROVED` or later and no round says `APPROVED`, or the last round of a delivery does not (not asked with `workflow.antagonist.mandatory: false`) | record the round in the form of the `AUDIT.md` template; get the verdict, or correct the status |
+| `C6` | a `## Round <N>` section of `AUDIT.md` lacks the table of 9 criteria or a valid `VERDICT:` line, says `APPROVED` without 9 `PASS`, or passes 3 rounds of a delivery since its last approved round without an earlier `ESCALATE_TO_HUMAN` among them (a sound `APPROVED` round restarts the count and the escalation; an unsound one does not; the delivery is what `## Round <N> — <delivery>` names, up to a `:` or a `(`; numbers run on across the ticket); `status` is `APPROVED` or later and no round says `APPROVED`, or the last round of a delivery does not (not asked with `workflow.antagonist.mandatory: false`) | record the round in the form of the `AUDIT.md` template; get the verdict, or correct the status |
 | `C11` | a `NNN-<role>-brief.md` has no `NNN-<role>-result.md`, or an empty one, a delegation in progress included | record the result |
 | `C12` | a briefing lacks one of the seven sections, or has them out of order | follow `delegations/briefing.md` |
 | `C13` | a `NNN-antagonist-result.md` lacks the table of 9 criteria or a valid `VERDICT:` line | record the verdict as returned |

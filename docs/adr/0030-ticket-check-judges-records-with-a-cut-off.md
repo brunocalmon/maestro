@@ -13,7 +13,14 @@ ACCEPTED on 2026-12-12 by the human: the cut-off, option A of the
 [discussion](../discussions/2026-12-12-record-checks-severity.md), which is the
 origin. The details under "Settled while implementing" were not put to the human.
 Extends [ADR 0029](0029-ticket-check-judges-plan-and-model.md) for a ticket with
-the `checks_from` key. Addresses checks 6 and 11 to 14 of FIND-INT-091 (see
+the `checks_from` key.
+
+Changed on 2026-12-13, approved by the human: the 3-round limit of `C6` counts the
+rounds of a delivery since its last approved round, not over the whole ticket,
+where sound rounds failed once a delivery came back (`split_prs`, a reopened
+analysis).
+
+Addresses checks 6 and 11 to 14 of FIND-INT-091 (see
 [FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md)); checks 1 to 5 and 7 to 10
 are [ADR 0031](0031-ticket-check-judges-the-wiki-and-the-repository.md).
 
@@ -69,9 +76,13 @@ The cut-off:
   `## Round <N> — <delivery>`: the words up to a `:` or a `(`, in any letter case.
   Rounds that name none are one delivery. Round numbers run on across the ticket
   (the `delegate` skill), so they do not say where a delivery starts.
-- A delivery has as many rounds as the distinct round numbers of its headings, or
-  the distinct antagonist delegations of `delegations/` that they cite, whichever
-  is more. Above 3, an earlier round of the delivery must say
+- The limit counts the rounds of a delivery since its last approved round: a
+  sound round (table and verdict as above) that ends `VERDICT: APPROVED` restarts
+  the round numbers, the cited antagonist delegations and the escalation of that
+  delivery. An `APPROVED` round that is not sound restarts nothing.
+- Since then, a delivery has as many rounds as the distinct round numbers of its
+  headings, or the distinct antagonist delegations of `delegations/` that they
+  cite, whichever is more. Above 3, an earlier round counted with them must say
   `ESCALATE_TO_HUMAN`.
 - `status` `APPROVED`, `IMPLEMENTING`, `VERIFYING` or `DONE` needs a round whose
   verdict is `APPROVED`, and the last round of each delivery to be `APPROVED`,

@@ -1331,3 +1331,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - The human chose to fix B1 and B2 and run one more round. Escalation recorded in `AUDIT.md`, with its line marked as written by maestro.
 - Records: docs/tickets/CLAUDE-KIT-001/AUDIT.md, docs/tickets/CLAUDE-KIT-001/delegations/128-executor-brief.md
+
+## 2026-12-13 — Step 128 delivered; step 129 delegated
+
+- Round count restarts at each sound approval; operating guide and RF-10 corrected; version 2.1.118; `verify` green with 2239 tests.
+- Step 129: one more antagonist round, limited to B1 and B2, as the human authorised.
+- Records: docs/tickets/CLAUDE-KIT-001/delegations/128-executor-result.md, docs/tickets/CLAUDE-KIT-001/delegations/129-antagonist-brief.md

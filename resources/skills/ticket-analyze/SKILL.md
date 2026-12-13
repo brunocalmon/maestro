@@ -25,7 +25,7 @@ The ticket wiki exists and `status` is `DRAFT` or `ANALYSIS`.
 4. With `delegate`, have the antagonist validate that artifact with the default 9 criteria of `<docs-root>/tickets/_template/delegations/briefing.md`. If it is skipped (optional only, see the rules), record the skip and go to step 7.
 5. Record the verdict in `AUDIT.md` and decide:
    - any `WARN` or `FAIL`: new executor briefing carrying the points to change;
-   - `ESCALATE_TO_HUMAN`, or 3 rounds without `APPROVED`: take it to the human and wait;
+   - `ESCALATE_TO_HUMAN`, or 3 rounds without `APPROVED` since the delivery's last approved round: take it to the human and wait;
    - 9 x `PASS`: go on.
 6. Every call is a clean session; never resume one.
 7. Present the wiki and ADRs to the human, who checks the sources, the decisions and whether this is the right change.

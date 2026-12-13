@@ -132,6 +132,43 @@ describe("ticket check C6: the rounds of AUDIT.md", () => {
     expect(of("C6")).toEqual(one("FAIL", "C6", /Round 5 — slice B/));
   });
 
+  it("passes four approved rounds of one delivery", () => {
+    seed({ status: "VERIFYING", audit: audit(...[1, 2, 3, 4].map((n) => round(`Round ${n} — verification`))) });
+    expect(of("C6")).toEqual(OK("C6"));
+  });
+
+  it("passes a reopened analysis, approved again", () => {
+    const reopened = [changes, undefined, changes, undefined].map((body, i) => round(`Round ${i + 1} — analysis`, body));
+    seed({ status: "APPROVED", audit: audit(...reopened) });
+    expect(of("C6")).toEqual(OK("C6"));
+  });
+
+  it("fails a fourth round without approval after an earlier approval, counted from it", () => {
+    const after = [undefined, changes, changes, changes, undefined].map((body, i) => round(`Round ${i + 1} — slice A`, body));
+    seed({ audit: audit(...after) });
+    expect(of("C6")).toEqual(one("FAIL", "C6", /1 round\(s\) of AUDIT.md are not sound: "Round 5 — slice A" \(beyond 3 rounds/));
+  });
+
+  it("restarts nothing on an APPROVED round that is not sound", () => {
+    const unsound = `${table(FAILING)}\n\n${VERDICT}`;
+    seed({ audit: audit(...[changes, changes, unsound, changes].map((body, i) => round(`Round ${i + 1} — slice A`, body))) });
+    expect(of("C6")).toEqual(one("FAIL", "C6", /Round 4 — slice A" \(beyond 3 rounds/));
+  });
+
+  it("drops the escalation of a delivery once a round of it is approved", () => {
+    const after = [escalate, undefined, changes, changes, changes, changes].map((body, i) => round(`Round ${i + 1} — slice A`, body));
+    seed({ audit: audit(...after) });
+    expect(of("C6")).toEqual(one("FAIL", "C6", /1 round\(s\) of AUDIT.md are not sound: "Round 6 — slice A" \(beyond 3 rounds/));
+  });
+
+  it("restarts the cited antagonist delegations at an approved round", () => {
+    const numbers = ["002", "004", "006", "008"];
+    const records = Object.assign({}, ...numbers.map((n) => pair(n, "antagonist")));
+    const cited = numbers.map((n, i) => round(`Round 1 (delegation ${n})`, i === 1 ? undefined : changes));
+    seed({ audit: audit(...cited), records });
+    expect(of("C6")).toEqual(OK("C6"));
+  });
+
   it("reads the delivery up to a colon or a parenthesis, and counts one number once", () => {
     const pairs = [1, 2, 3].flatMap((n) => [round(`Round ${n} — Slice A: the call (2026-01-0${n})`, changes), round(`Round ${n} - slice a: result`, changes)]);
     const dir = seed({ audit: audit(...pairs) });
