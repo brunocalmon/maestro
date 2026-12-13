@@ -132,3 +132,21 @@ VERDICT: CHANGES_REQUIRED
 Delegation 012, antagonist, sonnet. No `FAIL`; `WARN` on criteria 1, 3, 5 and 7, carried as F-11.
 
 VERDICT: APPROVED
+
+## Round 7 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Response layer | `WARN` |
+| 2 | Exit code layer | `PASS` |
+| 3 | Persistence layer | `PASS` |
+| 4 | Version and commit run are the delivered ones | `PASS` |
+| 5 | Every AC has evidence or a named check | `WARN` |
+| 6 | No regression, `npm run verify` | `PASS` |
+| 7 | The evidence reproduces | `WARN` |
+| 8 | Limits stated, no overclaim | `WARN` |
+| 9 | No secret, e-mail or temporary file | `PASS` |
+
+Delegation 015, antagonist, sonnet: validation of the end-to-end evidence. No `FAIL`; `WARN` on criteria 1, 5, 7 and 8, carried as F-12.
+
+VERDICT: APPROVED

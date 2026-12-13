@@ -157,3 +157,10 @@
 - Delegation 014 (executor, sonnet): ADR 0036 example corrected; 106 of 106 cases pass.
 - Delegation 015 (antagonist, sonnet): validation of the evidence.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/014-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/EVIDENCE.md`, `docs/adr/0036-context-reports-config-drift.md`, `docs/tickets/CLAUDE-KIT-002/delegations/015-antagonist-brief.md`
+
+## 2026-12-13 — evidence approved
+
+- Delegation 015 (antagonist, sonnet): `APPROVED`; warnings recorded as F-12.
+- Acceptance: AC-01 to AC-09 by the tests and the cases of `EVIDENCE.md`; AC-10 by `npm run verify`, exit 0, 2418 tests.
+- Phase 2 stays in progress until the merge. PR 16 leaves draft once CI passes.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/015-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`

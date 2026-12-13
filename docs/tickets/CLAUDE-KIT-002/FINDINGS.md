@@ -144,6 +144,16 @@ None.
 | Order relative to the merge | Post-merge follow-up |
 | Instructions | handle them when the config is next touched |
 
+### F-12 — Warnings of the evidence validation
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | `delegations/015-antagonist-result.md`: misleading `doctor` and `setup` messages on a non-UTF-8 config; added blank lines not in ADR 0035; gaps in `EVIDENCE.md`; two tests of the existing suite need the network |
+| Needs a new ticket? | No |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | correct the messages and the ADR list with F-11 |
+
 ## Unrelated errors
 
 None.
