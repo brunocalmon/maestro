@@ -38,9 +38,9 @@ critical finding, and that rule reaches installed projects.
 | AC-02 | The briefing template tells to carry the contract unchanged and to return observations before the verdict line; the output sentence of `docs/workflow/spec.md` names the observations list | read both files; test |
 | AC-03 | Each of the eleven texts listed below holds both phrases `unmet contract item` and `critical finding` | test that reads the eleven files |
 | AC-04 | A never-edited earlier `antagonist/behavior.md` is replaced by `setup` | `tests/agents-seed-refresh.test.ts` |
-| AC-05 | A recorded and unedited template, runbook or skill file that differs from the shipped one is replaced, re-recorded and reported, and a second run changes no file and no record entry | test with a temporary project |
+| AC-05 | A recorded and unedited template, runbook or skill file that differs from the shipped one is replaced, re-recorded and reported, unless AC-06 or AC-07 keeps it, and a second run changes no file and no record entry | test with a temporary project |
 | AC-05b | With `.agents` linking to `.claude`, a recorded and unedited older workflow skill is replaced, and after two runs neither `setup` nor `doctor` reports it as kept or diverged, by the full path and by the already configured one | test with a temporary project |
-| AC-06 | An edited or unrecorded file that differs, and any differing file of a workflow skill with a separate projection source, is byte for byte unchanged and reported on every run, the already configured one included | test with a temporary project |
+| AC-06 | An edited or unrecorded file that differs, and any differing file of a workflow skill with a separate projection source or behind a symbolic link, is byte for byte unchanged and reported on every run, the already configured one included | test with a temporary project |
 | AC-07 | No template, runbook or workflow skill file is written outside the project by any part of `setup`, the skill projection included, and none is replaced when a symbolic link is in its path | test with a temporary project, one with `docs/` linking outside and one with `.claude` linking outside |
 | AC-08 | `src/ticket/` is unchanged | `git diff main --stat -- src/ticket` is empty |
 | AC-09 | `npm run verify` passes, with the version bumped | command output |
