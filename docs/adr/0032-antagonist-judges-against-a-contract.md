@@ -35,7 +35,9 @@ criterion.
   delivery: the executor's or, when no executor wrote the artifact, the
   Antagonist's, written before the audit. Every Antagonist briefing of the
   delivery carries them unchanged, in any round; the points to change sent to an
-  executor add nothing to them. They change only on the human's word.
+  executor add nothing to them. They change only on the human's word. An
+  `APPROVED` round closes the contract: the next briefing of a delivery of the
+  same name writes a new one.
 - **Unmet:** a contract item with no evidence that it holds.
 - **Critical finding:** loss or overwrite of the user's files; a security or
   permission failure; a wrong `FAIL` or `OK` on records made as the kit says; a
