@@ -67,3 +67,14 @@
 - Delegation 003: RED seen for each behaviour, then GREEN; `npm run verify` exit 0, 2388 tests; run of the built binary on a copy of this repository's files gave the output of ADRs 0035 to 0037. Evidence in the result file.
 - ADR contracts and consequences made precise; no decision changed. F-05 added.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/003-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`
+
+## 2026-12-13 — verification audit delegated
+
+- Implementation committed and pushed. Delegation 004 (antagonist, sonnet) verifies it; no verdict yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/004-antagonist-brief.md`
+
+## 2026-12-13 — verification round 2: changes required
+
+- Delegation 004: `CHANGES_REQUIRED`, three reproduced defects. The recommended fix for each was taken (approved in advance).
+- Delegation 005 (executor, sonnet) fixes them; no result yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/004-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/005-executor-brief.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
