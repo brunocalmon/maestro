@@ -1281,3 +1281,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Step 126 (executor, sonnet) fixes them, inside the approved plan, and moves the wiki-check extension of ADR 0030 to ADR 0031, `PROPOSED`.
 - Waiting for the human: accept ADR 0031. One verification round is left.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Step 126 briefing corrected; executor running
+
+- The acceptance line of the briefing now also names the expected `C6` failure (no approved round yet), so that the executor does not try to work around it. Committed before the delegation; nothing pushed.
+- Step 126 is running and has no result. The acceptance of ADR 0031 still waits for the human.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`
