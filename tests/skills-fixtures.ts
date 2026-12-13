@@ -64,11 +64,14 @@ export function fakeExecutor(mode: "success" | "absent" | "error", root: string)
       mkdirSync(join(root, ".agents", "skills", MATTPOCOCK_SET[0]!), { recursive: true });
       return { status: 1 };
     }
-    for (const n of MATTPOCOCK_SET) {
+    // Like the real CLI, installs only the names after `--skill`, or the whole set for `*`.
+    const asked = args.slice(args.indexOf("--skill") + 1);
+    const names = MATTPOCOCK_SET.filter((n) => asked[0] === "*" || asked.includes(n));
+    for (const n of names) {
       mkdirSync(join(root, ".agents", "skills", n), { recursive: true });
       writeFileSync(join(root, ".agents", "skills", n, "SKILL.md"), `---\nname: ${n}\n---\nbody\n`);
     }
-    writeLock(root, MATTPOCOCK_SET);
+    writeLock(root, names);
     return { status: 0 };
   };
   return { fn, calls };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mkdtempSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -20,13 +20,14 @@ describe("maestro setup, end to end, no fixture", () => {
     mkdirSync(join(root, ".claude"), { recursive: true });
     const cli = resolve(__dirname, "..", "dist", "cli.js");
 
-    const r = spawnSync("node", [cli, "setup"], {
+    const r = spawnSync("node", [cli, "setup", "--alias", "e2e-person"], {
       cwd: root,
       encoding: "utf8",
       input: JSON.stringify({ approved: true }),
       timeout: 120_000,
     });
     expect(r.status).toBe(0);
+    expect(readFileSync(join(root, ".maestro", "state", "user.yaml"), "utf8")).toBe("alias: e2e-person\n");
 
     const skills = existsSync(join(root, ".claude", "skills")) ? readdirSync(join(root, ".claude", "skills")) : [];
     expect(skills.some((n) => n === "ask-matt" || n === "code-review")).toBe(true);

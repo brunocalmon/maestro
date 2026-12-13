@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { renameSync, rmSync, utimesSync } from "node:fs";
+import { appendFileSync, renameSync, rmSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { runScript, type RunResult } from "./helpers-shell-guards";
 import { ENABLED, configuredProject, git, installed, repository, setWorkflow, temporary, worktree, write } from "./helpers-workflow-guards";
@@ -171,5 +171,83 @@ describe("committed work", () => {
     git(own, "commit", "-q", "-m", "other");
     git(tree, "merge", "-q", "--no-edit", "main");
     allowed(stop(tree, {}, own));
+  });
+});
+
+describe("the Records line of the last entry", () => {
+  const entry = (date: string, ...lines: string[]) => `\n## ${date} — work\n\n${lines.join("\n")}\n`;
+  const log = (...entries: string[]) => `# Logbook\n${entries.join("")}`;
+  const refused = (r: RunResult): void => {
+    expect(r.status, r.stderr).toBe(2);
+    expect(r.stderr).toContain("stop-logbook: end of turn refused, once.");
+    expect(r.stderr).toMatch(/Found: .*LOGBOOK\.md:\d+: the last entry has no valid Records line/);
+    expect(r.stderr).toContain("`- Records: <path>, <path>`");
+    expect(r.stderr).toContain("`- Records: none: <reason>`");
+  };
+
+  it("blocks recorded work whose last entry lacks it, once, and allows each accepted form", () => {
+    const { tree, logbook, code } = ticket();
+    write(code, "changed");
+    tick();
+    write(logbook, log(entry("2026-01-01", "- Records: none: old"), entry("2026-01-02", "done")));
+    refused(stop(tree));
+    allowed(stop(tree, { stop_hook_active: true }));
+    for (const bad of ["- Records: none:", "- Records: <path>", "```\n- Records: none: fenced\n```"]) {
+      write(logbook, log(entry("2026-01-02", bad)));
+      refused(stop(tree));
+    }
+    for (const bad of ["- Records: nothing", "- Records: n/a", "- Records: pending", "- Records: `src/a.ts`, docs/gone.md", "- Records: src"]) {
+      write(logbook, log(entry("2026-01-02", bad)));
+      const r = stop(tree);
+      refused(r);
+      allowed(stop(tree, { stop_hook_active: true }));
+    }
+    for (const good of ["- Records: none: nothing produced", "- Records: `src/a.ts`"]) {
+      write(logbook, log(entry("2026-01-01", "no field"), entry("2026-01-02", good)));
+      allowed(stop(tree));
+    }
+  });
+
+  it.each([
+    ["an invalid path", (_: string) => {}],
+    ["a moved path", (tree: string) => renameSync(join(tree, "docs", "a.md"), join(tree, "docs", "b.md"))],
+  ])("allows once a new line is appended to the entry that has %s", (kind, move) => {
+    const { tree, logbook, code } = ticket();
+    const moved = kind === "a moved path";
+    if (moved) write(join(tree, "docs", "a.md"), "# A\n");
+    write(code, "changed");
+    tick();
+    write(logbook, log(entry("2026-01-02", moved ? "- Records: docs/a.md" : "- Records: docs/gone.md")));
+    move(tree);
+    refused(stop(tree));
+    allowed(stop(tree, { stop_hook_active: true }));
+    tick();
+    appendFileSync(logbook, `- Records: ${moved ? "[b](docs/b.md#top)" : "src/a.ts"}\n`);
+    allowed(stop(tree));
+  });
+
+  it("blocks it when work and logbook are committed", () => {
+    const { tree, logbook, code } = ticket();
+    write(code, "changed");
+    write(logbook, log(entry("2026-01-02", "done")));
+    commit(tree);
+    refused(stop(tree));
+  });
+
+  it("allows a branch that did nothing, whatever the logbook it inherited says", () => {
+    const own = configuredProject();
+    write(join(own, "docs", "tickets", "OLD-1", "LOGBOOK.md"), log(entry("2026-01-01", "no field")));
+    git(own, "add", "docs");
+    git(own, "commit", "-q", "-m", "old ticket");
+    allowed(stop(worktree(own, "feat/OLD-1"), {}, own));
+  });
+
+  it("names the field when it blocks work that is not recorded at all", () => {
+    const { tree, logbook, code } = ticket();
+    age(logbook, 60);
+    write(code, "changed");
+    const r = stop(tree);
+    blocked(r, /src\/a\.ts/);
+    expect(r.stderr).toContain("`- Records:");
   });
 });

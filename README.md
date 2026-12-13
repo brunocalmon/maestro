@@ -17,10 +17,13 @@ ticket **CLAUDE-KIT-001** in the Wiki:
 [docs/tickets/CLAUDE-KIT-001/INDEX.md](docs/tickets/CLAUDE-KIT-001/INDEX.md).
 
 The commands and modules of the previous multi-agent design have been removed.
-The workflow kit is not delivered yet; later phases deliver it.
+The kit is delivered in part: what is enforced and what is not is in the
+[enforcement matrix](docs/workflow/enforcement-matrix.md).
 
 ## Documentation
 
+- [Operating guide](docs/workflow/operating-guide.md): install, set up a project, run a ticket from
+  start to close, and how the maestro delegates.
 - [docs/tickets/CLAUDE-KIT-001/](docs/tickets/CLAUDE-KIT-001/INDEX.md): the ticket Wiki. Overview,
   methodology, requirements, findings, decisions (ADRs) and the log.
 - [docs/agents/](docs/agents/): how the repository's agent skills use the issue

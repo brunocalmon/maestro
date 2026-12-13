@@ -96,6 +96,19 @@ The Phase 4 orchestration plan applies these; it still needs approval before the
 - Out of scope: vendored third-party skills (`.claude/skills/*` from others), `node_modules/`, `docs/findings/archived/`, `docs/archive/` content (frozen history).
 - Out of scope in this iteration: restructuring `AGENTS.md` / `.agents/skills` (follow-up, category G).
 
+## Scope
+
+The files the branch may change, as `maestro ticket check` reads them (C9): each
+text between backticks is a glob. It states the declared scope above, plus what
+the tool installed in this repository and the CI workflow. The ticket folder is
+always in scope.
+
+- Product: `src/**`, `resources/**`, `tests/**`, `scripts/**`
+- Documentation: `docs/**`, `how-to/**`, `README.md`, `AGENTS.md`
+- Package: `package.json`, `package-lock.json`, `.version-checksum.json`
+- Installed by `maestro setup`: `.maestro/**`, `.claude/settings.json`, `.claude/agents/*.md`, `.claude/skills/delegate/*`, `.claude/skills/ticket-*/*`
+- CI: `.github/workflows/*`
+
 ## Working branch
 
 One branch and worktree per phase (`METHODOLOGY.md`, rule 9). Phase 5: `feat/claude-kit-phase5` in worktree `/home/bcalmon/Projects/maestro-wt-phase5`.

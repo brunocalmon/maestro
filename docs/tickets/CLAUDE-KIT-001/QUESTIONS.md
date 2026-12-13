@@ -13,6 +13,38 @@ Grilling is one question at a time, with a recommended answer. Phase 1 starts on
 
 ## Closed
 
+### Q68 — Where do the agent definitions live, and what is derived? (2026-12-12)
+
+- **Recommended:** factory in the package, project override only, generated `.claude/agents/*.md`.
+- **Answer (human, 2026-12-12):** the recommendation. Regenerate always, printing what a manual edit would lose.
+- **Consequence:** RFC `docs/rfcs/config-agents-skills-docs-lifecycle.md`; ticket 2. Discussion: `docs/discussions/2026-12-12-design-rounds-config-agents-skills-docs.md`.
+
+### Q69 — Where do `project` and `system` live, and what do hooks do with the config? (2026-12-12)
+
+- **Answer (human, 2026-12-12):** `project` in `config.yaml`; `system` in ignored local state; a session-start hook reads and informs; only `setup` and `config sync` write.
+- **Consequence:** FIND-INT-070; ticket 2.
+
+### Q70 — How are skills guided, sourced and overridden, and how are subagent tools limited? (2026-12-12)
+
+- **Answer (human, 2026-12-12):** a declared catalog and `maestro skills next`; a `skills.sources` list, the project folder wins, an `extends` proxy; a ceiling per role with the per-task choice in the plan and briefing; trusted sources with cited consultations; a recommended profile per role.
+- **Consequence:** FIND-INT-072, 073, 074; ticket 2.
+
+### Q71 — Other tools and where the work goes (2026-12-12)
+
+- **Answer (human, 2026-12-12):** Claude Code only; `generic` stays reserved and is not built; `setup` fails clearly outside Claude Code. The work is a new ticket after Phase 9, except the record flow and the cheap fixes, which are phase 8c of this ticket.
+- **Consequence:** FIND-INT-075.
+
+### Q72 — Who produces the five empty wiki kinds, and how strong is the guarantee? (2026-12-12)
+
+- **Recommended:** fix before ADR 0028 is accepted; a WARN check plus the existing end-of-turn hook.
+- **Answer (human, 2026-12-12):** the recommendation. The human found the gap and asked the maestro to prove otherwise; the maestro confirmed it.
+- **Consequence:** FIND-INT-069; phase 8c.
+
+### Q73 — Alias, ticket identity, consolidation and reconcile (2026-12-12)
+
+- **Answer (human, 2026-12-12):** the alias is local state with an optional roster in the config; the ticket id becomes `<alias>-<id>` in folder, branch, worktree and PR, for new tickets (this ticket is not renamed); the first consolidation is by process before ticket 1 closes, the tool in ticket 2; one feature, `maestro docs reconcile`, with two triggers; tickets are kept by default and deleted only if the config says so, after a consolidation. Ticket 1 stays open until then.
+- **Consequence:** FIND-INT-076; ticket 2.
+
 ### Q67 — How is the old layout handled, and what is the scope of Phase 8 for the structure?
 
 - **Recommended:** A: one contract, no dual path: guards and commands read only the new layout; in the old layout `doctor` and `ticket check` give FAIL with the command `maestro docs migrate --dry-run`. Scope: everything (ADR, `init`, `migrate`, guard, `ticket check` step, and the migration of this repository by the tool) in one phase, with antagonist review.

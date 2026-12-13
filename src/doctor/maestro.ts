@@ -1,8 +1,12 @@
 import { diagnoseProjectedAgents } from "../agents/project.js";
 import { diagnoseWorkflow, readWorkflow } from "../config/workflow.js";
 import { describeInvalidBlock, diagnoseConfigFile } from "../config/write.js";
+import { ticketPath } from "../docs/layout.js";
 import { oldLayoutFail, oldLayoutTickets } from "../docs/scan.js";
+import { isDirectory, repositoryAt, ticketOf } from "../guards/ticket-state.js";
 import { assessConfiguration, nextStepsNote, type ConfigurationAssessment } from "../setup/layout.js";
+import { ticketSteps } from "../ticket/check.js";
+import { loadContext } from "../ticket/context.js";
 
 export type FindingLevel = "FAIL" | "WARN";
 
@@ -69,10 +73,25 @@ function diagnoseLayout(root: string): MaestroFinding[] {
   return old.length === 0 ? [] : [{ level: "FAIL", area: "docs", message: oldLayoutFail(docs, old) }];
 }
 
+/** The `ticket check` of the ticket the branch names, when its folder exists: each `FAIL` and `WARN` step is a finding (ADR 0029). */
+function diagnoseTicket(root: string): MaestroFinding[] {
+  const { settings } = readWorkflow(root);
+  if (!settings.enabled) return [];
+  const repository = repositoryAt(root);
+  const id = repository === null ? null : ticketOf(repository.branch, settings);
+  if (repository === null || id === null || !isDirectory(ticketPath(repository.root, settings.docs.root, id))) return [];
+  const context = loadContext(repository.root);
+  if (context === null) return [];
+  return ticketSteps(context, id).flatMap(({ line }): MaestroFinding[] => {
+    const [, level, message] = /^(FAIL|WARN) ([\s\S]*)$/.exec(line) ?? [];
+    return level === undefined ? [] : [{ level: level as FindingLevel, area: "ticket", message: `${id}: ${message}` }];
+  });
+}
+
 /** Read-only entry point: reads the disk once, diagnoses, never writes. */
 export function diagnoseMaestroProject(root: string): MaestroFinding[] {
   const agents = diagnoseProjectedAgents(root).map((message): MaestroFinding => ({ level: "WARN", area: "agents", message }));
   const config = diagnoseConfigFile(root).map((block): MaestroFinding => ({ level: "WARN", area: "config", message: describeInvalidBlock(block) }));
   const workflow = diagnoseWorkflow(root).map((message): MaestroFinding => ({ level: "WARN", area: "config", message }));
-  return [...diagnoseMaestro(assessConfiguration(root)), ...config, ...workflow, ...diagnoseLayout(root), ...agents];
+  return [...diagnoseMaestro(assessConfiguration(root)), ...config, ...workflow, ...diagnoseLayout(root), ...agents, ...diagnoseTicket(root)];
 }

@@ -1,21 +1,26 @@
 ---
 ticket: CLAUDE-KIT-001
 mode: full
-status: PROPOSED
-updated: 2026-12-09
+status: ACCEPTED
+updated: 2026-12-12
 ---
 
 # ADR 0028 — Structure of the docs wiki, produced and kept by the tool
 
 ## Status
 
-PROPOSED on 2026-12-09, after the design discussion of Phase 8, item 4.
+ACCEPTED by the human on 2026-12-12 (Phase 8 gate). Proposed on 2026-12-09, after the design discussion of Phase 8, item 4.
 Records the human's decisions Q63, Q64, Q65, Q66 and Q67 of
 [QUESTIONS.md](../tickets/CLAUDE-KIT-001/QUESTIONS.md), all five taken as recommended.
 Resolves FIND-INT-062 once delivered (see
 [FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md), table row FIND-INT-062). Extends
 ADR 0020 (the ADR location rule stays; only the place of `docs.adr`'s default
 is stated here) and amends the ticket contract of ADR 0027. Q56 stands.
+
+Amended on 2026-12-12, before acceptance, with the producers of the wiki kinds
+and the commands `docs new` and `docs status` (Q72, FIND-INT-069). Origin:
+[RFC: config, agents, skills, docs lifecycle](../rfcs/config-agents-skills-docs-lifecycle.md)
+and the [discussion of its design rounds](../discussions/2026-12-12-design-rounds-config-agents-skills-docs.md).
 
 ## Context
 
@@ -104,6 +109,38 @@ layout; tickets live in `<docs.root>/tickets/<ticket>/`, findings in
 `<docs.root>/findings/`, guards and commands read only this layout, and in the
 old layout `doctor` and `ticket check` give FAIL with `maestro docs migrate
 --dry-run`.
+
+### Producers of the wiki kinds (Q72)
+
+Creating the folders gave no kind a producer (FIND-INT-069). Five kinds stayed
+empty, so each one now has a producer, a moment and a check:
+
+| Kind | Produced when | By | Verified by |
+| --- | --- | --- | --- |
+| brainstorm | at the end of a grilling or exploration session | the maestro | the `Records:` field of the `LOGBOOK.md` entry |
+| discussion | a conversation with a decision that does not become an ADR | the maestro, from the conversation | the same field |
+| rfc | any proposal that may become an ADR; `open`, `accepted` or `rejected` | the maestro with the human | WARN for an ADR without an origin RFC or discussion; WARN for an accepted RFC without an ADR |
+| prd | during `ticket-init` of a new task | the human with the maestro | WARN when the `INDEX.md` of the ticket links none |
+| issue | a finding with "new ticket: yes" | the maestro | no check (only stated, see "Enforced vs only stated") |
+
+Each `LOGBOOK.md` entry carries `Records:` with the created paths or
+`none: <reason>`. A hook cannot know that a discussion happened: no check can
+find the brainstorm or discussion that was never written down. The checks can
+only require that the field is filled and that the paths in it exist; a `none`
+and its reason are judged by a person at the gate. The logbook is append-only,
+so the last `Records:` line of an entry is the one judged; it takes paths,
+`path#anchor` and Markdown links.
+
+An ADR belongs to a ticket when the ticket's `adr/000-index.md` links it or its
+front matter has `ticket:` with the id; the delivered ADR template has no front
+matter, so the index is the usual way. An origin is a link or path to a file of
+`rfcs/` or `discussions/` that exists, outside HTML comments and code fences;
+a URL does not count as origin. Links written from the repository root
+(`/docs/...` or `docs/...`) work in the index and as origins.
+The optional key `workflow.docs.adr_origin_from` (a positive integer) is the
+first ADR number that `K1` checks, for a project whose older ADRs have no origin;
+absent, every ADR is checked, and an invalid value is a `WARN` and every ADR is
+checked.
 
 ## Consequences / trade-offs
 
@@ -202,10 +239,15 @@ tree, so the commands work from any subfolder of it.
 - Arguments: `--dry-run` writes nothing and prints every step it would run, with
   the same `OK`/`FAIL` lines prefixed by `DRY`. No other argument.
 - Steps: M1 the working tree is clean (otherwise refuse), or holds only the
-  changes of an earlier interrupted run of this migration (its moves, the
-  files it rewrote, the files `docs init` creates; anything else, such as an
-  unrelated edit, a staged add inside a moving folder or a staged deletion, is
-  refused with the path named), in which case the run resumes and finishes;
+  changes of an earlier interrupted run of this migration, in which case the run
+  resumes and finishes. Those changes are: the moves; Markdown and YAML files
+  whose working-tree text is the committed text or what this migration writes,
+  with the index holding the same or the committed text; any other moved file
+  with the committed content in both the index and the working tree; and the
+  files `docs init` creates, with exactly the text it writes. File modes of the
+  Markdown and YAML files are not compared. Anything else, such as an unrelated
+  edit or untracked file, a staged add inside a moving folder, a staged deletion
+  or an unrelated rename, is refused with the path named;
   before touching anything it checks that the docs root and every file to
   rewrite are writable (otherwise FAIL, nothing changed); M2 the old layout is
   recognised (otherwise `OK M2 already in the new layout`, exit 0, nothing
@@ -215,7 +257,8 @@ tree, so the commands work from any subfolder of it.
   other content); M4 `git mv` of each loose folder into its kind (see the table
   below); M5 `git mv` of `findings/` to `<docs.root>/findings/`; M6 rewrite of
   links and cited paths; M7 `docs init` for the kinds still missing; M8
-  confirm: nothing loose at the root, no link of the moved files broken. After
+  confirm: nothing loose at the root (M8 does not check links: a link that does
+  not resolve is a `WARN` of M6). After
   each of M4 to M7 the paths it touched are staged (`git add`), so an
   interruption leaves one consistent staged set that M1 accepts on the rerun.
 - Moves (old to new): `<docs.root>/<ticket>/` to `<docs.root>/tickets/<ticket>/`
@@ -243,6 +286,42 @@ tree, so the commands work from any subfolder of it.
   partly moved tree) or `git restore` undoes it; no step deletes content.
 - It never runs a commit: the human or the maestro reviews `git status` and
   commits.
+
+`maestro docs new <kind> <slug> [--ticket <id>]`
+
+- Kinds: `brainstorm`, `discussion`, `rfc`, `prd`, `issue`. The slug is
+  lowercase letters, digits and hyphens, so it cannot leave its folder.
+- File: `<docs.root>/<kind>s/<name>.md`; `<name>` is `<YYYY-MM-DD>-<slug>`
+  (local date) for brainstorm and discussion, and `<slug>` for rfc, prd and
+  issue.
+- Header (YAML front matter): `author`, `participants` (`[author]`), `date`,
+  `ticket` (the `--ticket` value, else empty), `status: open`, `origin`
+  (empty). Then a title made from the slug and the sections of the folder's
+  README: prd: Problem, Users, Requirements, Out of scope; rfc: Problem,
+  Proposal, Alternatives, Open questions; discussion: Question, Positions,
+  Outcome; issue: Evidence, State; brainstorm: none (free text).
+- `author` is the person's alias: `alias:` of `.maestro/state/user.yaml`
+  (lowercase letters, digits and hyphens; local state written by
+  `maestro setup`; a linked worktree without the file reads the main
+  checkout's). With no file, or an invalid alias, it is a slug of
+  `git config user.name`, else of the system login; a name that holds `@` is
+  skipped. Never the e-mail. If none gives a value, it is a `FAIL N4`.
+- Steps: N1 the git tree and the docs root resolve; N2 the kind folder exists
+  (otherwise `FAIL`, pointing to `maestro docs init`; nothing is created); N3,
+  only with `--ticket`, `<docs.root>/tickets/<id>/` exists; N4 the author; N5
+  the file is created. It never overwrites: an existing file is a `FAIL N5`.
+- Exit codes: 0 created; 1 a `FAIL`, nothing written; 2 usage (unknown kind, bad
+  slug, unknown flag, `--ticket` without a value or given twice).
+
+`maestro docs status`
+
+- No argument. Steps: S1 the git tree and the docs root resolve; S2 one line per
+  kind of the layout, `OK S2 <kind>: <n> documents`, with `(empty)` when it has
+  none and the pointer to `maestro docs init` when the folder is missing.
+- A document is a `*.md` file directly in the folder, `README.md` aside; for
+  `findings`, in `internal/`, `external/` and `archived/`; for `tickets`, a
+  ticket folder (`_template/` aside).
+- Read only. Exit codes: 0 reported; 1 `FAIL S1` outside a git tree; 2 usage.
 
 The guard (name and hook point left to the implementation, see "Points left
 open")
@@ -278,6 +357,19 @@ open")
   (FIND-INT-001: guards intercept Bash and the file tools they are registered
   for); the rewrite finds what it recognises, not every prose mention; that an
   existing project runs `migrate` is not forced beyond the FAIL.
+- **Producers, checked:** `docs new` and `docs status` exist. `ticket check`
+  warns (never fails, Q72) when the last `LOGBOOK.md` entry has no valid
+  `Records:` line (`L2`; the last such line of the entry is judged, and valid is `none: <reason>` or only existing files), a
+  path listed by that entry is not an existing file (`L3`), an ADR of the ticket
+  from `workflow.docs.adr_origin_from` on cites no existing RFC or discussion
+  (`K1`), an accepted RFC of the ticket is
+  cited by no ADR (`K2`), or a `type: new-task` ticket links no PRD (`K3`). The
+  `stop-logbook` hook blocks the end of a turn, once, when the work is recorded
+  and the last entry lacks a valid `Records:` line.
+- **Producers, only stated:** that a document is created when its moment comes
+  (no check finds a brainstorm or discussion never written), that the reason of
+  a `none` is true, that a finding marked "new ticket: yes" cites its issue or
+  tracker number, and that `type:` says what the ticket is.
 
 ### What `migrate` does to this repository
 
@@ -304,6 +396,9 @@ Written test-first, real files and a real git repository, no mocks:
   folder, a non-git directory; each leaves the tree byte-identical.
 - Rewrites: a relative link, a cited path in `FINDINGS.md`, an ADR and a
   next-session prompt are rewritten; a similar string that is not a path is not.
+- `docs new` creates each of its five kinds with the header; a duplicate, a bad
+  slug, an unknown kind, an unknown ticket and a missing folder write nothing.
+  `docs status` lists the ten kinds with their counts and marks the empty ones.
 - The guard refuses `docs/runbooks/` and allows each of the ten kinds and the
   configured `docs.adr`.
 - `ticket check` and `doctor` in the old layout print FAIL and the command

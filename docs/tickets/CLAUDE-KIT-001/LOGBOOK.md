@@ -1048,3 +1048,315 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Executor, delegation record 105. Docs only; no code, no version change.
 - The migration (commit `5a3bfd4`) rewrote 485 cited paths. By the human's decision, the old path was restored only on lines that describe the old layout (FIND-INT-062 and FIND-INT-019 Evidence, the FINDINGS.md row of FIND-INT-062, Q65 and one consequence in QUESTIONS.md, delegation records 006, 009, 098, 100 and 101, four lines of this LOGBOOK). Live references stay rewritten.
 - Link check over `docs/` and `README.md`: no real break; every unresolved link is a template placeholder or an example inside a code span. `ticket check`: 10 OK, 0 WARN, 0 FAIL. A rerun of `maestro docs migrate` would rewrite the restored lines again (the known limit of ADR 0028); it is not to be rerun on this tree.
+
+## 2026-12-12 — Phase 8c opened: design discussion recorded, findings 069 to 076
+
+- State found: `main` equals `origin/main` at `fffdcca`, version 2.1.109; `maestro task open` step A4 ran `npm run verify` green on `main`. The worktree `/home/bcalmon/Projects/maestro-wt-phase8c` on `feat/claude-kit-phase8c` was created from it. The untracked `.dev-bootstrap-built-sha` (written by the host bootstrap) blocked step A3; it was added to the local `.git/info/exclude` of the repository (not tracked, not a host change), then the open succeeded.
+- Design discussion with the human in four rounds (config that lives, one source for agents, guided skills, per-role tool policy, external sources, docs records, alias, ticket close and reconcile). The human also found, and the maestro confirmed by reading the files and the flow, that `prds/`, `rfcs/`, `brainstorms/`, `discussions/` and `issues/` are empty and that nothing produces or requires them (FIND-INT-069). Decisions in `QUESTIONS.md` Q68 to Q73.
+- Human decisions: ticket 1 stays open; this discussion is recorded before ticket 2; phase 8c (records flow, amendment of ADR 0028, alias in local state, the cheap setup fix, the refresh of the old maestro text) comes before the Phase 8 gate; the first consolidation of this ticket is by process, the tool in ticket 2; Claude Code stays the only target.
+- Findings opened: FIND-INT-069 to 076; FIND-INT-035 raised to high.
+- Records: `docs/brainstorms/2026-12-12-config-agents-skills-docs-lifecycle.md`, `docs/discussions/2026-12-12-design-rounds-config-agents-skills-docs.md`, `docs/rfcs/config-agents-skills-docs-lifecycle.md` (status `open`); findings under `docs/findings/internal/`.
+- Nothing in `src/` or `resources/` changed. No delegation yet: the orchestration plan for 8c awaits the human's approval.
+
+## 2026-12-12 — Phase 8c: `maestro setup` rerun, workflow enabled, branch renamed
+
+- Finding by the human: the workflow guardrails did not exist in this repository, and the session that opened phase 8c acted as the maestro without any of them stopping it. Cause, read from the disk: `.maestro/install.json` still recorded version 2.1.34 and `.claude/settings.json` held only 8 of the 17 hooks, because `maestro setup` had not been completed on this repository since before the Phase 4 to 7 deliverables; `.maestro/config.yaml` had no `agents` or `workflow` block (`doctor`: `FAIL instructions … workflow`), so `workflow.enabled` was off; the session did not run as `--agent maestro`.
+- Done in the worktree: `maestro setup --target claude-code` (approved by the human): 17 hooks installed (the nine workflow hooks among them), `executor` and `antagonist` generated, the five ticket skills and the `how-to/` runbooks delivered, the `agents` and `workflow` blocks and the `workflow` block of `AGENTS.md` written. The generated `.claude/agents/maestro.md` was stale (short text) and `setup` kept it and quarantined the new projection; the stale file was removed and `setup` rerun, which wrote the current text (57 lines). FIND-INT-035 and FIND-INT-071 confirmed live.
+- Config, by the human's decision: `workflow.enabled: true`, `mode: full` (Q1), `ticket.split_prs: true`. The guard `guard-ticket-branch` requires `feat/` plus a whole match of the ticket pattern, so the local branch of phase 8c was renamed `feat/claude-kit-phase8c` → `feat/CLAUDE-KIT-001` (never pushed). Each phase is a sequential PR on that name; `maestro task close` removes the merged one.
+- Checked: `maestro doctor` leaves `divergent extension "hooks-fallback"` (FIND-INT-044, the old fallback text), `absent skills` and `WARN` for the `pr` skill, none of them about the workflow; `ticket check` 10 OK. The guards were probed with synthetic hook events: an edit on the `main` checkout is refused, an edit in this worktree is allowed, a delegation to the executor is refused until `AUDIT.md` records an approved orchestration plan. Not verified: the guards inside a live `claude --agent maestro` session; hooks are read at session start, so the session must be restarted.
+- The skills step of `setup` refused the whole set on a name clash and wrote nothing (FIND-INT-073, live); the skills already present were kept.
+- The orchestration table written in chat before the guards existed is a suggestion, not an approval: `AUDIT.md` has no approved plan, and the maestro must present its own.
+- Records: none created by this entry.
+
+- 2026-12-12, same day: the human asked to record the cause as FIND-INT-077 (`setup` never reapplied after a new version, the repository not using its own kit). Records: `docs/findings/internal/FIND-INT-077-setup-is-not-reapplied-and-the-repository-does-not-use-its-own-kit.md`.
+
+## 2026-12-12 — Phase 8c: plan approved, FIND-INT-078 opened, step 108 delegated
+
+- Conference of the previous session: commits `b921eaf`, `8395d59`, `234c2e1` carry no trailer and no mention of an AI; `npm run build` ok (2.1.109), `ticket check` 10 OK, `doctor` shows nothing about the workflow. Points found: quarantine file and `install.json` tracked although `config.yaml` marks them `ignored: true`; `approved-commands.json` lost its final newline; `.dev-bootstrap-built-sha` sits in the shared `.git/info/exclude`; the code graph has 0 nodes.
+- Human decision: alternative A of the 8c plan, sonnet only (no opus, quota), and FIND-INT-078 opened for the points above. Plan recorded in `AUDIT.md` under `## Orchestration plan — Phase 8c` with its `**Decision:**` line; steps 108 to 113, sequential, native subagents. Step 111 and 112 split the old 111 (item 7 is its own step).
+- Step 108 starts: antagonist (sonnet, read only) re-checks C-1 and C-13 of 106 on the current `docs migrate`; briefing `delegations/108-antagonist-brief.md`. Result pending.
+- Nothing in `src/` or `resources/` changed. Nothing committed.
+- Records: `docs/findings/internal/FIND-INT-078-maestro-state-is-versioned-and-the-code-graph-is-empty.md`, `docs/tickets/CLAUDE-KIT-001/delegations/108-antagonist-brief.md`.
+
+## 2026-12-12 — Phase 8c: result of step 108
+
+- Antagonist 108 returned CHANGES_REQUIRED: 0 FAIL, 2 WARN (criteria 4 and 9). C-1 resume (M6, M7, M8) and C-13 (second run a no-op) hold; the gap is an unstaged edit to a non-markdown moved file or a skeleton file accepted on resume, plus two ADR 0028 wordings. The staged-add WARN of 106 is closed.
+- No decision taken on the WARNs: the plan has no step for them, and rule 14c needs the human to accept or order the fix. Nothing in `src/` changed; nothing committed.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/108-antagonist-result.md`, `AUDIT.md` Round 1.
+
+## 2026-12-12 — Phase 8c: round 1 decided, step 109 delegated
+
+- Human decision ("a"): both WARN of 108 are fixed; the fix joins step 109.
+- Plan correction: the build refuses a changed `src/` without a version bump, so steps 109 to 111 are verified with `npx tsc` and `npx vitest run`; step 112 bumps once and runs `npm run verify`.
+- Step 109 starts: executor (sonnet), `earlierRun` gap, `docs new`, `docs status`, ADR 0028 amendment; briefing `delegations/109-executor-brief.md`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/109-executor-brief.md`.
+
+## 2026-12-12 — Phase 8c: step 109 delivered
+
+- Executor 109: resume gap closed, `maestro docs new` and `docs status`, ADR 0028 producers. Maestro re-run: `npx tsc` ok, `npx vitest run` 1955/1960; the 5 failures need the timings record that only `npm run verify` writes.
+- Left for step 110: `docs` help in `src/cli.ts`, `docs/workflow/ticket-commands.md`. For step 113: mode-only change on a moved markdown file is accepted; misleading `WARN M6` on resume.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/109-executor-result.md`.
+
+## 2026-12-12 — Phase 8c: step 110 delegated
+
+- Step 109 committed locally (`9f2ca08`), not pushed.
+- Step 110 starts: executor (sonnet), `Records:` field, `ticket check` WARNs, `stop-logbook`, skill text, leftovers of 109; briefing `delegations/110-executor-brief.md`. The third-party `grilling` skill is not edited (noted in `AUDIT.md`).
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/110-executor-brief.md`.
+
+## 2026-12-12 — Phase 8c: step 110 delivered
+
+- Executor 110: `Records:` field, five `ticket check` WARNs, `stop-logbook`, skill text. Maestro re-run: `npx tsc` ok, `npx vitest run` 1998/2003 (timing tests), `ticket check` 18 `WARN K1` for ADRs 0010 to 0027, left for the human at the gate.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/110-executor-result.md`.
+
+## 2026-12-12 — Phase 8c: step 111 delegated
+
+- Step 111 starts: executor (sonnet), alias, `setup` exit 1 outside Claude Code, compatibility matrix; briefing `delegations/111-executor-brief.md`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-brief.md`.
+
+## 2026-12-12 — Phase 8c: step 111 delivered, ADR origin decision
+
+- Step 111 (executor, sonnet) returned: `--alias` and prompt, `setup` exits 1 without target evidence, compatibility matrix. Its report: `tsc` ok, 2030 passed and 5 expected failures. My own verification is still running; nothing is committed yet.
+- Left out by the executor: `executeSetup` in `src/mcp/tool.ts` returns a success-shaped result when the exit code is not 0; added to step 112.
+- Human decision: the ADR origin rule (K1) applies from ADR 0028; 0010 to 0027 are exempt. Implementation joins step 112 as an optional `docs.adr_origin_from` key in `.maestro/config.yaml`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-brief.md`
+
+## 2026-12-12 — Phase 8c: step 111 verified, step 112 delegated
+
+- My run after step 111: `tsc` ok, 2030 passed and the 5 expected timing failures.
+- Step 112 delegated (executor, sonnet): refresh of never-edited agent texts, skill name clash, MCP setup error, `adr_origin_from`, the single version bump and `npm run verify`.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/111-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/112-executor-brief.md`
+
+## 2026-12-12 — Phase 8c: step 112 verified, step 113 delegated
+
+- Step 112 delivered: refresh of never-edited agent texts, skill name clash, MCP setup error, `adr_origin_from: 28`, version 2.1.110.
+- My run: `npm run verify` exit 0, 2055 passed; `ticket check` 15 OK, 0 WARN, 0 FAIL.
+- Step 113 delegated (antagonist, sonnet, read only) over steps 109 to 112.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/112-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/113-antagonist-brief.md`
+
+## 2026-12-12 — Phase 8c: step 113 verdict CHANGES_REQUIRED
+
+- 1 FAIL (F1, ADR origin rules do not see ADRs in the delivered format) and 8 WARN. A correction round is outside the approved steps 108 to 113 and waits for the human.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/113-antagonist-result.md`
+
+## 2026-12-12 — Phase 8c: correction round 2 approved, step 114 delegated
+
+- The human approved alternative A: step 114 (executor) corrects the review findings, step 115 (antagonist) checks them.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/114-executor-brief.md`
+
+## 2026-12-12 — Phase 8c: step 114 verified, step 115 delegated
+
+- Step 114 corrected F1 to F5 and F7 to F9, recorded F6 as FIND-INT-079, version 2.1.111. My run: `npm run verify` 2079 passed; `ticket check` 15 OK, 0 WARN, 0 FAIL.
+- Step 115 delegated (antagonist, sonnet, read only).
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/114-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/115-antagonist-brief.md`, `docs/findings/internal/FIND-INT-079-migrate-resume-false-m6-warnings.md`
+
+## 2026-12-12 — Phase 8c: step 115 verdict CHANGES_REQUIRED
+
+- 2 FAIL (A1, `Records:` messages do not clear the warning; A2, the skills source is queried before approval) and 4 WARN. Another correction step is outside the approved plan and waits for the human.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/115-antagonist-result.md`
+
+## 2026-12-12 — Phase 8c: correction round 3 approved, step 116 delegated
+
+- The human approved alternative A: step 116 (executor) corrects the findings of step 115; no third antagonist round, the orchestrator reproduces the two FAIL.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/116-executor-brief.md`
+
+## 2026-12-12 — Phase 8c delivered
+
+- Step 116 corrected the findings of review 115, version 2.1.112. My run: `npm run verify` 2102 passed, `ticket check` 15 OK; the two FAIL reproduced as fixed in temporary repositories. Leftovers in FIND-INT-080.
+- Phase 8 stays in progress: the gate is next.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/116-executor-result.md`, `docs/findings/internal/FIND-INT-080-records-and-origin-link-leftovers.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Phase 8 gate: acceptances recorded, `setup` held back
+
+- The human accepted ADR 0028 and FIND-INT-062, 063, 068. FIND-INT-035 and 075 were fixed in 8c and are archived with them.
+- Process change: methodology rule 16 (a phase that delivers hooks, skills or blocks ends with `setup` run here).
+- `setup` was rehearsed in temporary clones and not run here: it either disowns 35 recorded skills (FIND-INT-081) or rewrites the vendored ones, and it points the hooks at this worktree (FIND-INT-082). The gate stays open until the human decides.
+- Records: `docs/adr/0028-docs-wiki-structure.md`, `docs/findings/internal/FIND-INT-081-a-fresh-worktree-loses-skill-ownership.md`, `docs/findings/internal/FIND-INT-082-hook-scripts-hold-an-absolute-cli-path.md`, `docs/tickets/CLAUDE-KIT-001/METHODOLOGY.md`
+
+## 2026-12-12 — Phase 8 gate: `setup` moved to after the merge, guide found missing
+
+- The human chose to run `setup` after the merge, from the main checkout. Until then the live guards here run the 2.1.109 build (FIND-INT-082).
+- Checking the Phase 8 criteria before closing it: no operating guide and no section "How the Maestro delegates" were found (FIND-INT-083). Phase 8 stays in progress.
+- Records: `docs/findings/internal/FIND-INT-083-operating-guide-is-missing.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-12 — Phase 8: step 117 delegated
+
+- The human approved alternative A: the executor (sonnet) writes the operating guide and checks criteria 2 and 3; the maestro reviews, no antagonist.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/117-executor-brief.md`
+
+## 2026-12-12 — Phase 8: step 117 checked, operating guide delivered
+
+- Both walkthroughs of the guide were replayed by the maestro in temporary repositories; `npm run verify` green (2102 tests).
+- Global criterion 9 is not met (FIND-INT-086); install and adopt gaps recorded (FIND-INT-084, 085).
+- Phase 8 stays in progress until the human passes the gate.
+- Records: `docs/workflow/operating-guide.md`, `docs/tickets/CLAUDE-KIT-001/delegations/117-executor-result.md`, `docs/findings/internal/FIND-INT-086-doctor-does-not-meet-global-criterion-9.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Phase 8: step 118 delegated, gate and PR approved
+
+- The human asked for the install fix (FIND-INT-084) first, then the Phase 8 gate and the PR without further confirmation.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/118-executor-brief.md`
+
+## 2026-12-12 — Phase 8 closed: install fixed, gate passed
+
+- Step 118 fixed the install gaps (FIND-INT-084); both walkthroughs replayed without workarounds, `npm run verify` green with 2107 tests (2.1.113).
+- The human passed the Phase 8 gate. FIND-INT-083 and 084 archived; FIND-INT-087 opened.
+- Next: push and a draft PR; Phase 9 and FIND-INT-086 stay open.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/118-executor-result.md`, `docs/findings/archived/FIND-INT-083-operating-guide-is-missing.md`, `docs/findings/archived/FIND-INT-084-install-gaps-doctor-and-executable.md`, `docs/findings/internal/FIND-INT-087-a-hoisted-skills-package-is-not-found.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Draft PR 13 open, CI green
+
+- Branch pushed and PR 13 opened as a draft; the `test` job passed, `docker` and `release` were skipped.
+- Records: `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-12 — Phase 9 started: step 119 delegated
+
+- The human approved the plan up to `gh pr ready`, implementing global criterion 9 (FIND-INT-086).
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-brief.md`
+
+## 2026-12-12 — Step 121 delegated: short CI coverage comment
+
+- The human asked for an urgent fix, in parallel with step 119: the CI pasted the raw test output into a new PR comment on every run.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/121-executor-brief.md`
+
+## 2026-12-12 — Step 121 pushed; step 119 still running
+
+- CI fix committed (8bcc5b7) and pushed from a clean temporary worktree: the pre-push hook checks the working tree, which held the unfinished step 119; the hook ran and passed on the pushed commit.
+- `tests/rename-ci-workflow.test.ts` 8 of 8. The comment from a real CI run is not yet checked.
+- Step 119 (executor) still has uncommitted changes in `src/` and `tests/`, not reviewed.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/121-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-brief.md`
+
+## 2026-12-12 — Step 119 checked; step 120 delegated
+
+- `ticket check` D1 and `doctor` judge the approved plan and the declared models (2.1.114); `ticket check` 15 OK, 1 WARN (ADR 0029 cites no origin). ADR 0029 is PROPOSED.
+- `doctor` exit 1 here is FIND-INT-044, present before step 119. The 0028 row of the ticket's ADR index was added.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/119-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/120-antagonist-brief.md`, `docs/adr/0029-ticket-check-judges-plan-and-model.md`
+
+## 2026-12-12 — Phase 9: round 1 rejected; step 122 delegated
+
+- The antagonist rejected: criterion 9 not met as written, spec and matrix behind the code, ADR 0029 not accepted, evidence pending. Code and tests green (2139).
+- Waiting for the human: criterion 9 and ADR 0029. Step 122 fixes the documentation and records the small findings.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/120-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/122-executor-brief.md`
+
+## 2026-12-12 — Human decided criterion 9 and ADR 0029
+
+- Criterion 9: option B, implement the checks now. ADR 0029 accepted, with its discussion record.
+- The list of the 14 checks was found in the transcript of the first session and saved as FIND-INT-091.
+- The implementation plan is presented to the human; nothing is delegated yet.
+- Records: `docs/findings/internal/FIND-INT-091-ticket-check-lacks-most-of-the-14-checks.md`, `docs/adr/0029-ticket-check-judges-plan-and-model.md`, `docs/discussions/2026-12-12-ticket-check-plan-and-model.md`
+
+## 2026-12-12 — Plan for the 14 checks approved; step 123 delegated
+
+- Option A: strict from a delegation number recorded in the ticket, `WARN` before it.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`, `docs/tickets/CLAUDE-KIT-001/delegations/123-executor-brief.md`, `docs/discussions/2026-12-12-record-checks-severity.md`
+
+## 2026-12-12 — Step 123 delivered; step 124 delegated
+
+- Steps `C6` and `C11` to `C14` with the `checks_from` cut-off (2.1.115, ADR 0030); `ticket check` 17 OK, 4 WARN, 0 FAIL.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/123-executor-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/124-executor-brief.md`, `docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md`
+
+## 2026-12-12 — Step 124 delivered
+
+- Steps `C1` to `C5` and `C7` to `C10` (2.1.116): the 14 checks of criterion 9 exist. `npm run verify` exit 0, 2218 tests.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/124-executor-result.md`, `docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md`
+
+## 2026-12-12 — Phase 9 evidence: end-to-end runs and the Phase 1 search
+
+- Both runs (2.1.116, temporary `HOME`): `setup` twice, `ticket init|status|check`, `doctor`; exit 0, no `FAIL`. Files of the existing project kept. The second `setup` changes only `.maestro/install.json` (FIND-INT-092).
+- Phase 1 search, the command of `REQUIREMENTS.md` (Phase 1, item 2): 59 lines, all the word "recommend(ed)", a `cursor` variable, or "Codex" in the brainstorm that records the human's own request. No unjustified occurrence.
+- Records: `docs/tickets/CLAUDE-KIT-001/e2e-phase9.txt`, `docs/tickets/CLAUDE-KIT-001/phase1-search-phase9.txt`, `docs/findings/internal/FIND-INT-092-second-setup-rewrites-install-record.md`
+
+## 2026-12-12 — Step 125 delegated: antagonist, round 2 of Phase 9
+
+- FIND-INT-086 and `NEXT-SESSION.md` brought up to date.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-13 — Step 125 delegated again
+
+- The first delegation of step 125 left no result, so it produced no verdict and no round. The same briefing goes to a new `antagonist` session (sonnet, native subagent), inside the approved Phase 9 plan.
+- Before it: `npm install` and `npm run build` pass; `ticket check` 25 OK, 5 WARN, 1 FAIL (`C11`, the missing result of 125); `gh auth status` is logged in.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Phase 9: round 2 CHANGES_REQUIRED; step 126 delegated
+
+- The antagonist failed criteria 1 to 3 and warned on 4 and 9 (findings F1 to F7); `npm run verify` green with 2218 tests.
+- Step 126 (executor, sonnet) fixes them, inside the approved plan, and moves the wiki-check extension of ADR 0030 to ADR 0031, `PROPOSED`.
+- Waiting for the human: accept ADR 0031. One verification round is left.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Step 126 briefing corrected; executor running
+
+- The acceptance line of the briefing now also names the expected `C6` failure (no approved round yet), so that the executor does not try to work around it. Committed before the delegation; nothing pushed.
+- Step 126 is running and has no result. The acceptance of ADR 0031 still waits for the human.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`
+
+## 2026-12-13 — Human: finish ticket 1 first; priorities noted for ticket 2
+
+- The human asked to focus on getting PR 13 ready for review and closing this ticket.
+- For ticket 2, in this order (proposed by the maestro, not yet approved): (1) live config (FIND-INT-070): detection, `maestro context` injected at session start for the maestro only, and a reminder to update the config; (2) auto-mode settings generated from the config; (3) measure how clean a subagent session can be without losing the guards.
+- Step 126 is running. The acceptance of ADR 0031 still waits for the human.
+- Records: `docs/findings/internal/FIND-INT-070-config-yaml-is-static.md`, `docs/rfcs/config-agents-skills-docs-lifecycle.md`
+
+## 2026-12-13 — Human accepted ADR 0031; asked for a more pragmatic verification
+
+- ADR 0031 accepted by the human ("aceito"). The maestro marks it `ACCEPTED` when step 126 returns.
+- The human asked that the antagonist stop rejecting everything: an explicit contract before the executor works; the verdict fails on the contract or on a critical finding, and lists the rest as observations for the maestro. The workflow change is for ticket 2.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Step 126 in progress; last verification will use a definition of critical
+
+- The working tree holds the executor's unfinished changes: not reviewed, not committed, no result yet.
+- The human agreed ("ok") that the last verification fails only on the contract (the 9 criteria and F1 to F7) or on a reproduced critical finding: loss or overwrite of the user's files, a security or permission failure, a wrong `FAIL` or `OK` on records made as the kit says, a broken install or upgrade, or `npm run verify` red. Anything else is an observation that lowers no criterion.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Step 126 delivered; ADR 0031 accepted in the records
+
+- F1 to F7 fixed (2.1.117). ADR 0031 marked `ACCEPTED`, as the human decided.
+- The maestro's `verify` found one flaky assertion (P3 of `ticket progress set` matched `P4` inside a random directory name) and fixed it.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-result.md`, `docs/adr/0031-ticket-check-judges-the-wiki-and-the-repository.md`
+
+## 2026-12-13 — Step 127 delegated: antagonist, round 3, the last
+
+- `verify` green with 2233 tests; `ticket check` 25 OK, 5 WARN, 1 FAIL (`C6`, no approved round yet).
+- The briefing carries the contract agreed with the human: 9 criteria, F1 to F7, the definition of critical, and observations that lower no criterion.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-brief.md`
+
+## 2026-12-13 — Step 127: round 3 says CHANGES_REQUIRED; stopped for the human
+
+- F2 to F7 closed. B1 (critical, confirmed in `src/ticket/record-checks.ts`): the 3-round count of `C6` never restarts, so sound rounds fail from the fourth phase or reopening on. B2: operating guide and RF-10 still say nothing checks the rounds.
+- Four observations, none lowering a criterion.
+- Three rounds used: nothing is fixed, pushed or marked ready until the human decides.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md`, `AUDIT.md`
+- Records: docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md
+
+## 2026-12-13 — Option A approved: step 128 delegated
+
+- The human chose to fix B1 and B2 and run one more round. Escalation recorded in `AUDIT.md`, with its line marked as written by maestro.
+- Records: docs/tickets/CLAUDE-KIT-001/AUDIT.md, docs/tickets/CLAUDE-KIT-001/delegations/128-executor-brief.md
+
+## 2026-12-13 — Step 128 delivered; step 129 delegated
+
+- Round count restarts at each sound approval; operating guide and RF-10 corrected; version 2.1.118; `verify` green with 2239 tests.
+- Step 129: one more antagonist round, limited to B1 and B2, as the human authorised.
+- Records: docs/tickets/CLAUDE-KIT-001/delegations/128-executor-result.md, docs/tickets/CLAUDE-KIT-001/delegations/129-antagonist-brief.md
+
+## 2026-12-13 — Step 129: APPROVED
+
+- Nine criteria PASS, no blocking finding. Five observations, listed in the result; the difference in the repeated end-to-end run is noted in its log.
+- Next: push, final report, PR body, CI, ready for review. No merge.
+- Records: docs/tickets/CLAUDE-KIT-001/delegations/129-antagonist-result.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md, docs/tickets/CLAUDE-KIT-001/e2e-phase9.txt
+
+## 2026-12-13 — Final report written; PR 13 to be marked ready
+
+- `FINAL-REPORT.md` added and linked; `NEXT-SESSION.md` updated. Push, PR body, CI and ready follow.
+- Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md
+
+## 2026-12-13 — Headings of the Phase 9 rounds corrected to the kit's format
+
+- `guard-pr-draft` refused `gh pr ready`: it reads only `## Round N — verification`, and the four rounds were headed "Phase 9 verification". Only the four headings changed; tables and verdicts did not.
+- Noticed: `ticket check` accepts any delivery name and the guard only that one. Not filed yet; candidate for ticket 2.
+- Records: docs/tickets/CLAUDE-KIT-001/AUDIT.md
+
+## 2026-12-13 — PR 13 ready for review
+
+- CI green on `ae2fb65`; `gh pr ready 13` accepted; mergeable state clean. PR title and body rewritten. Not merged.
+- Waiting on the human: review and merge. After it: `setup` from the main checkout, checks on the updated `main`, consolidation and `task close`.
+- Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md

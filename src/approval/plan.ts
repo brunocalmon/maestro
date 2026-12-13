@@ -13,6 +13,9 @@ export interface DependencyCommandItem {
 /**
  * What `src/setup/run.ts` already knows about a dependency command: whether
  * it's pending, and the real `bin`/`args`, resolved without running anything.
+ * One exception to "what's shown is what runs": a skill whose name clashes with
+ * a folder the person already has is skipped, so the install then names the
+ * other skills instead of `*`; the label says so.
  */
 export interface CommandCandidate {
   kind: DependencyCommandKind;

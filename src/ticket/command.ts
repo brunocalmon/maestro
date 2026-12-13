@@ -11,7 +11,7 @@ export const USAGE_TICKET_INIT =
   "usage: maestro ticket init --ticket <id> --mode full|local\n" +
   "       maestro ticket init --ticket <id> --adopt\n\n" +
   "Creates <docs-root>/tickets/<id>/ from <docs-root>/tickets/_template/ (without the ADR example) with PROGRESS.yaml and NEXT-SESSION.md,\n" +
-  "steps I2-I7, stopping at the first FAIL. It never overwrites: an existing folder is refused. It does not touch git.\n\n" +
+  "steps I2-I7, stopping at the first FAIL. It never overwrites: an existing folder is refused. It does not touch git.\nIt links NEXT-SESSION.md in the new INDEX.md when the template does not; the template is not changed.\n\n" +
   "--adopt is for a ticket folder that predates this command: it reads the mode from INDEX.md (so --mode is refused)\n" +
   "and creates only what is missing, PROGRESS.yaml (empty) and NEXT-SESSION.md, or appends an empty delimited block to a\n" +
   "NEXT-SESSION.md that has none; steps A1-A5, stopping at the first FAIL, nothing written before every check passed.\n" +
@@ -24,7 +24,12 @@ export const USAGE_TICKET_STATUS =
   "Prints the Wayfinder of the ticket. Read only; a datum it cannot read is printed as unknown (<file>: <why>).";
 export const USAGE_TICKET_CHECK =
   "usage: maestro ticket check [--ticket <id>]\n\n" +
-  "Checks the ticket folder against itself and git (T1-T4 FAIL; G1-G3, L1 WARN); every step runs. Read only.";
+  "Checks the ticket folder, git and the records. FAIL: structure (T1-T4), the pages, front matter, links, ADR index,\n" +
+  "LOGBOOK.md history and listed pages (C1-C4, C7, C10), the finding fields (C5), the test lint (C8), the orchestration\n" +
+  "plan and the agents' models (D1), verdict rounds, briefings, results and the plan's form (C6, C11-C14). WARN: git\n" +
+  "(G1-G3), progress against LOGBOOK.md (L1-L3), the docs layout (S1; the old one is a FAIL), origins (K1-K3),\n" +
+  "temporary paths (O1), files outside the declared scope (C9). checks_from in INDEX.md turns into WARN the FAIL of C5,\n" +
+  "and of C6, C11-C14 and D1 for older delegations. Every step runs. Read only.";
 export const USAGE_TICKET =
   "usage: maestro ticket <init|progress set|status|check> ...\n\n" +
   "  init --ticket <id> --mode full|local   Create the ticket folder from the template.\n" +

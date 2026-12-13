@@ -2,6 +2,7 @@
 ticket: <TICKET-ID>
 mode: local           # full | local, as the human chose
 status: DRAFT         # DRAFT | ANALYSIS | APPROVED | IMPLEMENTING | VERIFYING | DONE | BLOCKED
+type: other           # new-task | other; new-task requires a PRD (docs/prds/) linked here; absent means no PRD check
 updated: <YYYY-MM-DD>
 ---
 
@@ -28,6 +29,7 @@ updated: <YYYY-MM-DD>
 | [Logbook](LOGBOOK.md) | Immutable diary of actions, results and decisions |
 | [Audit](AUDIT.md) | Orchestration plan and audit verdicts |
 | [Delegations](delegations/000-README.md) | Briefings and results of each delegation |
+| [Next session](NEXT-SESSION.md) | The prompt for the next session |
 
 ## Status
 

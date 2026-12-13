@@ -9,11 +9,12 @@ import { isAbsolute, join, relative } from "node:path";
 import type { WorkflowSection } from "../config/schema.js";
 import { readWorkflow, workflowSubagents } from "../config/workflow.js";
 import { acceptedNames, KINDS_TEXT, oldLayoutHint, ROOT_FILE, ticketPath } from "../docs/layout.js";
+import { logEntries, notFiles, RECORDS_FORMS } from "../ticket/records.js";
 import { freshSession, type SessionEvent } from "./fresh-session.js";
 import { findCommits, findCreations, findPullRequestCalls, findPushes, type CommitCall, type PullRequestCall } from "./shell-commits.js";
 import {
-  belongsToProject, committedAfter, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
-  lastVerification, nearestDirectory, orchestrationPlan, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
+  belongsToProject, committedAfter, committedOwn, deliveryChecklist, follow, isDirectory, isFilled, isInside, isNewerThan,
+  lastVerification, nearestDirectory, planObstacle, readRecord, realLocations, rebasedBranch, recordsVerificationSkip,
   repositoryAt, ticketOf, ticketState, uncommittedChanges, type Repository, type TicketState,
 } from "./ticket-state.js";
 
@@ -194,30 +195,33 @@ function logbookDenial(repository: Repository, settings: WorkflowSection): strin
     found = `commits of ${repository.branch} changed files after the last one that touched ${logbook}`;
   }
   // A logbook that was deleted and not replaced is unrecorded by itself.
-  if (files.length === 0 && !(missing && changes.length > 0)) return null;
+  if (files.length === 0 && !(missing && changes.length > 0)) {
+    // Recorded: by this branch's work, so its last entry must say what it produced. An inherited logbook is not judged.
+    const worked = changes.length > 0 || committedOwn(repository, logbook);
+    return worked ? recordsDenial(repository, logbook) : null;
+  }
   const shown = files.slice(0, 3).join(", ");
   const rest = files.length > 3 ? ` and ${files.length - 3} more` : "";
   return [
     `stop-logbook: end of turn refused, once.`,
     `Rule: with workflow.enabled, work on a ticket is recorded in its LOGBOOK.md before the turn ends.`,
     `Found: ${found}${shown ? `: ${shown}${rest}` : ""} (repository ${repository.root}).`,
-    `Do: append what was done, with its results, to ${logbook}, then end the turn.`,
+    `Do: append what was done, with its results and ${RECORDS_FORMS}, to ${logbook}, then end the turn.`,
   ].join("\n");
 }
 
-/** The word `approved` alone, or followed by one of `,` `.` `;` `:`, by `—` (after optional spaces), or by a space and `by`, `on` or `per`. */
-const APPROVAL = /^approved(?:$|[,.;:]|\s*—|\s+(?:by|on|per)(?![\p{L}\p{N}_]))/iu;
-const APPROVAL_WORDING = "\"approved\", \"approved,\" (or . ; :), \"approved —\" (the dash may follow after spaces), \"approved by\", \"approved on\" or \"approved per\"";
-
-/** What the ticket's `AUDIT.md` lacks to show an approved plan, or `null` when it shows one. */
-function planObstacle(file: string): string | null {
-  const audit = readRecord(file);
-  if (audit === null) return "the file is missing or cannot be read";
-  const plan = orchestrationPlan(audit);
-  if (plan === null) return "there is no \"## Orchestration plan\" section";
-  if (!plan.filled) return "the \"## Orchestration plan\" section has no filled row in its table";
-  if (plan.decision === null) return "the \"## Orchestration plan\" section has no \"**Decision:**\" line";
-  return APPROVAL.test(plan.decision) ? null : `the line "**Decision:** ${plan.decision}" is not "approved" alone or followed as ${APPROVAL_WORDING}`;
+/** Why the last entry of a logbook that records the work does not end the turn, or `null`. */
+function recordsDenial(repository: Repository, logbook: string): string | null {
+  const last = logEntries(readRecord(logbook) ?? "").at(-1);
+  if (last === undefined) return null;
+  const absent = notFiles(repository.root, last.paths).map((listed) => listed.path);
+  if (last.recorded && absent.length === 0) return null;
+  return [
+    `stop-logbook: end of turn refused, once.`,
+    `Rule: with workflow.enabled, each entry of a ticket's LOGBOOK.md says in a Records: line which documents it produced.`,
+    `Found: ${logbook}:${last.line}: the last entry has no valid Records line${absent.length > 0 ? ` (not an existing file: ${absent.join(", ")})` : ""} (repository ${repository.root}).`,
+    `Do: append to that entry a new Records line (the last one counts), ${RECORDS_FORMS}, then end the turn.`,
+  ].join("\n");
 }
 
 /** A ticket branch without its folder has no `AUDIT.md`, so it has no approved plan either. */

@@ -132,7 +132,8 @@ export interface WorkflowSection {
   enabled: boolean;
   mode: "full" | "local";
   ticket: { pattern: string; branch_prefix: string; split_prs: boolean };
-  docs: { root: string; adr: string };
+  /** `adr_origin_from` is optional: the first ADR number `ticket check` step K1 checks. */
+  docs: { root: string; adr: string; adr_origin_from?: number };
   antagonist: { mandatory: boolean };
   test_lint: { forbidden_patterns: string[]; paths: string[] };
 }
@@ -281,7 +282,7 @@ export function defaultWorkflowSettings(): WorkflowSection {
     ticket: { pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$", branch_prefix: "feat/", split_prs: false },
     docs: { root: "docs", adr: "docs/adr" },
     antagonist: { mandatory: true },
-    test_lint: { forbidden_patterns: ["id-test"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
+    test_lint: { forbidden_patterns: ["(?<![\\w-])id-test(?![\\w-])"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
   };
 }
 

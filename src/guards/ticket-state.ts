@@ -177,19 +177,31 @@ export function isNewerThan(repository: Repository, change: Change, file: string
   return gone.some((name) => (statOf(nearestDirectory(dirname(name)))?.mtimeNs ?? 0n) > written);
 }
 
+/** The default branches that exist, local and of `origin`. */
+function baseRefs({ root, defaultBranches }: Repository): string[] {
+  return defaultBranches
+    .flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])
+    .filter((ref) => git(root, ["rev-parse", "--verify", "--quiet", ref]) !== null);
+}
+
+/** Whether a commit of this branch, one no default branch holds, touched `file`. */
+export function committedOwn(repository: Repository, file: string): boolean {
+  const { root } = repository;
+  if (!isInside(file, root) || git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]) === null) return false;
+  return Boolean(git(root, ["rev-list", "-1", "HEAD", "--not", ...baseRefs(repository), "--", `:(top,literal)${relative(root, file)}`]));
+}
+
 /**
  * The files other than `file` changed by commits of this branch made after the
  * last one that touched `file`. A commit of this branch is one no default
  * branch holds; merge commits are not read. Empty when git ignores `file`.
  */
 export function committedAfter(repository: Repository, file: string): string[] {
-  const { root, defaultBranches } = repository;
+  const { root } = repository;
   const path = relative(root, file);
   if (!isInside(file, root) || git(root, ["check-ignore", "-q", "--", path]) !== null) return [];
   if (git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]) === null) return [];
-  const bases = defaultBranches
-    .flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])
-    .filter((ref) => git(root, ["rev-parse", "--verify", "--quiet", ref]) !== null);
+  const bases = baseRefs(repository);
   const spec = `:(top,literal)${path}`;
   const last = gitOutput(root, ["rev-list", "-1", "HEAD", "--not", ...bases, "--", spec]).trim();
   const names = gitOutput(root, [
@@ -261,7 +273,7 @@ export function ticketState(repository: Repository, settings: WorkflowSection): 
  * blank, and a line of a fenced block keeps its place but is neither a heading
  * nor a list item.
  */
-function markdownLines(text: string): string[] {
+export function markdownLines(text: string): string[] {
   let fence: string | null = null;
   let comment = false;
   return text.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => {
@@ -287,7 +299,7 @@ function markdownLines(text: string): string[] {
 }
 
 /** The sections whose `##` heading matches, each up to the next heading of its level or above. */
-function sections(text: string, heading: RegExp): { heading: string; lines: string[] }[] {
+export function sections(text: string, heading: RegExp): { heading: string; lines: string[] }[] {
   const found: { heading: string; lines: string[] }[] = [];
   let current: string[] | null = null;
   for (const line of markdownLines(text)) {
@@ -312,31 +324,61 @@ export function lastVerification(audit: string): { heading: string; end: string 
   return { heading: round.heading, end: round.lines.map((line) => line.trim()).filter(Boolean).at(-1) ?? "" };
 }
 
-const cellsOf = (line: string): string[] => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+export const cellsOf = (line: string): string[] => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
 
-/**
- * What the last `## Orchestration plan` section of an `AUDIT.md` records, or
- * `null` without one: whether a table has a filled row under its header, and
- * the value of its last `**Decision:**` line. A row with a cell that is still a
- * `<placeholder>` is not filled.
- */
-export function orchestrationPlan(audit: string): { filled: boolean; decision: string | null } | null {
-  const plan = sections(audit, /^Orchestration plan\b/i).at(-1);
-  if (!plan) return null;
-  let filled = false;
-  let header = true;
-  let decision: string | null = null;
-  for (const line of plan.lines.map((each) => each.trim())) {
-    decision = /^\*\*Decision:\*\*(.*)$/i.exec(line)?.[1]?.trim() ?? decision;
-    if (!line.startsWith("|")) {
-      header = true;
-      continue;
+/** One `## Orchestration plan` section of an `AUDIT.md`. */
+export interface OrchestrationPlan {
+  /** The filled table rows, each cell under its column name in lower case. */
+  rows: Record<string, string>[];
+  /** Whether a table has a filled row under its header. */
+  filled: boolean;
+  /** The value of the last `**Decision:**` line. */
+  decision: string | null;
+}
+
+/** Every `## Orchestration plan` section, in order. A row with a cell that is still a `<placeholder>` is not filled. */
+export function orchestrationPlans(audit: string): OrchestrationPlan[] {
+  return sections(audit, /^Orchestration plan\b/i).map(({ lines }) => {
+    const rows: Record<string, string>[] = [];
+    let columns: string[] | null = null;
+    let decision: string | null = null;
+    for (const line of lines.map((each) => each.trim())) {
+      decision = /^\*\*Decision:\*\*(.*)$/i.exec(line)?.[1]?.trim() ?? decision;
+      if (!line.startsWith("|")) {
+        columns = null;
+        continue;
+      }
+      const cells = cellsOf(line);
+      if (columns === null) columns = cells.map((cell) => cell.toLowerCase());
+      else if (cells.some(isFilled) && !cells.some((cell) => /^<[^<>]*>$/.test(cell))) {
+        rows.push(Object.fromEntries(columns.map((column, at) => [column, cells[at] ?? ""])));
+      }
     }
-    const cells = cellsOf(line);
-    if (!header && cells.some(isFilled) && !cells.some((cell) => /^<[^<>]*>$/.test(cell))) filled = true;
-    header = false;
-  }
-  return { filled, decision };
+    return { rows, filled: rows.length > 0, decision };
+  });
+}
+
+/** The last `## Orchestration plan` section, the one that decides whether there is an approval, or `null` without one. */
+export function orchestrationPlan(audit: string): OrchestrationPlan | null {
+  return orchestrationPlans(audit).at(-1) ?? null;
+}
+
+/** The word `approved` alone, or followed by one of `,` `.` `;` `:`, by `—` (after optional spaces), or by a space and `by`, `on` or `per`. */
+const APPROVAL = /^approved(?:$|[,.;:]|\s*—|\s+(?:by|on|per)(?![\p{L}\p{N}_]))/iu;
+const APPROVAL_WORDING = "\"approved\", \"approved,\" (or . ; :), \"approved —\" (the dash may follow after spaces), \"approved by\", \"approved on\" or \"approved per\"";
+
+/** Whether the plan's `**Decision:**` line approves it. */
+export const isApproved = (plan: OrchestrationPlan): boolean => plan.decision !== null && APPROVAL.test(plan.decision);
+
+/** What the ticket's `AUDIT.md` lacks to show an approved plan, or `null` when it shows one. */
+export function planObstacle(file: string): string | null {
+  const audit = readRecord(file);
+  if (audit === null) return "the file is missing or cannot be read";
+  const plan = orchestrationPlan(audit);
+  if (plan === null) return "there is no \"## Orchestration plan\" section";
+  if (!plan.filled) return "the \"## Orchestration plan\" section has no filled row in its table";
+  if (plan.decision === null) return "the \"## Orchestration plan\" section has no \"**Decision:**\" line";
+  return isApproved(plan) ? null : `the line "**Decision:** ${plan.decision}" is not "approved" alone or followed as ${APPROVAL_WORDING}`;
 }
 
 /** Whether a table under `## Skips and overrides` records, with a reason, a skip or override of the verification. */

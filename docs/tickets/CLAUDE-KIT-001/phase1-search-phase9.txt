@@ -1,0 +1,59 @@
+.claude/skills/delegate/SKILL.md:26:   | Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+.claude/skills/delegate/workflow-rules.md:83:1. <concrete step> [Recommended]
+.claude/skills/delegate/workflow-rules.md:95:Next action: <the recommended step, naming the skill to use>
+docs/adr/0017-cheapest-model-approved-plan.md:56:| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+docs/adr/0019-antagonist-mandatory-by-default.md:38:  the kit** (recommended in Q7). Reason: the context of ADR 0018 limits its
+docs/adr/0026-product-principles-of-the-phase-6-gate.md:64:- **Q44.** "The recommendation is exactly what I have in mind, agent acts but
+docs/adr/0027-maestro-ticket-and-progress-index.md:41:Each decision was a question to the human; A is the recommendation the human
+docs/adr/0027-maestro-ticket-and-progress-index.md:498:**Answered by the human on 2026-12-09 ("Sim"): all seven points are taken as recommended below.**
+docs/adr/0027-maestro-ticket-and-progress-index.md:500:Not decided in Q59 to Q62; each has a recommendation, taken as the design above
+docs/adr/0027-maestro-ticket-and-progress-index.md:505:   Recommendation: the current ones only, as above; no new `branch:` or
+docs/adr/0027-maestro-ticket-and-progress-index.md:508:2. **How a phase maps to a branch (G3).** Recommendation: by the name rule
+docs/adr/0027-maestro-ticket-and-progress-index.md:510:3. **Required files of `check` T2.** Recommendation: the four the tool reads.
+docs/adr/0027-maestro-ticket-and-progress-index.md:512:4. **Derived phase states and `Next`.** Recommendation: as above (all `done` is
+docs/adr/0027-maestro-ticket-and-progress-index.md:516:   0. Recommendation: exit 2, since there is nothing to print; every other
+docs/adr/0027-maestro-ticket-and-progress-index.md:518:6. **`updated` in `PROGRESS.yaml`.** Not in the questions. Recommendation: keep
+docs/adr/0028-docs-wiki-structure.md:14:[QUESTIONS.md](../tickets/CLAUDE-KIT-001/QUESTIONS.md), all five taken as recommended.
+docs/adr/0028-docs-wiki-structure.md:55:Each decision was a question to the human; A is the recommendation the human
+docs/adr/0029-ticket-check-judges-plan-and-model.md:76:  under `Agent` and the model under `Chosen model`; `Recommended model` does not
+docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md:36:  changes what was recorded; not recommended.
+docs/adr/0030-ticket-check-judges-records-with-a-cut-off.md:88:  `Chosen model`, `Recommended model` and `Justification`, and a `YYYY-MM-DD` date
+docs/brainstorms/2026-12-12-config-agents-skills-docs-lifecycle.md:23:   Codex, Hermes and the like was asked for, as tables. The maestro is a CLI
+docs/brainstorms/2026-12-12-config-agents-skills-docs-lifecycle.md:37:   tools, skills or limits. Wanted: a basic recommended profile, open to
+docs/brainstorms/2026-12-12-config-agents-skills-docs-lifecycle.md:70:  maestro recommends not renaming it.
+docs/discussions/2026-12-12-design-rounds-config-agents-skills-docs.md:12:with a recommended option. Source of the topics:
+docs/discussions/2026-12-12-design-rounds-config-agents-skills-docs.md:42:| Factory profiles | A recommended set per role with a ceiling (`allowed`, `recommended`, `forbidden`) |
+docs/discussions/2026-12-12-design-rounds-config-agents-skills-docs.md:67:- Renaming this repository's ticket (recommended: no).
+docs/discussions/2026-12-12-record-checks-severity.md:19:- A (recommended): `FAIL` as asked, from a delegation number recorded in the
+docs/discussions/2026-12-12-record-checks-severity.md:23:Rewriting old records so that they pass was not recommended. With A the maestro
+docs/rfcs/config-agents-skills-docs-lifecycle.md:62:- Per role, the config has `allowed` (ceiling), `recommended` and `forbidden`
+docs/rfcs/config-agents-skills-docs-lifecycle.md:88:  and ticket, stale agent definitions and the recommended skill; the
+docs/rfcs/config-agents-skills-docs-lifecycle.md:201:- Rename this repository's ticket to carry the alias? Recommended: no.
+docs/tickets/_template/AUDIT.md:9:| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+docs/workflow/operating-guide.md:335:| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+docs/workflow/operating-guide.md:367:states the recommended model in the table and why; you decide. Nothing checks the
+docs/workflow/spec.md:94:| **Escalation table** | Table in the orchestration plan: per agent, the task, the stipulated context, the chosen model (the cheapest possible), the recommended model and the justification; the human decides (§5.10) |
+docs/workflow/spec.md:312:1. <concrete step> [Recommended]
+docs/workflow/spec.md:384:| `Recommended model` | Same as, cheaper or more expensive than the chosen one; the Maestro justifies it |
+docs/workflow/spec.md:385:| `Justification` | Why the chosen one is enough, or why the recommended one differs |
+docs/workflow/spec.md:760:| D10 | Claude-only: Claude Code is the only agent tool and model source | The previous orchestration (dynamic teams, wider delegation, model recommendation) tried everything at once; the scope is now Claude Code |
+how-to/session-directory.md:5:## Recommended: start a new session
+resources/how-to/session-directory.md:5:## Recommended: start a new session
+resources/skills/delegate/SKILL.md:26:   | Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+resources/skills/delegate/workflow-rules.md:84:1. <concrete step> [Recommended]
+resources/skills/delegate/workflow-rules.md:96:Next action: <the recommended step, naming the skill to use>
+resources/templates/AUDIT.md:9:| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+scripts/git-hooks/pre-push:11:# To opt out of a single push (not recommended): git push --no-verify
+src/config/yaml.ts:124:  let cursor: unknown = defaults;
+src/config/yaml.ts:126:    cursor = (cursor as Record<string, unknown> | undefined)?.[segment];
+src/config/yaml.ts:128:  return cursor;
+src/ticket/record-checks.ts:19:const COLUMNS = ["Agent", "Task", "Stipulated context", "Chosen model", "Recommended model", "Justification"];
+tests/config-schema.test.ts:20:      let cursor: unknown = doc;
+tests/config-schema.test.ts:22:        expect(cursor && typeof cursor === "object" && segment in (cursor as object)).toBe(true);
+tests/config-schema.test.ts:23:        cursor = (cursor as Record<string, unknown>)[segment];
+tests/ticket-check-plan.test.ts:24:const HEAD = "| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |\n|---|---|---|---|---|---|";
+tests/ticket-check-plan.test.ts:25:const row = (agent: string, model: string, recommended = model): string => `| ${agent} | t | c | ${model} | ${recommended} | why |`;
+tests/ticket-check-plan.test.ts:108:    ["the model is only the recommended one", plan("approved", [row("executor", "sonnet", "opus")])],
+tests/ticket-check-records.test.ts:15:const COLUMNS = ["Agent", "Task", "Stipulated context", "Chosen model", "Recommended model", "Justification"];
+tests/ticket-check-records.test.ts:227:    ordered({ columns: COLUMNS.filter((c) => c !== "Recommended model") });
+tests/ticket-check-records.test.ts:228:    expect(of("C14")).toEqual(one("FAIL", "C14", /Recommended model/));

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-068 |
-| Status | fixed, pending human acceptance at the Phase 8 gate |
+| Status | fixed, accepted by the human at the Phase 8 gate on 2026-12-12 |
 | Target | `resources/agents/maestro/behavior.md`, the `ticket-verify` skill (step 6), the router rules block (`src/extensions/router.ts`) |
 | Evidence | 2026-12-09, confirmed by the human. `maestro task close` refuses when an ignored-but-present path (typically `node_modules`) exists in the worktree and prints the command with `--allow-ignored <path>`. Nothing told the maestro to expect this, to recover from it, or to leave a record. The human: "o mínimo é ele saber usar a si mesmo e já prever esse tipo de coisa e prevenir, ou quando der o problema entender... e já se curar e registrar a exceção, o que não dá é ter o problema e simplesmente ignorar." |
 | Local mitigation | None. |

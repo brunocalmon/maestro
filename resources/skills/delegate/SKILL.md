@@ -16,7 +16,7 @@ Any work of a ticket goes to the `executor` or the `antagonist`.
 - **No briefing before the human approves the orchestration plan.**
 - One new session per delegation: never resume, continue or message an earlier agent.
 - Executor and antagonist are independent: they never talk, and a briefing does not mention the other or its reasoning.
-- At most 3 rounds per delivery, then the human.
+- At most 3 rounds per delivery since its last approved round, then the human.
 
 ## Steps
 
@@ -34,9 +34,9 @@ Any work of a ticket goes to the `executor` or the `antagonist`.
    - Truth stays in the repository: the briefing tells the agent that decisions, drafts, evidence and probes that justify a verdict go in the ticket folder, `<docs.root>/findings/{internal,external,archived}/` or `tests/`, never only in `/tmp` or the scratchpad, which hold only what may be lost (logs, clones, command output). `maestro ticket check` reports a record that cites them as `WARN O1`.
    - Antagonist: `Context` points only to the artifact; `Acceptance criteria` holds the 9 criteria; `Verification` only has commands that do not modify the repository.
 4. Open a new session of a subagent that fills that role, with the approved model and give it the briefing.
-5. Write what it returned to `NNN-<role>-result.md`. For a verdict, also add `## Round N — <delivery>` to `AUDIT.md` (analysis, implementation or verification): numbers run on across the ticket, and the 3-round limit counts per delivery.
+5. Write what it returned to `NNN-<role>-result.md`. For a verdict, also add `## Round N — <delivery>` to `AUDIT.md` (analysis, implementation or verification): numbers run on across the ticket, and the 3-round limit counts per delivery, since its last approved round. The words after the dash name the delivery, up to a `:` or a `(`: write them the same in every round of it, since `ticket check` counts the rounds and reads the last verdict by that name.
    After the result is recorded, the maestro runs `maestro task tmp clean`: the tool removes only what is inside the project's temporary root.
-6. Record the delegation in `LOGBOOK.md`; record what it reported out of scope in `FINDINGS.md`.
+6. Record the delegation in `LOGBOOK.md`, with its `Records:` line (the brief and result files, and any other document produced); record what it reported out of scope in `FINDINGS.md`. A finding marked "new ticket: yes" cites its `issues/` file (`maestro docs new issue <slug> --ticket <ticket-id>`) or the tracker number.
 
 ## Exit criterion
 

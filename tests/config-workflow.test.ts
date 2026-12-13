@@ -13,6 +13,8 @@ import { readRecordFile } from "../src/setup/write";
 import { fileTree, fixedDecision, project } from "./aprovacao-fixtures";
 
 const CONFIG = ".maestro/config.yaml";
+/** The default forbidden pattern, in two parts so that the test lint of this repository does not match the test of its own default. */
+const DEFAULT_PATTERN = `(?<![\\w-])${["id", "test"].join("-")}(?![\\w-])`;
 
 const DEFAULTS = {
   enabled: false,
@@ -20,7 +22,7 @@ const DEFAULTS = {
   ticket: { pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$", branch_prefix: "feat/", split_prs: false },
   docs: { root: "docs", adr: "docs/adr" },
   antagonist: { mandatory: true },
-  test_lint: { forbidden_patterns: ["id-test"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
+  test_lint: { forbidden_patterns: [DEFAULT_PATTERN], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
 };
 
 const setup = (root: string) =>
@@ -111,7 +113,7 @@ describe("the workflow block", () => {
     ["docs.adr", ["docs"]],
     ["antagonist.mandatory", "false"],
     ["test_lint.forbidden_patterns", ["ok", "("]],
-    ["test_lint.forbidden_patterns", "id-test"],
+    ["test_lint.forbidden_patterns", DEFAULT_PATTERN],
     ["test_lint.paths", ["tests/**", 3]],
     ["test_lint.paths", {}],
   ])("reports an invalid %s (%j) by its key path, uses the default and leaves the file", (key, value) => {

@@ -139,6 +139,7 @@ export async function executeSetup(args: {
       bridgeEnv: realBridgeEnvironment(),
       approval: { source: alwaysApprove },
     });
+    if (result.exitCode !== 0) return refuse(result.report);
 
     return {
       content: text(result.report),

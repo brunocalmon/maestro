@@ -13,6 +13,10 @@ const setup = (root: string) => runSetup({ env: claudeEnv, root, write: true });
 const missing = (root: string) => diagnoseMaestroProject(root).filter((f) => f.message === "expected block missing: workflow");
 
 describe("workflow block", () => {
+  it("says that each logbook entry carries a Records line", () => {
+    expect(build()).toMatch(/LOGBOOK\.md` entry carries `- Records: <paths>` or `- Records: none: <reason>`/);
+  });
+
   it("states the fallback rules and points at the skills, without ids of this repository", () => {
     const text = build();
     expect(text).toMatch(/default branch must equal its remote counterpart.*no remote/);

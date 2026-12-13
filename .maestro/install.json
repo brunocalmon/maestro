@@ -1,13 +1,12 @@
 {
   "target": "claude-code",
-  "version": "2.1.34",
-  "trace": "cf7a32b02b1edce20fcbe29bb473c02d",
+  "version": "2.1.109",
   "hooks": [
     {
       "name": "code-review-graph-stop",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "Stop",
       "kind": "script",
       "canonicalEvent": "stop",
@@ -16,8 +15,8 @@
     {
       "name": "code-review-graph-update",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "PostToolUse",
       "kind": "script",
       "canonicalEvent": "after-tool",
@@ -26,48 +25,128 @@
     {
       "name": "graph-hint",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "PreToolUse",
       "kind": "script",
       "canonicalEvent": "before-tool",
       "path": ".maestro/hooks/graph-hint.sh"
     },
     {
+      "name": "guard-approval-gate",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-tool",
+      "path": ".maestro/hooks/guard-approval-gate.sh"
+    },
+    {
+      "name": "guard-delegation-plan",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-tool",
+      "path": ".maestro/hooks/guard-delegation-plan.sh"
+    },
+    {
       "name": "guard-destructive",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "PreToolUse",
       "kind": "script",
       "canonicalEvent": "before-shell",
       "path": ".maestro/hooks/guard-destructive.sh"
     },
     {
+      "name": "guard-docs-layout",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-tool",
+      "path": ".maestro/hooks/guard-docs-layout.sh"
+    },
+    {
+      "name": "guard-fresh-session",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-tool",
+      "path": ".maestro/hooks/guard-fresh-session.sh"
+    },
+    {
+      "name": "guard-pr-draft",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-shell",
+      "path": ".maestro/hooks/guard-pr-draft.sh"
+    },
+    {
+      "name": "guard-push",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-shell",
+      "path": ".maestro/hooks/guard-push.sh"
+    },
+    {
       "name": "guard-secrets",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "PreToolUse",
       "kind": "script",
       "canonicalEvent": "before-shell",
       "path": ".maestro/hooks/guard-secrets.sh"
     },
     {
+      "name": "guard-ticket-branch",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "PreToolUse",
+      "kind": "script",
+      "canonicalEvent": "before-tool",
+      "path": ".maestro/hooks/guard-ticket-branch.sh"
+    },
+    {
       "name": "protect-authorship",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "PreToolUse",
       "kind": "script",
       "canonicalEvent": "before-shell",
       "path": ".maestro/hooks/protect-authorship.sh"
     },
     {
+      "name": "record-fresh-session",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "SubagentStart",
+      "kind": "script",
+      "canonicalEvent": "subagent-start",
+      "path": ".maestro/hooks/record-fresh-session.sh"
+    },
+    {
       "name": "skills-project-session",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "SessionStart",
       "kind": "script",
       "canonicalEvent": "session-start",
@@ -76,12 +155,22 @@
     {
       "name": "skills-project",
       "target": ".claude/settings.json",
-      "version": "2.1.34",
-      "installedAt": "2026-09-19T21:54:31.719Z",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
       "event": "PostToolUse",
       "kind": "script",
       "canonicalEvent": "after-tool",
       "path": ".maestro/hooks/skills-project.sh"
+    },
+    {
+      "name": "stop-logbook",
+      "target": ".claude/settings.json",
+      "version": "2.1.109",
+      "installedAt": "2026-12-12T12:28:59.438Z",
+      "event": "Stop",
+      "kind": "script",
+      "canonicalEvent": "stop",
+      "path": ".maestro/hooks/stop-logbook.sh"
     }
   ],
   "skills": [
@@ -412,6 +501,10 @@
       "checksum": "fd3d684897ef5f687b32540f5cf96c9c630f2dae416ed0c4d070b4855bc541bd"
     },
     {
+      "name": "delegate",
+      "checksum": "890ca91032b4ad87e99be433873c4161291e4e782fe34023dbb0d8a1bc472082"
+    },
+    {
       "name": "diagnosing-bugs",
       "checksum": "bcdaec9e1033901c396437fcb102161d8ad3cd87632007aaf270b19e03e70117"
     },
@@ -508,6 +601,22 @@
       "checksum": "7e67f13dc27781aad061d1eee61676c39c51d4d7ad6d7dc07ef943653c6e01ff"
     },
     {
+      "name": "ticket-analyze",
+      "checksum": "a8f079bf63692bf1ff2044d5f76ab3b82343466c9e38a6a365a212d71bd644bb"
+    },
+    {
+      "name": "ticket-init",
+      "checksum": "c3b7589931320100c4d85d88b929903cfce7a676a3eb8cf79c09784bce761757"
+    },
+    {
+      "name": "ticket-tdd",
+      "checksum": "657bc8c7c6efbe2b169b7628aa1955b2f009a0353178f13cdfb0aad427f3ac5b"
+    },
+    {
+      "name": "ticket-verify",
+      "checksum": "b89fc02cb6140877992bfa3d3f1c178dac12babe83c98829fba5082c7494fbf7"
+    },
+    {
       "name": "to-questionnaire",
       "checksum": "915ac22f1133fd4a7899ac6536e704cae57f1104d45745b32193d1572332868f"
     },
@@ -551,5 +660,117 @@
       "name": "writing-shape",
       "checksum": "00519308a443c078a76566c7e19b4986367f5300305eb3e480120aac148afdc3"
     }
-  ]
+  ],
+  "templates": [
+    {
+      "path": ".claude/skills/delegate/SKILL.md",
+      "checksum": "55d0200d0f3656659b3805a0ca5bb8b9921767e6275d8f07e8713cd958eb5c23"
+    },
+    {
+      "path": ".claude/skills/delegate/workflow-rules.md",
+      "checksum": "ef1b24973ea6fdfdcbdf22f74f50518fa9f26ee00ee7cb805f117fe3bae15a30"
+    },
+    {
+      "path": ".claude/skills/ticket-analyze/SKILL.md",
+      "checksum": "dea90290b62008cccab0b11123dcebed1f3ea42dc0d6b2c34bf3f5c9070a3a27"
+    },
+    {
+      "path": ".claude/skills/ticket-init/SKILL.md",
+      "checksum": "37a0fcd9c61c0de8649388f71c2aa39b6d605885c79f80a9b30b72d947b6b8ae"
+    },
+    {
+      "path": ".claude/skills/ticket-tdd/SKILL.md",
+      "checksum": "8775e6ec183184e4915546b1e436bbf5ef32a5a3bd04e5486a53db6cff6f71ef"
+    },
+    {
+      "path": ".claude/skills/ticket-verify/SKILL.md",
+      "checksum": "5a4ea137cbc39fd306ecf8c3bf8bae25fe3044ebbbd99747f4bf902ad727dbe2"
+    },
+    {
+      "path": "docs/tickets/_template/adr/000-index.md",
+      "checksum": "192becb3cab50f47c0f6f557ba7fb563c011f72d9dd7bf82570a79a865def8cf"
+    },
+    {
+      "path": "docs/tickets/_template/adr/0001-decision-template.md",
+      "checksum": "abe92dabbd78a6fbde7991670a0eaabc026ffe9c7465597e09206d21e49df3f5"
+    },
+    {
+      "path": "docs/tickets/_template/ARCHITECTURE.md",
+      "checksum": "8ad522cb466cc5f18aa28b5025be6e4b2bf38c1da447d205fe6296cd7193f29e"
+    },
+    {
+      "path": "docs/tickets/_template/AUDIT.md",
+      "checksum": "4a8b3b48bf69b41ed56f9887030020ba40582dc225d9033820dc52dd1d51cbed"
+    },
+    {
+      "path": "docs/tickets/_template/delegations/000-README.md",
+      "checksum": "797a5dc6bddeb2845f5331be070cbd99f07703a651e474162d734ba252651216"
+    },
+    {
+      "path": "docs/tickets/_template/delegations/briefing.md",
+      "checksum": "53a3aaa152d62002d2f5236a2948f738ac0fda01c33ec6a466da427f76070d22"
+    },
+    {
+      "path": "docs/tickets/_template/FINDINGS.md",
+      "checksum": "85a7afa10440db83be41e432dbfe284164b9c3773646085e7bcc36e14e0c6627"
+    },
+    {
+      "path": "docs/tickets/_template/INDEX.md",
+      "checksum": "959793f6b5e515bdc5f37ffc4a5451ba9ccf4293cbaf99758c6f32d808754c0e"
+    },
+    {
+      "path": "docs/tickets/_template/LOGBOOK.md",
+      "checksum": "aefcf56bcf90b4576cdfaf1999a12c6c9636fb96d59a8376f4db705ea04b7af1"
+    },
+    {
+      "path": "docs/tickets/_template/METHODOLOGY.md",
+      "checksum": "2cdcaf9963ac7a10d402dc1fc57fdc61b98a282dde7df452a8e923987e1d1e95"
+    },
+    {
+      "path": "docs/tickets/_template/OVERVIEW.md",
+      "checksum": "e0d702df17c3545371870ba531a0d9d876f19f3e5a22c07a1d22cf8564e4aca5"
+    },
+    {
+      "path": "docs/tickets/_template/QUESTIONS.md",
+      "checksum": "15a2ac2bba319902e4a1d82ea384e96e93491a67f19e3607e10aabe43c826773"
+    },
+    {
+      "path": "docs/tickets/_template/REFERENCES.md",
+      "checksum": "d2cde5549560b51b6b6866663955896c1d99270bd62e139959d6b1ca518b9703"
+    },
+    {
+      "path": "docs/tickets/_template/REQUIREMENTS.md",
+      "checksum": "3a3862334521943bf9e523c1d3aa3349f4c25bc235441d35c3dea17f539e6a49"
+    },
+    {
+      "path": "how-to/docker.md",
+      "checksum": "9092f8d137f1eb12604c2390e840f095bc346209ddb698c9376b7aff335309ec"
+    },
+    {
+      "path": "how-to/local.md",
+      "checksum": "33fce6caafd67854f83d25e3e985be8226f7db9001d67738dc6635d6cf5fb7b1"
+    },
+    {
+      "path": "how-to/session-directory.md",
+      "checksum": "94bddbe1ac45803440359f879f5e76c0f4c18e149ae0cf2c398c1c2c75972062"
+    }
+  ],
+  "agents": [
+    {
+      "name": "executor",
+      "path": ".claude/agents/executor.md",
+      "checksum": "83b430e3cb8d2e24aa545a6a72aceb8c13d2f4ed9269fb9328bab257d379bc6a"
+    },
+    {
+      "name": "antagonist",
+      "path": ".claude/agents/antagonist.md",
+      "checksum": "8d442d41ef1cd0df31b99f7c1c99d3f616c3b405b67e201eefb6f47923c35e7a"
+    },
+    {
+      "name": "maestro",
+      "path": ".claude/agents/maestro.md",
+      "checksum": "7956acbe313d578ac4d2e97098f4c507156565803757604b18242da409bab85f"
+    }
+  ],
+  "trace": "4f168264c02d9cd16776cfbec8baf903"
 }

@@ -37,6 +37,7 @@ import { diagnoseWorkflow, readWorkflow } from "../config/workflow.js";
 import { AGENT_NAMES } from "../config/schema.js";
 import { seedAgentDefaults } from "../agents/seed.js";
 import { projectAgents, type ProjectAgentsResult } from "../agents/project.js";
+import { ALIAS_RULE, isAlias, planAlias, writeAlias, type AliasPlan } from "./alias.js";
 import { createLayout, oldLayoutBlock } from "../docs/init.js";
 import { deliverTemplates } from "./templates.js";
 import { assessConfiguration, nextStepsNote } from "./layout.js";
@@ -86,6 +87,10 @@ export interface SetupOptions {
    * default — the same way `skills` stays out until it's provided.
    */
   approval?: { context?: TerminalContext; source?: DecisionSource; stdin?: StdinReader };
+  /** The alias the person gave; written to `.maestro/state/user.yaml` only when no such file exists. */
+  alias?: string | undefined;
+  /** Asks the person for the alias, on a terminal only. Absent, the suggestion is taken and reported. */
+  askAlias?: ((suggestion: string | null) => string) | undefined;
   /** Directory of canonical hooks. Absent, the package's `resources/hooks/` — exists for cases that need a synthetic hook. */
   hooksDir?: string;
 }
@@ -119,17 +124,20 @@ function docsLayoutNote(root: string): string | null {
  *
  * Also seeds each agent's factory files: the
  * `maestro:` section the schema declares points at real files, so those files
- * have to exist for the configuration to resolve. Seeding only writes what's
- * absent, for the same reason the config itself does.
+ * have to exist for the configuration to resolve. Seeding writes what's absent
+ * and refreshes a delivered text the person never edited.
  *
- * Returns a report line for each block that could not be completed and each
- * refused workflow setting.
+ * Returns a report line for each block that could not be completed, each
+ * refused workflow setting and each agent text refreshed or kept as different.
  */
 function ensureConfigYaml(root: string): string[] {
   ensureConfigFile(root);
   const invalid = backfillConfigFile(root);
-  for (const name of AGENT_NAMES) seedAgentDefaults(root, name);
-  return [...invalid.map(describeInvalidBlock), ...diagnoseWorkflow(root)];
+  const texts = AGENT_NAMES.map((name) => seedAgentDefaults(root, name)).flatMap((seed) => [
+    ...seed.refreshed.map((path) => `${path} refreshed to the delivered text (it was never edited)`),
+    ...seed.kept.map((path) => `${path} kept: it differs from the delivered text`),
+  ]);
+  return [...invalid.map(describeInvalidBlock), ...diagnoseWorkflow(root), ...texts];
 }
 
 /** Where hooks keep per-session state (graph hash, one-time hints). Never versioned. */
@@ -250,9 +258,9 @@ export function loadHooks(dir: string = hooksDir()): ReturnType<typeof readHook>
 /**
  * Chains detection, translation, writing and recording.
  *
- * Doesn't write when target evidence is missing, and doesn't write on a
- * dry run. In both cases it returns what it would do, because reporting
- * without acting is what lets someone check before touching a machine.
+ * Doesn't write when target evidence is missing, which is a failure (exit 1),
+ * and doesn't write on a dry run, which returns what it would do, because
+ * reporting without acting is what lets someone check before touching a machine.
  */
 export function runSetup(opts: SetupOptions): SetupResult {
   const version = readVersion();
@@ -263,7 +271,16 @@ export function runSetup(opts: SetupOptions): SetupResult {
   };
 
   if (!detection.found) {
-    return { ...empty, report: `target ${detection.target} ignored: ${detection.reason}` };
+    const why = opts.target === undefined
+      ? `looked for a .claude/ directory in ${opts.root ?? process.cwd()} and found none`
+      : detection.reason;
+    return {
+      ...empty, exitCode: 1,
+      report: `maestro setup: only Claude Code is supported; ${why}; nothing was written. To configure this project for Claude Code anyway, run \`maestro setup --target ${TARGET}\``,
+    };
+  }
+  if (opts.alias !== undefined && !isAlias(opts.alias)) {
+    return { ...empty, exitCode: 1, report: `not written: an alias has ${ALIAS_RULE} only` };
   }
 
   const adapter = getTargetAdapter(detection.target) ?? claudeCodeAdapter;
@@ -343,9 +360,12 @@ export function runSetup(opts: SetupOptions): SetupResult {
     let nextNote: string | null = null;
     let agents: string[] = [];
     let configNotes: string[] = [];
+    let aliasNote: string | null = null;
     if (opts.write) {
+      const aliasPlan = planAlias(root, opts);
       adapter.ensureDirectoryStructure(root);
       ensureStateDir(root);
+      aliasNote = writeAlias(root, aliasPlan).note;
       scripts = writeScripts();
       instructions = instructionNotes(adapter.ensureInstructions(root));
       deliverLocalSkills(root, adapter.skillDirs);
@@ -377,6 +397,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
         ...projectionNotes(projection),
         ...configNotes,
         ...agents,
+        aliasNote,
         skippedNote,
         nextNote,
       ].filter(Boolean).join("; "),
@@ -386,7 +407,10 @@ export function runSetup(opts: SetupOptions): SetupResult {
   // Dependency candidates: bin/args resolved without running anything
   // — this is what makes the approval plan show the
   // real command, not a parallel description of what skills/the
-  // bridge would do.
+  // bridge would do. One exception: a skill whose name clashes with a folder
+  // the person already has is skipped, so the install then names the other
+  // skills instead of `*`. Knowing the names means fetching the source, which
+  // nothing does before the approval; the label says it instead.
   //
   // Skills enter as candidates whenever configured — the same
   // pattern as `installSkills` below, which runs
@@ -399,7 +423,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
     for (const source of opts.skills.sources ?? OFFICIAL_SOURCES) {
       candidates.push({
         kind: "skills",
-        label: `install skills from ${source}`,
+        label: `install skills from ${source} (a skill whose name clashes with a folder you already have is skipped)`,
         command: describeSkillsCommand(source),
         pending: true,
       });
@@ -436,6 +460,9 @@ export function runSetup(opts: SetupOptions): SetupResult {
       return { ...empty, planned, settings, report: `not written: ${decision.reason ?? "refused"}`, exitCode: 1 };
     }
   }
+
+  // Asked right after the approval, before the slow installers; written with the rest.
+  const aliasPlan: AliasPlan | null = opts.write ? planAlias(root, opts) : null;
 
   // Consumed once per run, not per entry: an identifier that changes
   // within the same run wouldn't correlate anything.
@@ -505,6 +532,11 @@ export function runSetup(opts: SetupOptions): SetupResult {
   if (opts.write) {
     adapter.ensureDirectoryStructure(root);
     ensureStateDir(root);
+    if (aliasPlan !== null) {
+      const alias = writeAlias(root, aliasPlan);
+      written.push(...alias.written);
+      notes.push(alias.note);
+    }
     const scripts = writeScripts();
     written.push(...scripts.written);
     for (const q of scripts.quarantined) {

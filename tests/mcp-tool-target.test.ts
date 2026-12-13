@@ -32,8 +32,8 @@ describe("the MCP tool accepts an explicit target", () => {
   it("still falls back to filesystem evidence when no target is given", async () => {
     const root = projectWithoutClaudeCode();
     const r = await executeSetup({ project_root: root });
-    expect(r.isError ?? false).toBe(false);
-    expect(r.structuredContent?.changed).toBe(false);
+    expect(r.isError).toBe(true);
+    expect(r.content[0]?.text).toMatch(/only Claude Code is supported/);
     expect(existsSync(join(root, ".claude"))).toBe(false);
   });
 });

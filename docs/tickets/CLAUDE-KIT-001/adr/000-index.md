@@ -31,5 +31,9 @@ Status values for an ADR: `PROPOSED | ACCEPTED | SUPERSEDED | REJECTED`. Every A
 | 0025 | The task life cycle is a deterministic command, open and close | ACCEPTED | Task life cycle, `maestro task` | [0025-task-life-cycle.md](../../../adr/0025-task-life-cycle.md) |
 | 0026 | Product principles stated by the human at the Phase 6 gate | ACCEPTED | Product principles | [0026-product-principles-of-the-phase-6-gate.md](../../../adr/0026-product-principles-of-the-phase-6-gate.md) |
 | 0027 | `maestro ticket` starts a ticket, keeps a progress cache and prints the Wayfinder | ACCEPTED | Ticket Wiki, `maestro ticket` | [0027-maestro-ticket-and-progress-index.md](../../../adr/0027-maestro-ticket-and-progress-index.md) |
+| 0028 | Structure of the docs wiki, produced and kept by the tool | ACCEPTED | Documentation, `maestro docs`, guards | [0028-docs-wiki-structure.md](../../../adr/0028-docs-wiki-structure.md) |
+| 0029 | `ticket check` and `doctor` judge the orchestration plan and the declared models | ACCEPTED | Delegation, `maestro ticket` | [0029-ticket-check-judges-plan-and-model.md](../../../adr/0029-ticket-check-judges-plan-and-model.md) |
+| 0030 | `ticket check` judges the records, strictly from a delegation number on | ACCEPTED | Ticket records, `maestro ticket` | [0030-ticket-check-judges-records-with-a-cut-off.md](../../../adr/0030-ticket-check-judges-records-with-a-cut-off.md) |
+| 0031 | `ticket check` judges the wiki of the ticket and the repository | ACCEPTED | Ticket Wiki, `maestro ticket` | [0031-ticket-check-judges-the-wiki-and-the-repository.md](../../../adr/0031-ticket-check-judges-the-wiki-and-the-repository.md) |
 
 Sync rule: an ADR status is written in four places: the front matter of the ADR file, its `## Status` section, the table above, and the table in `docs/adr/README.md`. Maestro changes all of them in the same step and records it in `LOGBOOK.md`. The index front matter has no status, because the index is not an ADR.

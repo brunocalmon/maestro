@@ -29,6 +29,9 @@ jobs:
       TRACEABILITY_NPX_COMMAND: ${{ github.workspace }}/scripts/pinned-skills.mjs
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The history test of src/agents/delivered.ts reads earlier commits.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -45,28 +48,56 @@ jobs:
       - name: Verify (install, build, test)
         run: npm run verify
 
+      # No pipe here, so a failing run fails the step with vitest's own exit
+      # code. `text` keeps the per-file table in the log; `json-summary` writes
+      # the totals the next step reads.
       - name: Test with coverage
-        # set -o pipefail: without it, `tee`'s own exit code (0) hides a
-        # failing `vitest run` and the step reports success regardless —
-        # confirmed for real, this masked test failures on the first run
-        # of this workflow.
-        run: |
-          set -o pipefail
-          npx vitest run --coverage | tee coverage.txt
+        run: npx vitest run --coverage --coverage.reporter=text --coverage.reporter=json-summary
 
-      - name: Post coverage as PR comment
-        if: github.event_name == 'pull_request'
+      # The totals go to the job summary on every run and, on a pull request,
+      # to one comment that later runs update. The hidden marker finds it.
+      - name: Report coverage
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const coverage = fs.readFileSync('coverage.txt', 'utf8');
-            github.rest.issues.createComment({
-              issue_number: context.payload.pull_request.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: `### Test Coverage Report\n\n\`\`\`\n${coverage}\n\`\`\``,
+            const { total } = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8'));
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const sha = (pr ? pr.head.sha : context.sha).slice(0, 7);
+            const marker = '<!-- maestro-coverage -->';
+            const rows = ['Statements', 'Branches', 'Functions', 'Lines'].map((label) => {
+              const metric = total[label.toLowerCase()];
+              return `| ${label} | ${metric.pct}% | ${metric.covered}/${metric.total} |`;
             });
+            const body = [
+              marker,
+              '### Test coverage',
+              '',
+              '| Metric | Coverage | Covered |',
+              '| --- | ---: | ---: |',
+              ...rows,
+              '',
+              `Commit ${sha} · [run](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId})`,
+            ].join('\n');
+
+            await core.summary.addRaw(body).write();
+            if (!pr) return;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: pr.number,
+              per_page: 100,
+            });
+            const previous = comments.find(
+              (comment) => comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker),
+            );
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            }
 
   docker:
     runs-on: ubuntu-22.04

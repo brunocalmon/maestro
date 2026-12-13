@@ -25,6 +25,7 @@ Take these from the `workflow` block of `.maestro/config.yaml` and apply them yo
 - **Status going back.** On `BLOCKED`, record the previous status in `LOGBOOK.md` and restore it only on the human's word. A contract found wrong after approval goes back to `status: ANALYSIS`, also on their word.
 - **Runbooks.** A `how-to/` runbook still holding angle-bracket placeholders counts as missing: ask the human.
 - **No step closes without updating the wiki.** What is not documented did not happen. `LOGBOOK.md` is append-only.
+- **Each `LOGBOOK.md` entry says what it produced**, in one line: `- Records: <path>, <path>` (repository-relative paths of existing files) or `- Records: none: <reason>`. A wrong or moved path is corrected by appending a new `Records:` line to the same entry: the last one counts. Create the documents with `maestro docs new <kind> <slug> [--ticket <ticket-id>]`, then list them: `brainstorm` at the end of a grilling or exploration that explored options, `discussion` for a conversation with a decision that becomes no ADR, `rfc` for a proposal that may become an ADR, `prd` during the `ticket-init` of a new task, `issue` for a finding marked "new ticket: yes" (the finding cites that file or the tracker number). `ticket check` and `stop-logbook` report a missing field.
 - **Never display secrets.** They live in `.env` or `.zshrc`; write `${VAR}` in commands and never read or print a value, in the terminal or in the wiki.
 - **Records belong to the Maestro:** `delegations/`, `AUDIT.md`, `LOGBOOK.md` and the `status` and `updated` fields of `INDEX.md`.
 - **Gates are binary.** Never advance on "looks ok".
@@ -65,7 +66,7 @@ This format prevails over the one in the `domain-modeling` skill.
 - **Mandatory by default.** It is optional only when `workflow.antagonist.mandatory` is `false`. Mandatory but no antagonist subagent available: stop and tell the human.
 - Read-only. Enforced only this far: editing tools are refused when the agent files are generated; `Bash` can still write; MCP tool names are not checked; a hand-edited agent file is kept. It reads only the artifact and the criteria, never `delegations/NNN-executor-*` or `AUDIT.md`.
 - It returns `PASS | WARN | FAIL` with evidence for each of 9 criteria, then `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. `APPROVED` only with 9 x `PASS`.
-- The Maestro records every verdict in `AUDIT.md` (one `## Round N` section naming the delivery) and decides. At most 3 rounds per delivery, then `ESCALATE_TO_HUMAN`.
+- The Maestro records every verdict in `AUDIT.md` (one `## Round N` section naming the delivery) and decides. At most 3 rounds per delivery since its last approved round, then `ESCALATE_TO_HUMAN`.
 - A mandatory verdict cannot be overridden.
 - **Only when optional:** it runs on risk, ambiguity or the human's request, and never when the project has no antagonist subagent. If skipped, human approval alone closes the gate. The human may also override any verdict. Record each skip or override, with its reason, under "Skips and overrides" in `AUDIT.md`.
 

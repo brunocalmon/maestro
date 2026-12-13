@@ -31,6 +31,26 @@
         ]
       },
       {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-approval-gate.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-delegation-plan.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
         "matcher": "Bash|mcp__.*(execute|run_in_terminal|shell).*",
         "hooks": [
           {
@@ -41,11 +61,61 @@
         ]
       },
       {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*(execute|run_in_terminal|shell).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-docs-layout.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
+        "matcher": "SendMessage|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-fresh-session.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|mcp__.*(execute|run_in_terminal|shell).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-pr-draft.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|mcp__.*(execute|run_in_terminal|shell).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-push.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
         "matcher": "Bash|mcp__.*(execute|run_in_terminal|shell).*",
         "hooks": [
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-secrets.sh\"",
+            "blocking": true
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*(execute|run_in_terminal|shell).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/guard-ticket-branch.sh\"",
             "blocking": true
           }
         ]
@@ -69,6 +139,15 @@
             "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/code-review-graph-stop.sh\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/stop-logbook.sh\"",
+            "blocking": true
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -77,6 +156,16 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/skills-project-session.sh\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.maestro/hooks/record-fresh-session.sh\""
           }
         ]
       }

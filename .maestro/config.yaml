@@ -32,8 +32,7 @@ git:
         - .maestro/quarantine/
       ignored: true
     installed_skills:
-      description: Skills installed for agents —
-        reinstallable, like dependencies
+      description: Skills installed for agents — reinstallable, like dependencies
       paths:
         - .claude/skills/
         - .agents/skills/
@@ -73,3 +72,60 @@ maestro:
       value: []
       mode: suggested
   subagents: []
+agents:
+  maestro:
+    description: Orchestrates the workflow, talks to the human, delegates and decides
+    model: inherit
+    tools:
+      - Agent(executor, antagonist)
+      - AskUserQuestion
+      - Read
+      - Edit
+      - Write
+      - Bash
+      - Grep
+      - Glob
+      - Skill
+    enabled: true
+  executor:
+    description: Implements the task of a briefing, only within the declared scope
+    model: sonnet
+    tools:
+      - Read
+      - Edit
+      - Write
+      - Bash
+      - Grep
+      - Glob
+    enabled: true
+  antagonist:
+    description: Validates the artifact against the briefing's criteria and returns
+      the verdict
+    model: sonnet
+    tools:
+      - Read
+      - Grep
+      - Glob
+      - Bash
+    enabled: true
+workflow:
+  enabled: true
+  mode: full
+  ticket:
+    pattern: ^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$
+    branch_prefix: feat/
+    split_prs: true
+  docs:
+    root: docs
+    adr: docs/adr
+    adr_origin_from: 28
+  antagonist:
+    mandatory: true
+  test_lint:
+    forbidden_patterns:
+      - id-test
+    paths:
+      - tests/**
+      - test/**
+      - "**/*.test.*"
+      - "**/*.spec.*"

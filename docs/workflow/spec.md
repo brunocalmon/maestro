@@ -4,7 +4,7 @@
 >
 > **Task life cycle:** opening and closing a task are described, with diagrams, in [`task-life-cycle.md`](task-life-cycle.md) ([ADR 0025](../adr/0025-task-life-cycle.md)).
 >
-> **Ticket commands:** starting a ticket, the progress cache `PROGRESS.yaml` and the Wayfinder and next-session prompt printed by the tool are described in [`ticket-commands.md`](ticket-commands.md) ([ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md), PROPOSED).
+> **Ticket commands:** starting a ticket, the progress cache `PROGRESS.yaml` and the Wayfinder and next-session prompt printed by the tool are described in [`ticket-commands.md`](ticket-commands.md) ([ADR 0027](../adr/0027-maestro-ticket-and-progress-index.md)).
 >
 > **Origin:** structured extraction from a workflow design conversation. This spec describes an agentic way of working, independent of any company and project; executed by Claude Code.
 > **State:** v2.2 · Claude-only, 3 roles (Maestro, Executor, Antagonist), one agent each by default (§5.11); the Maestro is the session's main agent (`claude --agent maestro`). Decisions are cited as `D1…D17` (§9). Points the conversation left open are in [§10](#10-gaps-and-open-points).
@@ -114,7 +114,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | RF-07 | Each ticket has a Wiki with 10 root documents (including `AUDIT.md`), the `adr/` subfolder and the `delegations/` subfolder (§5.2). | 2 |
 | RF-08 | Each distinct technical decision produces its own ADR, with status and complete real payloads (or `Not applicable` with the reason, §5.3). | 2 |
 | RF-09 | `METHODOLOGY.md` records all methodologies and patterns used in the task and comes right below `ARCHITECTURE.md`. | 2 |
-| RF-10 | The Antagonist, mandatory by default (§5.4), audits with the 9-criteria matrix and returns a verdict to the Maestro (verdict and approval rule in §5.4). The Maestro decides: it approves or delegates a new round to the Executor; at most 3 rounds, then it escalates to the human. | 2 |
+| RF-10 | The Antagonist, mandatory by default (§5.4), audits with the 9-criteria matrix and returns a verdict to the Maestro (verdict and approval rule in §5.4). The Maestro decides: it approves or delegates a new round to the Executor; at most 3 rounds since the last approved round of that delivery, then it escalates to the human. | 2 |
 | RF-11 | Code starts only after `APPROVED` **and** human approval; if an optional Antagonist was skipped, after human approval alone (§5.4). | 2 |
 | RF-12 | Findings follow the decision tree (§7.4): a blocker stops everything; out-of-scope bugs are only documented and classified. | 3 |
 | RF-13 | A step without the Wiki updated is considered **not done**. | 3 |
@@ -132,7 +132,7 @@ An **agentic engineering kit**: a set of rules, templates, skills, agents and ru
 | RF-25 | The Maestro records each briefing and each result in `docs/tickets/<ticket-id>/delegations/` (`NNN-<role>-brief.md` / `NNN-<role>-result.md`). | — |
 | RF-26 | The Antagonist is read-only; the Maestro consolidates the verdict of each round in `AUDIT.md`. | — |
 | RF-27 | Agents are registered deterministically via `.maestro/config.yaml` → `.claude/agents/`, with model and tools per agent (§5.11). By default `maestro`, `executor` and `antagonist` are projected; a non-empty `maestro.subagents` list replaces the last two. The Maestro is started as the main agent by explicit flag (`claude --agent maestro`), without `"agent"` in `.claude/settings.json`. | 0 |
-| RF-28 | Before **any** delegation, the Maestro presents to the human an **orchestration plan** with the escalation table (the cheapest model that can handle the task) and delegates only after approval, recorded in `AUDIT.md` (`## Orchestration plan`). A hook enforces the record in part; `ticket check` and `doctor` are to fail without it and do not yet (§5.10). | — |
+| RF-28 | Before **any** delegation, the Maestro presents to the human an **orchestration plan** with the escalation table (the cheapest model that can handle the task) and delegates only after approval, recorded in `AUDIT.md` (`## Orchestration plan`). A hook enforces the record in part; `ticket check` fails without it once a delegation is recorded, and `doctor` does the same for the ticket of the current branch (§5.10). | — |
 
 ### 3.2 Non-functional
 
@@ -194,7 +194,8 @@ Each rule exists to neutralize a known failure mode of AI agents.
 │       └── delegate/
 ├── how-to/
 │   ├── local.md                      # build, tests, logs, queries via ${VAR}
-│   └── docker.md
+│   ├── docker.md
+│   └── session-directory.md          # which directory a session starts in
 ├── scripts/init-agent-env.sh         # idempotent bootstrap (not delivered yet, L5)
 ├── .env                              # secrets (gitignored)
 └── docs/
@@ -251,7 +252,7 @@ updated: 2026-12-06
 
 ### 5.3 ADR contract
 
-**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/tickets/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. The location is `workflow.docs.adr` (§5.12).
+**Location.** By default ADRs live in `docs/adr/`, in one sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file per decision. A ticket's `docs/tickets/<ticket-id>/adr/000-index.md` links to the ADRs of that ticket; the ticket folder holds no ADR files. `ticket check` takes an ADR as the ticket's when that index links it or its front matter has `ticket:` with the id; on the ticket's branch, step `C4` also asks for a row for each ADR the branch added whose front matter names no ticket. The location is `workflow.docs.adr` (§5.12).
 
 **Format.** The six fields below, with status `PROPOSED | ACCEPTED | REJECTED | SUPERSEDED`. This format prevails over the one in the installed `domain-modeling` skill.
 
@@ -297,7 +298,7 @@ The Antagonist is **read-only**: it writes nothing to disk. It **returns** the v
 
 **Criteria by type of delivery.** The table above is the default set for **analysis/Wiki** deliveries. For **implementation (RED/GREEN)** and **E2E verification** the Maestro chooses another set of 9 criteria and declares it in the briefing's `Acceptance criteria` (for example: the RED test fails for the right reason, the GREEN is minimal, zero-mock with real data; for E2E: the 3 layers, deployed version, regressions, full evidence). Verdict and approval follow the **Return** rule, below.
 
-**Return (verdict rule, single and complete here):** a verdict **per criterion** `PASS|WARN|FAIL`, each with evidence; **binary** approval: only 9 × `PASS`. The output is the table of the 9 criteria and the final line `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. `APPROVED` only with 9 × `PASS`. Otherwise, `CHANGES_REQUIRED` with the list of items. **Who issues `ESCALATE_TO_HUMAN`:** the Antagonist, when a criterion depends on a decision only the human can make; the Maestro, when the 3 rounds run out without `APPROVED`. The three labels are part of the contract.
+**Return (verdict rule, single and complete here):** a verdict **per criterion** `PASS|WARN|FAIL`, each with evidence; **binary** approval: only 9 × `PASS`. The output is the table of the 9 criteria and the final line `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. `APPROVED` only with 9 × `PASS`. Otherwise, `CHANGES_REQUIRED` with the list of items. **Who issues `ESCALATE_TO_HUMAN`:** the Antagonist, when a criterion depends on a decision only the human can make; the Maestro, when 3 rounds of a delivery since its last approved one run out without `APPROVED`. The three labels are part of the contract.
 
 **Read-only × `Verification`.** The `Verification` of the Antagonist's briefing may contain only commands that **do not modify the repository**. Nothing enforces this for `Bash`: no hook or setting of the kit restricts the Antagonist's commands (§5.11, **Read-only antagonist**; L11).
 
@@ -383,7 +384,9 @@ The briefing is **self-sufficient**: the reader knows nothing beyond it and the 
 | `Recommended model` | Same as, cheaper or more expensive than the chosen one; the Maestro justifies it |
 | `Justification` | Why the chosen one is enough, or why the recommended one differs |
 
-The **human** decides; a larger model only when they explicitly ask. Approval is **one per task**; reapproval is needed only if the plan changes model or cost. The approved plan is recorded in `AUDIT.md`, in the `## Orchestration plan` section, with date and decision. **Enforcement:** with `workflow.enabled`, the `guard-delegation-plan` hook refuses a delegation to a workflow subagent on a ticket branch while `AUDIT.md` records no approved plan; a plan counts as approved only when its last `**Decision:**` line is the word `approved` alone, or followed by `,`, `.`, `;` or `:`, by `—` (which may be preceded by spaces), or by a space and `by`, `on` or `per`; it does not check the model, and its limits are in [`enforcement-matrix.md`](enforcement-matrix.md). `ticket check` and `doctor` are to fail when there is a delegation without a recorded approved plan, or with a model above the default without recorded approval; neither does so yet.
+The **human** decides; a larger model only when they explicitly ask. Approval is **one per task**; reapproval is needed only if the plan changes model or cost. The approved plan is recorded in `AUDIT.md`, in the `## Orchestration plan` section, with date and decision. **Enforcement:** with `workflow.enabled`, the `guard-delegation-plan` hook refuses a delegation to a workflow subagent on a ticket branch while `AUDIT.md` records no approved plan; a plan counts as approved only when its last `**Decision:**` line is the word `approved` alone, or followed by `,`, `.`, `;` or `:`, by `—` (which may be preceded by spaces), or by a space and `by`, `on` or `per`; it does not check the model, and its limits are in [`enforcement-matrix.md`](enforcement-matrix.md). `ticket check` (step `D1`) fails when the ticket has a delegation record in `delegations/` and no approved plan, or when an agent of the project declares a model ranked above the factory default of its role and no approved plan of the ticket has a row with that role and that model ([ADR 0029](../adr/0029-ticket-check-judges-plan-and-model.md)). `doctor` reports the same with `workflow.enabled`, on a ticket branch whose ticket folder exists. Neither sees a delegation that left no record or a model passed in one call.
+
+**What `ticket check` judges.** `FAIL` unless said otherwise: every page `ticket init` creates is present; the front matter of `INDEX.md` is valid and `status` is one of the states; the relative links of `INDEX.md` resolve; `adr/000-index.md` lists the ADRs of the ticket, each with a valid status; each finding has type, evidence, new ticket and before/after the merge; each round of `AUDIT.md` has the 9 criteria and a verdict, within the limit of rounds per delivery since its last approved round, and an approved or later `status` has an approved round, with the last round of each delivery approved; `LOGBOOK.md` only gains lines against `HEAD`; no file of `workflow.test_lint.paths` holds a forbidden pattern; changed files outside the `## Scope` of `OVERVIEW.md` are a `WARN`; every page of the ticket folder is listed in `INDEX.md`; every briefing has a result that is not empty and the seven sections in order; every antagonist result has the 9 criteria and a verdict; the orchestration plan is complete and was approved before the first delegation. `checks_from` relaxes the record checks for older records. Git, drift against `LOGBOOK.md`, the docs layout and origins are reported as `WARN` (the old layout is a `FAIL`). The exact rules: [`ticket-commands.md`](ticket-commands.md), [ADR 0030](../adr/0030-ticket-check-judges-records-with-a-cut-off.md) (records) and [ADR 0031](../adr/0031-ticket-check-judges-the-wiki-and-the-repository.md) (wiki and repository).
 
 An agent's briefing does not mention the other agent or its reasoning (RNF-14). In the Antagonist's briefing, `Context` points **only to the artifact**, and `Acceptance criteria` holds the 9 criteria chosen by the Maestro for the type of delivery; reading as in §5.4. The Maestro writes each briefing and each result in `delegations/` (RF-25).
 
@@ -482,7 +485,7 @@ workflow:
   antagonist:
     mandatory: true
   test_lint:
-    forbidden_patterns: [id-test]
+    forbidden_patterns: ['(?<![\w-])id-test(?![\w-])']
     paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"]
 ```
 
@@ -495,9 +498,10 @@ workflow:
 | `ticket.split_prs` | `true` or `false` | Several sequential PRs per ticket (§5.1) | The skills' text |
 | `docs.root` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` or `.git` segment; not starting with `-` or `/`; not empty | Folder of the ticket Wikis | `guard-approval-gate`, `guard-pr-draft`, `guard-push`, `stop-logbook`, `guard-delegation-plan`; the skills' text |
 | `docs.adr` | A relative path of letters, digits, `.`, `_`, `/` and `-`; no `..` or `.git` segment; not starting with `-` or `/`; not empty | Folder of the ADRs (§5.3) | The skills' text |
+| `docs.adr_origin_from` | A positive integer; optional, no default | First ADR number that step K1 of `ticket check` checks; absent: every ADR | `ticket check`; `setup` never adds it |
 | `antagonist.mandatory` | `true` or `false` | Whether the Antagonist is mandatory (§5.4) | `setup` and `doctor` (the list rule of §5.11 and the warning below); the generated maestro definition (§5.11); `guard-pr-draft` (§7.6); the skills' text |
-| `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | Nothing |
-| `test_lint.paths` | A list of globs | Where those patterns are forbidden | Nothing |
+| `test_lint.forbidden_patterns` | A list of regular expressions that compile | Patterns forbidden in tests | `ticket check` (step `C8`) |
+| `test_lint.paths` | A list of globs | Where those patterns are forbidden | `ticket check` (step `C8`) |
 
 **Invalid input.** An absent or invalid key takes its default; the others keep their values. For an invalid one, `setup` prints and `doctor` warns `.maestro/config.yaml: workflow.<key> must be <expected>: using the default`. A block that should be a mapping and is not is reported as `.maestro/config.yaml: <block> not completed: <reason>`. With an empty `maestro.subagents`, `mandatory: true` together with `agents.antagonist.enabled: false` is also reported.
 
@@ -580,7 +584,7 @@ sequenceDiagram
     M->>W: records the plan in AUDIT.md (## Orchestration plan)
     Note over E,X: never talk to each other, everything goes through the Maestro
     Note over M,X: Antagonist mandatory by default, if optional and skipped the human approval closes the gate (§5.4)
-    loop until APPROVED (max. 3 rounds)
+    loop until APPROVED (max. 3 rounds since the delivery's last approval)
         M->>W: writes delegations/NNN-executor-brief.md
         M->>E: NEW session + briefing
         E->>W: writes/updates docs + docs/adr/NNNN-*.md + adr/000-index
@@ -688,7 +692,7 @@ A `<placeholder>` left from a template is not filled. A skip or override of anot
 
 - **Review:** each comment goes through analysis, clarification and, if confirmed, correction. Everything is recorded in `QUESTIONS.md` and `LOGBOOK.md` with the why.
 - **Merge:** the deploy to STG/PROD only happens after the merge.
-- **Sentinel:** documented procedure (part of the `ticket-verify` skill; the separate guide is not written yet), **no daemon**, scheduled with Claude Code's mechanisms (`/loop` or a scheduled task) every 15 min, looking for problems tied to the merge that did not show up in DEV. Each run is a new session. It is not one of the 3 standard agents.
+- **Sentinel:** documented procedure (part of the `ticket-verify` skill and of the [operating guide](operating-guide.md#scheduling-the-sentinel)), **no daemon**, scheduled with Claude Code's mechanisms (`/loop` or a scheduled task) every 15 min, looking for problems tied to the merge that did not show up in DEV. Each run is a new session. It is not one of the 3 standard agents.
 - **Closing:** a comment on the ticket with implementation, findings, evidence and results; the ticket goes to Done.
 
 ### 7.8 Security and context economy
@@ -760,7 +764,7 @@ This spec describes the flow, not the implementation. The relation with Maestro 
 | D14 | Sentinel without a daemon (part of `ticket-verify` + guide, scheduled with `/loop` or a scheduled task) | Avoid a permanent process; each run is a new session |
 | D15 | Deterministic registration of the agents via `config.yaml` → `.claude/agents/`: the three defaults, or the maestro and the `maestro.subagents` list, which replaces the other two entirely ([ADR 0021](../adr/0021-subagent-list-replaces-defaults.md)) | Reproducible model and tools per agent, with checksum and divergence detection |
 | D16 | Maestro as the **main agent** (`claude --agent maestro`), activated by explicit flag; do not define `"agent"` in `.claude/settings.json` | The restriction on whom the agent may delegate to only applies to the main agent (to be verified, L11/L12), and only it can talk to the human; the explicit flag does not hijack ordinary sessions |
-| D17 | Cheapest possible model per subagent (defaults `executor: sonnet`, `antagonist: sonnet`, `maestro: inherit`) and an **orchestration plan** with an escalation table, approved by the human before any delegation | Control cost: a larger model only at the human's explicit request; the approved plan is recorded in `AUDIT.md`; `guard-delegation-plan` enforces the record in part ([ADR 0024](../adr/0024-delegation-needs-recorded-plan.md)), and `ticket check` and `doctor` are to check it (not delivered) |
+| D17 | Cheapest possible model per subagent (defaults `executor: sonnet`, `antagonist: sonnet`, `maestro: inherit`) and an **orchestration plan** with an escalation table, approved by the human before any delegation | Control cost: a larger model only at the human's explicit request; the approved plan is recorded in `AUDIT.md`; `guard-delegation-plan` enforces the record in part ([ADR 0024](../adr/0024-delegation-needs-recorded-plan.md)), and `ticket check` (`D1`) and `doctor` check the recorded plan and the declared models ([ADR 0029](../adr/0029-ticket-check-judges-plan-and-model.md)) |
 
 **Correspondence with the design.** This spec uses **one** scheme, `D1…D17`. The design (`D-N`) appears only in the table below.
 
@@ -791,7 +795,7 @@ Things the conversation **did not resolve**, listed for the next analysis step. 
 | L6 | "Wayfinder" only has an operational definition (the block); its origin and the expected behavior when producing it are not specified; the Wayfinder is delivered by the Maestro (the Executor, at most, provides input). | Ambiguity for whoever implements it |
 | L7 | *Removed: out of scope (Claude-only design, D10).* | — |
 | L8 | *Resolved:* `CHANGES_REQUIRED` and `ESCALATE_TO_HUMAN` are now part of the Antagonist's contract (§5.4). | Determinism of the loop |
-| L9 | *Resolved (D14):* the Sentinel is a skill + guide, no daemon, scheduled with `/loop` or a Claude Code scheduled task. The procedure is in `ticket-verify`; the guide is not written yet. | Implementation |
+| L9 | *Resolved (D14):* the Sentinel is a skill + guide, no daemon, scheduled with `/loop` or a Claude Code scheduled task. The procedure is in `ticket-verify` and in the [operating guide](operating-guide.md#scheduling-the-sentinel). | Implementation |
 | L10 | **Reach of the `guard-fresh-session` hook** (§7.9; the only gap about it): it is feasible and delivered for `SendMessage` to a recorded `executor` or `antagonist`. Still to be verified: a person messaging a subagent from the interface, IDs after `claude --resume`, and the workflow, team and fork paths. Other agent types, including those of `maestro.subagents`, are not covered. | Enforcement of context isolation (RNF-13) |
 | L11 | **To be verified against the installed Claude Code:** default models (`sonnet`/`haiku`/`inherit`) and aliases; exact tool names (`Read`, `Grep`, `Glob`, `Bash`, `Agent(...)`); the `guard-fresh-session` hook (handled only in L10); `omitClaudeMd: true` in `executor`/`antagonist` and the absence of `memory`; `Agent(executor, antagonist)` and `AskUserQuestion` in the `maestro`'s `tools`; `Bash` in the `antagonist`'s `tools`; and whether any mechanism can keep the Antagonist read-only when running `Verification` (none is delivered for `Bash`, §5.11). | Avoid a nonexistent name in the agent registry (§5.11) and enforcement that is only apparent |
 | L12 | *Decided (D16):* the Maestro is the main agent (`claude --agent maestro`). To be verified: that `Agent(executor, antagonist)` restricts delegation in the main agent. `guard-fresh-session` is delivered, with the limits of L10. | Defines where the Maestro's rules actually take effect |

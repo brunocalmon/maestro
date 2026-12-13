@@ -25,7 +25,7 @@ describe("maestro ticket status", () => {
   it("prints the Wayfinder of the ADR, line for line", () => {
     repo = makeTicketRepo();
     git(repo.project, "checkout", "-b", "feat/tkt-1-phase7");
-    seedTicket(repo, { entries: DONE_5_6_NOW_7, block: PROMPT });
+    seedTicket(repo, { status: "IMPLEMENTING", entries: DONE_5_6_NOW_7, block: PROMPT });
     const r = status();
     expect(r.exitCode).toBe(0);
     expect(r.output).toBe(

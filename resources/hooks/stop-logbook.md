@@ -3,7 +3,8 @@ kind: hook
 name: stop-logbook
 description: >-
   With the ticket workflow on, blocks the end of a turn once when work on a
-  ticket branch is not recorded in the ticket's LOGBOOK.md.
+  ticket branch is not recorded in the ticket's LOGBOOK.md, or when its last
+  entry has no valid Records line.
 event: stop
 blocking: true
 self_check:
@@ -13,7 +14,9 @@ self_check:
 ## Why this exists
 
 What is not documented did not happen. The ticket's `LOGBOOK.md` is what lets
-the next session restart from zero.
+the next session restart from zero. Each entry also says which documents it
+produced: `- Records: <path>, <path>` (existing files) or `- Records: none: <reason>`.
+The last `Records:` line of an entry is the one judged.
 
 The rules are in the `maestro guard stop-logbook` command; this script only calls it.
 When `maestro` cannot be found or the call fails, the turn ends with a

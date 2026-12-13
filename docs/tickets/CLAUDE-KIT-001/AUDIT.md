@@ -559,3 +559,181 @@ Approved by the human in chat on 2026-12-09 ("Aceito todas as recomendações": 
 - Gate question 1 (2026-12-09): the human answered "A": ADR 0026 accepted as written, the three principles confirmed as his own. Status ACCEPTED in the ADR, `docs/adr/README.md` and `adr/000-index.md`.
 - Gate decisions (2026-12-09), human: "eu já disse que eu aceito tudo, como escrito": ADRs 0025 and 0027 ACCEPTED (0026 earlier); FIND-INT-018, 064, 065, 066 and the PROGRESS.yaml FOLLOW-UP marked fixed and archived; the relaxed assertion in `tests/setup-delivers-templates.test.ts` accepted as is; FIND-INT-067 opened for the silent pattern fallback; working agreement 15 not promoted (left as written, no change). Next: `gh pr ready` and notify.
 - Gate decision (2026-12-09), human: "opção B": working agreement 15 promoted to a product rule (ADR 0026, METHODOLOGY rule 15, FIND-INT-063); docs only, the check and the skill text stay for the next phase.
+
+## Orchestration plan — Phase 8c, records flow (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 ("Aprovo a alternativa A, abra o FIND-INT-078. Sem opus, minha quota n aguenta."): alternative A, sonnet only, no opus.
+
+**Scope:** items 1 to 7 of the 8c scope in `NEXT-SESSION.md`. The rest of the RFC is ticket 2.
+
+| Step | Work | Who | Route |
+| --- | --- | --- | --- |
+| 108 | Re-check C-1 and C-13 of 106 on the current `docs migrate` (read only) | antagonist, sonnet | native subagent |
+| 109 | Tests first, then ADR 0028 amendment, `maestro docs new`, `maestro docs status` | executor, sonnet | native subagent |
+| 110 | Tests first, then `Records:` field, `ticket check` rule, ADR-origin and PRD-link WARNs, `stop-logbook`, skill text (`grilling`, `ticket-init`, `ticket-analyze`, `delegate`) | executor, sonnet | native subagent |
+| 111 | Tests first, then alias (`.maestro/state/user.yaml`, document metadata), `setup` exit 1 outside Claude Code, compatibility matrix in `docs/workflow/` | executor, sonnet | native subagent |
+| 112 | Tests first, then `setup` refresh of a never-edited seeded agent text (FIND-INT-035, 071), skills step name clash (FIND-INT-073, only if small), the single version bump | executor, sonnet | native subagent |
+| 113 | Antagonist on 109 to 112 | antagonist, sonnet | native subagent |
+
+- Sequential: every step touches `src/` or `resources/` and the version bump is single. The maestro re-runs `npm run verify` after each step.
+- A step that reaches about two thirds of its context stops and returns what it did.
+- Findings opened in this phase: FIND-INT-078 (versioned maestro state, empty code graph).
+- Temporary files only through `maestro task tmp new`. No Co-Authored-By trailer and no mention of an AI in commits or PRs.
+
+## Round 1 — Phase 8c step 108, re-check of C-1 and C-13 (2026-12-12)
+
+Antagonist 108 (sonnet, read only): C-1 and C-13 fixed in every case a real interruption produces (criteria 1 to 3, 5 to 8 PASS). Verdict CHANGES_REQUIRED on two WARN: criterion 4 (an unstaged edit to a non-markdown moved file or a skeleton file is accepted on resume) and criterion 9 (ADR 0028 line 218 says M8 checks links, it checks loose folders only; line 206 "anything else is refused" is wider than the check). Rule 14c: each WARN is fixed or accepted by the human. See `delegations/108-antagonist-result.md`. Waiting for the human's decision.
+- Decision on round 1 (2026-12-12), human: "a": option A, both WARN are fixed. The fix of `earlierRun` with tests and the ADR 0028 wording join step 109 (executor, sonnet); step 113 reviews them. No change of model or number of steps.
+- Correction to the 8c plan (2026-12-12, maestro): `npm run build` refuses a changed `src/` or `resources/` without a version bump, so `npm run verify` cannot run between steps while the bump stays single. Steps 109 to 111 are verified with `npx tsc` and `npx vitest run`; step 112 bumps the version and runs `npm run verify`.
+- Scope note (2026-12-12, maestro): `grilling` is a third-party skill that `setup` reinstalls, so item 4 does not edit it; its rules go in `ticket-init` and `ticket-analyze`, which open it. An `extends` of skills is ticket 2.
+
+## Orchestration plan — Phase 8c, correction round 2 (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A, after the step 113 verdict).
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 114 | executor, native subagent | sonnet | `delegations/113-antagonist-result.md` and the brief | tests first, fixes for F1 to F5 and F7 to F9, FIND-INT-079 for F6, version 2.1.111, `npm run verify` green |
+| 115 | antagonist, native subagent, read only | sonnet | the diff of 114 | verdict on F1 and on the fixed warnings only |
+
+Sequential. A step reaching about two thirds of its context stops and returns.
+
+## Orchestration plan — Phase 8c, correction round 3 (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A, after the step 115 verdict).
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 116 | executor, native subagent | sonnet | `delegations/115-antagonist-result.md` and the brief | tests first, fixes for A1 and A3 to A6, the early listing of A2 removed, version 2.1.112, `npm run verify` green |
+
+No third antagonist round: the orchestrator reproduces A1 and A2 itself after the step.
+
+## Orchestration plan — Phase 8 gate (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A). The same answer accepts ADR 0028 and FIND-INT-062, 063 and 068.
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| gate | maestro, no subagent | session model | the findings and ADR 0028 | acceptances recorded, findings archived, `setup` run here, gate rule, next-session prompt |
+
+**Decision:** on 2026-12-12 the human chose to run `maestro setup` on this repository only after the merge, from the main checkout; the gate may pass with that item declared pending (exception to methodology rule 16 for Phase 8).
+
+## Orchestration plan — Phase 8, step 117 (2026-12-12)
+
+**Decision:** approved by the human on 2026-12-12 (alternative A).
+
+| Step | Agent | Model | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 117 | executor, native subagent | sonnet | `delegations/117-executor-brief.md` | the operating guide with the section "How the Maestro delegates", commands run in temporary repositories, the result of Phase 8 criteria 2 and 3 |
+
+The maestro then checks the result by repeating the main commands. No antagonist in this step; Phase 9 carries its verdict.
+
+## Orchestration plan — Phase 8, step 118 and the PR (2026-12-12)
+
+| Agent | Profile and model | Route | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 118 | `executor`, sonnet (small, well-bounded code fix) | native subagent | `delegations/118-executor-brief.md` | the fix of FIND-INT-084 with tests |
+| maestro | this session | — | the result | check, gate 8, push, draft PR |
+
+**Decision:** approved by the human (2026-12-12): fix the installation, then, without asking again, close the Phase 8 gate and open the PR. The maestro opens it as a draft, because Phase 9 and FIND-INT-086 are open. No merge.
+
+## Orchestration plan — Phase 9, to `gh pr ready` (2026-12-12)
+
+| Agent | Profile and model | Route | Receives | Returns |
+| --- | --- | --- | --- | --- |
+| 119 | `executor`, sonnet (bounded code change) | native subagent | `delegations/119-executor-brief.md` | global criterion 9 implemented, with tests |
+| 120 | `antagonist`, sonnet (reads and judges) | native subagent | nine criteria, the code diff, the evidence | verdict |
+| fixes | `executor`, sonnet | native subagent | the findings | fix; at most 3 rounds of verdict |
+| 121 | `executor`, sonnet (one workflow file) | native subagent, in parallel with 119 | `delegations/121-executor-brief.md` | short coverage comment in the CI, no ANSI, updated in place |
+| 122 | `executor`, sonnet (documentation; fix of round 1) | native subagent | `delegations/122-executor-brief.md` | spec and matrix agree with the code; non-blocking findings recorded |
+| maestro | this session | — | the results | evidence, matrix, final report, CI, `gh pr ready` |
+
+**Decision:** approved by the human (2026-12-12, "concordo"): implement criterion 9, run the antagonist and mark PR 13 ready when it approves. Stop only for a decision the verdict asks of the human or after 3 rounds. No merge.
+
+Row 121 was added on 2026-12-12 at the human's request ("urgente ... tem como consertar isso rapido não em paralelo por um subagent?"): the CI pasted the whole test output into a new PR comment on every run.
+
+## Round 1 — verification (Phase 9, delegation 120, 2026-12-12)
+
+Result: `delegations/120-antagonist-result.md`. Criterion 9 is not met as written (F1,
+human decision), the spec and matrix contradict the code (F2), ADR 0029 waits for the
+human (F3) and the maestro's records and evidence are pending (F4). Fix of F2 and the
+record of the non-blocking findings: step 122.
+
+VERDICT: REJECTED
+
+## Orchestration plan — Phase 9, the 14 checks of criterion 9 (2026-12-12)
+
+| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+| --- | --- | --- | --- | --- | --- |
+| executor | step 123: record checks 6 and 11 to 14, the cut-off, ADR 0030 | brief 123, FIND-INT-091, `src/ticket/check.ts` | sonnet | sonnet | the behaviour is specified; haiku is weak for this many rules |
+| executor | step 124: wiki and repository checks 1 to 5 and 7 to 10, docs | brief 124, result of 123 | sonnet | sonnet | same; after 123 because both change the same file |
+| antagonist | step 125: round 2 of at most 3, read only | nine criteria, the diff, the evidence | sonnet | sonnet | reads and judges |
+
+**Decision:** approved by the human (2026-12-12, "aprovo"), with option A: `FAIL` as the task prompt asks from a delegation number recorded in the ticket, `WARN` before it. Native subagents. Commit and push to `feat/CLAUDE-KIT-001`. No merge.
+
+## Round 2 — verification (Phase 9, delegation 125, 2026-12-13)
+
+Result: `delegations/125-antagonist-result.md`. Fixes: step 126, inside the approved plan.
+One round is left.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Criterion 9, the 14 checks with tests | FAIL | All exist with tests. `C4` passes vacuously (F3); `C6` accepts a superseded approval (F4) |
+| 2 | Checks right at the edges; effect on existing tickets documented | FAIL | False `FAIL` on sound records (F1, F2, F5), false `OK` on broken ones (F3, F4) |
+| 3 | Documents, skills, router and help say what the code does | FAIL | Delegate skill contradicts `C6` (F1); RF-08 row and `doctor --help` (F6) |
+| 4 | Decisions in `docs/adr/`, one subject each; findings recorded | WARN | ADR 0030 holds two subjects; its extension was not put to the human |
+| 5 | Setup, agents, config and hooks | PASS | `verify` and hook tests green; `setup` in an empty project works |
+| 6 | Claude-only cleanup and history | PASS | Phase 1 search repeated: 59 lines, no unjustified hit |
+| 7 | Delegation discipline and task wiki | PASS | Only `FAIL` is the expected `C11` of step 125 |
+| 8 | `npm run verify` green; tests real | PASS | 206 files, 2218 tests; tree clean afterwards |
+| 9 | Phase 9, items 1 to 4 | WARN | Matrix not final (F6); the upgrade path was never run (F2) |
+
+VERDICT: CHANGES_REQUIRED
+
+## Round 3 — verification (Phase 9, delegation 127, 2026-12-13)
+
+Result: `delegations/127-antagonist-result.md`. This was the last of the 3 rounds: the next
+step is the human's decision. The contract and the definition of critical were fixed in the
+briefing, agreed with the human.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | `ticket init`, `status`, `check` and `doctor`, the 14 checks, tests | PASS | `verify` green; `setup`, `init` and `check` in a temporary project: 29 OK, 1 WARN, 0 FAIL |
+| 2 | Checks right at the edges | FAIL | B1: F1 only partly closed |
+| 3 | Documents, skills, router and help say what the code does | WARN | B2 |
+| 4 | Decisions in `docs/adr/`; findings recorded | PASS | ADR 0030 and 0031 accepted; `K1` and `K2` OK |
+| 5 | Setup, agents, config, hooks | PASS | A re-run did not overwrite changed templates |
+| 6 | Claude-only cleanup and history | PASS | Phase 1 search repeated, no unjustified hit |
+| 7 | Delegation discipline and task wiki | PASS | Only the expected `FAIL` of `C6` and `C11` |
+| 8 | `verify` green; tests real, nothing written into the repository | PASS | 2233 passed |
+| 9 | Phase 9, items 1 to 4 | WARN | Item 3: RF-10 contradicts the `C6` row (B2) |
+
+Escalated to the human after the 3 rounds. The next verdict line was written by maestro, not by
+the antagonist. On 2026-12-13 the human chose option A ("A"): fix B1 and B2 with the executor
+(step 128, sonnet), with the round count restarting at each approval of the delivery, then one
+more round of the antagonist (step 129, sonnet) limited to those points.
+
+VERDICT: ESCALATE_TO_HUMAN
+
+The antagonist's verdict on round 3:
+
+VERDICT: CHANGES_REQUIRED
+
+## Round 4 — verification (Phase 9, delegation 129, 2026-12-13)
+
+Result: `delegations/129-antagonist-result.md`. Extra round authorised by the human after the
+escalation in round 3, limited to its two blocking findings.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | `ticket init`, `status`, `check` and `doctor` unchanged, with tests | PASS | Round 3, unchanged; `verify` green |
+| 2 | B1 closed | PASS | All cases reproduced with the built CLI |
+| 3 | B2 closed, consistent statements | PASS | No leftover sentence denies the round check |
+| 4 | ADR 0030 states rule, origin, approval | PASS | Rule, date and origin under Status |
+| 5 | Setup, agents, config, hooks | PASS | Round 3, unchanged |
+| 6 | Claude-only cleanup and history | PASS | Round 3, unchanged |
+| 7 | Delegation discipline and task wiki | PASS | Only the expected `FAIL` of `C6` and `C11` |
+| 8 | `verify` green; real tests | PASS | 206 files, 2239 tests; tree clean afterwards |
+| 9 | End-to-end log matches the build; matrix agrees on `C6` | PASS | Rows RF-10 and `C6` agree; see observation 1 |
+
+VERDICT: APPROVED
