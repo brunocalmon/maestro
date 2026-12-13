@@ -1348,3 +1348,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - `FINAL-REPORT.md` added and linked; `NEXT-SESSION.md` updated. Push, PR body, CI and ready follow.
 - Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md
+
+## 2026-12-13 — Headings of the Phase 9 rounds corrected to the kit's format
+
+- `guard-pr-draft` refused `gh pr ready`: it reads only `## Round N — verification`, and the four rounds were headed "Phase 9 verification". Only the four headings changed; tables and verdicts did not.
+- Noticed: `ticket check` accepts any delivery name and the guard only that one. Not filed yet; candidate for ticket 2.
+- Records: docs/tickets/CLAUDE-KIT-001/AUDIT.md

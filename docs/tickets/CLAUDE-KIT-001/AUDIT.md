@@ -652,7 +652,7 @@ The maestro then checks the result by repeating the main commands. No antagonist
 
 Row 121 was added on 2026-12-12 at the human's request ("urgente ... tem como consertar isso rapido não em paralelo por um subagent?"): the CI pasted the whole test output into a new PR comment on every run.
 
-## Round 1 — Phase 9 verification (delegation 120, 2026-12-12)
+## Round 1 — verification (Phase 9, delegation 120, 2026-12-12)
 
 Result: `delegations/120-antagonist-result.md`. Criterion 9 is not met as written (F1,
 human decision), the spec and matrix contradict the code (F2), ADR 0029 waits for the
@@ -671,7 +671,7 @@ VERDICT: REJECTED
 
 **Decision:** approved by the human (2026-12-12, "aprovo"), with option A: `FAIL` as the task prompt asks from a delegation number recorded in the ticket, `WARN` before it. Native subagents. Commit and push to `feat/CLAUDE-KIT-001`. No merge.
 
-## Round 2 — Phase 9 verification (delegation 125, 2026-12-13)
+## Round 2 — verification (Phase 9, delegation 125, 2026-12-13)
 
 Result: `delegations/125-antagonist-result.md`. Fixes: step 126, inside the approved plan.
 One round is left.
@@ -690,7 +690,7 @@ One round is left.
 
 VERDICT: CHANGES_REQUIRED
 
-## Round 3 — Phase 9 verification (delegation 127, 2026-12-13)
+## Round 3 — verification (Phase 9, delegation 127, 2026-12-13)
 
 Result: `delegations/127-antagonist-result.md`. This was the last of the 3 rounds: the next
 step is the human's decision. The contract and the definition of critical were fixed in the
@@ -719,7 +719,7 @@ The antagonist's verdict on round 3:
 
 VERDICT: CHANGES_REQUIRED
 
-## Round 4 — Phase 9 verification (delegation 129, 2026-12-13)
+## Round 4 — verification (Phase 9, delegation 129, 2026-12-13)
 
 Result: `delegations/129-antagonist-result.md`. Extra round authorised by the human after the
 escalation in round 3, limited to its two blocking findings.
