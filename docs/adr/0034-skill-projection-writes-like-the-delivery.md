@@ -14,7 +14,8 @@ Origin: the audit of this ticket (result 004).
 ## Context
 
 `projectSkills` (`src/skills/project.ts`) copies `.agents/skills/<name>` into
-`.claude/skills/<name>` and does not look for links in the destination. Reproduced
+`.claude/skills/<name>`. It already keeps a copy that was edited or has no record,
+but it does not look for links in the destination. Reproduced
 on 2026-12-13: with `.claude` linking outside the project the skill is written
 there, and a recorded destination that is itself a link is replaced by a folder.
 

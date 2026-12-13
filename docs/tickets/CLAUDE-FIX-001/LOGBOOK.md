@@ -52,3 +52,10 @@ Append-only. This page belongs to the Maestro.
 
 - The human rejected the split: everything is done in this ticket, one problem at a time, in an order of priority set by the Maestro. This takes the other option offered: fix the items and run audit round 5.
 - Records: `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`
+
+## 2026-12-13 — points 1 to 6 closed, audit round 5 delegated
+
+- Point 1 was reproduced with the built `projectSkills` in the task temporary folder: it writes outside the project through a linked `.claude` and turns a recorded linked skill folder into a real one. ADR 0034 proposed. No code changed.
+- Points 2 to 6 fixed, one commit each.
+- Delegated round 5 to the antagonist (sonnet, new session, briefing 005). The contract C1 to C6 is that of briefing 001; the task, the context and one reading note name ADR 0034.
+- Records: `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/adr/0034-skill-projection-writes-like-the-delivery.md`, `docs/tickets/CLAUDE-FIX-001/delegations/005-antagonist-brief.md`
