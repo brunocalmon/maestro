@@ -95,3 +95,8 @@ Append-only. This page belongs to the Maestro.
 - ADR index: the range of ADRs without a spec number now ends at 0034 (observation 9 of result 006).
 - Next: audit round 7, on the human's word.
 - Records: `docs/adr/0033-setup-refreshes-unedited-templates.md`, `docs/adr/README.md`, `docs/tickets/CLAUDE-FIX-001/OVERVIEW.md`, `docs/tickets/CLAUDE-FIX-001/REQUIREMENTS.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`
+
+## 2026-12-13 — audit round 7 delegated
+
+- The human authorized round 7. Briefing 007 is the briefing 006 unchanged, contract included.
+- Records: `docs/tickets/CLAUDE-FIX-001/delegations/007-antagonist-brief.md`
