@@ -689,3 +689,23 @@ One round is left.
 | 9 | Phase 9, items 1 to 4 | WARN | Matrix not final (F6); the upgrade path was never run (F2) |
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 3 — Phase 9 verification (delegation 127, 2026-12-13)
+
+Result: `delegations/127-antagonist-result.md`. This was the last of the 3 rounds: the next
+step is the human's decision. The contract and the definition of critical were fixed in the
+briefing, agreed with the human.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | `ticket init`, `status`, `check` and `doctor`, the 14 checks, tests | PASS | `verify` green; `setup`, `init` and `check` in a temporary project: 29 OK, 1 WARN, 0 FAIL |
+| 2 | Checks right at the edges | FAIL | B1: F1 only partly closed |
+| 3 | Documents, skills, router and help say what the code does | WARN | B2 |
+| 4 | Decisions in `docs/adr/`; findings recorded | PASS | ADR 0030 and 0031 accepted; `K1` and `K2` OK |
+| 5 | Setup, agents, config, hooks | PASS | A re-run did not overwrite changed templates |
+| 6 | Claude-only cleanup and history | PASS | Phase 1 search repeated, no unjustified hit |
+| 7 | Delegation discipline and task wiki | PASS | Only the expected `FAIL` of `C6` and `C11` |
+| 8 | `verify` green; tests real, nothing written into the repository | PASS | 2233 passed |
+| 9 | Phase 9, items 1 to 4 | WARN | Item 3: RF-10 contradicts the `C6` row (B2) |
+
+VERDICT: CHANGES_REQUIRED

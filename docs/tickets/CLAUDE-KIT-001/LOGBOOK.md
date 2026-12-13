@@ -1318,3 +1318,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `verify` green with 2233 tests; `ticket check` 25 OK, 5 WARN, 1 FAIL (`C6`, no approved round yet).
 - The briefing carries the contract agreed with the human: 9 criteria, F1 to F7, the definition of critical, and observations that lower no criterion.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-brief.md`
+
+## 2026-12-13 — Step 127: round 3 says CHANGES_REQUIRED; stopped for the human
+
+- F2 to F7 closed. B1 (critical, confirmed in `src/ticket/record-checks.ts`): the 3-round count of `C6` never restarts, so sound rounds fail from the fourth phase or reopening on. B2: operating guide and RF-10 still say nothing checks the rounds.
+- Four observations, none lowering a criterion.
+- Three rounds used: nothing is fixed, pushed or marked ready until the human decides.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md`, `AUDIT.md`
