@@ -91,3 +91,6 @@ check: 29 OK, 1 WARN, 0 FAIL
 $ maestro doctor
 WARN   configuration — AGENTS.md has no "## Agent skills" section — run /setup-matt-pocock-skills
 [exit 0]
+
+Note on the 2026-12-13 repeat: its existing project had no `docs/notes/` folder, so it has no
+`S1` warning and counts 29 OK, 1 WARN. It does not repeat the first run exactly.

@@ -1337,3 +1337,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Round count restarts at each sound approval; operating guide and RF-10 corrected; version 2.1.118; `verify` green with 2239 tests.
 - Step 129: one more antagonist round, limited to B1 and B2, as the human authorised.
 - Records: docs/tickets/CLAUDE-KIT-001/delegations/128-executor-result.md, docs/tickets/CLAUDE-KIT-001/delegations/129-antagonist-brief.md
+
+## 2026-12-13 — Step 129: APPROVED
+
+- Nine criteria PASS, no blocking finding. Five observations, listed in the result; the difference in the repeated end-to-end run is noted in its log.
+- Next: push, final report, PR body, CI, ready for review. No merge.
+- Records: docs/tickets/CLAUDE-KIT-001/delegations/129-antagonist-result.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md, docs/tickets/CLAUDE-KIT-001/e2e-phase9.txt

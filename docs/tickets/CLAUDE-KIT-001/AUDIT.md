@@ -718,3 +718,22 @@ VERDICT: ESCALATE_TO_HUMAN
 The antagonist's verdict on round 3:
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 4 — Phase 9 verification (delegation 129, 2026-12-13)
+
+Result: `delegations/129-antagonist-result.md`. Extra round authorised by the human after the
+escalation in round 3, limited to its two blocking findings.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | `ticket init`, `status`, `check` and `doctor` unchanged, with tests | PASS | Round 3, unchanged; `verify` green |
+| 2 | B1 closed | PASS | All cases reproduced with the built CLI |
+| 3 | B2 closed, consistent statements | PASS | No leftover sentence denies the round check |
+| 4 | ADR 0030 states rule, origin, approval | PASS | Rule, date and origin under Status |
+| 5 | Setup, agents, config, hooks | PASS | Round 3, unchanged |
+| 6 | Claude-only cleanup and history | PASS | Round 3, unchanged |
+| 7 | Delegation discipline and task wiki | PASS | Only the expected `FAIL` of `C6` and `C11` |
+| 8 | `verify` green; real tests | PASS | 206 files, 2239 tests; tree clean afterwards |
+| 9 | End-to-end log matches the build; matrix agrees on `C6` | PASS | Rows RF-10 and `C6` agree; see observation 1 |
+
+VERDICT: APPROVED
