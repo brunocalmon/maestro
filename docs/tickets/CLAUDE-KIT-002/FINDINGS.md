@@ -28,6 +28,16 @@ One block per finding, under the matching section:
 
 None.
 
+### F-07 — `config sync` corrupts a config that is not UTF-8
+
+| Field | Value |
+|---|---|
+| Type | `BLOCKER` |
+| Evidence | delegation 008: a Latin-1 config is written with exit 0 and its bytes `0xE7`, `0xE3`, `0xE9` replaced by U+FFFD |
+| Needs a new ticket? | No |
+| Order relative to the merge | Pre-merge |
+| Instructions | refuse to write when the bytes are not valid UTF-8, with a test on bytes; then one more verification round, which needs the human's word |
+
 ## Out-of-Scope Bug Findings
 
 None.

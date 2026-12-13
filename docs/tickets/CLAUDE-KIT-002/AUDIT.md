@@ -72,3 +72,21 @@ VERDICT: CHANGES_REQUIRED
 Delegation 006, antagonist, sonnet. One reproduced defect: precision lost in values `config sync` must not touch. It goes to a new executor briefing.
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 4 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | `config sync` behaves as ADR 0035 | `FAIL` |
+| 2 | `context` behaves as ADR 0036 | `WARN` |
+| 3 | The hook behaves as ADR 0037 | `PASS` |
+| 4 | No data loss | `FAIL` |
+| 5 | Edge cases and failure modes | `WARN` |
+| 6 | No regression | `PASS` |
+| 7 | Tests use real data and would fail | `PASS` |
+| 8 | GREEN minimal, in style, in scope | `PASS` |
+| 9 | Traceability, verify, version | `PASS` |
+
+Delegation 008, antagonist, sonnet. One reproduced defect: a config that is not UTF-8 is corrupted on write. Third verification round without approval (Rounds 2 to 4): taken to the human; nothing more is delegated until they decide.
+
+VERDICT: CHANGES_REQUIRED

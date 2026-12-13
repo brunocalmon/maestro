@@ -101,3 +101,9 @@
 - Delegation 007: RED 11 failures, GREEN, `npm run verify` 2410 tests, version 2.1.124. F-06 extended.
 - Delegation 008 (antagonist, sonnet, same criteria as delegation 004) is the third and last verification round; no verdict yet.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/007-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/008-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`
+
+## 2026-12-13 — round limit reached; waiting for the human
+
+- Delegation 008: `CHANGES_REQUIRED` (F-07). Verification used its three rounds without approval; the maestro stops and asks.
+- Phase 2 stays in progress; PR 16 stays draft.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/008-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`
