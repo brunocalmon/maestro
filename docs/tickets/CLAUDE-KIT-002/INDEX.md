@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-002
 mode: full
-status: APPROVED
+status: IMPLEMENTING
 updated: 2026-12-13
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-13
 
 > Every page of this Wiki is linked here with a description; a page outside this table counts as nonexistent.
 
-**Task status:** `APPROVED`. Analysis audited and approved; implementation next.
+**Task status:** `IMPLEMENTING`. Analysis approved; implementation in progress.
 **MODE:** FULL
 
 ## Pages

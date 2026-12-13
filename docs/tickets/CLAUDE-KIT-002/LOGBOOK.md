@@ -55,3 +55,9 @@
 
 - Phase 1 (analysis) done. `full` mode: the branch is pushed and a draft PR opened.
 - Records: `docs/tickets/CLAUDE-KIT-002/PROGRESS.yaml`
+
+## 2026-12-13 — phase 2 started; implementation delegated
+
+- `status` `APPROVED` to `IMPLEMENTING`. Test seams taken as recommended (approved in advance).
+- Delegation 003 (executor, sonnet) implements ADRs 0035 to 0037 test first; no result yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/delegations/003-executor-brief.md`

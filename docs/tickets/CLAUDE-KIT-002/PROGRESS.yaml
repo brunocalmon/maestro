@@ -5,3 +5,6 @@ entries:
   - phase: 1
     category: analysis
     status: done
+  - phase: 2
+    category: implementation
+    status: in-progress
