@@ -150,3 +150,8 @@ Append-only. This page belongs to the Maestro.
 
 - CI of PR 15 passed (`test`). The human approved: status `VERIFYING`, commit, push and PR 15 ready for review.
 - Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`
+
+## 2026-12-13 — PR 15 stays draft
+
+- Correction of the entry above: `gh pr ready 15` was refused by `guard-pr-draft`. In mode full it needs a `## Round N — verification` section in `AUDIT.md` ending in `VERDICT: APPROVED`, and there is none.
+- Records: `docs/tickets/CLAUDE-FIX-001/LOGBOOK.md`
