@@ -48,10 +48,9 @@ in both cases no separate projection source fills that folder.
   `.agents/skills/<name>` exists and is not the same real folder as
   `.claude/skills/<name>`. The projection fills that folder: the delivery writes
   nothing there and reports as kept each file that is not the shipped one.
-- When both paths are one real folder, it is not a projection: the delivery
-  applies the rule above, and `projectSkills` neither reports the folder nor keeps
-  an entry for it in `projections`, so an earlier entry is dropped and `doctor`
-  has nothing to compare.
+- When both paths are one real folder, there is no separate source and the
+  delivery applies the rule above. What the projection does there is decided by
+  [ADR 0034](0034-skill-projection-writes-like-the-delivery.md).
 - An absent file that the rule allows is written and recorded.
 - A file equal to the shipped one is left, and recorded with that checksum even
   when the record holds an older one.
@@ -71,9 +70,7 @@ in both cases no separate projection source fills that folder.
   back into files nobody edited. A project whose `.claude` links outside it
   receives no new workflow skill, only the report; one whose `.claude` links to
   another folder inside it is never refreshed either. A project with its own
-  source for a workflow skill gets no new text for it. A skill of any origin whose
-  two paths are one folder loses its `projections` entry, which only served to
-  tell a copy from an edit.
+  source for a workflow skill gets no new text for it.
 
 ## Validation criteria
 

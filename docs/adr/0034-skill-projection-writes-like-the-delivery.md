@@ -28,25 +28,30 @@ there, and a recorded destination that is itself a link is replaced by a folder.
 
 ## Decision
 
-The skill projection creates a skill folder only when its real location is inside
-the project, and replaces one only when no symbolic link is in its path or inside
-it.
+The skill projection writes only a copy that it may write: a folder separate from
+its source, created only when its real location is inside the project and
+replaced only when no symbolic link is in its path or inside it.
 
-- A folder it may not write is left byte for byte, listed as skipped, and keeps
-  its entry in `projections`.
+- A destination that is the source itself is not a copy: nothing is written or
+  reported, and `projections` keeps no entry for it, so `doctor` has nothing to
+  compare. This is the case of `.agents` linking to `.claude`.
+- A copy it may not write is left byte for byte, listed as skipped, and keeps its
+  entry in `projections`.
 
 ## Consequences / trade-offs
 
 - **Gained:** `setup` writes no skill outside the project and removes no link.
 - **Paid:** someone who linked a skill folder on purpose gets no new text for it,
-  only the report.
+  only the report. A skill of any origin whose two paths are one folder loses its
+  `projections` entry, which only served to tell a copy from an edit.
 
 ## Validation criteria
 
 Tests with real temporary folders: `.claude` linking outside the project receives
 nothing; a recorded destination that is a link stays a link with its content; a
 `.claude` linking to another folder inside the project receives an absent skill
-and has none replaced.
+and has none replaced. With `.agents` linking to `.claude`, two runs report
+nothing and `projections` holds no entry for those folders.
 
 ## Contracts and payloads
 
