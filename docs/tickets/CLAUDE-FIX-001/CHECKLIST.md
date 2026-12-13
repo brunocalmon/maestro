@@ -1,6 +1,6 @@
 # Checklist — open points of the analysis
 
-One point at a time, in this order, one commit each. Source: result 004.
+One point at a time, in this order, one commit each. Sources: results 004 and 005.
 
 | # | Priority | Point | State |
 |---|---|---|---|

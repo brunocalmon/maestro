@@ -72,3 +72,9 @@ Append-only. This page belongs to the Maestro.
 - A sentence of ADR 0033 was truncated by the edit of point 10 and restored in the following commit.
 - Next: audit round 6, on the human's word.
 - Records: `docs/adr/0033-setup-refreshes-unedited-templates.md`, `docs/adr/0034-skill-projection-writes-like-the-delivery.md`, `docs/tickets/CLAUDE-FIX-001/OVERVIEW.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`
+
+## 2026-12-13 — records brought up to date
+
+- The script that updated the checklist and the next-session prompt had failed; both are updated now.
+- ADR 0034 gained the link to its origin (`ticket check` reported `WARN K1`).
+- Records: `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`, `docs/adr/0034-skill-projection-writes-like-the-delivery.md`
