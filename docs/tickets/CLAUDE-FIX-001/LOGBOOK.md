@@ -177,3 +177,13 @@ Append-only. This page belongs to the Maestro.
 
 - `ticket check`: 29 OK, 1 FAIL (C6). It stays until a new verification round ends in `APPROVED`.
 - Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`
+
+## 2026-12-13 — delegation 009, second verification
+
+- The human approved in advance every step to reach Ready for Review. Briefing 009 written.
+- Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/delegations/009-antagonist-brief.md`
+
+## 2026-12-13 — round 10 approved, PR 15 ready
+
+- Result 009: no `FAIL`, three `WARN`s, recorded and left for the human. Status `VERIFYING`; PR 15 goes to ready for review.
+- Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/delegations/009-antagonist-result.md`

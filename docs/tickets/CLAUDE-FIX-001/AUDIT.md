@@ -19,6 +19,8 @@
 **Date:** 2026-12-13 (row added at verification)
 **Decision:** approved by the human: one round; with no `FAIL`, record, commit, push and mark PR 15 ready. No merge.
 
+**Decision (2026-12-13, later):** the human approved in advance every step needed to reach Ready for Review, further verification rounds included. No merge.
+
 ## Round 1 — analysis
 
 | # | Criterion | Result | Evidence |
@@ -182,3 +184,22 @@ Result 008.
 | 9 | Traceability and acceptance criteria | `FAIL` | F3: no test checks what AC-02 asks |
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 10 — verification
+
+Result 009: no `FAIL`. The antagonist wrote `CHANGES_REQUIRED` from its old installed definition. The
+verdict here follows the rule the human decided (ADR 0032): with no `FAIL` the round is approved.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Completeness of requirements | `PASS` | AC-02 and AC-05 hold at `54c2bf7` |
+| 2 | Granularity and precision of the ADRs | `WARN` | ADR 0033 does not mention a file that cannot be written |
+| 3 | Rigor of contracts, schemas and payloads | `PASS` | result shape unchanged |
+| 4 | Concurrency, idempotency, data consistency | `PASS` | the record entry stays for a kept file |
+| 5 | Edge cases and failure modes | `PASS` | the read-only test passes |
+| 6 | Regression risk and overlaps | `WARN` | `docs/workflow/ticket-commands.md` still states the old `C6` rule |
+| 7 | Methodological conformance | `PASS` | real folders, no mocks |
+| 8 | Strict testability without mocks | `WARN` | the test's pattern misses the form "9 `PASS`" |
+| 9 | Traceability and acceptance criteria | `PASS` | `npm run verify`: 2280 tests passed |
+
+VERDICT: APPROVED
