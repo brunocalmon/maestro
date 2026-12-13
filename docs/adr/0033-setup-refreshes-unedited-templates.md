@@ -45,8 +45,10 @@ in both cases no separate projection source fills that folder.
   `.claude/skills/`. The rule holds for every part of `setup` that writes one:
   `deliverTemplates` and the docs layout (`createLayout`, `src/docs/init.ts`).
 - A workflow skill has a **separate projection source** when
-  `.agents/skills/<name>` exists and is not the same real folder as
-  `.claude/skills/<name>`. The projection fills that folder: the delivery writes
+  `.agents/skills/<name>` is a folder that the projection can copy (neither a link
+  nor holding one) and is not the same real folder as `.claude/skills/<name>`.
+  A source that the projection cannot copy does not count, so the delivery still
+  installs the skill. The projection fills that folder: the delivery writes
   nothing there and reports as kept each file that is not the shipped one.
 - When both paths are one real folder, there is no separate source and the
   delivery applies the rule above. What the projection does there is decided by
@@ -83,7 +85,8 @@ no entry. With `.agents` linking to `.claude`, a recorded and unedited older
 workflow skill is replaced, and after two runs neither `setup` nor `doctor`
 reports it as kept or diverged, by the full path and by the already configured
 one. A workflow skill with a separate projection source is unchanged and
-reported. The RF-02 row of
+reported; one whose source in `.agents/skills` is a link is installed by the
+delivery. The RF-02 row of
 `docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited files.
 
 ## Contracts and payloads
