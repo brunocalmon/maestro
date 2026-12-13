@@ -48,12 +48,12 @@ function grouped(id: string, what: string, findings: readonly Finding[], from: n
   return steps;
 }
 
-/** What the text says about the criteria: whether it has a table of 9, whether all are PASS, and its verdict lines. */
-function judge(lines: readonly string[]): { table: boolean; allPass: boolean; verdicts: string[] } {
+/** What the text says about the criteria: whether it has a table of 9, whether none is FAIL, and its verdict lines. */
+function judge(lines: readonly string[]): { table: boolean; noFail: boolean; verdicts: string[] } {
   const bare = (value: string): string => value.replace(/[*`]/g, "").trim();
   const verdicts: string[] = [];
   let table = false;
-  let allPass = false;
+  let noFail = false;
   let result: number | null = null;
   let rows = new Map<number, string>();
   let count = 0;
@@ -61,7 +61,7 @@ function judge(lines: readonly string[]): { table: boolean; allPass: boolean; ve
     const nine = count === 9 && rows.size === 9 && [1, 2, 3, 4, 5, 6, 7, 8, 9].every((n) => ["PASS", "WARN", "FAIL"].includes(rows.get(n) ?? ""));
     if (nine) {
       table = true;
-      allPass = [...rows.values()].every((v) => v === "PASS");
+      noFail = ![...rows.values()].includes("FAIL");
     }
     result = null;
     rows = new Map();
@@ -81,16 +81,16 @@ function judge(lines: readonly string[]): { table: boolean; allPass: boolean; ve
       count += 1;
     }
   }
-  return { table, allPass, verdicts };
+  return { table, noFail, verdicts };
 }
 
 /** Why a round or a result is not sound, or `""` when it is. */
-function unsound({ table, allPass, verdicts }: ReturnType<typeof judge>): string {
+function unsound({ table, noFail, verdicts }: ReturnType<typeof judge>): string {
   const problems: string[] = [];
   if (!table) problems.push("no table of 9 criteria, each PASS, WARN or FAIL");
   if (verdicts.length === 0) problems.push("no VERDICT: line");
   else if (!VERDICTS.includes(verdicts.at(-1)!)) problems.push(`VERDICT: is not ${VERDICTS.join(", ")}`);
-  else if (verdicts.at(-1) === "APPROVED" && table && !allPass) problems.push("APPROVED without 9 PASS");
+  else if (verdicts.at(-1) === "APPROVED" && table && !noFail) problems.push("APPROVED with a FAIL");
   return problems.join("; ");
 }
 

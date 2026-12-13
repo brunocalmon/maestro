@@ -1,6 +1,7 @@
 import { accessSync, constants, copyFileSync, lstatSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
+import { createsInside } from "../setup/write-rule.js";
 import { filesUnder, RESOURCES } from "../setup/templates.js";
 import { fail, git, ok, runSteps, type Outcome, type Step } from "../task/shell.js";
 import { FINDINGS_PARTS, KINDS, kindFolder, MIGRATE_HINT, ROOT_FILE, templateFolder, type DocsSettings, type Kind } from "./layout.js";
@@ -148,15 +149,18 @@ export function createLayout(top: string, docs: DocsSettings): Outcome {
   }
   steps.push(() => {
     const copied: string[] = [];
+    let outside = 0;
     const source = join(RESOURCES, "templates");
     for (const file of filesUnder(source)) {
       const to = join(top, template, file);
       if (taken(to)) continue;
+      if (!createsInside(top, `${template}/${file}`)) { outside++; continue; }
       mkdirSync(dirname(to), { recursive: true });
       copyFileSync(join(source, file), to, constants.COPYFILE_EXCL);
       copied.push(file);
       created.push(`${template}/${file}`);
     }
+    if (outside > 0) return ok("D3", `${template}/: ${outside} template files not written, the folder resolves outside the project`);
     return ok("D3", copied.length === 0 ? `${template}/ already present` : `${template}/ from the shipped ticket template (${copied.length} files)`);
   });
   steps.push(() => {

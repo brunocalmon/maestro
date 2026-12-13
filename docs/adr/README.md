@@ -30,6 +30,9 @@ The ADRs of this project. The rules below are decided in
 | 0029 | `ticket check` and `doctor` judge the orchestration plan and the declared models | ACCEPTED | Delegation, `maestro ticket` | [0029-ticket-check-judges-plan-and-model.md](0029-ticket-check-judges-plan-and-model.md) |
 | 0030 | `ticket check` judges the records, strictly from a delegation number on | ACCEPTED | Ticket records, `maestro ticket` | [0030-ticket-check-judges-records-with-a-cut-off.md](0030-ticket-check-judges-records-with-a-cut-off.md) |
 | 0031 | `ticket check` judges the wiki of the ticket and the repository | ACCEPTED | Ticket Wiki, `maestro ticket` | [0031-ticket-check-judges-the-wiki-and-the-repository.md](0031-ticket-check-judges-the-wiki-and-the-repository.md) |
+| 0032 | The Antagonist fails a delivery only on its contract or on a critical finding | ACCEPTED | Review gate | [0032-antagonist-judges-against-a-contract.md](0032-antagonist-judges-against-a-contract.md) |
+| 0033 | `setup` refreshes a delivered template, runbook or skill that nobody edited | ACCEPTED | Setup | [0033-setup-refreshes-unedited-templates.md](0033-setup-refreshes-unedited-templates.md) |
+| 0034 | The skill projection writes only where the delivery may write | ACCEPTED | Setup | [0034-skill-projection-writes-like-the-delivery.md](0034-skill-projection-writes-like-the-delivery.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
@@ -40,7 +43,7 @@ all of them in the same step.
 - One sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file
   per decision.
 - ADRs 0010–0018 keep the numbers they had before they moved here. The next ADR
-  is `0032`.
+  is `0035`.
 
 ## Format
 
@@ -83,6 +86,6 @@ spec §9, and ADR 0020 amends the location set by D9.
 | D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
 | D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
 
-ADRs 0018–0031 have no spec or design number; ADR 0021 extends D15, ADR 0024
+ADRs 0018–0034 have no spec or design number; ADR 0021 extends D15, ADR 0024
 extends ADR 0017, ADR 0029 extends ADRs 0017 and 0024, ADR 0030 extends ADR 0029,
 ADR 0031 was split from ADR 0030, and ADR 0026 only records principles.

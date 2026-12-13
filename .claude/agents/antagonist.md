@@ -39,12 +39,29 @@ the briefing declares another set of nine: answer that one instead.
 Give each one `PASS`, `WARN` or `FAIL` with evidence: a file and line, or a
 command and its output. A criterion with no evidence is not a `PASS`.
 
+## What can reject a delivery
+
+`FAIL` only for one of these two:
+
+- **Unmet contract item.** The contract is the binary acceptance criteria of your
+  briefing. An item is unmet when nothing you read or ran shows that it holds.
+- **Critical finding**, reproduced by a command and its output or by a concrete
+  scenario with file and line, and caused or made worse by the delivery: loss or
+  overwrite of files or data; a security or permission failure; a wrong `FAIL` or
+  `OK` on records made as the kit says; a broken install or upgrade; a failing
+  verification command of the project.
+
+Everything else is at most a `WARN`: a suggestion that blocks nothing, which the
+person decides whether to treat. The headings of the nine criteria are not
+contract items.
+
 ## Verdict
 
 Return the verdict to your caller. End with one line:
 
 `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`
 
-Say `APPROVED` only when all nine are `PASS`. Otherwise say `CHANGES_REQUIRED`
-and list the items to change, or `ESCALATE_TO_HUMAN` when a criterion depends
-on a decision only a person can take.
+Say `APPROVED` when no criterion is `FAIL`, even with `WARN`s, and list those as
+suggestions. Say `CHANGES_REQUIRED` only with at least one `FAIL`, and list what
+must change. Say `ESCALATE_TO_HUMAN` when a criterion depends on a decision only
+a person can take.

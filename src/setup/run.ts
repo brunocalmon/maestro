@@ -223,6 +223,13 @@ function agentNotes(r: ProjectAgentsResult): string[] {
   return notes;
 }
 
+function templateNotes(r: ReturnType<typeof deliverTemplates>): string[] {
+  const notes: string[] = [];
+  if (r.refreshed.length > 0) notes.push(`delivered files refreshed: ${r.refreshed.join(", ")}`);
+  if (r.kept.length > 0) notes.push(`delivered files kept (not replaced by the delivered text): ${r.kept.join(", ")}`);
+  return notes;
+}
+
 function projectionNotes(r: ReturnType<typeof projectSkills>): string[] {
   const notes: string[] = [];
   if (r.copied.length > 0) notes.push(`skills projected to the target: ${r.copied.join(", ")}`);
@@ -359,6 +366,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
     let projection: ReturnType<typeof projectSkills> = { copied: [], updated: [], kept: [], skipped: [], records: [] };
     let nextNote: string | null = null;
     let agents: string[] = [];
+    let delivered: string[] = [];
     let configNotes: string[] = [];
     let aliasNote: string | null = null;
     if (opts.write) {
@@ -370,7 +378,9 @@ export function runSetup(opts: SetupOptions): SetupResult {
       instructions = instructionNotes(adapter.ensureInstructions(root));
       deliverLocalSkills(root, adapter.skillDirs);
       projection = projectSkillsForTarget(root, adapter, knownProjections(root, opts.previous ?? null));
-      const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null)).records;
+      const delivery = deliverTemplates(root, knownTemplates(root, opts.previous ?? null));
+      delivered = templateNotes(delivery);
+      const templates = delivery.records;
       const layoutNote = docsLayoutNote(root);
       nextNote = nextStepsNote(assessConfiguration(root));
       configNotes = ensureConfigYaml(root);
@@ -394,6 +404,7 @@ export function runSetup(opts: SetupOptions): SetupResult {
         `already configured: ${translated.length} hooks unchanged in ${targetSettings}`,
         ...scripts.quarantined.map((q) => `hook ${q.name} diverged: moved to .maestro/quarantine/${q.quarantinePath} and restored`),
         ...instructions,
+        ...delivered,
         ...projectionNotes(projection),
         ...configNotes,
         ...agents,
@@ -552,7 +563,8 @@ export function runSetup(opts: SetupOptions): SetupResult {
       }
     }
     const templates = deliverTemplates(root, knownTemplates(root, opts.previous ?? null));
-    written.push(...templates.written);
+    written.push(...templates.written, ...templates.refreshed);
+    notes.push(...templateNotes(templates));
     record.templates = templates.records;
     const layoutNote = docsLayoutNote(root);
     if (layoutNote !== null) notes.push(layoutNote);

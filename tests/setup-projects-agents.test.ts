@@ -126,7 +126,9 @@ describe("setup projects each enabled agent", () => {
     expect(body).toMatch(/adversar/i);
     expect(body).toMatch(/write nothing/i);
     expect(body).toMatch(/do(es)? not modify the repository/i);
-    expect(body).toMatch(/`APPROVED` only (when|with) all (9|nine).*`PASS`/i);
+    expect(body).toMatch(/`APPROVED` when no criterion is `FAIL`/);
+    expect(body).toMatch(/unmet contract item/i);
+    expect(body).toMatch(/critical finding/i);
     expect(body).toMatch(/to your caller/i);
     expect(body).toMatch(/evidence/i);
     expect(body.match(/^[1-9]\. /gm)).toHaveLength(9);

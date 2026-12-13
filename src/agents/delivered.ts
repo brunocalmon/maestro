@@ -6,7 +6,7 @@ import { computeChecksum } from "../extensions/anchor.js";
  * `tests/agents-seed-refresh.test.ts` compares this list with the git history.
  */
 const EARLIER: Record<string, readonly string[]> = {
-  "antagonist/behavior.md": ["5b4d2915f98a5db67776a681bcf75f94bdf2a94ea324318af4f91fc9723dacd1"],
+  "antagonist/behavior.md": ["bc592115cdf5d15171bda3b5fd4f38a960030423ceb3568d87e9f0ca14f7547a", "5b4d2915f98a5db67776a681bcf75f94bdf2a94ea324318af4f91fc9723dacd1"],
   "executor/behavior.md": [
     "87c9cbb13e0eb22c6e5408aefdfed95c77a20248e6ca8f73239bc801311a49ab",
     "e98f1683391dc65b497d67caefed58d112c78986cbcda0e1ed589d45c8706a96",
