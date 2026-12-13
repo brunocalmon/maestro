@@ -105,3 +105,9 @@ Append-only. This page belongs to the Maestro.
 
 - Result 007: 7 PASS, 2 WARN (criteria 4 and 9), no FAIL, `CHANGES_REQUIRED` with 2 points, added to the checklist as 15 and 16.
 - Records: `docs/tickets/CLAUDE-FIX-001/delegations/007-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`
+
+## 2026-12-13 — checklist points 15 and 16 fixed, not audited
+
+- ADR 0034 replaces only a recorded, unedited copy and says which list holds the others; AC-05 and AC-06 name the files they cover.
+- Next: audit round 8, on the human's word.
+- Records: `docs/adr/0034-skill-projection-writes-like-the-delivery.md`, `docs/tickets/CLAUDE-FIX-001/OVERVIEW.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`
