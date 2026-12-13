@@ -123,3 +123,11 @@ Append-only. This page belongs to the Maestro.
 - `ticket check` refused status APPROVED (C6): no round has `VERDICT: APPROVED`. The status is `ANALYSIS` again; the ADRs stay ACCEPTED by the human.
 - PR 15 stays a draft: the guard allows ready only in VERIFYING or DONE.
 - Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`
+
+## 2026-12-13 — only a FAIL rejects; implementation starts
+
+- The human decided: a `WARN` is a suggestion and blocks nothing. ADR 0032, the delivered texts and `ticket check` follow it. This reopens `src/ticket/`, which was out of scope.
+- Round 7 judged again under the rule is `APPROVED` (round 8, no new audit). Status `IMPLEMENTING`.
+- The maestro implemented this part directly, without executor or antagonist, on the human's word to stop spending time and tokens.
+- The installed `maestro` binary still has the old rule until the merge: check with the build of this worktree.
+- Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/adr/0032-antagonist-judges-against-a-contract.md`

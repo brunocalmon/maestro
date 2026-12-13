@@ -27,9 +27,9 @@ Nothing says what a `WARN` may be raised for, so any remark costs a round.
 
 ## Decision
 
-A criterion is `WARN` or `FAIL` only for an unmet contract item or a reproduced
-critical finding; every other remark is listed as an observation and lowers no
-criterion.
+A criterion is `FAIL` only for an unmet contract item or a reproduced critical
+finding; a `WARN` is a suggestion that blocks nothing, and a delivery with no
+`FAIL` is `APPROVED`.
 
 - **Contract:** the binary acceptance criteria in the first briefing of the
   delivery: the executor's or, when no executor wrote the artifact, the
@@ -53,10 +53,10 @@ criterion.
   that lead to it.
 - The headings of the nine criteria are not contract items: a heading alone
   rejects nothing.
-- A criterion with nothing of the contract to judge and no critical finding is
-  `PASS`, and the evidence says what was checked.
-- The nine criteria, the three verdicts, `APPROVED` only with nine `PASS` and the
-  limit of 3 rounds stay as they are.
+- `CHANGES_REQUIRED` needs at least one `FAIL`. The person decides whether to
+  treat a `WARN`. The nine criteria, the three verdicts and the limit of 3 rounds
+  stay. Changed on the human's word on 2026-12-13: nine `PASS` were required
+  before, so a remark still cost a round.
 
 ## Consequences / trade-offs
 
@@ -72,7 +72,8 @@ criterion.
 - A test reads those files for the rule.
 - A project whose `antagonist/behavior.md` was never edited receives the new text
   on `setup` (`src/agents/delivered.ts` gains the replaced checksum).
-- `src/ticket/` does not change.
+- `ticket check` (`C6`, `C13`) accepts `APPROVED` with `WARN` and refuses it with
+  `FAIL`; older records stay valid.
 
 ## Contracts and payloads
 
@@ -81,9 +82,6 @@ The Antagonist's return, in this order:
 ```text
 | # | Criterion | Result | Evidence |
 (nine rows)
-
-Observations
-- <remark that lowers no criterion, with file and line>   (or "none")
 
 VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN
 ```

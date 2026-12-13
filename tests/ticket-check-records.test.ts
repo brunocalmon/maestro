@@ -91,10 +91,15 @@ describe("ticket check C6: the rounds of AUDIT.md", () => {
     ["an invalid value", `${table([...Array<string>(8).fill("PASS"), "OK"])}\n\nVERDICT: CHANGES_REQUIRED`, /9 criteria/],
     ["no verdict", table(), /VERDICT/],
     ["an unknown verdict", `${table()}\n\nVERDICT: REJECTED`, /VERDICT/],
-    ["APPROVED with a FAIL", `${table(FAILING)}\n\n${VERDICT}`, /APPROVED.*9 PASS/],
+    ["APPROVED with a FAIL", `${table(FAILING)}\n\n${VERDICT}`, /APPROVED with a FAIL/],
   ])("fails a round with %s", (_name, body, why) => {
     seed({ audit: audit(round("Round 1 — implementation", body)) });
     expect(of("C6")).toEqual(one("FAIL", "C6", why));
+  });
+
+  it("passes an APPROVED round with WARNs, which are suggestions", () => {
+    seed({ status: "APPROVED", audit: audit(round("Round 1", `${table([...Array<string>(7).fill("PASS"), "WARN", "WARN"])}\n\n${VERDICT}`)) });
+    expect(of("C6")).toEqual(OK("C6"));
   });
 
   it("accepts bold and code marks around values and the verdict", () => {
