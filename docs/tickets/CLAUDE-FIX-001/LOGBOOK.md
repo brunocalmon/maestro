@@ -117,3 +117,9 @@ Append-only. This page belongs to the Maestro.
 - The human accepted the analysis as it is, without round 8. The last verdict stays `CHANGES_REQUIRED` (result 007); no audit approved it. ADR 0032 to 0034 are ACCEPTED on the human's word.
 - Nothing is implemented: the PR holds documents only.
 - Records: `docs/adr/README.md`, `docs/tickets/CLAUDE-FIX-001/INDEX.md`
+
+## 2026-12-13 — ticket status stays ANALYSIS
+
+- `ticket check` refused status APPROVED (C6): no round has `VERDICT: APPROVED`. The status is `ANALYSIS` again; the ADRs stay ACCEPTED by the human.
+- PR 15 stays a draft: the guard allows ready only in VERIFYING or DONE.
+- Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`

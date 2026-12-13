@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-FIX-001
 mode: full
-status: APPROVED
+status: ANALYSIS
 updated: 2026-12-13
 ---
 
