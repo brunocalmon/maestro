@@ -19,5 +19,5 @@ One point at a time, in this order, one commit each. Sources: results 004 and 00
 | 13 | criteria cannot be verified | ticket templates in the old docs layout (AC-05, AC-06) | done: they wait for `docs migrate`, as the code does today |
 | 14 | gate | audit round 7, on the human's word | done: not approved, 2 points (result 007) |
 | 15 | edit lost | ADR 0034 does not protect an edited or unrecorded copy | done: the decision replaces only a recorded, unedited copy |
-| 16 | criteria cannot be verified | AC-06 does not name the files it covers | open |
+| 16 | criteria cannot be verified | AC-06 does not name the files it covers | done: delivered files, as ADR 0033 defines them |
 | 17 | gate | audit round 8, on the human's word | open |
