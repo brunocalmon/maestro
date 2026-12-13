@@ -92,3 +92,21 @@ VERDICT: CHANGES_REQUIRED
 Delegation 008, antagonist, sonnet. One reproduced defect: a config that is not UTF-8 is corrupted on write. Third verification round without approval (Rounds 2 to 4): taken to the human; nothing more is delegated until they decide.
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 5 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | `config sync` behaves as ADR 0035 | `PASS` |
+| 2 | `context` behaves as ADR 0036 | `WARN` |
+| 3 | The hook behaves as ADR 0037 | `PASS` |
+| 4 | No data loss | `PASS` |
+| 5 | Edge cases and failure modes | `WARN` |
+| 6 | No regression | `FAIL` |
+| 7 | Tests use real data and would fail | `WARN` |
+| 8 | GREEN minimal, in style, in scope | `WARN` |
+| 9 | Traceability, verify, version | `PASS` |
+
+Delegation 010, antagonist, sonnet: the round the human accepted beyond the limit. One reproduced regression from the F-07 fix. The maestro stops and asks; nothing more is delegated until the human decides.
+
+VERDICT: CHANGES_REQUIRED

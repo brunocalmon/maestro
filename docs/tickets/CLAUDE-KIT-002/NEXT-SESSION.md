@@ -13,7 +13,7 @@ status` copies it verbatim.
 <!-- maestro:next-session:begin -->
 Ticket: CLAUDE-KIT-002 (full, split_prs true), PR 16 (draft).
 Worktree: /home/bcalmon/Projects/maestro-wt-kit002, branch feat/CLAUDE-KIT-002.
-State: the three features are implemented. Verification rounds 2, 3 and 4 ended CHANGES_REQUIRED, so the round limit is reached. One open defect, F-07: `config sync` corrupts a config that is not UTF-8.
-Read first: docs/tickets/CLAUDE-KIT-002/FINDINGS.md (F-07), delegations/008-antagonist-result.md, delegations/006-antagonist-brief.md.
-Next action: ask the human whether to delegate the F-07 fix and one verification round beyond the limit. Delegate nothing before the answer. After APPROVED, finish ticket-verify and run `gh pr ready 16`. Never merge.
+State: the three features are implemented. Verification round 5 (the one accepted beyond the limit) ended CHANGES_REQUIRED. One open defect, F-10: since the F-07 fix (cc20420), every reader ignores a config that is not UTF-8, so its `workflow` settings are lost. Only the writers must refuse it.
+Read first: docs/tickets/CLAUDE-KIT-002/FINDINGS.md (F-10), delegations/010-antagonist-result.md, delegations/010-antagonist-brief.md.
+Next action: ask the human whether to delegate the F-10 fix and another verification round. Delegate nothing before the answer. After APPROVED, finish ticket-verify and run `gh pr ready 16`. Never merge.
 <!-- maestro:next-session:end -->

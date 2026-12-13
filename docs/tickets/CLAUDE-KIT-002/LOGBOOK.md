@@ -120,3 +120,9 @@
 - F-08 (`docs migrate`, older than this ticket) and F-09 recorded as follow-ups.
 - Delegation 010 (antagonist, sonnet): verification, the round beyond the limit that the human accepted.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/009-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/010-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/issues/docs-migrate-corrupts-non-utf8-files.md`
+
+## 2026-12-13 — round beyond the limit not approved; waiting for the human
+
+- Delegation 010: `CHANGES_REQUIRED` (F-10), a regression of the F-07 fix. The maestro's briefing 009 preferred the check in the shared read; that is what reached the readers.
+- Phase 2 stays in progress; PR 16 stays draft.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/010-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`

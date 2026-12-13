@@ -36,7 +36,7 @@ None.
 | Evidence | delegation 008: a Latin-1 config is written with exit 0 and its bytes `0xE7`, `0xE3`, `0xE9` replaced by U+FFFD |
 | Needs a new ticket? | No |
 | Order relative to the merge | Pre-merge |
-| Instructions | fixed by delegation 009 (version 2.1.125): a config that is not UTF-8 is not read; verified by the round after it |
+| Instructions | fixed by delegation 009 (version 2.1.125): a config that is not UTF-8 is not read; the next round confirmed the file is no longer corrupted and found the regression F-10 |
 
 ## Out-of-Scope Bug Findings
 
@@ -123,6 +123,16 @@ None.
 | Needs a new ticket? | No |
 | Order relative to the merge | Post-merge follow-up |
 | Instructions | add the cases to "What a write changes" when the config is next touched |
+
+### F-10 — The F-07 fix makes every reader ignore a config that is not UTF-8
+
+| Field | Value |
+|---|---|
+| Type | `BLOCKER` |
+| Evidence | delegation 010: `ticket check`, `ticket init` and `setup` use the default `workflow` instead of the one in a Latin-1 config |
+| Needs a new ticket? | No |
+| Order relative to the merge | Pre-merge |
+| Instructions | refuse only in the paths that write the config; readers decode as before; test `ticket check` and `setup`; adjust ADR 0035; then a verification round, which needs the human's word |
 
 ## Unrelated errors
 
