@@ -1,0 +1,73 @@
+---
+ticket: CLAUDE-FIX-001
+mode: full
+status: PROPOSED
+updated: 2026-12-13
+---
+
+# ADR 0032 — the Antagonist fails a delivery only on its contract or on a critical finding
+
+**Status:** PROPOSED
+
+Origin: the [discussion](../discussions/2026-12-13-antagonist-contract-and-skill-refresh.md).
+Addresses [FIND-INT-094](../findings/internal/FIND-INT-094-antagonist-has-no-contract.md).
+
+## Context
+
+The Antagonist is told to find what is wrong and approves only with nine `PASS`.
+Nothing says what a `WARN` may be raised for, so any remark costs a round.
+
+## Options evaluated
+
+| Option | Pros | Cons |
+|---|---|---|
+| Nine criteria, judged only against the contract | Change of text; `ticket check` and old records stay valid | The nine headings may still invite remarks; they now go to observations |
+| One row per contract item | The table says exactly what was asked | Rewrites `C6`, needs a cut-off date for older records |
+| Make the Antagonist optional | No rounds | Loses the independent review |
+
+## Decision
+
+A criterion is `WARN` or `FAIL` only for an unmet contract item or a reproduced
+critical finding; every other remark is listed as an observation and lowers no
+criterion.
+
+- **Contract:** the binary acceptance criteria written before the work starts:
+  those of the executor's briefing or, when no executor wrote the artifact, those
+  of the ticket. The Antagonist's briefing carries them unchanged. Between rounds
+  they change only on the human's word.
+- **Critical finding:** loss or overwrite of the user's files; a security or
+  permission failure; a wrong `FAIL` or `OK` on records made as the kit says; a
+  broken install or upgrade; a failing verification command of the project.
+- **Reproduced:** shown by a command and its output or, when nothing can run yet,
+  by a concrete scenario with the file and line that lead to it.
+- The nine criteria, the three verdicts, `APPROVED` only with nine `PASS` and the
+  limit of 3 rounds stay as they are.
+
+## Consequences / trade-offs
+
+- **Gained:** fewer rounds; the person knows beforehand what can reject a delivery.
+- **Paid:** a weak contract lets a weak delivery pass. An observation is fixed
+  only if the maestro takes it up.
+
+## Validation criteria
+
+- The delivered Antagonist definition, briefing template, `delegate` skill and
+  workflow rules state the rule, and no delivered text contradicts it.
+- A test reads those files for the rule.
+- A project whose `antagonist/behavior.md` was never edited receives the new text
+  on `setup` (`src/agents/delivered.ts` gains the replaced checksum).
+- `src/ticket/` does not change.
+
+## Contracts and payloads
+
+The Antagonist's return, in this order:
+
+```text
+| # | Criterion | Result | Evidence |
+(nine rows)
+
+Observations
+- <remark that lowers no criterion, with file and line>   (or "none")
+
+VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN
+```

@@ -1,0 +1,29 @@
+# Architecture
+
+The change is small and has no new component, so there is no SVG.
+
+## Flows and sequences
+
+```mermaid
+flowchart TD
+    A[delivered file in the project] -->|absent| W[write and record]
+    A -->|equals shipped| K0[leave]
+    A -->|equals the record, not a link| R[replace and re-record]
+    A -->|anything else| K[keep and report]
+```
+
+## Impacted components
+
+| Component | Change | Risk |
+|---|---|---|
+| `src/setup/templates.ts` | refresh unedited files | overwriting an edit |
+| `src/setup/run.ts` | print refreshed and kept paths | noise |
+| `resources/agents/antagonist/behavior.md`, `src/agents/delivered.ts` | new rule, replaced checksum | old text never refreshed if the checksum is missing |
+| `resources/skills/delegate/**`, `resources/templates/**`, `docs/workflow/**` | same rule | two texts that disagree |
+
+## Contracts
+
+| Contract | Producer | Consumer | ADR |
+|---|---|---|---|
+| Antagonist return | antagonist | maestro | [0032](../../adr/0032-antagonist-judges-against-a-contract.md) |
+| `DeliverTemplatesResult`, `install.json` | `setup` | `setup`, `doctor` | [0033](../../adr/0033-setup-refreshes-unedited-templates.md) |

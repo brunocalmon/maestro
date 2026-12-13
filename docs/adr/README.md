@@ -30,6 +30,8 @@ The ADRs of this project. The rules below are decided in
 | 0029 | `ticket check` and `doctor` judge the orchestration plan and the declared models | ACCEPTED | Delegation, `maestro ticket` | [0029-ticket-check-judges-plan-and-model.md](0029-ticket-check-judges-plan-and-model.md) |
 | 0030 | `ticket check` judges the records, strictly from a delegation number on | ACCEPTED | Ticket records, `maestro ticket` | [0030-ticket-check-judges-records-with-a-cut-off.md](0030-ticket-check-judges-records-with-a-cut-off.md) |
 | 0031 | `ticket check` judges the wiki of the ticket and the repository | ACCEPTED | Ticket Wiki, `maestro ticket` | [0031-ticket-check-judges-the-wiki-and-the-repository.md](0031-ticket-check-judges-the-wiki-and-the-repository.md) |
+| 0032 | The Antagonist fails a delivery only on its contract or on a critical finding | PROPOSED | Review gate | [0032-antagonist-judges-against-a-contract.md](0032-antagonist-judges-against-a-contract.md) |
+| 0033 | `setup` refreshes a delivered template, runbook or skill that nobody edited | PROPOSED | Setup | [0033-setup-refreshes-unedited-templates.md](0033-setup-refreshes-unedited-templates.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
@@ -83,6 +85,6 @@ spec §9, and ADR 0020 amends the location set by D9.
 | D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
 | D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
 
-ADRs 0018–0031 have no spec or design number; ADR 0021 extends D15, ADR 0024
+ADRs 0018–0033 have no spec or design number; ADR 0021 extends D15, ADR 0024
 extends ADR 0017, ADR 0029 extends ADRs 0017 and 0024, ADR 0030 extends ADR 0029,
 ADR 0031 was split from ADR 0030, and ADR 0026 only records principles.
