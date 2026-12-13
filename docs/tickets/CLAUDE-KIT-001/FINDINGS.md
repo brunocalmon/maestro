@@ -92,13 +92,14 @@ recorded as a file in `docs/findings/internal/`, following its format.
 | FIND-INT-083 | The operating guide and the section "How the Maestro delegates" were not found | fixed by step 117; Phase 8 gate passed 2026-12-12 | Phase 8 gate, maestro |
 | FIND-INT-084 | A normal install needs `skills` on PATH for `doctor`, and `chmod +x` | fixed by step 118 (2.1.113) | Phase 8 gate, executor |
 | FIND-INT-085 | `ticket init --adopt` does not create `LOGBOOK.md` | open, priority low; ticket 2 | Phase 8 gate, executor |
-| FIND-INT-086 | `doctor` does not run the ticket check (global criterion 9) | open, priority high; implemented by steps 119, 123 and 124, waiting for review | Phase 8 gate, executor |
+| FIND-INT-086 | `doctor` does not run the ticket check (global criterion 9) | fixed, merged in PR 13 | Phase 8 gate, executor |
 | FIND-INT-087 | A hoisted `skills` package would be reported missing by `setup` and `doctor` | open, priority low; not reproduced | Step 118, executor |
 | FIND-INT-088 | Gaps of the `D1` step and of the ticket check in `doctor` | open, priority low; ticket 2 | Review 120 (F5, F6), executor 122 |
 | FIND-INT-089 | Skill, router and help texts omit part of what `ticket check` checks | open, priority low; ticket 2; sources corrected by step 124, installed copies wait for `setup` | Review 120 (F7), executor 122 |
 | FIND-INT-090 | CI coverage step: fork pull request, suite run twice, no report on failure | open, priority low; ticket 2 | Review 120 (F8), executor 122 |
-| FIND-INT-091 | `ticket check` lacks most of the 14 checks of criterion 9 | open; blocks ticket 1; the 14 checks implemented by steps 123 and 124, waiting for review | Human decision 2026-12-12, original prompt |
+| FIND-INT-091 | `ticket check` lacks most of the 14 checks of criterion 9 | fixed, merged in PR 13 | Human decision 2026-12-12, original prompt |
 | FIND-INT-092 | A second `setup` rewrites `.maestro/install.json` (timestamps and run id) | open, priority low; ticket 2 | Phase 9 end-to-end runs |
+| FIND-INT-093 | `setup` never refreshes a workflow skill, even one nobody edited | open, priority high | Post-merge check, maestro |
 
 The files of the open rows above are in `docs/findings/internal/`; fixed ones are in `docs/findings/archived/`. Language: the finding files are in English (`en_US`); FIND-INT-006 and FIND-INT-007 were translated before round 3, by the human's decision.
 

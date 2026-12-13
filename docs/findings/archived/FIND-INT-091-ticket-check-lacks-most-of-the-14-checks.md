@@ -38,3 +38,6 @@ were implemented in step 123, checks 1 to 5 and 7 to 10 in step 124
 2026-12-13: the 14 checks are delivered on the ticket's branch. This finding closes
 when that branch is merged. The MCP tools `ticket_status` and `ticket_check` are
 still not there.
+
+Fixed: merged in PR 13 (`9217b8c`). The two MCP tools are outside criterion 9 and are
+not tracked here.

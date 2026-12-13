@@ -1,6 +1,6 @@
 # Final report — CLAUDE-KIT-001
 
-Date: 2026-12-13. Version 2.1.118, branch `feat/CLAUDE-KIT-001`, PR 13. Not merged.
+Date: 2026-12-13. Version 2.1.118, branch `feat/CLAUDE-KIT-001`, PR 13, merged into `main` as `9217b8c`.
 
 ## Delivered
 
@@ -57,3 +57,12 @@ of all phases are in [AUDIT.md](AUDIT.md).
 
 Build and run `maestro setup` from the main checkout, review the skills diff (FIND-INT-081,
 082) and check the guards in a live session.
+
+## Result of the post-merge steps (2026-12-13)
+
+- Updated `main`: build and `npm run verify` green, 206 files, 2239 tests.
+- `setup` run from the main checkout; its changes to tracked files are uncommitted there.
+- Guards probed with sample events: six behaved as expected; `guard-push` allows in mode
+  `full` by design. No live agent session was driven.
+- No Sentinel: the kit has no STG or PROD deploy to watch.
+- Still open: FIND-INT-081, 082 and 093.

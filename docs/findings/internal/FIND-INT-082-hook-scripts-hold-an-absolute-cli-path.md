@@ -10,3 +10,8 @@
 | Definitive fix | Not designed. Related to FIND-INT-078 (what maestro state is versioned). |
 | New ticket? | To be decided by the human. |
 | Before/after merge | To be decided by the human. |
+
+## After the merge (2026-12-13)
+
+`setup` from the main checkout at 2.1.118 records the main checkout's CLI, so the guards
+there run current code. The cause stands.
