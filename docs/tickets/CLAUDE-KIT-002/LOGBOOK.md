@@ -50,3 +50,8 @@
 - The human's advance approval of recommended steps is applied: `status` `ANALYSIS` to `APPROVED`, ADRs 0035 to 0037 `ACCEPTED`.
 - Commits the branch already had (setup refresh, brainstorm) ship in this ticket's PR, which keeps the `WARN C9`.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/002-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/adr/0035-config-sync-fills-empty-project-values.md`, `docs/adr/0036-context-reports-config-drift.md`, `docs/adr/0037-session-start-hook-gives-context-to-the-maestro.md`
+
+## 2026-12-13 — phase 1 done; draft PR
+
+- Phase 1 (analysis) done. `full` mode: the branch is pushed and a draft PR opened.
+- Records: `docs/tickets/CLAUDE-KIT-002/PROGRESS.yaml`
