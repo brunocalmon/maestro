@@ -708,4 +708,13 @@ briefing, agreed with the human.
 | 8 | `verify` green; tests real, nothing written into the repository | PASS | 2233 passed |
 | 9 | Phase 9, items 1 to 4 | WARN | Item 3: RF-10 contradicts the `C6` row (B2) |
 
+Escalated to the human after the 3 rounds. The next verdict line was written by maestro, not by
+the antagonist. On 2026-12-13 the human chose option A ("A"): fix B1 and B2 with the executor
+(step 128, sonnet), with the round count restarting at each approval of the delivery, then one
+more round of the antagonist (step 129, sonnet) limited to those points.
+
+VERDICT: ESCALATE_TO_HUMAN
+
+The antagonist's verdict on round 3:
+
 VERDICT: CHANGES_REQUIRED

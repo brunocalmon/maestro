@@ -1326,3 +1326,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Three rounds used: nothing is fixed, pushed or marked ready until the human decides.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md`, `AUDIT.md`
 - Records: docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md
+
+## 2026-12-13 — Option A approved: step 128 delegated
+
+- The human chose to fix B1 and B2 and run one more round. Escalation recorded in `AUDIT.md`, with its line marked as written by maestro.
+- Records: docs/tickets/CLAUDE-KIT-001/AUDIT.md, docs/tickets/CLAUDE-KIT-001/delegations/128-executor-brief.md
