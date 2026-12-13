@@ -47,3 +47,8 @@ Append-only. This page belongs to the Maestro.
 - Item 1 rests on reading `src/skills/project.ts` (no link check before `mkdirSync`/`cpSync`); it was not run.
 - No round 5 and no code without the human's word.
 - Records: `docs/tickets/CLAUDE-FIX-001/delegations/004-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`
+
+## 2026-12-13 — the human keeps one ticket; checklist opened
+
+- The human rejected the split: everything is done in this ticket, one problem at a time, in an order of priority set by the Maestro. This takes the other option offered: fix the items and run audit round 5.
+- Records: `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`

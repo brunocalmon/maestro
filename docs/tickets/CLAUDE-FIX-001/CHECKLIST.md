@@ -1,0 +1,13 @@
+# Checklist — open points of the analysis
+
+One point at a time, in this order, one commit each. Source: result 004.
+
+| # | Priority | Point | State |
+|---|---|---|---|
+| 1 | writes outside the project | the skill projection writes through a symbolic link | open |
+| 2 | criteria contradict (`FAIL`) | AC-05 against AC-06 and AC-07 | open |
+| 3 | one decision per ADR | the projection rule inside ADR 0033 | open |
+| 4 | two readers, two results | ADR 0032: when a contract closes | open |
+| 5 | two readers, two results | ADR 0032: whose evidence counts | open |
+| 6 | cheap observations | wording of ADR 0032 and 0033, criteria without a trace | open |
+| 7 | gate | audit round 5 | open |
