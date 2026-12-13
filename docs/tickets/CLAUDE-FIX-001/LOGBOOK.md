@@ -131,3 +131,17 @@ Append-only. This page belongs to the Maestro.
 - The maestro implemented this part directly, without executor or antagonist, on the human's word to stop spending time and tokens.
 - The installed `maestro` binary still has the old rule until the merge: check with the build of this worktree.
 - Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/adr/0032-antagonist-judges-against-a-contract.md`
+
+## 2026-12-13 — setup refresh and projection implemented, not committed
+
+- ADR 0033 and ADR 0034 implemented (`src/setup/write-rule.ts`, `src/setup/templates.ts`, `src/skills/project.ts`, `src/docs/init.ts`, `src/setup/run.ts`). RF-02 row updated. Version 2.1.120.
+- `tests/setup-refreshes-delivered.test.ts`: 13 cases failed before the code; the old-layout case was added after it and the file passes (15). `npm run verify` passed (208 files, 2265 tests) before that last case. `ticket check`: 30 OK.
+- Implemented by the maestro directly; the code was not audited by the antagonist, on the human's word to stop spending time and tokens.
+- Changes are in the worktree only: not committed, not pushed. PR 15 still describes documents only.
+- Records: `docs/workflow/enforcement-matrix.md`, `tests/setup-refreshes-delivered.test.ts`
+
+## 2026-12-13 — commit and PR of the setup part
+
+- The human answered "ok" to the remaining steps: commit, push, PR 15 title and text, CI.
+- The earlier entry's "not committed" state ends with this commit. PR 15 stays draft.
+- Records: `docs/tickets/CLAUDE-FIX-001/LOGBOOK.md`

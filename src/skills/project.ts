@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { containsSymlink, createsInside, linkInPath, present, sameRealFolder } from "../setup/write-rule.js";
 
 /**
  * Projects skills from the canonical directory to a target's own one.
@@ -24,7 +25,7 @@ export interface ProjectionResult {
   updated: string[];
   /** Present in the target with content that differs from the recorded copy (or never recorded): kept as is. */
   kept: string[];
-  /** Skipped: the source is (or contains) a symlink. */
+  /** Skipped: the source is (or contains) a symlink, or the copy is behind one or would leave the project. */
   skipped: string[];
   records: ProjectionRecord[];
 }
@@ -46,15 +47,6 @@ export function directoryChecksum(dir: string): string {
   return hash.digest("hex");
 }
 
-function containsSymlink(dir: string): boolean {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (lstatSync(path).isSymbolicLink()) return true;
-    if (entry.isDirectory() && containsSymlink(path)) return true;
-  }
-  return false;
-}
-
 export function projectSkills(root: string, from: string, to: string, previous: readonly ProjectionRecord[] = []): ProjectionResult {
   const result: ProjectionResult = { copied: [], updated: [], kept: [], skipped: [], records: [] };
   const source = join(root, from);
@@ -65,11 +57,20 @@ export function projectSkills(root: string, from: string, to: string, previous: 
   for (const entry of readdirSync(source, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!entry.isDirectory()) continue;
     const src = join(source, entry.name);
-    if (lstatSync(src).isSymbolicLink() || containsSymlink(src)) { result.skipped.push(entry.name); continue; }
     const dest = join(target, entry.name);
+    // `.agents` linked to `.claude`: the destination is the source, not a copy of it (ADR 0034).
+    if (sameRealFolder(src, dest)) continue;
+    if (lstatSync(src).isSymbolicLink() || containsSymlink(src)) { result.skipped.push(entry.name); continue; }
     const sourceChecksum = directoryChecksum(src);
+    const rel = `${to}/${entry.name}`;
+    const known = recorded.get(entry.name);
+    const leave = (list: string[]): void => {
+      list.push(entry.name);
+      if (known !== undefined) result.records.push({ name: entry.name, checksum: known });
+    };
 
-    if (!existsSync(dest)) {
+    if (!present(dest)) {
+      if (!createsInside(root, rel)) { leave(result.skipped); continue; }
       mkdirSync(target, { recursive: true });
       cpSync(src, dest, { recursive: true });
       result.copied.push(entry.name);
@@ -77,8 +78,10 @@ export function projectSkills(root: string, from: string, to: string, previous: 
       continue;
     }
 
+    if (linkInPath(root, rel)) { leave(result.skipped); continue; }
+    if (!statSync(dest).isDirectory()) { leave(result.kept); continue; }
+    if (containsSymlink(dest)) { leave(result.skipped); continue; }
     const destChecksum = directoryChecksum(dest);
-    const known = recorded.get(entry.name);
     if (known === undefined && destChecksum === sourceChecksum) {
       // Identical to the source without a record (a bundled skill the setup
       // delivers to both directories, or an earlier manual copy): adopt it.
@@ -87,8 +90,7 @@ export function projectSkills(root: string, from: string, to: string, previous: 
     }
     if (known === undefined || destChecksum !== known) {
       // Someone else's copy, or one edited after we made it: not ours to replace.
-      result.kept.push(entry.name);
-      if (known !== undefined) result.records.push({ name: entry.name, checksum: known });
+      leave(result.kept);
       continue;
     }
     if (destChecksum !== sourceChecksum) {
