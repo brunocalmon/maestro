@@ -6,7 +6,7 @@ The change is small and has no new component, so there is no SVG.
 
 ```mermaid
 flowchart TD
-    A[delivered file in the project] -->|skill with a separate projection source| P[write nothing, report if not shipped]
+    A[delivered file in the project] -->|skill with a separate projection source| P[write nothing, list the folder as kept]
     A -->|absent, folder inside the project| W[write and record]
     A -->|equals shipped| K0[leave and record]
     A -->|equals the record, no link in the path| R[replace and re-record]

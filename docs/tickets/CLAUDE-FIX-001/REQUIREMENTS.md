@@ -30,4 +30,4 @@
 | 3 | Path behind a symbolic link | not replaced; never written outside the project |
 | 4 | Remark outside the contract and not critical | observation; criterion stays `PASS` |
 | 5 | `.agents` links to `.claude` | refreshed; neither `setup` nor `doctor` reports it |
-| 6 | Workflow skill with its own source in `.agents/skills` | the projection fills it; differing files reported |
+| 6 | Workflow skill with its own source in `.agents/skills` | the projection fills it; the delivery lists the folder as kept |

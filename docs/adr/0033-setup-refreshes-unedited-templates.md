@@ -48,8 +48,9 @@ in both cases no separate projection source fills that folder.
   `.agents/skills/<name>` is a folder that the projection can copy (neither a link
   nor holding one) and is not the same real folder as `.claude/skills/<name>`.
   A source that the projection cannot copy does not count, so the delivery still
-  installs the skill. The projection fills that folder: the delivery writes
-  nothing there and reports as kept each file that is not the shipped one.
+  The projection fills that folder: the delivery neither
+  writes nor records anything there, and lists the folder as kept, without
+  comparing its files.
 - When both paths are one real folder, there is no separate source and the
   delivery applies the rule above. What the projection does there is decided by
   [ADR 0034](0034-skill-projection-writes-like-the-delivery.md).
@@ -58,8 +59,8 @@ in both cases no separate projection source fills that folder.
   when the record holds an older one.
 - Every other delivered file that is not the shipped one is left byte for byte
   and reported: edited, without an entry, a symbolic link (dangling included) or
-  behind one, not a regular file, absent in a folder that resolves outside the
-  project, or in a folder with a separate projection source.
+  behind one, not a regular file, or absent in a folder that resolves outside the
+  project.
 - A replaced file gets the new checksum; a kept file keeps its entry, so `doctor`
   reports it as edited when its content differs from that entry.
 
@@ -84,8 +85,8 @@ written, also when `docs/` itself is that link; a second run changes no file and
 no entry. With `.agents` linking to `.claude`, a recorded and unedited older
 workflow skill is replaced, and after two runs neither `setup` nor `doctor`
 reports it as kept or diverged, by the full path and by the already configured
-one. A workflow skill with a separate projection source is unchanged and
-reported; one whose source in `.agents/skills` is a link is installed by the
+one. A workflow skill with a separate projection source is not written by the
+delivery, which lists its folder as kept; one whose source in `.agents/skills` is a link is installed by the
 delivery. The RF-02 row of
 `docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited files.
 
