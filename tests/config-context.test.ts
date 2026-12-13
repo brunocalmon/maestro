@@ -130,6 +130,16 @@ describe("context reports a config it cannot take values from", () => {
   });
 });
 
+describe("context and a value that refers to itself", () => {
+  it("reports it in a drift line and exits 0", () => {
+    const root = folder({ [CONFIG]: "agents: {}\nworkflow: {}\nproject:\n  prog_lang: &a [*a]\n", "tsconfig.json": "{}" });
+
+    expect(context(root)).toEqual(
+      lines('config drift: project.prog_lang refers to itself; detected "TypeScript" (tsconfig.json)', "fix: edit .maestro/config.yaml"),
+    );
+  });
+});
+
 const EVERY_DRIFT = {
   [CONFIG]: without("agents", "workflow").replace('runtime: ""', "runtime: Deno"),
   "package-lock.json": "{}",

@@ -84,6 +84,16 @@ None.
 | Order relative to the merge | Post-merge follow-up |
 | Instructions | add them where the pages enumerate commands or hooks |
 
+### F-06 — `setup` and `doctor` still write the config in place
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | `ensureConfigFile` and `backfillConfigFile` (`src/config/write.ts`) use an in-place write; the truncation reproduced for `config sync` (delegation 004) takes the same path there |
+| Needs a new ticket? | No |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | reuse `replaceFile` for the backfill, in the next ticket that touches the config |
+
 ## Unrelated errors
 
 None.

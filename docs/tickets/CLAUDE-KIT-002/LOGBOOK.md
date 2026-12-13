@@ -78,3 +78,14 @@
 - Delegation 004: `CHANGES_REQUIRED`, three reproduced defects. The recommended fix for each was taken (approved in advance).
 - Delegation 005 (executor, sonnet) fixes them; no result yet.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/004-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/005-executor-brief.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
+
+## 2026-12-13 — the three defects fixed
+
+- Delegation 005: RED seen for each, then GREEN; `npm run verify` exit 0, 2396 tests; version 2.1.123.
+- The refusal of the whole write on a self-referencing value is kept as implemented. F-06 added.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/005-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`
+
+## 2026-12-13 — verification round 3 delegated
+
+- Delegation 006 (antagonist, sonnet, same criteria as delegation 004); no verdict yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/006-antagonist-brief.md`

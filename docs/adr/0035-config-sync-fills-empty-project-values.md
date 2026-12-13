@@ -43,12 +43,18 @@ change and each difference, and does not write a config it cannot read.
   plain JavaScript project gets no `prog_lang`, and a monorepo package below the
   root is not read. Values are compared as exact text, so `nodejs` written by hand
   is reported as different from `Node.js`. The `system` block, `framework` and
-  `documentation_style` are not touched. The file is written as
-  `backfillConfigFile` writes it: untouched lines may be laid out differently, a
-  symbolic link is followed, and there is no lock between two concurrent runs.
-- **Paid:** a `project` that is an alias, or an anchor that would carry a written
-  value to another key, makes the command write nothing; the person has to edit
-  the file by hand.
+  `documentation_style` are not touched. The text is rendered as
+  `backfillConfigFile` renders it: untouched lines may be laid out differently.
+  The file is saved by renaming a temporary file over the target of a symbolic
+  link, with the same mode: a failed save leaves it as it was, but the directory
+  of the target has to be writable, a hard link to the file is not updated and the
+  owner becomes the user who ran the command. There is no lock between two
+  concurrent runs.
+- **Paid:** a `project` that is an alias, an anchor that would carry a written
+  value to another key, a comment that the rewritten text would lose (as one
+  beside an alias that gets a value) or a detected key whose value refers to
+  itself makes the command write nothing; the person has to edit the file by
+  hand.
 
 ## Validation criteria
 
@@ -56,8 +62,10 @@ Tests with real temporary folders:
 
 - each row of the detection table, and each "stays empty" case, gives the stated
   value;
-- a filled value that differs is unchanged in the file and printed as `kept`;
-- every comment of the input file is in the output file;
+- a filled value that differs, `false` included, is unchanged in the file and
+  printed as `kept`;
+- every comment of the input file is in the output file, or nothing is written;
+- a save that fails leaves the file byte for byte and no temporary file;
 - after a first run, a second one leaves the file byte for byte and prints
   `nothing to change`;
 - an invalid YAML file and a `project` that is not a block of keys are left byte
@@ -134,14 +142,21 @@ The first two come from `describeInvalidBlock`, and so do the other reasons a
 when there is a value to write, `is an alias, not a block of keys`. An alias with
 nothing to write is only reported. `project: {}` is a block with four empty keys.
 
-The command also writes nothing, with one line and exit code 1, when the rewritten
-text would not hold the same data apart from the new values, or cannot be produced
-or saved:
+The command also writes nothing, with one line and exit code 1, when a detected key
+holds a value that refers to itself, when the rewritten text would not hold the
+same data apart from the new values or every comment, or when it cannot be
+produced or saved:
 
 ```text
+.maestro/config.yaml: not written: project.prog_lang refers to itself
 .maestro/config.yaml: not written: an anchor would carry a value to another key
+.maestro/config.yaml: not written: a value would not be read back as written
+.maestro/config.yaml: not written: a comment would be lost
 .maestro/config.yaml: not written: REASON
 ```
+
+The anchor line is for a `project`, or a key to be written, that has an anchor;
+any other difference in the data gives the line about the value read back.
 
 A file with no content is readable: the four keys are empty, its comments are
 kept, and it receives only a `project` block with the detected keys.

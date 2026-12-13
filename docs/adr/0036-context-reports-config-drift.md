@@ -45,6 +45,8 @@ there is no drift, and exits 0 in both cases.
 - **Paid:** for a `project` that is an alias of a block, or one with anchored
   values, the reminder line can name `run maestro config sync`, which then writes
   nothing and says why (ADR 0035).
+- **Paid:** a value that refers to itself cannot be printed, so its line only says
+  that it does.
 
 ## Validation criteria
 
@@ -66,6 +68,7 @@ usage and exits 0; an unknown argument prints the usage and exits 2.
 | `project` not a block | `project` is there and holds no keys | `config drift: .maestro/config.yaml: project REASON` (no value lines; the missing blocks are still reported) |
 | Empty value | the key is empty and the [detection of ADR 0035](0035-config-sync-fills-empty-project-values.md) gives a value | `config drift: project.KEY is empty; detected "VALUE" (SOURCE)` |
 | Different value | the key is filled, the detection gives a value and the texts differ | `config drift: project.KEY is "CURRENT"; detected "VALUE" (SOURCE)` |
+| Value that refers to itself | the key holds an alias of a value that contains it, and the detection gives a value | `config drift: project.KEY refers to itself; detected "VALUE" (SOURCE)` |
 | Missing block | the top-level key `agents` or `workflow` is absent | `config drift: .maestro/config.yaml has no agents block` (or `workflow`) |
 
 For an unreadable config, `REASON` is the one `loadConfigFile` gives. For
@@ -85,7 +88,7 @@ One line, `fix: ` plus the parts that apply, in this order, joined by `; `:
 |---|---|
 | `run maestro config sync` | an empty value |
 | `run maestro setup` | a missing block (`setup` backfills it) |
-| `edit .maestro/config.yaml` | a different value, an unreadable config, `project` not a block |
+| `edit .maestro/config.yaml` | a different value, one that refers to itself, an unreadable config, `project` not a block |
 
 ### Output
 

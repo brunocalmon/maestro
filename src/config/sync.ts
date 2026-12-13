@@ -1,9 +1,8 @@
-import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Document, isAlias } from "yaml";
 import { compareProject } from "./detect.js";
-import { CONFIG_PATH, describeInvalidBlock } from "./write.js";
+import { CONFIG_PATH, describeInvalidBlock, replaceFile } from "./write.js";
 import {
   commentHeader,
   findInvalidBlocks,
@@ -11,6 +10,7 @@ import {
   keepNewMappingsPlain,
   loadConfig,
   loadConfigFile,
+  losesComment,
   parse,
   renderMerged,
   type InvalidBlock,
@@ -25,7 +25,17 @@ export function projectNotABlock(text: string, data: Record<string, unknown>): I
   return findInvalidBlocks(parse(text)).find(({ path }) => path === "project");
 }
 
+/** A value of the config as JSON, or `undefined` for one that refers to itself. */
+export function printed(value: unknown): string | undefined {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return undefined;
+  }
+}
+
 const refused = (output: string) => ({ output, exitCode: 1 });
+const notWritten = (reason: string) => refused(`${CONFIG_PATH}: not written: ${reason}`);
 
 /** The text with `values` written into `project`; a file with no content gets only that block. */
 function withProjectValues(text: string, values: Record<string, string>): string {
@@ -42,6 +52,15 @@ function onlyChanges(written: string, data: Record<string, any>, values: Record<
   return "data" in reread && isDeepStrictEqual(reread.data, { ...data, project: { ...data.project, ...values } });
 }
 
+/** Why the rewritten text holds other data: only an anchor on a written value can carry it elsewhere. */
+function changedValueReason(text: string, keys: string[]): string {
+  const document = parse(text);
+  const anchored = [["project"], ...keys.map((key) => ["project", key])].some(
+    (path) => (document.getIn(path, true) as { anchor?: string } | undefined)?.anchor,
+  );
+  return anchored ? "an anchor would carry a value to another key" : "a value would not be read back as written";
+}
+
 /** `maestro config sync`: fills the empty `project` values the repository gives evidence for. */
 export function syncConfig(root: string): { output: string; exitCode: number } {
   const full = join(root, CONFIG_PATH);
@@ -56,7 +75,9 @@ export function syncConfig(root: string): { output: string; exitCode: number } {
   const values: Record<string, string> = {};
   for (const { key, current, empty, value, source } of compareProject(root, data.project ?? {})) {
     if (!empty) {
-      lines.push(`project.${key}: kept ${JSON.stringify(current)}; detected ${JSON.stringify(value)} (${source})`);
+      const shown = printed(current);
+      if (shown === undefined) return notWritten(`project.${key} refers to itself`);
+      lines.push(`project.${key}: kept ${shown}; detected ${JSON.stringify(value)} (${source})`);
       continue;
     }
     values[key] = value;
@@ -71,12 +92,11 @@ export function syncConfig(root: string): { output: string; exitCode: number } {
     }
     try {
       const output = withProjectValues(text, values);
-      if (!onlyChanges(output, data, values)) {
-        return refused(`${CONFIG_PATH}: not written: an anchor would carry a value to another key`);
-      }
-      writeFileSync(full, output);
+      if (!onlyChanges(output, data, values)) return notWritten(changedValueReason(text, Object.keys(values)));
+      if (losesComment(text, output)) return notWritten("a comment would be lost");
+      replaceFile(full, output);
     } catch (error) {
-      return refused(`${CONFIG_PATH}: not written: ${(error as Error).message.split("\n")[0]}`);
+      return notWritten((error as Error).message.split("\n")[0]!);
     }
   }
   lines.push(`${CONFIG_PATH}: ${written > 0 ? `${written} value(s) written` : "nothing to change"}`);

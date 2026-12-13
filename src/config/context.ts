@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { compareProject } from "./detect.js";
-import { projectNotABlock } from "./sync.js";
+import { printed, projectNotABlock } from "./sync.js";
 import { CONFIG_PATH } from "./write.js";
 import { loadConfigFile } from "./yaml.js";
 
@@ -29,7 +29,10 @@ export function reportDrift(root: string): string {
       for (const { key, current, empty, value, source } of compareProject(root, data.project ?? {})) {
         const found = `detected ${JSON.stringify(value)} (${source})`;
         if (empty) drift(`project.${key} is empty; ${found}`, SYNC);
-        else drift(`project.${key} is ${JSON.stringify(current)}; ${found}`, EDIT);
+        else {
+          const shown = printed(current);
+          drift(`project.${key} ${shown === undefined ? "refers to itself" : `is ${shown}`}; ${found}`, EDIT);
+        }
       }
     }
     for (const block of ["agents", "workflow"]) {

@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readFileSync } from "node:fs";
-import { Document, isAlias, isMap, isScalar, isSeq, parseDocument, type Node } from "yaml";
+import { CST, Document, isAlias, isMap, isScalar, isSeq, Lexer, parseDocument, type Node } from "yaml";
 import { SCHEMA_KEYS, type ConfigDocument } from "./schema.js";
 
 const SECTION_COMMENTS: Record<string, string> = {
@@ -30,6 +30,23 @@ export function serialize(doc: ConfigDocument): string {
 
 export function parse(text: string): Document.Parsed {
   return parseDocument(text);
+}
+
+/** The text of every comment, in order. */
+function comments(text: string): string[] {
+  const tokens = [...new Lexer().lex(text)];
+  // A block scalar line may start with `#`: the lexer marks it as a value.
+  return tokens.filter((token, at) => token.startsWith("#") && tokens[at - 1] !== CST.SCALAR).map((token) => token.trimEnd());
+}
+
+/** Whether a comment of `source` is not in `written`. */
+export function losesComment(source: string, written: string): boolean {
+  const left = comments(written);
+  return comments(source).some((comment) => {
+    const at = left.indexOf(comment);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
 }
 
 /** Nothing, only comments, or a null document. */

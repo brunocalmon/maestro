@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { chmodSync, existsSync, symlinkSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, lstatSync, readdirSync, statSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { CONFIG, DEFAULT_CONFIG, config, folder, repositoryCopy, runIn } from "./config-fixtures";
+import { CONFIG, DEFAULT_CONFIG, REPO, config, folder, repositoryCopy, runIn } from "./config-fixtures";
 
 const sync = (root: string) => runIn(root, "config", "sync");
 const project = (root: string) => (parse(config(root)) as { project: Record<string, unknown> }).project;
@@ -299,5 +300,77 @@ describe("config sync and unusual YAML", () => {
 
     expect(sync(root).exitCode).toBe(0);
     expect(config(root)).toContain("project:\n  prog_lang: TypeScript\n");
+  });
+});
+
+describe("config sync never drops a comment", () => {
+  it.each([
+    ["on the line of an alias", 'x: &e ""\nproject:\n  prog_lang: *e # keep me\n'],
+    ["before an alias", 'x: &e ""\nproject:\n  prog_lang:\n    # keep me\n    *e\n'],
+  ])("%s", (_name, text) => {
+    const root = folder({ [CONFIG]: text, "tsconfig.json": "{}" });
+
+    expect(sync(root)).toEqual({ output: ".maestro/config.yaml: not written: a comment would be lost", exitCode: 1 });
+    expect(config(root)).toBe(text);
+  });
+});
+
+describe("config sync and a value it cannot use", () => {
+  it("says in one line that a value refers to itself", () => {
+    const text = "project:\n  prog_lang: &a [*a]\n";
+    const root = folder({ [CONFIG]: text, "tsconfig.json": "{}", "yarn.lock": "" });
+
+    expect(sync(root)).toEqual({ output: ".maestro/config.yaml: not written: project.prog_lang refers to itself", exitCode: 1 });
+    expect(config(root)).toBe(text);
+  });
+
+  it("keeps a false value, which is filled", () => {
+    const text = "project:\n  prog_lang: false\n";
+    const root = folder({ [CONFIG]: text, "tsconfig.json": "{}" });
+
+    expect(sync(root)).toEqual({
+      output: 'project.prog_lang: kept false; detected "TypeScript" (tsconfig.json)\n.maestro/config.yaml: nothing to change',
+      exitCode: 0,
+    });
+    expect(config(root)).toBe(text);
+  });
+
+  it("does not speak of an anchor when there is none", () => {
+    const text = 'project:\n  prog_lang: !!null ""\n';
+    const root = folder({ [CONFIG]: text, "tsconfig.json": "{}" });
+
+    expect(sync(root)).toEqual({ output: ".maestro/config.yaml: not written: a value would not be read back as written", exitCode: 1 });
+    expect(config(root)).toBe(text);
+  });
+});
+
+/** A config longer than the 1024 bytes `ulimit -f 1` lets a process write. */
+const LONG = `${DEFAULT_CONFIG}# ${"long ".repeat(300)}\n`;
+
+describe("config sync saves the whole file or nothing", () => {
+  it("leaves the file as it was, and no temporary file, when the save fails", () => {
+    const root = folder({ [CONFIG]: LONG, "tsconfig.json": "{}" });
+
+    const r = spawnSync("bash", ["-c", `trap '' XFSZ; ulimit -f 1; exec node "$0" config sync`, join(REPO, "dist", "cli.js")], {
+      cwd: root,
+      encoding: "utf8",
+    });
+
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/^\.maestro\/config\.yaml: not written: EFBIG[^\n]*\n$/);
+    expect(config(root)).toBe(LONG);
+    expect(readdirSync(join(root, ".maestro"))).toEqual(["config.yaml"]);
+  });
+
+  it("writes through a symbolic link and keeps the mode of the target", () => {
+    const root = folder({ "shared/real.yaml": DEFAULT_CONFIG, ".maestro/other": "", "tsconfig.json": "{}" });
+    chmodSync(join(root, "shared", "real.yaml"), 0o666);
+    symlinkSync("../shared/real.yaml", join(root, CONFIG));
+
+    expect(sync(root).exitCode).toBe(0);
+    expect(lstatSync(join(root, CONFIG)).isSymbolicLink()).toBe(true);
+    expect(statSync(join(root, "shared", "real.yaml")).mode & 0o777).toBe(0o666);
+    expect(project(root).prog_lang).toBe("TypeScript");
+    expect(readdirSync(join(root, "shared"))).toEqual(["real.yaml"]);
   });
 });
