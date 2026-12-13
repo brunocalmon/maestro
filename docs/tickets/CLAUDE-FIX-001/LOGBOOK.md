@@ -78,3 +78,8 @@ Append-only. This page belongs to the Maestro.
 - The script that updated the checklist and the next-session prompt had failed; both are updated now.
 - ADR 0034 gained the link to its origin (`ticket check` reported `WARN K1`).
 - Records: `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`, `docs/adr/0034-skill-projection-writes-like-the-delivery.md`
+
+## 2026-12-13 — audit round 6 delegated
+
+- The human authorized round 6. Briefing 006 is the briefing 005 unchanged, contract included.
+- Records: `docs/tickets/CLAUDE-FIX-001/delegations/006-antagonist-brief.md`
