@@ -1,5 +1,5 @@
 /**
- * The checks of `ticket check` over the wiki of a ticket and the repository (ADR 0030): the pages (C1), the status
+ * The checks of `ticket check` over the wiki of a ticket and the repository (ADR 0031): the pages (C1), the status
  * (C2) and links (C3) of `INDEX.md`, the ADR index (C4), the fields of the findings (C5), the append-only logbook (C7),
  * the test lint (C8), the scope of the branch (C9) and the pages `INDEX.md` lists (C10). Reads only.
  */
@@ -9,7 +9,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { readWorkflow } from "../config/workflow.js";
 import { CONFIG_PATH } from "../config/write.js";
 import { kindFolder, ROOT_FILE, templateFolder, ticketFolder } from "../docs/layout.js";
-import { cellsOf, isFilled, markdownLines, sections } from "../guards/ticket-state.js";
+import { cellsOf, isFilled, markdownLines, repositoryAt, sections, ticketOf } from "../guards/ticket-state.js";
 import { cleanEnv, fail, ok, warn, type Step } from "../task/shell.js";
 import { readText, ticketDir, type Context } from "./context.js";
 import { frontMatter } from "./files.js";
@@ -83,8 +83,45 @@ function checkStatus(index: string): Step {
   return TICKET_STATUSES.includes(status) ? ok("C2", `INDEX.md: status ${status}`) : fail("C2", `INDEX.md: status is ${status}, ${expected}`);
 }
 
-/** The lines a reader sees, without inline code: a link written there is not a link. */
-const proseLines = (text: string): string[] => markdownLines(text).map((line) => line.replace(/(`+)[\s\S]*?\1/g, ""));
+const LIST_ITEM = /^ {0,3}(?:[-*+]|\d+[.)])\s/;
+/** A line that starts a block of its own: a code span does not run into it. */
+const BLOCK_START = /^\s*(?:#{1,6}(?:\s|$)|>|\||[-*+]\s|\d+[.)]\s|\[[^\]]+\]:|\(fenced\)$)/;
+
+/**
+ * The lines with those of indented code blocks emptied. Under a list item an indented line is the item's text, and it
+ * is kept.
+ */
+function withoutIndentedCode(lines: readonly string[]): string[] {
+  let blank = true;
+  let code = false;
+  let list = false;
+  return lines.map((line) => {
+    if (line.trim() === "") {
+      blank = true;
+      return line;
+    }
+    const indented = /^(?: {4}| {0,3}\t)/.test(line);
+    code = indented && !list && (code || blank);
+    if (!indented) list = LIST_ITEM.test(line) || (list && !blank);
+    blank = false;
+    return code ? "" : line;
+  });
+}
+
+/** The lines a reader sees, without code blocks and code spans, one or several lines long: a link written there is not a link. */
+function proseLines(text: string): string[] {
+  const blocks: string[][] = [];
+  let open = false;
+  for (const line of withoutIndentedCode(markdownLines(text))) {
+    if (!open || line.trim() === "" || BLOCK_START.test(line)) blocks.push([line]);
+    else blocks.at(-1)!.push(line);
+    // A blank line and a table row end their block.
+    open = line.trim() !== "" && !line.trimStart().startsWith("|");
+  }
+  // A span is closed by as many backticks as opened it; its line breaks stay, so every line keeps its own start.
+  const span = /(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
+  return blocks.flatMap((block) => block.join("\n").replace(span, (code) => code.replace(/[^\n]/g, "")).split("\n"));
+}
 
 /** The targets of the inline links, images and reference definitions of one line. */
 function targetsOf(line: string): string[] {
@@ -121,9 +158,10 @@ function checkLinks(top: string, dir: string, index: string): Step {
 
 /**
  * C4: each row of the tables with a `Status` column of the ticket's `adr/000-index.md` links a file of the ADR folder and
- * has a valid status, and each ADR whose front matter names the ticket has a row.
+ * has a valid status, and each ADR of the ticket has a row: one whose front matter names the ticket, or, on the ticket's
+ * branch, one the branch added whose front matter names none (the ADR template has no front matter).
  */
-function checkAdrIndex(ctx: Context, dir: string, id: string): Step {
+function checkAdrIndex(ctx: Context, dir: string, id: string, base: string): Step {
   const raw = readText(join(dir, "adr", "000-index.md"));
   if (raw === null) return notChecked("C4", "adr/000-index.md is not a readable file");
   const folder = kindFolder(readWorkflow(ctx.top).settings.docs, "adr");
@@ -154,10 +192,16 @@ function checkAdrIndex(ctx: Context, dir: string, id: string): Step {
     const value = (cells[status] ?? "").replace(/[*`]/g, "").trim();
     if (!ADR_STATUSES.includes(value)) problems.push(`${where} has status "${value}", expected ${ADR_STATUSES.slice(0, -1).join(", ")} or ${ADR_STATUSES.at(-1)}`);
   });
+  const onBranch = ticketOf(repositoryAt(ctx.top)?.branch ?? "", readWorkflow(ctx.top).settings) === id;
+  const added = onBranch ? addedOnBranch(ctx.top, base, folder) : new Set<string>();
   for (const adr of documentsOf(ctx.top, folder)) {
-    if (unquoted(adr.front.ticket) === id && !listed.has(join(ctx.top, adr.path))) problems.push(`${adr.path} has no row`);
+    const named = unquoted(adr.front.ticket);
+    const mine = named === id || (!isFilled(named ?? "") && added !== null && added.has(adr.path));
+    if (mine && !listed.has(join(ctx.top, adr.path))) problems.push(`${adr.path} has no row`);
   }
-  return problems.length === 0 ? ok("C4", "adr/000-index.md lists the ADRs of the ticket") : fail("C4", `ADR index: ${problems.join("; ")}`);
+  if (problems.length > 0) return fail("C4", `ADR index: ${problems.join("; ")}`);
+  if (added === null) return notChecked("C4", `cannot compare with the default branch ${base}: only ADRs with \`ticket: ${id}\` were looked for`);
+  return ok("C4", "adr/000-index.md lists the ADRs of the ticket");
 }
 
 /** The fields of the finding contract, each with the labels that name it. */
@@ -197,17 +241,32 @@ function lacking(lines: readonly string[]): string[] {
   return FINDING_FIELDS.map(([name]) => name).filter((name) => !filled.has(name));
 }
 
-/** C5: each `###` block of FINDINGS.md is a finding and has the fields of the contract. */
+/** A heading titled like the contract's `F-<NN> — <title>`. */
+const FINDING_ID = /^[*`]*F-?\d+\b/i;
+
+/**
+ * C5: each `###` block of FINDINGS.md, and each `##` block titled `F-<NN>`, is a finding and has the fields of the
+ * contract. The `###` headings of a `##` finding are its parts, unless titled `F-<NN>` themselves.
+ */
 function checkFindings(dir: string): Step[] {
   const raw = readText(join(dir, "FINDINGS.md"));
   if (raw === null) return [notChecked("C5", "FINDINGS.md is not a readable file")];
   const findings: { title: string; lines: string[] }[] = [];
   let open: string[] | null = null;
+  let level = 0;
   for (const line of markdownLines(raw)) {
     const heading = /^ {0,3}(#{1,3})(?:\s+(.*))?$/.exec(line);
-    if (heading === null) open?.push(line);
-    else if (heading[1] === "###") findings.push({ title: heading[2] ?? "", lines: (open = []) });
-    else open = null;
+    const title = heading?.[2] ?? "";
+    const depth = heading?.[1]!.length ?? 0;
+    const id = FINDING_ID.test(title);
+    if (heading === null || (depth === 3 && level === 2 && !id)) open?.push(line);
+    else if (depth === 3 || (depth === 2 && id)) {
+      level = depth;
+      findings.push({ title, lines: (open = []) });
+    } else {
+      level = 0;
+      open = null;
+    }
   }
   const bad = findings.flatMap(({ title, lines }) => {
     const missing = lacking(lines);
@@ -272,6 +331,20 @@ function checkTestLint(top: string): Step[] {
   return steps.length > 0 ? steps : [ok("C8", "no test file has a forbidden pattern")];
 }
 
+/** The commit where the branch left the default branch `base`, `null` when git cannot tell. */
+function forkPoint(top: string, base: string): string | null {
+  const refs = [base, `origin/${base}`].filter((ref) => gitOutput(top, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`) !== null);
+  return refs.length === 0 ? null : (gitOutput(top, "merge-base", "HEAD", ...refs)?.trim() ?? null);
+}
+
+/** The files the branch adds under `folder`, committed or not, a rename aside; `null` when git cannot tell. */
+function addedOnBranch(top: string, base: string, folder: string): Set<string> | null {
+  const from = forkPoint(top, base);
+  const added = from ? gitOutput(top, "diff", "--name-only", "--diff-filter=A", "-M", "-z", from, "--", folder) : null;
+  const untracked = gitOutput(top, "ls-files", "-z", "--others", "--exclude-standard", "--", folder);
+  return added === null || untracked === null ? null : new Set([...names(added), ...names(untracked)]);
+}
+
 /**
  * C9: a file changed on the branch (since it left the default branch `base`, committed or not) that no glob of the
  * `## Scope` section of OVERVIEW.md matches is a WARN. The globs are the texts between backticks. The ticket folder is
@@ -282,8 +355,7 @@ function checkScope(ctx: Context, dir: string, id: string, base: string): Step {
     .flatMap((s) => s.lines)
     .flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]!.trim()));
   if (globs.length === 0) return warn("C9", "OVERVIEW.md has no `## Scope` section with globs between backticks; changed files are not judged");
-  const refs = [base, `origin/${base}`].filter((ref) => gitOutput(ctx.top, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`) !== null);
-  const from = refs.length === 0 ? null : gitOutput(ctx.top, "merge-base", "HEAD", ...refs)?.trim();
+  const from = forkPoint(ctx.top, base);
   const changed = from ? gitOutput(ctx.top, "diff", "--name-only", "--no-renames", "-z", from, "--") : null;
   const untracked = gitOutput(ctx.top, "ls-files", "-z", "--others", "--exclude-standard");
   if (changed === null || untracked === null) return notChecked("C9", `cannot compare with the default branch ${base}`);
@@ -318,7 +390,7 @@ export function checkWiki(ctx: Context, id: string, base: string): Step[] {
     checkPages(ctx, dir),
     ofIndex("C2", checkStatus),
     ofIndex("C3", (text) => checkLinks(ctx.top, dir, text)),
-    checkAdrIndex(ctx, dir, id),
+    checkAdrIndex(ctx, dir, id, base),
     ...checkFindings(dir),
     checkAppendOnly(ctx.top, dir),
     ...checkTestLint(ctx.top),

@@ -74,7 +74,7 @@ describe("maestro ticket progress set", () => {
     const r = set("1", "a", "pending");
     expect(r.exitCode).toBe(1);
     expect(r.output).toMatch(/FAIL P3 /);
-    expect(r.output).not.toContain("P4");
+    expect(r.output).not.toMatch(/^(?:OK|FAIL|WARN) P4 /m);
     expect(text()).toBe(old);
     expect(existsSync(blocker)).toBe(true);
   });

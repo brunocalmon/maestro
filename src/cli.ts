@@ -48,7 +48,9 @@ const USAGE_VERSION = "usage: maestro version\n\nPrints the installed version.";
 const USAGE_DOCTOR =
   "usage: maestro doctor\n\n" +
   "Reports every dependency this project's layers need, whether each is present,\n" +
-  "and its version. Exits non-zero when something required is missing.";
+  "and its version. Exits non-zero when something required is missing.\n" +
+  "With the workflow on, on a ticket branch whose ticket folder exists, it also\n" +
+  "runs the ticket check: each FAIL of it is a FAIL here, and exits 1.";
 const USAGE_SETUP =
   "usage: maestro setup [--target claude-code] [--alias <name>]\n\n" +
   "Installs the hooks that connect this project's subsystems to the agent's\n" +

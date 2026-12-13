@@ -100,34 +100,51 @@ function cited(heading: string): string[] {
   return [...heading.matchAll(list)].flatMap((m) => m[1]!.match(/\d+[a-z]?/g) ?? []);
 }
 
-/** C6: each round is sound, no delivery passes 3 rounds without an escalation, and the status has the verdict it needs. */
+/**
+ * The delivery a round heading names, in `## Round <N> — <delivery>`: the words after the number, up to a `:` or a `(`,
+ * without regard to case. Rounds that name none are one delivery.
+ */
+function deliveryOf(name: string): string {
+  const words = name.replace(/^Round\s+\d+[a-z]?/i, "").replace(/^[\s—–,.:-]+/, "").split(/[:(]/)[0]!;
+  return words.replace(/[\s—–,.-]+$/, "").replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * C6: each round is sound, no delivery passes 3 rounds without an escalation, and the status has the verdict it needs.
+ * Round numbers run on across the ticket, so a delivery's rounds are counted and not read from the heading.
+ */
 function checkRounds(top: string, audit: string, status: string, records: readonly string[], from: number | null): Step[] {
   const bare = (n: string): string => n.replace(/^0+/, "");
-  const antagonists = new Set(records.flatMap((name) => /^(\d+[a-z]?)-antagonist-brief\.md$/.exec(name)?.slice(1).map(bare) ?? []));
+  const antagonists = new Set(records.flatMap((name) => /^(\d+[a-z]?)-antagonist-brief\.md$/i.exec(name)?.slice(1).map(bare) ?? []));
   const findings: Finding[] = [];
-  let delivery = new Set<string>();
-  let escalated = false;
+  /** Per delivery: its round numbers, the antagonist delegations it cites, its escalation and its last round. */
+  const deliveries = new Map<string, { numbers: Set<number>; cited: Set<string>; escalated: boolean; last: { name: string; old: boolean; approved: boolean } }>();
   let approved = false;
   const rounds = sections(audit, /^Round\s+\d+\b/i).map(({ heading, lines }) => {
     const name = heading.replace(/^##\s+/, "");
-    const number = Number(/^Round\s+(\d+)/i.exec(name)![1]);
     const numbers = cited(name);
     const old = from !== null && numbers.length > 0 && numbers.every((n) => Number.parseInt(n, 10) < from);
-    if (number === 1) {
-      delivery = new Set();
-      escalated = false;
-    }
-    for (const n of numbers.map(bare)) if (antagonists.has(n)) delivery.add(n);
     const said = judge(lines);
-    const beyond = Math.max(number, delivery.size) > 3 && !escalated;
+    const passed = said.verdicts.at(-1) === "APPROVED";
+    const last = { name: `"${name}"`, old, approved: passed };
+    const key = deliveryOf(name);
+    const delivery = deliveries.get(key) ?? { numbers: new Set<number>(), cited: new Set<string>(), escalated: false, last };
+    deliveries.set(key, delivery);
+    delivery.last = last;
+    delivery.numbers.add(Number(/^Round\s+(\d+)/i.exec(name)![1]));
+    for (const n of numbers.map(bare)) if (antagonists.has(n)) delivery.cited.add(n);
+    const beyond = Math.max(delivery.numbers.size, delivery.cited.size) > 3 && !delivery.escalated;
     const detail = [unsound(said), beyond ? "beyond 3 rounds of the delivery without an earlier VERDICT: ESCALATE_TO_HUMAN" : ""].filter(Boolean).join("; ");
     if (detail !== "") findings.push({ old, name: `"${name}"`, detail });
-    escalated ||= said.verdicts.includes("ESCALATE_TO_HUMAN");
-    approved ||= said.verdicts.at(-1) === "APPROVED";
+    delivery.escalated ||= said.verdicts.includes("ESCALATE_TO_HUMAN");
+    approved ||= passed;
     return { old };
   });
 
-  const missing = !approved && NEEDS_APPROVAL.has(status) && readWorkflow(top).settings.antagonist.mandatory;
+  const needed = NEEDS_APPROVAL.has(status) && readWorkflow(top).settings.antagonist.mandatory;
+  const missing = needed && !approved;
+  // With no approved round at all, the one message below says so; a delivery that ends unapproved is named otherwise.
+  const open = needed && approved ? [...deliveries.values()].map((d) => d.last).filter((r) => !r.approved) : [];
   const allOld = from !== null && rounds.length > 0 && rounds.every((r) => r.old);
   const steps = [false, true].flatMap((old) => {
     const mine = findings.filter((f) => f.old === old);
@@ -137,6 +154,10 @@ function checkRounds(top: string, audit: string, status: string, records: readon
       parts.push(`${mine.length} round(s) of AUDIT.md are not sound${old ? `, below delegation ${from}` : ""}: ${names}`);
     }
     if (missing && allOld === old) parts.push(`status ${status} needs a round with VERDICT: APPROVED and AUDIT.md has none`);
+    const pending = open.filter((r) => r.old === old).map((r) => r.name);
+    if (pending.length > 0) {
+      parts.push(`status ${status} needs VERDICT: APPROVED in the last round of each delivery, and it is not in ${old ? listed(pending) : pending.join(", ")}`);
+    }
     return parts.length === 0 ? [] : [(old ? warn : fail)("C6", parts.join("; "))];
   });
   return steps.length > 0 ? steps : [ok("C6", "the rounds of AUDIT.md and the verdict the status needs")];
@@ -249,13 +270,14 @@ export function checkDelegationRecords(top: string, dir: string, plan: readonly 
   const unjudged: Finding[] = [];
   const read = (name: string): string => readText(join(folder, name)) ?? "";
   for (const name of names) {
-    const brief = /^(\d+[a-z]?-[a-z][a-z0-9-]*)-brief\.md$/.exec(name)?.[1];
+    const brief = /^(\d+[a-z]?-[a-z][a-z0-9-]*)-brief\.md$/i.exec(name)?.[1];
     if (brief !== undefined) {
-      if (!names.includes(`${brief}-result.md`)) unpaired.push({ old: older(name), name: brief, detail: "" });
+      const result = names.find((n) => n.toLowerCase() === `${brief}-result.md`.toLowerCase());
+      if (result === undefined || read(result).trim() === "") unpaired.push({ old: older(name), name: brief, detail: "" });
       const problem = sectionsProblem(read(name));
       if (problem !== "") unordered.push({ old: older(name), name, detail: problem });
     }
-    if (/^\d+[a-z]?-antagonist-result\.md$/.test(name)) {
+    if (/^\d+[a-z]?-antagonist-result\.md$/i.test(name)) {
       const problem = unsound(judge(markdownLines(read(name))));
       if (problem !== "") unjudged.push({ old: older(name), name, detail: problem });
     }

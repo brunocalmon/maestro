@@ -1,4 +1,4 @@
-/** The wiki and repository checks of `ticket check`: C1 to C5 and C7 to C10 (ADR 0030). */
+/** The wiki and repository checks of `ticket check`: C1 to C5 and C7 to C10 (ADR 0031). */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -7,6 +7,7 @@ import { indexText, makeTicketRepo, outLines, seedTicket, ticket } from "./ticke
 
 /** The default forbidden pattern, in two parts so that the test lint of this repository does not match its own tests. */
 const PATTERN = ["id", "test"].join("-");
+const DEFAULT = `(?<![\\w-])${PATTERN}(?![\\w-])`;
 
 let repo: TaskRepo;
 let dir: string;
@@ -81,6 +82,16 @@ describe("C3 links of INDEX.md", () => {
     expect(only("C3")).toMatch(/^OK C3 /);
   });
 
+  it("reads no link in an indented code block or in a code span of several lines", () => {
+    linked("\ntext\n\n    [a](NOPE.md)\n\n\t[b](NOPE.md)\n    [c](NOPE.md)\n\nuse `the form\n[d](NOPE.md)` here");
+    expect(only("C3")).toMatch(/^OK C3 /);
+  });
+
+  it("still reads a link indented under a list item, and one between two unmatched backticks of different blocks", () => {
+    linked("\n- item\n\n    [a](A.md)\n\nwords\n    [b](B.md)\n\n| ` | x |\n| [c](C.md) ` | y |\n\none ` tick\n\n[d](D.md) and ` another");
+    expect(only("C3")).toBe("FAIL C3 INDEX.md: links that do not resolve: A.md, B.md, C.md, D.md");
+  });
+
   it("FAILs naming each link that does not resolve", () => {
     linked("[a](NOPE.md) ![b](img/none.png)\n\n[ref]: gone/GONE.md");
     expect(only("C3")).toBe("FAIL C3 INDEX.md: links that do not resolve: NOPE.md, img/none.png, gone/GONE.md");
@@ -108,6 +119,30 @@ describe("C4 ADR index", () => {
   it("FAILs on an ADR of the ticket without a row", () => {
     adr("0001-a.md");
     expect(only("C4")).toMatch(/^FAIL C4 .*docs\/adr\/0001-a\.md has no row/);
+  });
+
+  it("FAILs on a template-made ADR the branch of the ticket added without a row", () => {
+    git(repo.project, "checkout", "-q", "-b", "feat/TKT-1");
+    const template = readFileSync(join(__dirname, "..", "resources", "templates", "adr", "0001-decision-template.md"), "utf8");
+    put("docs/adr/0001-made.md", template);
+    expect(only("C4")).toMatch(/^FAIL C4 .*docs\/adr\/0001-made\.md has no row/);
+    commit("adr");
+    expect(only("C4")).toMatch(/^FAIL C4 .*docs\/adr\/0001-made\.md has no row/);
+    rows(row("0001-made.md", "PROPOSED"));
+    expect(only("C4")).toMatch(/^OK C4 /);
+  });
+
+  it("takes no ADR of another ticket, or of the default branch, for the ticket's", () => {
+    put("docs/adr/0001-before.md", "# before\n");
+    commit("on main");
+    git(repo.project, "checkout", "-q", "-b", "feat/TKT-1");
+    appendFileSync(join(repo.project, "docs/adr/0001-before.md"), "changed\n");
+    adr("0002-other.md", "OTHER-9");
+    put("docs/adr/README.md", "# index\n");
+    expect(only("C4")).toMatch(/^OK C4 /);
+    git(repo.project, "checkout", "-q", "-b", "feat/OTHER-9");
+    put("docs/adr/0003-elsewhere.md", "# elsewhere\n");
+    expect(only("C4")).toMatch(/^OK C4 /);
   });
 
   it("FAILs on a row that does not resolve to an ADR file and on an unknown status", () => {
@@ -152,6 +187,15 @@ describe("C5 findings", () => {
     expect(only("C5")).toMatch(/^OK C5 /);
     findings("### F-02\n\n- **Type:** FOLLOW-UP\n- **Evidence:**\n\n```\nout\n```\n- **New ticket needed?** No\n- **Before/after merge:** after.");
     expect(only("C5")).toMatch(/^OK C5 /);
+  });
+
+  it("sees a finding under a level-2 heading, and takes its level-3 headings as its parts", () => {
+    findings("## F-01 — bare");
+    expect(only("C5")).toMatch(/^FAIL C5 1 finding\(s\).*F-01 — bare \(lacks type/);
+    findings(`${templateFinding().replace("### F-01", "## F-01")}\n### Detail\n\nwords`);
+    expect(only("C5")).toMatch(/^OK C5 1 finding/);
+    findings("## F-02 — split\n\n- **Type:** FOLLOW-UP\n\n### Detail\n\n- **Evidence:** out\n- **New ticket needed?** No\n- **Before/after merge:** after.");
+    expect(only("C5")).toMatch(/^OK C5 1 finding/);
   });
 
   it("FAILs naming the finding and what it lacks", () => {
@@ -216,11 +260,24 @@ describe("C8 test lint", () => {
     expect(only("C8")).toMatch(/^OK C8 /);
   });
 
+  it("matches the default pattern only as a whole token", () => {
+    put("tests/a.test.ts", `import x from "./gr${PATTERN}ing";\nconst a = "${PATTERN}s";\nconst b = "uu${PATTERN}";\nconst c = "${PATTERN}-2";\n`);
+    expect(only("C8")).toMatch(/^OK C8 /);
+    put("tests/b.test.ts", `expect(x).toBe('${PATTERN}');\n`);
+    expect(only("C8")).toMatch(/^FAIL C8 1 forbidden pattern\(s\) in test files: tests\/b\.test\.ts:1 /);
+  });
+
+  it("keeps the meaning of a configured pattern", () => {
+    config(`workflow:\n  test_lint:\n    forbidden_patterns: ["${PATTERN}"]\n`);
+    put("tests/a.test.ts", `import x from "./gr${PATTERN}ing";\n`);
+    expect(only("C8")).toMatch(/^FAIL C8 /);
+  });
+
   it("FAILs naming the file, the line and the pattern", () => {
     for (const path of ["tests/deep/a.ts", "test/b.ts", "src/c.test.ts", "d.spec.js"]) put(path, `ok\nconst x = "${PATTERN}";\n`);
     const line = only("C8");
     expect(line).toMatch(/^FAIL C8 /);
-    for (const path of ["tests/deep/a.ts:2", "test/b.ts:2", "src/c.test.ts:2", "d.spec.js:2"]) expect(line).toContain(`${path} (${PATTERN})`);
+    for (const path of ["tests/deep/a.ts:2", "test/b.ts:2", "src/c.test.ts:2", "d.spec.js:2"]) expect(line).toContain(`${path} (${DEFAULT})`);
   });
 
   it("follows the configured patterns and paths", () => {
@@ -309,6 +366,20 @@ describe("C10 pages listed in INDEX.md", () => {
 });
 
 describe("a ticket made by init", () => {
+  it("has no FAIL from a template delivered before NEXT-SESSION.md was listed, and leaves that template as it is", () => {
+    rmSync(dir, { recursive: true });
+    const path = join(repo.project, "docs/tickets/_template/INDEX.md");
+    const old = `${readFileSync(path, "utf8").split("\n").filter((l) => !l.includes("(NEXT-SESSION.md)")).join("\n")}\nmy own note\n`;
+    writeFileSync(path, old);
+    commit("old template");
+    expect(ticket(repo.project, "init", "--ticket", "TKT-1", "--mode", "full").exitCode).toBe(0);
+    expect(outLines(check()).filter((l) => /^FAIL /.test(l))).toEqual([]);
+    expect(readFileSync(path, "utf8")).toBe(old);
+    const made = read("INDEX.md").split("\n");
+    const row = made.findIndex((l) => l.includes("(NEXT-SESSION.md)"));
+    expect(made[row - 1]).toContain("(delegations/000-README.md)");
+  });
+
   it("has no FAIL and only the WARN of the scope it has not declared", () => {
     rmSync(dir, { recursive: true });
     commit("drop the seed");

@@ -2,7 +2,7 @@
 ticket: CLAUDE-KIT-001
 mode: full
 status: ACCEPTED
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 # ADR 0030 — `ticket check` judges the records, strictly from a delegation number on
@@ -13,9 +13,9 @@ ACCEPTED on 2026-12-12 by the human: the cut-off, option A of the
 [discussion](../discussions/2026-12-12-record-checks-severity.md), which is the
 origin. The details under "Settled while implementing" were not put to the human.
 Extends [ADR 0029](0029-ticket-check-judges-plan-and-model.md) for a ticket with
-the `checks_from` key. Addresses FIND-INT-091: checks 6 and 11 to 14 first, then
-checks 1 to 5 and 7 to 10 (the extension below, not put to the human; see
-[FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md)).
+the `checks_from` key. Addresses checks 6 and 11 to 14 of FIND-INT-091 (see
+[FINDINGS.md](../tickets/CLAUDE-KIT-001/FINDINGS.md)); checks 1 to 5 and 7 to 10
+are [ADR 0031](0031-ticket-check-judges-the-wiki-and-the-repository.md).
 
 ## Context
 
@@ -65,18 +65,25 @@ The cut-off:
 - It needs a table with a `Result` column and the rows 1 to 9, each `PASS`, `WARN`
   or `FAIL`, and a `VERDICT:` line with `APPROVED`, `CHANGES_REQUIRED` or
   `ESCALATE_TO_HUMAN`; `APPROVED` only with 9 `PASS`.
-- A delivery starts at a `Round 1`. The number of a round is the higher of its
-  heading and the count of distinct antagonist delegations of `delegations/` that
-  the headings of the delivery cite. Above 3, an earlier round of the delivery
-  must say `ESCALATE_TO_HUMAN`.
+- A delivery is what the heading names after the number, in
+  `## Round <N> — <delivery>`: the words up to a `:` or a `(`, in any letter case.
+  Rounds that name none are one delivery. Round numbers run on across the ticket
+  (the `delegate` skill), so they do not say where a delivery starts.
+- A delivery has as many rounds as the distinct round numbers of its headings, or
+  the distinct antagonist delegations of `delegations/` that they cite, whichever
+  is more. Above 3, an earlier round of the delivery must say
+  `ESCALATE_TO_HUMAN`.
 - `status` `APPROVED`, `IMPLEMENTING`, `VERIFYING` or `DONE` needs a round whose
-  verdict is `APPROVED`, unless `workflow.antagonist.mandatory` is `false`. With
-  `checks_from`, at least one round and only old rounds, its absence is a `WARN`.
+  verdict is `APPROVED`, and the last round of each delivery to be `APPROVED`,
+  unless `workflow.antagonist.mandatory` is `false`. With `checks_from`, the
+  unapproved last round of an old delivery is a `WARN`, and so is the absence of
+  any approved round when there is at least one round and all are old.
 
 `C11` to `C13`, the records of `delegations/`:
 
-- A briefing is `NNN-<role>-brief.md`; its result is `NNN-<role>-result.md`. A
-  `-blocked.md` file is not a result.
+- A briefing is `NNN-<role>-brief.md`; its result is `NNN-<role>-result.md`, not
+  empty, both names in any letter case. A `-blocked.md` file is not a result. A
+  file named otherwise is not judged.
 - The seven sections are `##` headings in order, in any letter case; others may
   sit between them.
 - An antagonist result needs the same table and verdict line as a round.
@@ -94,51 +101,8 @@ plan:
 `D1` with the key: its `FAIL` lines become `WARN` while every delegation record is
 below N. Without the key, `D1` is as ADR 0029 says.
 
-## Extension: checks of the wiki and the repository
-
-Steps `C1` to `C5` and `C7` to `C10`, numbered as in FIND-INT-091. All judge the
-present state and ignore `checks_from`, except `C5`: a finding carries no
-delegation number, so with a valid key its `FAIL` is a `WARN`, and without it a
-`FAIL`. Settled while implementing:
-
-- `C1`: the pages are the files of the installed template folder
-  `<docs.root>/tickets/_template/`, without the example decision, plus
-  `adr/000-index.md`, `PROGRESS.yaml` and `NEXT-SESSION.md`. Without that folder
-  the step is a `WARN` (not checked). The template `INDEX.md` now lists
-  `NEXT-SESSION.md`.
-- `C2`: the seven states, in that letter case. Whether the status is coherent
-  with the records stays with `C6`; transitions are not judged.
-- `C3`: inline links, images and reference definitions outside fences, comments
-  and code spans; URLs and bare anchors are skipped; `#` and `?` parts are cut; a
-  leading `/` is the repository root.
-- `C4`: rows of the tables with a `Status` column. A row links a file directly in
-  the ADR folder. The ADRs of the ticket are those whose front matter has
-  `ticket: <id>`; rows for other ADRs are allowed. The status of the row is not
-  compared with the status inside the ADR.
-- `C5`: a finding is a `###` section of `FINDINGS.md`. The fields are a
-  `| Label | value |` row or a `**Label:** value` line, with the labels of the
-  template. Summary rows, other prose and the value of the type are not judged.
-- `C7`: the file of `HEAD` must be a prefix of the working file, line by line,
-  CRLF read as LF. A line inserted before the end fails too.
-- `C8`: tracked and untracked files that git does not ignore. Each pattern is a
-  regular expression matched line by line; one place per file and pattern is
-  listed.
-- `C9`: the globs are the texts between backticks under a `## Scope` heading of
-  `OVERVIEW.md`: `**/` any folders, `**` anything, `*` and `?` within a name,
-  `{a,b}`, a trailing `/` all below. Changed files are those that differ from the
-  merge base with the default branch, plus untracked ones; the ticket folder is
-  always in scope.
-- `C10`: every `.md` file below the ticket folder but `INDEX.md`. A link to
-  `delegations/` or to `delegations/000-README.md` covers the records there, which
-  grow with every delegation. Other files and hidden ones are not pages.
-
 ## Consequences / trade-offs
 
-- A ticket made before these steps, or adopted, can fail `C1` and `C10` until the
-  missing pages are copied and listed.
-- A repository that tests the test lint itself must not write a forbidden pattern
-  literally in a file the lint reads; this one builds it from two parts.
-- A `LOGBOOK.md` change that is already committed is not seen by `C7`.
 - A ticket without the key is judged strictly from its first record, so an
   existing ticket can fail until it declares `checks_from`. `doctor` reports the
   same steps.
@@ -146,7 +110,10 @@ delegation number, so with a valid key its `FAIL` is a `WARN`, and without it a
   is written.
 - A delegation in progress has a briefing and no result yet: `C11` fails until the
   result is recorded.
-- A delivery restarted as `Round 1` restarts the count of rounds.
+- A delivery renamed between rounds counts as two: its rounds are not added up,
+  and the old name keeps its unapproved last round.
+- A delivery that ends in `ESCALATE_TO_HUMAN` holds the status back until a later
+  round of it says `APPROVED`.
 - `C14` sees only what git holds: a shallow clone or a commit that moved the
   records shows both together, and the order is then not judged.
 
@@ -154,8 +121,6 @@ delegation number, so with a valid key its `FAIL` is a `WARN`, and without it a
 
 `tests/ticket-check-records.test.ts`: each step passing and failing, the cut-off,
 a ticket made by `ticket init` and the delivered templates filled in.
-`tests/ticket-check-wiki.test.ts`: `C1` to `C5` and `C7` to `C10`, passing and
-failing.
 
 ## Contracts and payloads
 

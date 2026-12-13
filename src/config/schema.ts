@@ -282,7 +282,7 @@ export function defaultWorkflowSettings(): WorkflowSection {
     ticket: { pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]+$", branch_prefix: "feat/", split_prs: false },
     docs: { root: "docs", adr: "docs/adr" },
     antagonist: { mandatory: true },
-    test_lint: { forbidden_patterns: ["id-test"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
+    test_lint: { forbidden_patterns: ["(?<![\\w-])id-test(?![\\w-])"], paths: ["tests/**", "test/**", "**/*.test.*", "**/*.spec.*"] },
   };
 }
 

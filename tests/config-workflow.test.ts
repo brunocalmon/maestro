@@ -14,7 +14,7 @@ import { fileTree, fixedDecision, project } from "./aprovacao-fixtures";
 
 const CONFIG = ".maestro/config.yaml";
 /** The default forbidden pattern, in two parts so that the test lint of this repository does not match the test of its own default. */
-const DEFAULT_PATTERN = ["id", "test"].join("-");
+const DEFAULT_PATTERN = `(?<![\\w-])${["id", "test"].join("-")}(?![\\w-])`;
 
 const DEFAULTS = {
   enabled: false,

@@ -32,6 +32,7 @@ antagonist results, 15 have a `VERDICT:` line.
 
 2026-12-12: the table above is the state before the work. Checks 6 and 11 to 14
 were implemented in step 123, checks 1 to 5 and 7 to 10 in step 124
-([ADR 0030](../../adr/0030-ticket-check-judges-records-with-a-cut-off.md)). Open
+([ADR 0030](../../adr/0030-ticket-check-judges-records-with-a-cut-off.md) and
+[ADR 0031](../../adr/0031-ticket-check-judges-the-wiki-and-the-repository.md)). Open
 until step 124 is reviewed. The MCP tools `ticket_status` and `ticket_check` are
 still not there.

@@ -116,11 +116,28 @@ describe("ticket check C6: the rounds of AUDIT.md", () => {
     expect(of("C6")).toEqual(OK("C6"));
   });
 
-  it("counts again from a new Round 1, and the escalation of another delivery does not count", () => {
-    seed({ audit: audit(...rounds(escalate), round("Round 1", changes), round("Round 2", changes)) });
+  it("counts per delivery named in the heading, while the numbers run on across the ticket", () => {
+    seed({ audit: audit(round("Round 1 — analysis", changes), round("Round 2 — slice A"), round("Round 3 — slice B", changes), round("Round 4 — slice B")) });
     expect(of("C6")).toEqual(OK("C6"));
-    writeFileSync(join(repo.project, "docs/tickets/TKT-1/AUDIT.md"), audit(...rounds(escalate), round("Round 1", changes), round("Round 4")));
-    expect(of("C6")).toEqual(one("FAIL", "C6", /Round 4/));
+  });
+
+  it("fails a fourth round of one delivery, whatever the numbers of the others", () => {
+    const four = [round("Round 1 — slice A", changes), round("Round 2 — slice A", changes), round("Round 3 — slice B"), round("Round 4 — slice A", changes), round("Round 5 — slice A")];
+    seed({ audit: audit(...four) });
+    expect(of("C6")).toEqual(one("FAIL", "C6", /"Round 5 — slice A" \(beyond 3 rounds/));
+  });
+
+  it("does not take the escalation of another delivery", () => {
+    seed({ audit: audit(round("Round 1 — slice A", escalate), ...[2, 3, 4].map((n) => round(`Round ${n} — slice B`, changes)), round("Round 5 — slice B")) });
+    expect(of("C6")).toEqual(one("FAIL", "C6", /Round 5 — slice B/));
+  });
+
+  it("reads the delivery up to a colon or a parenthesis, and counts one number once", () => {
+    const pairs = [1, 2, 3].flatMap((n) => [round(`Round ${n} — Slice A: the call (2026-01-0${n})`, changes), round(`Round ${n} - slice a: result`, changes)]);
+    const dir = seed({ audit: audit(...pairs) });
+    expect(of("C6")).toEqual(OK("C6"));
+    writeFileSync(join(dir, "AUDIT.md"), audit(...pairs, round("Round 4 — slice A (again)")));
+    expect(of("C6")).toEqual(one("FAIL", "C6", /Round 4 — slice A/));
   });
 
   it("counts the antagonist delegations a delivery cites, whatever its headings say", () => {
@@ -136,6 +153,21 @@ describe("ticket check C6: the rounds of AUDIT.md", () => {
   it.each(["APPROVED", "IMPLEMENTING", "VERIFYING", "DONE"])("fails status %s without an approved verdict", (status) => {
     seed({ status, audit: audit(round("Round 1", changes)) });
     expect(of("C6")).toEqual(one("FAIL", "C6", new RegExp(`${status}.*VERDICT: APPROVED`)));
+  });
+
+  it("fails that status when the last round of a delivery is not approved, whatever an earlier one says", () => {
+    const later = [round("Round 1 — slice A"), round("Round 2 — slice A", escalate)];
+    const dir = seed({ status: "DONE", audit: audit(...later) });
+    expect(of("C6")).toEqual(one("FAIL", "C6", /DONE.*last round.*Round 2 — slice A/));
+    writeFileSync(join(dir, "AUDIT.md"), audit(round("Round 1 — slice A"), round("Round 2 — slice B", changes)));
+    expect(of("C6")).toEqual(one("FAIL", "C6", /DONE.*last round.*Round 2 — slice B/));
+    writeFileSync(join(dir, "AUDIT.md"), audit(...later, round("Round 3 — slice A")));
+    expect(of("C6")).toEqual(OK("C6"));
+  });
+
+  it("only warns on an old delivery whose last round is not approved", () => {
+    seed({ from: "10", status: "DONE", audit: audit(round("Round 1 — slice A (delegation 008)", changes), round("Round 2 — slice B (delegation 010)")) });
+    expect(of("C6")).toEqual(one("WARN", "C6", /DONE.*last round.*slice A/));
   });
 
   it("fails that status without AUDIT.md", () => {
@@ -158,6 +190,18 @@ describe("ticket check C11: every briefing has its result", () => {
   it("passes paired records", () => {
     seed({ records: { ...pair("001"), ...pair("002a", "antagonist"), "002a-antagonist-result.md": `${table()}\n${VERDICT}\n` } });
     expect(of("C11")).toEqual(OK("C11"));
+  });
+
+  it("does not take an empty result", () => {
+    seed({ records: { "001-executor-brief.md": BRIEF, "001-executor-result.md": "", "002-executor-brief.md": BRIEF, "002-executor-result.md": " \n\n" } });
+    expect(of("C11")).toEqual(one("FAIL", "C11", /001-executor, 002-executor/));
+  });
+
+  it("judges records whose names have capitals", () => {
+    seed({ records: { "002-Executor-brief.md": "# brief\n", "003-Antagonist-brief.md": BRIEF, "003-Antagonist-Result.md": "no verdict\n" } });
+    expect(of("C11")).toEqual(one("FAIL", "C11", /002-Executor$/));
+    expect(of("C12")).toEqual(one("FAIL", "C12", /002-Executor-brief\.md/));
+    expect(of("C13")).toEqual(one("FAIL", "C13", /003-Antagonist-Result\.md/));
   });
 
   it("fails a briefing without a result, on one line; a -blocked file is not one", () => {

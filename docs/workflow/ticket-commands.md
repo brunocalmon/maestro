@@ -12,7 +12,7 @@ of redoing the work by hand. The decision is
 | `maestro docs init` | Creates what is missing of the docs layout of ADR 0028 under `<docs-root>`: the ten kinds, each with a 3-line `README.md`, `tickets/_template/` and `README.md` as the index. Never overwrites; called by `maestro setup`. In the old layout (`<docs-root>/<id>/`) it refuses and says to run `maestro docs migrate --dry-run` first; `maestro setup` then skips the docs step with a `WARN`. No command reads a ticket in the old layout. |
 | `maestro docs new <kind> <slug> [--ticket <id>]` | Creates one record of the wiki (ADR 0028): `brainstorm`, `discussion`, `rfc`, `prd` or `issue`, in `<docs-root>/<kind>s/`, with a front matter (`author`, `participants`, `date`, `ticket`, `status: open`, `origin`) and the sections of the folder's README; brainstorm and discussion names start with the date. `author` is the alias of `.maestro/state/user.yaml` (ADR 0028 gives the fallback). Never overwrites. |
 | `maestro docs status` | Read only. One line per kind of the layout with its number of documents; empty kinds are marked. |
-| `maestro ticket init --ticket <id> --mode full\|local` | In the worktree that `maestro task open` made: copies `<docs-root>/tickets/_template/` to `<docs-root>/tickets/<id>/` (without the ADR example), sets `ticket`, `mode`, `status: DRAFT` and `updated` in `INDEX.md`, creates `PROGRESS.yaml` and `NEXT-SESSION.md`. Never overwrites a ticket folder. |
+| `maestro ticket init --ticket <id> --mode full\|local` | In the worktree that `maestro task open` made: copies `<docs-root>/tickets/_template/` to `<docs-root>/tickets/<id>/` (without the ADR example), sets `ticket`, `mode`, `status: DRAFT` and `updated` in `INDEX.md`, creates `PROGRESS.yaml` and `NEXT-SESSION.md`, and links `NEXT-SESSION.md` in the new `INDEX.md` when the installed template (delivered before 2.1.116) does not. Never overwrites a ticket folder. |
 | `maestro ticket init --ticket <id> --adopt` | For a ticket folder that predates the tool: reads the mode from `INDEX.md` and creates only what is missing, an empty `PROGRESS.yaml` and `NEXT-SESSION.md` (or appends an empty delimited block to a `NEXT-SESSION.md` without markers). Never overwrites, never edits `INDEX.md`, no git; with nothing missing it says so and exits 0. |
 | `maestro ticket progress set --phase <n> --category <name> --status <s> [--ticket <id>]` | The only writer of `PROGRESS.yaml`; `<s>` is `pending`, `in-progress` or `done`. |
 | `maestro ticket status [--ticket <id>]` | Read only. Prints the Wayfinder block and the next-session prompt; a datum it cannot read is `unknown (<file>: <why>)`, never inferred. |
@@ -74,22 +74,23 @@ holds the exact rules):
 
 | Step | `FAIL` when | What to do |
 | --- | --- | --- |
-| `C6` | a `## Round <N>` section of `AUDIT.md` lacks the table of 9 criteria or a valid `VERDICT:` line, says `APPROVED` without 9 `PASS`, or passes 3 rounds of a delivery without an earlier `ESCALATE_TO_HUMAN`; `status` is `APPROVED` or later and no round says `APPROVED` (not asked with `workflow.antagonist.mandatory: false`) | record the round in the form of the `AUDIT.md` template; get the verdict, or correct the status |
-| `C11` | a `NNN-<role>-brief.md` has no `NNN-<role>-result.md`, a delegation in progress included | record the result |
+| `C6` | a `## Round <N>` section of `AUDIT.md` lacks the table of 9 criteria or a valid `VERDICT:` line, says `APPROVED` without 9 `PASS`, or passes 3 rounds of a delivery without an earlier `ESCALATE_TO_HUMAN` (the delivery is what `## Round <N> — <delivery>` names, up to a `:` or a `(`; numbers run on across the ticket); `status` is `APPROVED` or later and no round says `APPROVED`, or the last round of a delivery does not (not asked with `workflow.antagonist.mandatory: false`) | record the round in the form of the `AUDIT.md` template; get the verdict, or correct the status |
+| `C11` | a `NNN-<role>-brief.md` has no `NNN-<role>-result.md`, or an empty one, a delegation in progress included | record the result |
 | `C12` | a briefing lacks one of the seven sections, or has them out of order | follow `delegations/briefing.md` |
 | `C13` | a `NNN-antagonist-result.md` lacks the table of 9 criteria or a valid `VERDICT:` line | record the verdict as returned |
 | `C14` | the approved plan lacks a column or a date, or git shows the first delegation record committed before an approved plan | complete the plan; the order cannot be repaired |
 
-The other `C` steps judge the wiki and the repository as they are now; the exact
-rules are in the same ADR:
+The other `C` steps judge the wiki and the repository as they are now
+([ADR 0031](../adr/0031-ticket-check-judges-the-wiki-and-the-repository.md), which holds the exact
+rules):
 
 | Step | Reports | Level |
 | --- | --- | --- |
 | `C1` | a page `ticket init` creates is missing: the files of the template folder but the example decision, `adr/000-index.md`, `PROGRESS.yaml`, `NEXT-SESSION.md` | `FAIL`; `WARN` when the template folder is missing |
 | `C2` | the front matter of `INDEX.md` does not parse, or `status` is not `DRAFT`, `ANALYSIS`, `APPROVED`, `IMPLEMENTING`, `VERIFYING`, `DONE` or `BLOCKED` | `FAIL` |
 | `C3` | a relative link, image or reference of `INDEX.md` does not resolve (anchors are not checked) | `FAIL` |
-| `C4` | a row of a `Status` table of `adr/000-index.md` links no file of the ADR folder or its status is not `PROPOSED`, `ACCEPTED`, `SUPERSEDED` or `REJECTED`; an ADR with `ticket: <id>` has no row | `FAIL` |
-| `C5` | a `###` block of `FINDINGS.md` lacks a filled type, evidence, new ticket or before/after the merge | `FAIL`; `WARN` with `checks_from` |
+| `C4` | a row of a `Status` table of `adr/000-index.md` links no file of the ADR folder or its status is not `PROPOSED`, `ACCEPTED`, `SUPERSEDED` or `REJECTED`; an ADR of the ticket has no row: one with `ticket: <id>` or, on the ticket's branch, one the branch added whose front matter names no ticket | `FAIL`; `WARN` when the default branch cannot be compared |
+| `C5` | a finding of `FINDINGS.md` (a `###` block, or a `##` block titled `F-<NN>`) lacks a filled type, evidence, new ticket or before/after the merge | `FAIL`; `WARN` with `checks_from` |
 | `C7` | `LOGBOOK.md` no longer starts with every line of its version in `HEAD` | `FAIL` |
 | `C8` | a regular expression of `workflow.test_lint.forbidden_patterns` matches a line of a file of `workflow.test_lint.paths` (tracked or untracked, not ignored) | `FAIL`; `WARN` when the config is invalid, and the defaults are used |
 | `C9` | a file changed since the branch left the default branch, uncommitted ones included, matches no glob written between backticks under `## Scope` in `OVERVIEW.md` (the ticket folder always counts as in scope); or there is no such glob | `WARN` |

@@ -1287,3 +1287,28 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The acceptance line of the briefing now also names the expected `C6` failure (no approved round yet), so that the executor does not try to work around it. Committed before the delegation; nothing pushed.
 - Step 126 is running and has no result. The acceptance of ADR 0031 still waits for the human.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`
+
+## 2026-12-13 — Human: finish ticket 1 first; priorities noted for ticket 2
+
+- The human asked to focus on getting PR 13 ready for review and closing this ticket.
+- For ticket 2, in this order (proposed by the maestro, not yet approved): (1) live config (FIND-INT-070): detection, `maestro context` injected at session start for the maestro only, and a reminder to update the config; (2) auto-mode settings generated from the config; (3) measure how clean a subagent session can be without losing the guards.
+- Step 126 is running. The acceptance of ADR 0031 still waits for the human.
+- Records: `docs/findings/internal/FIND-INT-070-config-yaml-is-static.md`, `docs/rfcs/config-agents-skills-docs-lifecycle.md`
+
+## 2026-12-13 — Human accepted ADR 0031; asked for a more pragmatic verification
+
+- ADR 0031 accepted by the human ("aceito"). The maestro marks it `ACCEPTED` when step 126 returns.
+- The human asked that the antagonist stop rejecting everything: an explicit contract before the executor works; the verdict fails on the contract or on a critical finding, and lists the rest as observations for the maestro. The workflow change is for ticket 2.
+- Records: `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Step 126 in progress; last verification will use a definition of critical
+
+- The working tree holds the executor's unfinished changes: not reviewed, not committed, no result yet.
+- The human agreed ("ok") that the last verification fails only on the contract (the 9 criteria and F1 to F7) or on a reproduced critical finding: loss or overwrite of the user's files, a security or permission failure, a wrong `FAIL` or `OK` on records made as the kit says, a broken install or upgrade, or `npm run verify` red. Anything else is an observation that lowers no criterion.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Step 126 delivered; ADR 0031 accepted in the records
+
+- F1 to F7 fixed (2.1.117). ADR 0031 marked `ACCEPTED`, as the human decided.
+- The maestro's `verify` found one flaky assertion (P3 of `ticket progress set` matched `P4` inside a random directory name) and fixed it.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-result.md`, `docs/adr/0031-ticket-check-judges-the-wiki-and-the-repository.md`

@@ -18,6 +18,16 @@ function taken(path: string): boolean {
   }
 }
 
+/** `INDEX.md` with a link to NEXT-SESSION.md: a row after the last linked table row, else a line at the end. */
+function withNextSessionLink(text: string): string {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(eol);
+  const last = lines.findLastIndex((line) => line.startsWith("| ["));
+  if (last < 0) return `${text.replace(/\s*$/, "")}${eol}${eol}[Next session](NEXT-SESSION.md): the prompt for the next session${eol}`;
+  lines.splice(last + 1, 0, "| [Next session](NEXT-SESSION.md) | The prompt for the next session |");
+  return lines.join(eol);
+}
+
 /** Removes the half-made folder; the only recursive removal, of a folder this command created, never forced. */
 function discard(path: string): void {
   try {
@@ -56,14 +66,22 @@ export function initTicket(ctx: Context, id: string, mode: string): Outcome {
     return ok("I5", `INDEX.md: ticket ${id}, mode ${mode}, status DRAFT, updated ${date}`);
   };
   const createFiles = (): Step => {
+    let linked = "";
     try {
       writeFileSync(join(staging, "PROGRESS.yaml"), renderProgress({ ticket: id, updated: date, entries: [] }));
       writeFileSync(join(staging, "NEXT-SESSION.md"), renderNextSession(id, mode, date));
+      // A template delivered before 2.1.116 does not list the page, and `setup` never rewrites a template.
+      const index = join(staging, "INDEX.md");
+      const text = readText(index) ?? "";
+      if (!text.includes("(NEXT-SESSION.md)")) {
+        writeFileSync(index, withNextSessionLink(text));
+        linked = "; linked NEXT-SESSION.md in INDEX.md";
+      }
     } catch (error) {
       discard(staging);
       return fail("I6", `could not create PROGRESS.yaml and NEXT-SESSION.md: ${(error as Error).message}; nothing was created`);
     }
-    return ok("I6", "created PROGRESS.yaml and NEXT-SESSION.md");
+    return ok("I6", `created PROGRESS.yaml and NEXT-SESSION.md${linked}`);
   };
   const publish = (): Step => {
     try {

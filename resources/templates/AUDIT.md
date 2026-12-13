@@ -16,6 +16,7 @@
 ## Round <N> — <analysis | implementation | verification>
 
 > One section per round, at most 3 rounds per delivery; then escalate to the human.
+> Numbers run on across the ticket. Name a delivery the same in all its rounds: the words after the number, up to a `:` or a `(`.
 > `gh pr ready` reads the verification round: head it exactly `## Round <N> — verification` (a number for `<N>`) and make `VERDICT: APPROVED`, with nothing after it in the section, its last line when approved.
 > The criteria below are the default set for analysis/Wiki deliveries. For implementation or E2E verification, use the set of 9 declared in that briefing's `Acceptance criteria`.
 
