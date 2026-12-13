@@ -58,9 +58,10 @@ change and each difference, and does not write a config it cannot read.
   beside an alias that gets a value) or a detected key whose value refers to
   itself makes the command write nothing; the person has to edit the file by
   hand.
-- **Paid:** a config saved in another encoding (Latin-1, UTF-16) is not read, so
-  neither this command nor the backfill of `setup` writes it; the person has to
-  save it as UTF-8.
+- **Paid:** a config saved in another encoding (Latin-1, UTF-16) is written by
+  neither this command nor the backfill of `setup`; the person has to save it as
+  UTF-8. Commands that do not write it still read it, decoded as UTF-8, so a
+  value with other bytes reaches them with replacement characters.
 
 ## Validation criteria
 
@@ -168,9 +169,13 @@ The anchor line is for a `project`, or a key to be written, that has an anchor;
 any other difference in the data or in the text of a key or value gives the line
 about the value read back.
 
-A config is read only when its bytes are valid UTF-8, with or without a byte
+A config is written only when its bytes are valid UTF-8, with or without a byte
 order mark. Any other file is left byte for byte by this command and by the
-backfill of `setup`.
+backfill of `setup`. The rule is about writing: a command that does not write the
+config decodes such a file as UTF-8, each invalid byte becoming U+FFFD, and uses
+what it reads. Two reports about the writing give the file as not read:
+`context` (ADR 0036) and the config line of `doctor`,
+`.maestro/config.yaml: not read: is not valid UTF-8`.
 
 A file with no content is readable: the four keys are empty, its comments are
 kept, and it receives only a `project` block with the detected keys.

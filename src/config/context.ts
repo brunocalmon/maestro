@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { compareProject } from "./detect.js";
 import { printed, projectNotABlock } from "./sync.js";
 import { CONFIG_PATH } from "./write.js";
-import { loadConfigFile } from "./yaml.js";
+import { filesToRewrite, loadConfigFile } from "./yaml.js";
 
 const SYNC = "run maestro config sync";
 const SETUP = "run maestro setup";
@@ -10,7 +10,8 @@ const EDIT = `edit ${CONFIG_PATH}`;
 
 /** `maestro context`: a line per drift of the config and one with the fix, or nothing. Reads only. */
 export function reportDrift(root: string): string {
-  const loaded = loadConfigFile(join(root, CONFIG_PATH));
+  // Read as `config sync` reads it, so the report says why that cannot be used.
+  const loaded = loadConfigFile(join(root, CONFIG_PATH), filesToRewrite);
   // No config: the project has not been set up.
   if (!loaded) return "";
   const drifts: string[] = [];

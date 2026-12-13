@@ -3,6 +3,7 @@ import { accessSync, chmodSync, constants, mkdirSync, realpathSync, renameSync, 
 import { dirname, join } from "node:path";
 import { buildDefaultConfig } from "./schema.js";
 import {
+  filesToRewrite,
   findInvalidBlocks,
   hasNoContent,
   isPresent,
@@ -60,9 +61,9 @@ function invalidBlocksOf(loaded: NonNullable<ReturnType<typeof loadConfigFile>>)
   return "reason" in loaded ? [{ path: "", reason: loaded.reason }] : findInvalidBlocks(parse(loaded.text));
 }
 
-/** Reads only. */
+/** Why the backfill would leave the file or a block of it as it is. Reads only. */
 export function diagnoseConfigFile(root: string): InvalidBlock[] {
-  const loaded = loadConfigFile(join(root, CONFIG_PATH));
+  const loaded = loadConfigFile(join(root, CONFIG_PATH), filesToRewrite);
   return loaded ? invalidBlocksOf(loaded) : [];
 }
 
@@ -77,7 +78,7 @@ export function diagnoseConfigFile(root: string): InvalidBlock[] {
 export function backfillConfigFile(root: string): InvalidBlock[] {
   ensureConfigFile(root);
   const full = join(root, CONFIG_PATH);
-  const loaded = loadConfigFile(full)!;
+  const loaded = loadConfigFile(full, filesToRewrite)!;
   const invalid = invalidBlocksOf(loaded);
   if ("reason" in loaded) return invalid;
   const current = loaded.text;

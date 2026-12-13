@@ -1,10 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, lstatSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { backfillConfigFile, describeInvalidBlock, diagnoseConfigFile } from "../src/config/write";
+import { detectEnvironment } from "../src/setup/env";
+import { runSetup } from "../src/setup/run";
+import { fixedDecision } from "./aprovacao-fixtures";
 import { CONFIG, DEFAULT_CONFIG, REPO, config, folder, repositoryCopy, runIn } from "./config-fixtures";
+import { git, makeTaskRepo } from "./task-fixtures";
+import { ID, ticket } from "./ticket-fixtures";
 
 const sync = (root: string) => runIn(root, "config", "sync");
 const project = (root: string) => (parse(config(root)) as { project: Record<string, unknown> }).project;
@@ -479,6 +484,60 @@ describe("a config that is not valid UTF-8", () => {
     expect(bytes(root)).toEqual(LATIN1);
     expect(invalid.map(describeInvalidBlock)).toEqual([NOT_UTF8]);
     expect(diagnoseConfigFile(root)).toEqual(invalid);
+  });
+});
+
+describe("a command that does not write reads a config that is not valid UTF-8", () => {
+  const MOVED = Buffer.from("# configuração\nworkflow:\n  docs:\n    root: documentation\n    adr: documentation/adr\n", "latin1");
+
+  /** A real clone whose docs live under `documentation/`, as its Latin-1 config says. */
+  const moved = () => {
+    const repo = makeTaskRepo();
+    const root = repo.project;
+    mkdirSync(join(root, ".maestro"));
+    writeFileSync(join(root, CONFIG), MOVED);
+    mkdirSync(join(root, ".claude"));
+    writeFileSync(join(root, ".claude", "settings.json"), "{}\n");
+    cpSync(join(REPO, "resources", "templates"), join(root, "documentation", "tickets", "_template"), { recursive: true });
+    git(root, "add", ".");
+    git(root, "commit", "-m", "project");
+    return root;
+  };
+  const untouched = (root: string) => {
+    expect(existsSync(join(root, "docs"))).toBe(false);
+    expect(bytes(root)).toEqual(MOVED);
+  };
+  const init = (root: string) => ticket(root, "init", "--ticket", ID, "--mode", "full");
+
+  it("ticket init creates the ticket under the root of the config", () => {
+    const root = moved();
+
+    const r = init(root);
+
+    expect(r.exitCode, r.output).toBe(0);
+    expect(existsSync(join(root, "documentation", "tickets", ID, "INDEX.md"))).toBe(true);
+    untouched(root);
+  });
+
+  it("ticket check checks the folder under the root of the config", () => {
+    const root = moved();
+    init(root);
+
+    const r = ticket(root, "check", "--ticket", ID);
+
+    expect(r.output).not.toContain("does not exist");
+    expect(r.output).toMatch(/^OK T1 /m);
+    untouched(root);
+  });
+
+  it("setup makes the docs tree under the root of the config only", () => {
+    const root = moved();
+
+    const r = runSetup({ env: detectEnvironment(root), root, write: true, approval: { source: fixedDecision(true) } });
+
+    expect(r.report).toContain(NOT_UTF8);
+    expect(existsSync(join(root, "documentation", "adr"))).toBe(true);
+    untouched(root);
   });
 });
 

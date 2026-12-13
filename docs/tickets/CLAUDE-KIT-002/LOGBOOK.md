@@ -126,3 +126,15 @@
 - Delegation 010: `CHANGES_REQUIRED` (F-10), a regression of the F-07 fix. The maestro's briefing 009 preferred the check in the shared read; that is what reached the readers.
 - Phase 2 stays in progress; PR 16 stays draft.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/010-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`
+
+## 2026-12-13 — another round accepted; F-10 fix delegated
+
+- The human accepted the F-10 fix, one more verification round, and recording Round 4 as `ESCALATE_TO_HUMAN`.
+- Delegation 011 (executor, sonnet): F-10.
+- Records: `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/delegations/011-executor-brief.md`
+
+## 2026-12-13 — F-10 fixed; verification delegated
+
+- Delegation 011 (executor, sonnet): fix in version 2.1.126, verify exit 0.
+- Delegation 012 (antagonist, sonnet): the verification round the human accepted.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/011-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/012-antagonist-brief.md`

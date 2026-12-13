@@ -5,6 +5,7 @@ import { compareProject } from "./detect.js";
 import { CONFIG_PATH, describeInvalidBlock, replaceFile } from "./write.js";
 import {
   commentHeader,
+  filesToRewrite,
   findInvalidBlocks,
   hasNoContent,
   keepNewMappingsPlain,
@@ -66,7 +67,7 @@ function changedValueReason(text: string, keys: string[]): string {
 /** `maestro config sync`: fills the empty `project` values the repository gives evidence for. */
 export function syncConfig(root: string): { output: string; exitCode: number } {
   const full = join(root, CONFIG_PATH);
-  const loaded = loadConfigFile(full);
+  const loaded = loadConfigFile(full, filesToRewrite);
   if (!loaded) return refused(`${CONFIG_PATH}: not found; run maestro setup`);
   if ("reason" in loaded) return refused(describeInvalidBlock({ path: "", reason: loaded.reason }));
   const { text, data } = loaded;

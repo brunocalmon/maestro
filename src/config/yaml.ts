@@ -183,14 +183,21 @@ export interface ConfigFiles {
 
 const NOT_UTF8 = "NOT_UTF8";
 
-/** Decoding would turn any other byte into U+FFFD, and a later write would save that. */
-function readUtf8(path: string): string {
-  const bytes = readFileSync(path);
-  if (!isUtf8(bytes)) throw Object.assign(new Error(), { code: NOT_UTF8 });
-  return bytes.toString("utf8");
-}
+const realFiles: ConfigFiles = { exists: existsSync, read: (path) => readFileSync(path, "utf8") };
 
-const realFiles: ConfigFiles = { exists: existsSync, read: readUtf8 };
+/**
+ * How a command that writes the config reads it, and one that reports on that
+ * write: decoding turns a byte that is not UTF-8 into U+FFFD, which a write
+ * would save.
+ */
+export const filesToRewrite: ConfigFiles = {
+  exists: existsSync,
+  read(path) {
+    const bytes = readFileSync(path);
+    if (!isUtf8(bytes)) throw Object.assign(new Error(), { code: NOT_UTF8 });
+    return bytes.toString("utf8");
+  },
+};
 
 /** Whether anything is at the path: a symlink counts, even a dangling one. */
 export function isPresent(path: string, files: ConfigFiles = realFiles): boolean {

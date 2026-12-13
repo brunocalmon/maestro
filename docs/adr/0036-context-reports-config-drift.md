@@ -71,8 +71,10 @@ usage and exits 0; an unknown argument prints the usage and exits 2.
 | Value that refers to itself | the key holds an alias of a value that contains it, and the detection gives a value | `config drift: project.KEY refers to itself; detected "VALUE" (SOURCE)` |
 | Missing block | the top-level key `agents` or `workflow` is absent | `config drift: .maestro/config.yaml has no agents block` (or `workflow`) |
 
-For an unreadable config, `REASON` is the one `loadConfigFile` gives; a file
-whose bytes are not valid UTF-8 is unreadable, with `is not valid UTF-8`. For
+For an unreadable config, `REASON` is the one `loadConfigFile` gives. A file
+whose bytes are not valid UTF-8 counts as unreadable here, with `is not valid
+UTF-8`, because `config sync` does not write it (ADR 0035), although commands
+that do not write the config read it. For
 `project`, it is `is a single value, not a block of keys`, `is a list, not a block
 of keys`, `has no value` or `is an alias, not a block of keys` (an alias of a
 value that is not a block). `project: {}` and an absent `project` are four empty

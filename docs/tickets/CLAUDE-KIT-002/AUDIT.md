@@ -16,6 +16,8 @@
 
 **Extension, 2026-12-13:** after the round limit, the human accepted ("ok, aceito") one F-07 fix (executor, sonnet) and one verification round beyond the limit (antagonist, sonnet). If that round does not approve, the maestro stops and asks again.
 
+**Second extension, 2026-12-13:** the human accepted ("Ok do it. Let try another") the F-10 fix (executor, sonnet), one more verification round (antagonist, sonnet) and the escalation line on Round 4.
+
 ## Skips and overrides
 
 | Date | Skip or override | Reason |
@@ -91,7 +93,9 @@ VERDICT: CHANGES_REQUIRED
 
 Delegation 008, antagonist, sonnet. One reproduced defect: a config that is not UTF-8 is corrupted on write. Third verification round without approval (Rounds 2 to 4): taken to the human; nothing more is delegated until they decide.
 
-VERDICT: CHANGES_REQUIRED
+The antagonist returned `CHANGES_REQUIRED` (`delegations/008-antagonist-result.md`). It was the third round without approval, so the maestro took it to the human; recorded here as the escalation, with the human's approval of 2026-12-13.
+
+VERDICT: ESCALATE_TO_HUMAN
 
 ## Round 5 — verification
 
