@@ -81,8 +81,8 @@ in both cases no separate projection source fills that folder.
 Tests with real temporary folders: a recorded and unedited file is replaced and
 re-recorded; an edited one, an unrecorded one and one behind a symbolic link are
 unchanged and reported; an absent one behind a link that leaves the project is not
-written, also when `docs/` itself is that link; a second run changes no file and
-no entry. With `.agents` linking to `.claude`, a recorded and unedited older
+written, also when `docs/` itself is that link; a second run changes no delivered
+file and no `templates` or `projections` entry. With `.agents` linking to `.claude`, a recorded and unedited older
 workflow skill is replaced, and after two runs neither `setup` nor `doctor`
 reports it as kept or diverged, by the full path and by the already configured
 one. A workflow skill with a separate projection source is not written by the
