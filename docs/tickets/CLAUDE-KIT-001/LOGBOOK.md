@@ -1354,3 +1354,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - `guard-pr-draft` refused `gh pr ready`: it reads only `## Round N — verification`, and the four rounds were headed "Phase 9 verification". Only the four headings changed; tables and verdicts did not.
 - Noticed: `ticket check` accepts any delivery name and the guard only that one. Not filed yet; candidate for ticket 2.
 - Records: docs/tickets/CLAUDE-KIT-001/AUDIT.md
+
+## 2026-12-13 — PR 13 ready for review
+
+- CI green on `ae2fb65`; `gh pr ready 13` accepted; mergeable state clean. PR title and body rewritten. Not merged.
+- Waiting on the human: review and merge. After it: `setup` from the main checkout, checks on the updated `main`, consolidation and `task close`.
+- Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md
