@@ -10,3 +10,10 @@
 | Definitive fix | Not designed. Ownership should be read from the versioned install record; an upstream content update should be shown before it is written. |
 | New ticket? | To be decided by the human. |
 | Before/after merge | To be decided by the human. |
+
+## Seen again after the merge (2026-12-13)
+
+`setup` 2.1.118 in the main checkout changed 40 tracked files (38 modified or deleted
+under the skills, maestro agent and behavior, two deletions among them) and added three
+new skills; `doctor` then warns `projected skill diverged from the source` for vendored
+skills. The changes were left uncommitted for the human to decide.

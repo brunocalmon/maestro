@@ -1360,3 +1360,13 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - CI green on `ae2fb65`; `gh pr ready 13` accepted; mergeable state clean. PR title and body rewritten. Not merged.
 - Waiting on the human: review and merge. After it: `setup` from the main checkout, checks on the updated `main`, consolidation and `task close`.
 - Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md
+
+## 2026-12-13 — PR 13 merged, post-merge checks and closing records
+
+- The human asked for the merge and the end of the workflow. PR 13 merged as `9217b8c`; the main checkout fast-forwarded to it; build and `npm run verify` green there (206 files, 2239 tests).
+- `setup` run in the main checkout (approval given on stdin, under that request): 40 tracked files changed or removed and three skills added, left uncommitted. Untracked draft of the human in `docs/brainstorms/` untouched.
+- The four workflow skills stayed old: FIND-INT-093. FIND-INT-081 and 082 updated. FIND-INT-086 and 091 fixed and archived.
+- Guards probed by feeding events to the installed scripts, nothing executed: `guard-destructive`, `guard-secrets`, `protect-authorship`, `guard-pr-draft`, `guard-ticket-branch`, `guard-docs-layout` refused the bad case and allowed the good one; `guard-push` allowed both, as designed for mode `full`. No live agent session was driven.
+- No Sentinel: the kit has no deploy to watch.
+- This branch was fast-forwarded to `main` and carries the closing records. `status: DONE` takes effect when the human merges them; `maestro task close` comes after that.
+- Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/FINDINGS.md, docs/findings/internal/FIND-INT-093-workflow-skills-are-never-refreshed.md
