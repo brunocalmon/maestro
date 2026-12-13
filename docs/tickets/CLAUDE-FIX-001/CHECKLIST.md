@@ -4,7 +4,7 @@ One point at a time, in this order, one commit each. Source: result 004.
 
 | # | Priority | Point | State |
 |---|---|---|---|
-| 1 | writes outside the project | the skill projection writes through a symbolic link | open |
+| 1 | writes outside the project | the skill projection writes through a symbolic link | done: reproduced, ADR 0034 proposed, AC-07 covers it |
 | 2 | criteria contradict (`FAIL`) | AC-05 against AC-06 and AC-07 | open |
 | 3 | one decision per ADR | the projection rule inside ADR 0033 | open |
 | 4 | two readers, two results | ADR 0032: when a contract closes | open |

@@ -9,7 +9,7 @@ updated: 2026-12-13
 
 Every page of this wiki is linked here; a page outside this table does not exist.
 
-**Task status:** `ANALYSIS`. Two ADRs are proposed and wait for the Antagonist and the human.
+**Task status:** `ANALYSIS`. Three ADRs are proposed and wait for the Antagonist and the human.
 **MODE:** FULL
 
 ## Pages
@@ -25,6 +25,7 @@ Every page of this wiki is linked here; a page outside this table does not exist
 | [Findings](FINDINGS.md) | Findings, out-of-scope bugs, follow-ups, unrelated errors |
 | [References](REFERENCES.md) | PRDs, RFCs, related tickets, runbooks |
 | [Logbook](LOGBOOK.md) | Immutable diary of actions, results and decisions |
+| [Checklist](CHECKLIST.md) | Open points of the analysis, in order of priority |
 | [Audit](AUDIT.md) | Orchestration plan and audit verdicts |
 | [Delegations](delegations/000-README.md) | Briefings and results of each delegation |
 | [Next session](NEXT-SESSION.md) | The prompt for the next session |

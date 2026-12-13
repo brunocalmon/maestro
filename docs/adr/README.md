@@ -32,6 +32,7 @@ The ADRs of this project. The rules below are decided in
 | 0031 | `ticket check` judges the wiki of the ticket and the repository | ACCEPTED | Ticket Wiki, `maestro ticket` | [0031-ticket-check-judges-the-wiki-and-the-repository.md](0031-ticket-check-judges-the-wiki-and-the-repository.md) |
 | 0032 | The Antagonist fails a delivery only on its contract or on a critical finding | PROPOSED | Review gate | [0032-antagonist-judges-against-a-contract.md](0032-antagonist-judges-against-a-contract.md) |
 | 0033 | `setup` refreshes a delivered template, runbook or skill that nobody edited | PROPOSED | Setup | [0033-setup-refreshes-unedited-templates.md](0033-setup-refreshes-unedited-templates.md) |
+| 0034 | The skill projection writes only where the delivery may write | PROPOSED | Setup | [0034-skill-projection-writes-like-the-delivery.md](0034-skill-projection-writes-like-the-delivery.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change
@@ -42,7 +43,7 @@ all of them in the same step.
 - One sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file
   per decision.
 - ADRs 0010–0018 keep the numbers they had before they moved here. The next ADR
-  is `0034`.
+  is `0035`.
 
 ## Format
 

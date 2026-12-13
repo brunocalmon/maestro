@@ -1,0 +1,53 @@
+---
+ticket: CLAUDE-FIX-001
+mode: full
+status: PROPOSED
+updated: 2026-12-13
+---
+
+# ADR 0034 — The skill projection writes only where the delivery may write
+
+**Status:** PROPOSED
+
+Origin: the audit of this ticket (result 004).
+
+## Context
+
+`projectSkills` (`src/skills/project.ts`) copies `.agents/skills/<name>` into
+`.claude/skills/<name>` and does not look for links in the destination. Reproduced
+on 2026-12-13: with `.claude` linking outside the project the skill is written
+there, and a recorded destination that is itself a link is replaced by a folder.
+
+## Options evaluated
+
+| Option | Pros | Cons |
+|---|---|---|
+| The write rule of [ADR 0033](0033-setup-refreshes-unedited-templates.md) | One rule for every writer of skills | A linked folder stops being updated |
+| Refuse every destination behind a link | Simpler to state | A `.claude` linked inside the project stops receiving new skills |
+| Keep the projection and narrow the promise | No code | `setup` keeps writing outside the project |
+
+## Decision
+
+The skill projection creates a skill folder only when its real location is inside
+the project, and replaces one only when no symbolic link is in its path or inside
+it.
+
+- A folder it may not write is left byte for byte, listed as skipped, and keeps
+  its entry in `projections`.
+
+## Consequences / trade-offs
+
+- **Gained:** `setup` writes no skill outside the project and removes no link.
+- **Paid:** someone who linked a skill folder on purpose gets no new text for it,
+  only the report.
+
+## Validation criteria
+
+Tests with real temporary folders: `.claude` linking outside the project receives
+nothing; a recorded destination that is a link stays a link with its content; a
+`.claude` linking to another folder inside the project receives an absent skill
+and has none replaced.
+
+## Contracts and payloads
+
+`ProjectionResult` keeps its form; the folders left alone go in `skipped`.
