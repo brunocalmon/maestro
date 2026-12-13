@@ -36,7 +36,7 @@ skill are one folder.
 ## Decision
 
 `setup` writes a delivered file only when nobody else's content is at stake: the
-file is absent from a real folder inside the project, or its checksum equals the
+file is absent and its path resolves inside the project, or its checksum equals the
 one recorded in `.maestro/install.json` and no symbolic link is in its path, and
 in both cases no separate projection source fills that folder.
 
@@ -67,7 +67,8 @@ in both cases no separate projection source fills that folder.
 - **Paid:** someone who wants to stay on an old text must change the file. A
   file without a record stays old until the person removes it and runs `setup`.
   Running an older version of the package that has this rule puts the older text
-  back into files nobody edited. A project whose `.claude` links outside it
+  back into files nobody edited. A replacement interrupted mid-write leaves a file that
+  is kept and reported from then on. A project whose `.claude` links outside it
   receives no new workflow skill, only the report; one whose `.claude` links to
   another folder inside it is never refreshed either. A project with its own
   source for a workflow skill gets no new text for it.

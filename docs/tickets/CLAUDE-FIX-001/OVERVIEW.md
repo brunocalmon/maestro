@@ -36,7 +36,7 @@ critical finding, and that rule reaches installed projects.
 |---|---|---|
 | AC-01 | The delivered Antagonist definition states the rule of ADR 0032: contract, critical list, reproduced, observations, nine `PASS` | read `resources/agents/antagonist/behavior.md`; test |
 | AC-02 | The briefing template tells to carry the contract unchanged and to return observations before the verdict line; the output sentence of `docs/workflow/spec.md` names the observations list | read both files; test |
-| AC-03 | Each of the eleven texts listed below holds both phrases `unmet contract item` and `critical finding` | test that reads the eleven files |
+| AC-03 | Each of the eleven texts listed below holds both phrases `unmet contract item` and `critical finding`, and the RF-02 row of `docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited files | test that reads the eleven files |
 | AC-04 | A never-edited earlier `antagonist/behavior.md` is replaced by `setup` | `tests/agents-seed-refresh.test.ts` |
 | AC-05 | A recorded and unedited template, runbook or skill file that differs from the shipped one is replaced, re-recorded and reported, unless AC-06 or AC-07 keeps it, and a second run changes no file and no record entry | test with a temporary project |
 | AC-05b | With `.agents` linking to `.claude`, a recorded and unedited older workflow skill is replaced, and after two runs neither `setup` nor `doctor` reports it as kept or diverged, by the full path and by the already configured one | test with a temporary project |

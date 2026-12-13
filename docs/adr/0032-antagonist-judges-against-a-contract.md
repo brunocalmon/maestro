@@ -41,7 +41,8 @@ criterion.
 - **Unmet:** a contract item with no evidence that it holds. Evidence is what the
   Antagonist reads or runs itself and, for a command it may not run, the output
   that the maestro obtained and wrote into the briefing.
-- **Critical finding:** loss or overwrite of the user's files; a security or
+- **Critical finding:** loss or overwrite of files or data of
+  the project or of the person running the kit; a security or
   permission failure; a wrong `FAIL` or `OK` on records made as the kit says; a
   broken install or upgrade; a failing verification command of the project. It
   counts only when the delivery causes it or makes it worse. One that was there
@@ -61,12 +62,13 @@ criterion.
 
 - **Gained:** fewer rounds; the person knows beforehand what can reject a delivery.
 - **Paid:** a weak contract lets a weak delivery pass. An observation is fixed
-  only if the maestro takes it up.
+  only if the maestro takes it up. A gate such as RED before code rejects only
+  when the contract names it.
 
 ## Validation criteria
 
 - The delivered Antagonist definition, briefing template, `delegate` skill and
-  workflow rules state the rule, and no delivered text contradicts it.
+  workflow rules state the rule.
 - A test reads those files for the rule.
 - A project whose `antagonist/behavior.md` was never edited receives the new text
   on `setup` (`src/agents/delivered.ts` gains the replaced checksum).
