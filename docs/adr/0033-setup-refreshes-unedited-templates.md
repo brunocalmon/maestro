@@ -29,14 +29,19 @@ of what was delivered.
 
 ## Decision
 
-`setup` replaces a delivered file only when its checksum equals the one recorded
-in `.maestro/install.json` and differs from the shipped one; any other existing
-file that differs from the shipped one is left byte for byte and reported.
+`setup` never writes a delivered file outside the project, and replaces an
+existing one only when its checksum equals the one recorded in
+`.maestro/install.json` and no symbolic link is in its path.
 
-- A path reached through a symbolic link is never written.
-- A replaced file gets the new checksum in the record; a kept file keeps its
-  entry, so `doctor` still reports it as edited.
-- The record is the only proof. Without an entry, the file is kept.
+- An absent file is written and recorded when its real folder is inside the
+  project.
+- A file equal to the shipped one is left, and recorded with that checksum even
+  when the record holds an older one.
+- Every other delivered file that is not the shipped one is left byte for byte
+  and reported: edited, without an entry, behind a symbolic link, not a regular
+  file, or absent in a folder that resolves outside the project.
+- A replaced file gets the new checksum; a kept file keeps its entry, so `doctor`
+  reports it as edited when its content differs from that entry.
 
 ## Consequences / trade-offs
 
@@ -44,13 +49,16 @@ file that differs from the shipped one is left byte for byte and reported.
 - **Paid:** someone who wants to stay on an old text must change the file. A
   file without a record stays old until the person removes it and runs `setup`.
   Running an older version of the package puts the older text back into files
-  nobody edited.
+  nobody edited. A project whose `.claude` links outside it receives no new
+  workflow skill, only the report.
 
 ## Validation criteria
 
 Tests with real temporary folders: a recorded and unedited file is replaced and
 re-recorded; an edited one, an unrecorded one and one behind a symbolic link are
-unchanged and reported.
+unchanged and reported; an absent one behind a link that leaves the project is not
+written; a second run changes no file and no entry. The RF-02 row of
+`docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited files.
 
 ## Contracts and payloads
 

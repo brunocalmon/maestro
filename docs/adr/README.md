@@ -42,7 +42,7 @@ all of them in the same step.
 - One sequential `NNNN` series for the whole project, one `NNNN-<slug>.md` file
   per decision.
 - ADRs 0010–0018 keep the numbers they had before they moved here. The next ADR
-  is `0032`.
+  is `0034`.
 
 ## Format
 

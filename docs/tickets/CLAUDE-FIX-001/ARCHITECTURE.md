@@ -6,9 +6,9 @@ The change is small and has no new component, so there is no SVG.
 
 ```mermaid
 flowchart TD
-    A[delivered file in the project] -->|absent| W[write and record]
-    A -->|equals shipped| K0[leave]
-    A -->|equals the record, not a link| R[replace and re-record]
+    A[delivered file in the project] -->|absent, folder inside the project| W[write and record]
+    A -->|equals shipped| K0[leave and record]
+    A -->|equals the record, no link in the path| R[replace and re-record]
     A -->|anything else| K[keep and report]
 ```
 

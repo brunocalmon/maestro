@@ -31,15 +31,24 @@ A criterion is `WARN` or `FAIL` only for an unmet contract item or a reproduced
 critical finding; every other remark is listed as an observation and lowers no
 criterion.
 
-- **Contract:** the binary acceptance criteria written before the work starts:
-  those of the executor's briefing or, when no executor wrote the artifact, those
-  of the ticket. The Antagonist's briefing carries them unchanged. Between rounds
-  they change only on the human's word.
+- **Contract:** the binary acceptance criteria in the first briefing of the
+  delivery: the executor's or, when no executor wrote the artifact, the
+  Antagonist's, written before the audit. Every Antagonist briefing of the
+  delivery carries them unchanged, in any round; the points to change sent to an
+  executor add nothing to them. They change only on the human's word.
+- **Unmet:** a contract item with no evidence that it holds.
 - **Critical finding:** loss or overwrite of the user's files; a security or
   permission failure; a wrong `FAIL` or `OK` on records made as the kit says; a
-  broken install or upgrade; a failing verification command of the project.
-- **Reproduced:** shown by a command and its output or, when nothing can run yet,
-  by a concrete scenario with the file and line that lead to it.
+  broken install or upgrade; a failing verification command of the project. It
+  counts only when the delivery causes it or makes it worse. One that was there
+  before is an observation marked `pre-existing`, which the maestro records in
+  `FINDINGS.md`.
+- **Reproduced:** shown by a command and its output, run without changing the
+  repository: the Antagonist may write in the temporary directory its briefing
+  names. When it cannot be run there, a concrete scenario with the file and line
+  that lead to it.
+- A criterion with nothing of the contract to judge and no critical finding is
+  `PASS`, and the evidence says what was checked.
 - The nine criteria, the three verdicts, `APPROVED` only with nine `PASS` and the
   limit of 3 rounds stay as they are.
 

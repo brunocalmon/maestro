@@ -27,5 +27,5 @@
 |---|---|---|
 | 1 | Edited skill | kept and reported |
 | 2 | File with no entry in `install.json` | kept and reported |
-| 3 | Path behind a symbolic link | not written |
+| 3 | Path behind a symbolic link | not replaced; never written outside the project |
 | 4 | Remark outside the contract and not critical | observation; criterion stays `PASS` |

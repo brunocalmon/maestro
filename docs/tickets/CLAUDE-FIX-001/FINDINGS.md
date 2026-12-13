@@ -6,7 +6,11 @@ None.
 
 ## Out-of-Scope Bug Findings
 
-None found by this ticket. Known and left out: FIND-INT-081.
+- `deliverLocalSkills` (`src/setup/run.ts`) writes `.agents/skills/` without a
+  symbolic link check. Pre-existing, seen by the Antagonist in round 1; not
+  changed here.
+
+Known and left out: FIND-INT-081.
 
 ## Follow-ups
 
