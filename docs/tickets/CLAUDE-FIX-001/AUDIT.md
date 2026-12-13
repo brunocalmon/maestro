@@ -29,3 +29,19 @@
 | 9 | Traceability and acceptance criteria | `FAIL` | AC-03 and AC-07 not verifiable as written |
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 2 — analysis
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Completeness of requirements | `PASS` | result 002 |
+| 2 | Granularity and precision of the ADRs | `FAIL` | ADR 0032 also granted a write permission |
+| 3 | Rigor of contracts, schemas and payloads | `PASS` | result 002 |
+| 4 | Concurrency, idempotency, data consistency | `PASS` | result 002 |
+| 5 | Edge cases and failure modes | `WARN` | linked folder not covered for ticket templates |
+| 6 | Regression risk and overlaps | `FAIL` | `createLayout` is a second writer of the templates |
+| 7 | Methodological conformance | `WARN` | two decisions in ADR 0032 |
+| 8 | Strict testability without mocks | `PASS` | result 002 |
+| 9 | Traceability and acceptance criteria | `PASS` | result 002 |
+
+VERDICT: CHANGES_REQUIRED

@@ -18,6 +18,7 @@ flowchart TD
 |---|---|---|
 | `src/setup/templates.ts` | refresh unedited files | overwriting an edit |
 | `src/setup/run.ts` | print refreshed and kept paths | noise |
+| `src/docs/init.ts` | no template written outside the project | changing `docs init` too, which shares the function |
 | `resources/agents/antagonist/behavior.md`, `src/agents/delivered.ts` | new rule, replaced checksum | old text never refreshed if the checksum is missing |
 | `resources/skills/delegate/**`, `resources/templates/**`, `docs/workflow/**` | same rule | two texts that disagree |
 

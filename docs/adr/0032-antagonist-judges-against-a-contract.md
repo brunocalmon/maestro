@@ -43,10 +43,11 @@ criterion.
   counts only when the delivery causes it or makes it worse. One that was there
   before is an observation marked `pre-existing`, which the maestro records in
   `FINDINGS.md`.
-- **Reproduced:** shown by a command and its output, run without changing the
-  repository: the Antagonist may write in the temporary directory its briefing
-  names. When it cannot be run there, a concrete scenario with the file and line
+- **Reproduced:** shown by a command and its output or, when no command the
+  Antagonist may run can show it, by a concrete scenario with the file and line
   that lead to it.
+- The headings of the nine criteria are not contract items: a heading alone
+  rejects nothing.
 - A criterion with nothing of the contract to judge and no critical finding is
   `PASS`, and the evidence says what was checked.
 - The nine criteria, the three verdicts, `APPROVED` only with nine `PASS` and the

@@ -19,7 +19,7 @@
 
 | ID | Rule | Source |
 |---|---|---|
-| BR-01 | The contract is written before the work and changes only on the human's word | ADR 0032 |
+| BR-01 | The contract is written before the artifact is judged and changes only on the human's word | ADR 0032 |
 
 ## Edge cases validated in the grilling
 
