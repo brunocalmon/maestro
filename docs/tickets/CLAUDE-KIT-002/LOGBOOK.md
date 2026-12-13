@@ -138,3 +138,22 @@
 - Delegation 011 (executor, sonnet): fix in version 2.1.126, verify exit 0.
 - Delegation 012 (antagonist, sonnet): the verification round the human accepted.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/011-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/012-antagonist-brief.md`
+
+## 2026-12-13 — verification round 6 approved; end-to-end delegated
+
+- Delegation 012 (antagonist, sonnet): `APPROVED`; warnings recorded as F-11. F-07 and F-10 are closed.
+- Status `VERIFYING`. No deployed environment: the end-to-end layers are output, exit code and file bytes.
+- Delegation 013 (executor, sonnet): end-to-end evidence.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/012-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/delegations/013-executor-brief.md`
+
+## 2026-12-13 — end-to-end: one document mismatch
+
+- Delegation 013 (executor, sonnet): 105 of 106 cases pass; CX-16 is the output example of ADR 0036.
+- Delegation 014 (executor, sonnet): correct the example and run the case again.
+- Records: `docs/tickets/CLAUDE-KIT-002/EVIDENCE.md`, `docs/tickets/CLAUDE-KIT-002/delegations/013-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/014-executor-brief.md`
+
+## 2026-12-13 — evidence complete; validation delegated
+
+- Delegation 014 (executor, sonnet): ADR 0036 example corrected; 106 of 106 cases pass.
+- Delegation 015 (antagonist, sonnet): validation of the evidence.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/014-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/EVIDENCE.md`, `docs/adr/0036-context-reports-config-drift.md`, `docs/tickets/CLAUDE-KIT-002/delegations/015-antagonist-brief.md`

@@ -114,3 +114,21 @@ VERDICT: ESCALATE_TO_HUMAN
 Delegation 010, antagonist, sonnet: the round the human accepted beyond the limit. One reproduced regression from the F-07 fix. The maestro stops and asks; nothing more is delegated until the human decides.
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 6 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | `config sync` behaves as ADR 0035 | `WARN` |
+| 2 | `context` behaves as ADR 0036 | `PASS` |
+| 3 | The hook behaves as ADR 0037 | `WARN` |
+| 4 | No data loss | `PASS` |
+| 5 | Edge cases and failure modes | `WARN` |
+| 6 | No regression | `PASS` |
+| 7 | Tests use real data and would fail | `WARN` |
+| 8 | GREEN minimal, in style, in scope | `PASS` |
+| 9 | Traceability, verify, version | `PASS` |
+
+Delegation 012, antagonist, sonnet. No `FAIL`; `WARN` on criteria 1, 3, 5 and 7, carried as F-11.
+
+VERDICT: APPROVED

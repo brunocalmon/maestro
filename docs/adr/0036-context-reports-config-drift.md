@@ -96,8 +96,8 @@ One line, `fix: ` plus the parts that apply, in this order, joined by `; `:
 ### Output
 
 ```text
-config drift: project.package_manager is empty; detected "npm" (package-lock.json)
 config drift: project.runtime is "Deno"; detected "Node.js" (package.json engines.node)
+config drift: project.package_manager is empty; detected "npm" (package-lock.json)
 config drift: .maestro/config.yaml has no workflow block
 fix: run maestro config sync; run maestro setup; edit .maestro/config.yaml
 ```

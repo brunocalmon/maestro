@@ -132,7 +132,17 @@ None.
 | Evidence | delegation 010: `ticket check`, `ticket init` and `setup` use the default `workflow` instead of the one in a Latin-1 config |
 | Needs a new ticket? | No |
 | Order relative to the merge | Pre-merge |
-| Instructions | refuse only in the paths that write the config; readers decode as before; test `ticket check` and `setup`; adjust ADR 0035; then a verification round, which needs the human's word |
+| Instructions | fixed by delegation 011 (version 2.1.126) and approved in verification round 6 |
+
+### F-11 — Warnings of the approving verification
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | `delegations/012-antagonist-result.md`: two unlisted layout changes; invalid hook JSON for a control byte in an alias name; BOM in `package.json`; `.nan`, `!!binary` and collection-key messages; no test for the `sameScalarText` guard |
+| Needs a new ticket? | No |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | handle them when the config is next touched |
 
 ## Unrelated errors
 

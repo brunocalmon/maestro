@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-002
 mode: full
-status: IMPLEMENTING
+status: VERIFYING
 updated: 2026-12-13
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-13
 
 > Every page of this Wiki is linked here with a description; a page outside this table counts as nonexistent.
 
-**Task status:** `IMPLEMENTING`. Analysis approved; implementation in progress.
+**Task status:** `VERIFYING`. Implementation approved; delivery in verification.
 **MODE:** FULL
 
 ## Pages
@@ -24,6 +24,7 @@ updated: 2026-12-13
 | [Questions](QUESTIONS.md) | Questions, answers, assumptions, code review history |
 | [Findings](FINDINGS.md) | Findings, out-of-scope bugs, follow-ups, unrelated errors |
 | [References](REFERENCES.md) | PRDs, RFCs, related tickets, runbooks |
+| [Evidence](EVIDENCE.md) | End-to-end runs of the built binary and the hook |
 | [Logbook](LOGBOOK.md) | Immutable diary of actions, results and decisions |
 | [Audit](AUDIT.md) | Orchestration plan and audit verdicts |
 | [Delegations](delegations/000-README.md) | Briefings and results of each delegation |
