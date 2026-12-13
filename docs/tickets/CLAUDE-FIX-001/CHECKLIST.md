@@ -15,4 +15,6 @@ One point at a time, in this order, one commit each. Sources: results 004 and 00
 | 9 | false claim | ADR 0034 promises more than the projection can | done: the claim is limited to the projection; the bundled writer stays out of scope |
 | 10 | criteria contradict | AC-06 against the projection of ADR 0033 | done: delivery and projection stated apart |
 | 11 | criteria contradict | the second run of AC-05 rewrites `install.json` | done: limited to delivered files and their entries |
-| 12 | gate | audit round 6, on the human's word | open |
+| 12 | gate | audit round 6, on the human's word | done: not approved, 1 point (result 006) |
+| 13 | criteria cannot be verified | ticket templates in the old docs layout (AC-05, AC-06) | open |
+| 14 | gate | audit round 7, on the human's word | open |

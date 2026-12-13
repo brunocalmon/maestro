@@ -83,3 +83,8 @@ Append-only. This page belongs to the Maestro.
 
 - The human authorized round 6. Briefing 006 is the briefing 005 unchanged, contract included.
 - Records: `docs/tickets/CLAUDE-FIX-001/delegations/006-antagonist-brief.md`
+
+## 2026-12-13 — audit round 6: not approved
+
+- Result 006: 8 PASS, 1 WARN (criterion 9), `CHANGES_REQUIRED` with 1 point, added to the checklist as 13. Confirmed in `src/setup/templates.ts`.
+- Records: `docs/tickets/CLAUDE-FIX-001/delegations/006-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`
