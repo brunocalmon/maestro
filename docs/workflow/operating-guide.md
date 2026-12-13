@@ -413,8 +413,7 @@ phase closes with the Wayfinder block and the next-session prompt, which
 The antagonist marks each of the nine criteria `PASS`, `WARN` or `FAIL` and ends
 with `VERDICT: APPROVED`, `CHANGES_REQUIRED` or `ESCALATE_TO_HUMAN`.
 `FAIL` only for an unmet contract item or a reproduced critical finding; `WARN` is a suggestion that blocks nothing and the human decides whether to treat it. `APPROVED` with no `FAIL`.
-`APPROVED`
-needs nine `PASS`. The maestro records it in `AUDIT.md` as
+The maestro records it in `AUDIT.md` as
 `## Round N — <delivery>` (analysis, implementation or verification).
 
 - Rounds are numbered across the ticket. A delivery gets at most three since its

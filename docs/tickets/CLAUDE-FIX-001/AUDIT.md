@@ -14,6 +14,11 @@
 **Date:** 2026-12-13
 **Decision:** approved by the human, with the commits, the push and the draft PR of this branch, and no merge.
 
+| antagonist | one verification round of the whole delivery | ~80k | sonnet | sonnet | must reproduce `setup` cases on real folders |
+
+**Date:** 2026-12-13 (row added at verification)
+**Decision:** approved by the human: one round; with no `FAIL`, record, commit, push and mark PR 15 ready. No merge.
+
 ## Round 1 — analysis
 
 | # | Criterion | Result | Evidence |
@@ -159,3 +164,21 @@ No new audit ran. The human decided on 2026-12-13 that only a `FAIL` rejects; a 
 | 9 | Traceability and acceptance criteria | `WARN` | AC-06 does not name the files it covers |
 
 VERDICT: APPROVED
+
+## Round 9 — verification
+
+Result 008.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Completeness of requirements | `FAIL` | F1: `spec.md`, `operating-guide.md` and `ticket-analyze/SKILL.md` still require nine `PASS` (AC-02) |
+| 2 | Granularity and precision of the ADRs | `PASS` | one decision each |
+| 3 | Rigor of contracts, schemas and payloads | `PASS` | `DeliverTemplatesResult` and `ProjectionResult` as the ADRs say |
+| 4 | Concurrency, idempotency, data consistency | `PASS` | upgrade probe: the second run changes nothing |
+| 5 | Edge cases and failure modes | `FAIL` | F2: `setup` crashes with `EACCES` on a recorded, unedited, read-only file (AC-05) |
+| 6 | Regression risk and overlaps | `WARN` | `docs/workflow/ticket-commands.md` still states the old `C6` rule |
+| 7 | Methodological conformance | `PASS` | real folders |
+| 8 | Strict testability without mocks | `PASS` | only the approval answer is a stand-in |
+| 9 | Traceability and acceptance criteria | `FAIL` | F3: no test checks what AC-02 asks |
+
+VERDICT: CHANGES_REQUIRED

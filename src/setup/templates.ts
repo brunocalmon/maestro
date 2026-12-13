@@ -100,7 +100,13 @@ export function deliverTemplates(root: string, known: readonly TemplateRecordEnt
       if (current === shipped) {
         checksums.set(path, shipped);
       } else if (current !== null && current === checksums.get(path) && !linkInPath(root, path)) {
-        copyFileSync(from, to);
+        try {
+          copyFileSync(from, to);
+        } catch {
+          // A read-only file: reported with the others, and the run goes on.
+          kept.push(path);
+          continue;
+        }
         refreshed.push(path);
         checksums.set(path, shipped);
       } else {

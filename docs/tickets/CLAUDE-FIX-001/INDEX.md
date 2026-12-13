@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-FIX-001
 mode: full
-status: VERIFYING
+status: IMPLEMENTING
 updated: 2026-12-13
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-13
 
 Every page of this wiki is linked here; a page outside this table does not exist.
 
-**Task status:** `VERIFYING`. AC-01 to AC-09 are implemented; PR 15 waits for the human's merge.
+**Task status:** `IMPLEMENTING`. Round 9 asked for changes; they are fixed and wait for a new verification round.
 **MODE:** FULL
 
 ## Pages

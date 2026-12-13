@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { runSetup } from "../src/setup/run";
@@ -80,6 +80,19 @@ describe("setup refreshes a delivered file nobody edited", () => {
     }
     expect(read(root, RUNBOOK)).toBe("# mine\n");
     expect(read(root, "how-to/docker.md")).toBe("# unrecorded\n");
+  });
+
+  it("lists a read-only file as kept and finishes the run", () => {
+    const root = blank();
+    run(root);
+    age(root, RUNBOOK);
+    chmodSync(join(root, RUNBOOK), 0o444);
+
+    const result = run(root);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.report).toMatch(/delivered files kept[^;]*how-to\/local\.md/);
+    expect(read(root, RUNBOOK)).toBe(OLD);
   });
 
   it("leaves a recorded file behind a symbolic link", () => {

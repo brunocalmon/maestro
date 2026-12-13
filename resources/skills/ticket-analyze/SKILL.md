@@ -25,9 +25,9 @@ The ticket wiki exists and `status` is `DRAFT` or `ANALYSIS`.
 4. With `delegate`, have the antagonist validate that artifact with the default 9 criteria of `<docs-root>/tickets/_template/delegations/briefing.md`. If it is skipped (optional only, see the rules), record the skip and go to step 7.
    `FAIL` only for an unmet contract item or a reproduced critical finding; `WARN` is a suggestion that blocks nothing and the human decides whether to treat it. `APPROVED` with no `FAIL`.
 5. Record the verdict in `AUDIT.md` and decide:
-   - any `WARN` or `FAIL`: new executor briefing carrying the points to change;
+   - any `FAIL`: new executor briefing carrying the points to change;
    - `ESCALATE_TO_HUMAN`, or 3 rounds without `APPROVED` since the delivery's last approved round: take it to the human and wait;
-   - 9 x `PASS`: go on.
+   - no `FAIL`: go on, and list the `WARN`s for the human, who decides whether to treat them.
 6. Every call is a clean session; never resume one.
 7. Present the wiki and ADRs to the human, who checks the sources, the decisions and whether this is the right change.
 8. On approval: the human moves `status` to `APPROVED` (or tells you to write their decision), set the approved ADRs to `ACCEPTED` and the rejected ones to `REJECTED`, in the files and the index, and the `status` of each origin RFC to match. Record it in `LOGBOOK.md`, with its `Records:` line listing the RFCs, discussions and ADRs written.

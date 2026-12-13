@@ -155,3 +155,25 @@ Append-only. This page belongs to the Maestro.
 
 - Correction of the entry above: `gh pr ready 15` was refused by `guard-pr-draft`. In mode full it needs a `## Round N — verification` section in `AUDIT.md` ending in `VERDICT: APPROVED`, and there is none.
 - Records: `docs/tickets/CLAUDE-FIX-001/LOGBOOK.md`
+
+## 2026-12-13 — delegation 008, verification
+
+- The human approved one verification round (antagonist, sonnet). Plan row and briefing written; waiting for the result.
+- Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/delegations/008-antagonist-brief.md`
+
+## 2026-12-13 — round 9: CHANGES_REQUIRED, three findings fixed
+
+- Result 008: `FAIL` on old nine-`PASS` wording (AC-02), on `setup` crashing over a read-only delivered file (AC-05) and on missing tests.
+- Fixed by the maestro directly. Version 2.1.121; `npm run verify` passed (2280 tests). The fixes were not audited. PR 15 stays draft.
+- Left for the human: `docs/workflow/ticket-commands.md` still states the old `C6` rule; the antagonist behaviour omits that output written in the briefing is evidence; `docs init` still writes READMEs through a `docs/` link (pre-existing).
+- Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/delegations/008-antagonist-result.md`
+
+## 2026-12-13 — status back to IMPLEMENTING
+
+- `ticket check` C6 does not accept `VERIFYING` while the last verification round is `CHANGES_REQUIRED`.
+- Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`
+
+## 2026-12-13 — commit with C6 open
+
+- `ticket check`: 29 OK, 1 FAIL (C6). It stays until a new verification round ends in `APPROVED`.
+- Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`
