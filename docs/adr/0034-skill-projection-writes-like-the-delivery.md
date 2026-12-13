@@ -31,14 +31,16 @@ there, and a recorded destination that is itself a link is replaced by a folder.
 ## Decision
 
 The skill projection writes only a copy that it may write: a folder separate from
-its source, created only when its real location is inside the project and
-replaced only when no symbolic link is in its path or inside it.
+its source that is either absent, with its real location inside the project, or
+recorded in `projections`, unedited since, and with no symbolic link in its path or
+inside it.
 
 - A destination that is the source itself is not a copy: nothing is written or
   reported, and `projections` keeps no entry for it, so `doctor` has nothing to
   compare. This is the case of `.agents` linking to `.claude`.
-- A copy it may not write is left byte for byte, listed as skipped, and keeps its
-  entry in `projections`.
+- A copy it may not write is left byte for byte and keeps the entry it has in
+  `projections`. Behind a symbolic link it is listed as skipped; otherwise an
+  edited or unrecorded one is listed as kept, as today.
 
 ## Consequences / trade-offs
 
@@ -53,11 +55,14 @@ replaced only when no symbolic link is in its path or inside it.
 ## Validation criteria
 
 Tests with real temporary folders: `.claude` linking outside the project receives
-nothing from the projection; a recorded destination that is a link stays a link with its content; a
+nothing from the projection; a recorded destination that is a link stays a link with its content after its
+source changed; an edited copy and an unrecorded one that differ from their source
+are unchanged and listed as kept; a
 `.claude` linking to another folder inside the project receives an absent skill
 and has none replaced. With `.agents` linking to `.claude`, two runs report
 nothing and `projections` holds no entry for those folders.
 
 ## Contracts and payloads
 
-`ProjectionResult` keeps its form; the folders left alone go in `skipped`.
+`ProjectionResult` keeps its form; the folders left alone go in `skipped` or
+`kept`.
