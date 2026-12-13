@@ -12,7 +12,7 @@ One point at a time, in this order, one commit each. Source: result 004.
 | 6 | cheap observations | wording of ADR 0032 and 0033, criteria without a trace | done |
 | 7 | gate | audit round 5 | done: not approved, 4 points (result 005) |
 | 8 | broken install | a skill with a linked source would not be installed | done: a source that cannot be copied does not count as separate |
-| 9 | false claim | ADR 0034 promises more than the projection can | open |
+| 9 | false claim | ADR 0034 promises more than the projection can | done: the claim is limited to the projection; the bundled writer stays out of scope |
 | 10 | criteria contradict | AC-06 against the projection of ADR 0033 | open |
 | 11 | criteria contradict | the second run of AC-05 rewrites `install.json` | open |
 | 12 | gate | audit round 6, on the human's word | open |

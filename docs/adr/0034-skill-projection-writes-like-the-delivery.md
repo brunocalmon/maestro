@@ -41,15 +41,18 @@ replaced only when no symbolic link is in its path or inside it.
 
 ## Consequences / trade-offs
 
-- **Gained:** `setup` writes no skill outside the project and removes no link.
+- **Gained:** the projection writes no skill outside the project and removes no
+  link.
 - **Paid:** someone who linked a skill folder on purpose gets no new text for it,
   only the report. A skill of any origin whose two paths are one folder loses its
-  `projections` entry, which only served to tell a copy from an edit.
+  `projections` entry, which only served to tell a copy from an edit. The writer of the bundled
+  `maestro-extension-creator` skill (`deliverLocalSkills`, `src/setup/run.ts`) is
+  not the projection and still writes through a link.
 
 ## Validation criteria
 
 Tests with real temporary folders: `.claude` linking outside the project receives
-nothing; a recorded destination that is a link stays a link with its content; a
+nothing from the projection; a recorded destination that is a link stays a link with its content; a
 `.claude` linking to another folder inside the project receives an absent skill
 and has none replaced. With `.agents` linking to `.claude`, two runs report
 nothing and `projections` holds no entry for those folders.
