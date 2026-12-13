@@ -145,3 +145,8 @@ Append-only. This page belongs to the Maestro.
 - The human answered "ok" to the remaining steps: commit, push, PR 15 title and text, CI.
 - The earlier entry's "not committed" state ends with this commit. PR 15 stays draft.
 - Records: `docs/tickets/CLAUDE-FIX-001/LOGBOOK.md`
+
+## 2026-12-13 — verifying, PR 15 ready
+
+- CI of PR 15 passed (`test`). The human approved: status `VERIFYING`, commit, push and PR 15 ready for review.
+- Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`
