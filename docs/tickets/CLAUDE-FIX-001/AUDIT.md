@@ -63,3 +63,22 @@ VERDICT: CHANGES_REQUIRED
 The Antagonist returned `CHANGES_REQUIRED` (result 003). It is the third round without `APPROVED`, so the Maestro escalates the delivery to the human.
 
 VERDICT: ESCALATE_TO_HUMAN
+
+## Round 4 — analysis
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Completeness of requirements | `PASS` | result 004 |
+| 2 | Granularity and precision of the ADRs | `WARN` | the projection rule is a second decision in ADR 0033 |
+| 3 | Rigor of contracts, schemas and payloads | `WARN` | ADR 0032 does not say when a contract closes nor whose evidence counts |
+| 4 | Concurrency, idempotency, data consistency | `PASS` | result 004 |
+| 5 | Edge cases and failure modes | `PASS` | result 004 |
+| 6 | Regression risk and overlaps | `PASS` | result 004 |
+| 7 | Methodological conformance | `PASS` | result 004 |
+| 8 | Strict testability without mocks | `PASS` | result 004 |
+| 9 | Traceability and acceptance criteria | `FAIL` | AC-05 contradicts AC-06 and AC-07; the projection can write through a link |
+
+The human authorized this round after the escalation of round 3. The Antagonist returned
+`CHANGES_REQUIRED` (result 004). The delivery goes back to the human.
+
+VERDICT: ESCALATE_TO_HUMAN

@@ -33,3 +33,17 @@ Append-only. This page belongs to the Maestro.
 - The maestro confirmed the main finding in `src/skills/project.ts`: with `.agents` linked to `.claude`, a refreshed skill no longer matches its projection record.
 - ADR 0032 and 0033 are unchanged since round 2 and stay `PROPOSED`. No round 4 and no code until the human decides.
 - Records: `docs/tickets/CLAUDE-FIX-001/delegations/003-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`
+
+## 2026-12-13 — round 3 items fixed, audit round 4 delegated
+
+- The human authorized the fixes and a fourth round: "pode corrigir e rodar a quarta auditoria".
+- Fixed the 5 items of result 003 and some of its observations in ADR 0033 and the ticket pages (commit a2b6f39). Documents only; no code and no test run.
+- Delegated round 4 to the antagonist (sonnet, new session, briefing 004, identical to 001). Result pending.
+- Records: docs/adr/0033-setup-refreshes-unedited-templates.md, docs/tickets/CLAUDE-FIX-001/delegations/004-antagonist-brief.md
+
+## 2026-12-13 — audit round 4: not approved, back to the human
+
+- Result 004: 6 PASS, 2 WARN, 1 FAIL, `CHANGES_REQUIRED` with 4 items. Nothing was fixed after it.
+- Item 1 rests on reading `src/skills/project.ts` (no link check before `mkdirSync`/`cpSync`); it was not run.
+- No round 5 and no code without the human's word.
+- Records: `docs/tickets/CLAUDE-FIX-001/delegations/004-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`
