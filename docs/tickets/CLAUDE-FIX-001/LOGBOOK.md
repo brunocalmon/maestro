@@ -64,3 +64,11 @@ Append-only. This page belongs to the Maestro.
 
 - Result 005: 5 PASS, 4 FAIL, `CHANGES_REQUIRED` with 4 points, added to the checklist as 8 to 11.
 - Records: `docs/tickets/CLAUDE-FIX-001/delegations/005-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`
+
+## 2026-12-13 — checklist points 8 to 11 fixed, not audited
+
+- Point 8 reproduced with the built `projectSkills`: a linked source skill is neither copied nor listed. ADR 0033 no longer counts such a source as separate.
+- Points 9 to 11: claim of ADR 0034 limited to the projection, AC-06 tells the delivery from the projection, the second run is limited to delivered files and their entries.
+- A sentence of ADR 0033 was truncated by the edit of point 10 and restored in the following commit.
+- Next: audit round 6, on the human's word.
+- Records: `docs/adr/0033-setup-refreshes-unedited-templates.md`, `docs/adr/0034-skill-projection-writes-like-the-delivery.md`, `docs/tickets/CLAUDE-FIX-001/OVERVIEW.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`

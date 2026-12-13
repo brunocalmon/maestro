@@ -48,7 +48,7 @@ in both cases no separate projection source fills that folder.
   `.agents/skills/<name>` is a folder that the projection can copy (neither a link
   nor holding one) and is not the same real folder as `.claude/skills/<name>`.
   A source that the projection cannot copy does not count, so the delivery still
-  The projection fills that folder: the delivery neither
+  installs the skill. The projection fills that folder: the delivery neither
   writes nor records anything there, and lists the folder as kept, without
   comparing its files.
 - When both paths are one real folder, there is no separate source and the
@@ -82,13 +82,14 @@ Tests with real temporary folders: a recorded and unedited file is replaced and
 re-recorded; an edited one, an unrecorded one and one behind a symbolic link are
 unchanged and reported; an absent one behind a link that leaves the project is not
 written, also when `docs/` itself is that link; a second run changes no delivered
-file and no `templates` or `projections` entry. With `.agents` linking to `.claude`, a recorded and unedited older
-workflow skill is replaced, and after two runs neither `setup` nor `doctor`
-reports it as kept or diverged, by the full path and by the already configured
-one. A workflow skill with a separate projection source is not written by the
-delivery, which lists its folder as kept; one whose source in `.agents/skills` is a link is installed by the
-delivery. The RF-02 row of
-`docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited files.
+file and no `templates` or `projections` entry. With `.agents` linking to
+`.claude`, a recorded and unedited older workflow skill is replaced, and after two
+runs neither `setup` nor `doctor` reports it as kept or diverged, by the full path
+and by the already configured one. A workflow skill with a separate projection
+source is not written by the delivery, which lists its folder as kept; one whose
+source in `.agents/skills` is a link is installed by the delivery. The RF-02 row
+of `docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited
+files.
 
 ## Contracts and payloads
 
