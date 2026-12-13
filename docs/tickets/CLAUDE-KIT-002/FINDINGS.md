@@ -74,6 +74,16 @@ None.
 | Order relative to the merge | Post-merge follow-up |
 | Instructions | carry them in the next ticket of the RFC |
 
+### F-05 — `docs/workflow/` may not name the new commands and hook
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | the pages under `docs/workflow/` list commands and hooks and were not edited or checked for `config sync`, `context` and `maestro-context-session` |
+| Needs a new ticket? | No |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | add them where the pages enumerate commands or hooks |
+
 ## Unrelated errors
 
 None.

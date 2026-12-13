@@ -42,6 +42,9 @@ there is no drift, and exits 0 in both cases.
   value or an unreadable file, so for them the reminder line names the file to
   edit. Stale agent definitions, ticket and phase, which the RFC also lists for
   `context`, are not reported.
+- **Paid:** for a `project` that is an alias of a block, or one with anchored
+  values, the reminder line can name `run maestro config sync`, which then writes
+  nothing and says why (ADR 0035).
 
 ## Validation criteria
 
@@ -60,12 +63,16 @@ usage and exits 0; an unknown argument prints the usage and exits 2.
 | Kind | Condition | Line |
 |---|---|---|
 | Unreadable config | the file is there and cannot be read or is not a block of keys | `config drift: .maestro/config.yaml cannot be read: REASON` (the only drift line) |
-| `project` not a block | `project` is there and holds no keys | `config drift: .maestro/config.yaml: project is a single value, not a block of keys` (no value lines) |
+| `project` not a block | `project` is there and holds no keys | `config drift: .maestro/config.yaml: project REASON` (no value lines; the missing blocks are still reported) |
 | Empty value | the key is empty and the [detection of ADR 0035](0035-config-sync-fills-empty-project-values.md) gives a value | `config drift: project.KEY is empty; detected "VALUE" (SOURCE)` |
 | Different value | the key is filled, the detection gives a value and the texts differ | `config drift: project.KEY is "CURRENT"; detected "VALUE" (SOURCE)` |
 | Missing block | the top-level key `agents` or `workflow` is absent | `config drift: .maestro/config.yaml has no agents block` (or `workflow`) |
 
-`REASON` is the one `loadConfigFile` gives. Uppercase words stand for the real
+For an unreadable config, `REASON` is the one `loadConfigFile` gives. For
+`project`, it is `is a single value, not a block of keys`, `is a list, not a block
+of keys`, `has no value` or `is an alias, not a block of keys` (an alias of a
+value that is not a block). `project: {}` and an absent `project` are four empty
+keys. Uppercase words stand for the real
 text. A key the detection gives no value for is never reported. Order: the four
 `project` keys as in ADR 0035, then `agents`, then `workflow`. With no config
 file the command prints nothing: the project has not been set up.

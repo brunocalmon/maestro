@@ -37,13 +37,17 @@ export function hasNoContent({ contents }: Document.Parsed): boolean {
   return contents === null || (isScalar(contents) && contents.value === null);
 }
 
-/** A fresh document under the comments of one with no content. */
-export function serializeOver(empty: Document.Parsed, doc: ConfigDocument): string {
+/** The comments of a document with no content, as the header of a new one. */
+export function commentHeader(empty: Document.Parsed): string {
   const comments = [empty.commentBefore, empty.contents?.commentBefore, empty.contents?.comment, empty.comment]
     .filter(Boolean)
     .join("\n");
-  const header = comments && `${comments.replace(/^(?!$)/gm, "#")}\n\n`;
-  return header + serialize(doc);
+  return comments && `${comments.replace(/^(?!$)/gm, "#")}\n\n`;
+}
+
+/** A fresh document under the comments of one with no content. */
+export function serializeOver(empty: Document.Parsed, doc: ConfigDocument): string {
+  return commentHeader(empty) + serialize(doc);
 }
 
 /** The config file as data, or why it cannot be read. Never throws. */
@@ -166,16 +170,20 @@ export function findInvalidBlocks(document: Document.Parsed): InvalidBlock[] {
     .map(({ path, node }) => ({ path, reason: reasonFor(node) }));
 }
 
+/** An `!!omap` anywhere in the file makes the schema build every new mapping as one; this stops it. */
+export function keepNewMappingsPlain(document: Document.Parsed): void {
+  document.schema.tags = document.schema.tags.map((tag) =>
+    tag.tag === "tag:yaml.org,2002:omap" ? { ...tag, identify: undefined } : tag,
+  );
+}
+
 /**
  * Adds only the keys `SCHEMA_KEYS` declares missing — never touches a key
  * already present, nor anything under a block that is not a mapping.
  */
 export function mergeMissingKeys(document: Document.Parsed, defaults: ConfigDocument): boolean {
   const closed = nonMappingBlocks(document).map(({ path }) => `${path}.`);
-  // An `!!omap` anywhere in the file makes the schema build every new mapping as one.
-  document.schema.tags = document.schema.tags.map((tag) =>
-    tag.tag === "tag:yaml.org,2002:omap" ? { ...tag, identify: undefined } : tag,
-  );
+  keepNewMappingsPlain(document);
   let changed = false;
   for (const path of SCHEMA_KEYS) {
     const segments = path.split(".");

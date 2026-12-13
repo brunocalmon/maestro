@@ -46,6 +46,9 @@ change and each difference, and does not write a config it cannot read.
   `documentation_style` are not touched. The file is written as
   `backfillConfigFile` writes it: untouched lines may be laid out differently, a
   symbolic link is followed, and there is no lock between two concurrent runs.
+- **Paid:** a `project` that is an alias, or an anchor that would carry a written
+  value to another key, makes the command write nothing; the person has to edit
+  the file by hand.
 
 ## Validation criteria
 
@@ -80,7 +83,9 @@ no evidence; the lock files and `tsconfig.json` still count.
 The source printed for a value is the file and field that gave it:
 `tsconfig.json`, `package.json typescript`, `package.json engines.node`,
 `package.json @types/node`, `package.json packageManager`, the name of the lock
-file, or `package.json vitest` (`jest`, `mocha`).
+file, or `package.json vitest` (`jest`, `mocha`). Of two lock files of one
+manager, the first in the order of the table is named (`package-lock.json` before
+`npm-shrinkwrap.json`, `bun.lock` before `bun.lockb`).
 
 A key is **empty** when it is absent, `null` or `""`. Any other value is filled.
 An absent `project` block counts as four empty keys, and only the detected ones
@@ -124,8 +129,22 @@ Not written, exit code 1, one line on standard error:
 .maestro/config.yaml: not found; run maestro setup
 ```
 
-The first two come from `describeInvalidBlock`. A file with no content is
-readable: the four keys are empty and its comments are kept.
+The first two come from `describeInvalidBlock`, and so do the other reasons a
+`project` holds no keys: `is a list, not a block of keys`, `has no value` and,
+when there is a value to write, `is an alias, not a block of keys`. An alias with
+nothing to write is only reported. `project: {}` is a block with four empty keys.
+
+The command also writes nothing, with one line and exit code 1, when the rewritten
+text would not hold the same data apart from the new values, or cannot be produced
+or saved:
+
+```text
+.maestro/config.yaml: not written: an anchor would carry a value to another key
+.maestro/config.yaml: not written: REASON
+```
+
+A file with no content is readable: the four keys are empty, its comments are
+kept, and it receives only a `project` block with the detected keys.
 
 ### Persisted state
 
@@ -135,8 +154,11 @@ Only the changed values of `.maestro/config.yaml`:
 project:
   prog_lang: TypeScript
   runtime: Node.js
-  package_manager: npm
+  package_manager: "npm"
   framework: ""
   test_framework: Vitest
   documentation_style: ""
 ```
+
+A value written over an existing `""` keeps its quotes, as `package_manager`
+does above; a key that was absent is written unquoted.

@@ -61,3 +61,9 @@
 - `status` `APPROVED` to `IMPLEMENTING`. Test seams taken as recommended (approved in advance).
 - Delegation 003 (executor, sonnet) implements ADRs 0035 to 0037 test first; no result yet.
 - Records: `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/delegations/003-executor-brief.md`
+
+## 2026-12-13 — implementation done
+
+- Delegation 003: RED seen for each behaviour, then GREEN; `npm run verify` exit 0, 2388 tests; run of the built binary on a copy of this repository's files gave the output of ADRs 0035 to 0037. Evidence in the result file.
+- ADR contracts and consequences made precise; no decision changed. F-05 added.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/003-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`

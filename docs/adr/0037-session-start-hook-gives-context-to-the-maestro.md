@@ -46,6 +46,8 @@ never blocks, and stays silent when there is no `maestro` binary.
   `config drift:` to stay readable. A failing or older `maestro` without the
   `context` command is silent too. A project gets the hook on its next
   `maestro setup`. The hook does not depend on `workflow.enabled`.
+- **Not verified:** no real `claude --agent maestro` session was observed with the
+  hook; the tests give the script the event of the reference.
 
 ## Validation criteria
 
@@ -68,9 +70,9 @@ Verified by hand once, before the ADR is accepted or as a recorded limit: a real
 `resources/hooks/maestro-context-session.md`: `event: session-start`,
 `blocking: false`, script kind, no matcher (every `source` of the event). It reads
 `agent_type` with the wrapper's `_hook_str`, takes the binary from
-`MAESTRO_BIN_maestro`, else from `PATH`, runs `maestro context` in
-`PROJECT_DIR`, discards its standard error, and sets `context` to its output only
-when it exits 0.
+`MAESTRO_BIN_maestro` when that file exists, else from `PATH`, runs it with `node`
+when it is a `.js` file, runs `maestro context` in `PROJECT_DIR`, discards its
+standard error, and sets `context` to its output only when it exits 0.
 
 ### Input (standard input)
 
