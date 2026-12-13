@@ -1343,3 +1343,8 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Nine criteria PASS, no blocking finding. Five observations, listed in the result; the difference in the repeated end-to-end run is noted in its log.
 - Next: push, final report, PR body, CI, ready for review. No merge.
 - Records: docs/tickets/CLAUDE-KIT-001/delegations/129-antagonist-result.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md, docs/tickets/CLAUDE-KIT-001/e2e-phase9.txt
+
+## 2026-12-13 — Final report written; PR 13 to be marked ready
+
+- `FINAL-REPORT.md` added and linked; `NEXT-SESSION.md` updated. Push, PR body, CI and ready follow.
+- Records: docs/tickets/CLAUDE-KIT-001/FINAL-REPORT.md, docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md

@@ -3,7 +3,7 @@ ticket: CLAUDE-KIT-001
 mode: full
 status: VERIFYING
 checks_from: 123
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 
 # CLAUDE-KIT-001 — Claude-only workflow kit
@@ -29,6 +29,7 @@ opens the PR and notifies the human when it is ready for review on GitHub.
 | [AUDIT.md](AUDIT.md) | Orchestration plan and antagonist verdicts per round |
 | [delegations/](delegations/) | Briefings and results (`NNN-<role>-brief.md` / `NNN-<role>-result.md`) |
 | [delegations/000-README.md](delegations/000-README.md) | File names, briefing contract and rules of the delegation records |
+| [FINAL-REPORT.md](FINAL-REPORT.md) | Final report: verdict, evidence, effects and what is left |
 | [NEXT-SESSION.md](NEXT-SESSION.md) | The prompt for the next session |
 | [ISSUE-DRAFT-records-index.md](ISSUE-DRAFT-records-index.md) | Body of GitHub issue #9 (records index); nothing in it is decided |
 | [baseline-verify.txt](baseline-verify.txt) | Raw output of `npm run verify` taken in Phase 0 (baseline) |
