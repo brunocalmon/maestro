@@ -54,6 +54,9 @@ in both cases no separate projection source fills that folder.
 - When both paths are one real folder, there is no separate source and the
   delivery applies the rule above. What the projection does there is decided by
   [ADR 0034](0034-skill-projection-writes-like-the-delivery.md).
+- While `setup` finds the old docs layout (`oldLayoutFound`, `src/docs/scan.ts`),
+  ticket templates wait for `docs migrate`, as today: none is written, replaced or
+  listed, and their entries stay. Runbooks and workflow skills follow the rule.
 - An absent file that the rule allows is written and recorded.
 - A file equal to the shipped one is left, and recorded with that checksum even
   when the record holds an older one.
@@ -87,7 +90,9 @@ file and no `templates` or `projections` entry. With `.agents` linking to
 runs neither `setup` nor `doctor` reports it as kept or diverged, by the full path
 and by the already configured one. A workflow skill with a separate projection
 source is not written by the delivery, which lists its folder as kept; one whose
-source in `.agents/skills` is a link is installed by the delivery. The RF-02 row
+source in `.agents/skills` is a link is installed by the delivery. In the old docs
+layout a recorded and unedited older ticket template stays as it is and is not
+listed. The RF-02 row
 of `docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited
 files.
 

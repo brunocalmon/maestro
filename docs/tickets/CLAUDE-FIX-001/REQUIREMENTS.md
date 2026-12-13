@@ -31,3 +31,4 @@
 | 4 | Remark outside the contract and not critical | observation; criterion stays `PASS` |
 | 5 | `.agents` links to `.claude` | refreshed; neither `setup` nor `doctor` reports it |
 | 6 | Workflow skill with its own source in `.agents/skills` | the projection fills it; the delivery lists the folder as kept |
+| 7 | Project with the old docs layout | ticket templates wait for `docs migrate`: neither written, replaced nor listed |

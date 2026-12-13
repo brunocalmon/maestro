@@ -88,3 +88,10 @@ Append-only. This page belongs to the Maestro.
 
 - Result 006: 8 PASS, 1 WARN (criterion 9), `CHANGES_REQUIRED` with 1 point, added to the checklist as 13. Confirmed in `src/setup/templates.ts`.
 - Records: `docs/tickets/CLAUDE-FIX-001/delegations/006-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`
+
+## 2026-12-13 — checklist point 13 fixed, not audited
+
+- ADR 0033, AC-05, AC-06 and requirements now state what the code does in the old docs layout: ticket templates wait for `docs migrate`.
+- ADR index: the range of ADRs without a spec number now ends at 0034 (observation 9 of result 006).
+- Next: audit round 7, on the human's word.
+- Records: `docs/adr/0033-setup-refreshes-unedited-templates.md`, `docs/adr/README.md`, `docs/tickets/CLAUDE-FIX-001/OVERVIEW.md`, `docs/tickets/CLAUDE-FIX-001/REQUIREMENTS.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`

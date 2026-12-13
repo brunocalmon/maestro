@@ -86,6 +86,6 @@ spec §9, and ADR 0020 amends the location set by D9.
 | D-11 | D16 | [0016](0016-maestro-main-agent-flag.md) |
 | D-12 | D17 | [0017](0017-cheapest-model-approved-plan.md) |
 
-ADRs 0018–0033 have no spec or design number; ADR 0021 extends D15, ADR 0024
+ADRs 0018–0034 have no spec or design number; ADR 0021 extends D15, ADR 0024
 extends ADR 0017, ADR 0029 extends ADRs 0017 and 0024, ADR 0030 extends ADR 0029,
 ADR 0031 was split from ADR 0030, and ADR 0026 only records principles.
