@@ -89,3 +89,9 @@
 
 - Delegation 006 (antagonist, sonnet, same criteria as delegation 004); no verdict yet.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/006-antagonist-brief.md`
+
+## 2026-12-13 — verification round 3: changes required
+
+- Delegation 006: `CHANGES_REQUIRED`, precision lost in untouched values. Verification has used two of its three rounds (Rounds 2 and 3).
+- Delegation 007 (executor, sonnet) fixes it; no result yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/006-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/007-executor-brief.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`

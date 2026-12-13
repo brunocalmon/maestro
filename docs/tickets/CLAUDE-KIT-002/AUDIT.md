@@ -54,3 +54,21 @@ VERDICT: APPROVED
 Delegation 004, antagonist, sonnet. Three reproduced defects (dropped comment, stack trace on a self-referencing value, truncation on a failed write). All go to a new executor briefing; details in `delegations/004-antagonist-result.md`.
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 3 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | `config sync` behaves as ADR 0035 | `FAIL` |
+| 2 | `context` behaves as ADR 0036 | `PASS` |
+| 3 | The hook behaves as ADR 0037 | `PASS` |
+| 4 | No data loss | `FAIL` |
+| 5 | Edge cases and failure modes | `PASS` |
+| 6 | No regression | `PASS` |
+| 7 | Tests use real data and would fail | `PASS` |
+| 8 | GREEN minimal, in style, in scope | `PASS` |
+| 9 | Traceability, verify, version | `PASS` |
+
+Delegation 006, antagonist, sonnet. One reproduced defect: precision lost in values `config sync` must not touch. It goes to a new executor briefing.
+
+VERDICT: CHANGES_REQUIRED
