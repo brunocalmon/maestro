@@ -43,13 +43,16 @@ change and each difference, and does not write a config it cannot read.
   plain JavaScript project gets no `prog_lang`, and a monorepo package below the
   root is not read. Values are compared as exact text, so `nodejs` written by hand
   is reported as different from `Node.js`. The `system` block, `framework` and
-  `documentation_style` are not touched. The text is rendered as
-  `backfillConfigFile` renders it: untouched lines may be laid out differently.
+  `documentation_style` are not touched. A write renders the file again, so
+  untouched lines may be laid out differently (see "What a write changes").
   The file is saved by renaming a temporary file over the target of a symbolic
   link, with the same mode: a failed save leaves it as it was, but the directory
   of the target has to be writable, a hard link to the file is not updated and the
   owner becomes the user who ran the command. There is no lock between two
   concurrent runs.
+- **Gained:** a value the command does not write keeps the text the file has, also
+  where JavaScript would read it with less precision (a large integer, a long
+  decimal, a timestamp).
 - **Paid:** a `project` that is an alias, an anchor that would carry a written
   value to another key, a comment that the rewritten text would lose (as one
   beside an alias that gets a value) or a detected key whose value refers to
@@ -65,6 +68,8 @@ Tests with real temporary folders:
 - a filled value that differs, `false` included, is unchanged in the file and
   printed as `kept`;
 - every comment of the input file is in the output file, or nothing is written;
+- every key and value the command does not write has the same text in the output
+  file, indentation and line endings aside, or nothing is written;
 - a save that fails leaves the file byte for byte and no temporary file;
 - after a first run, a second one leaves the file byte for byte and prints
   `nothing to change`;
@@ -144,8 +149,8 @@ nothing to write is only reported. `project: {}` is a block with four empty keys
 
 The command also writes nothing, with one line and exit code 1, when a detected key
 holds a value that refers to itself, when the rewritten text would not hold the
-same data apart from the new values or every comment, or when it cannot be
-produced or saved:
+same data apart from the new values, the same text of every other key and value,
+or every comment, or when it cannot be produced or saved:
 
 ```text
 .maestro/config.yaml: not written: project.prog_lang refers to itself
@@ -156,14 +161,33 @@ produced or saved:
 ```
 
 The anchor line is for a `project`, or a key to be written, that has an anchor;
-any other difference in the data gives the line about the value read back.
+any other difference in the data or in the text of a key or value gives the line
+about the value read back.
 
 A file with no content is readable: the four keys are empty, its comments are
 kept, and it receives only a `project` block with the detected keys.
 
+### What a write changes
+
+A run that writes no value leaves the file byte for byte. A run that writes one
+renders the whole file again. Every other key and value keeps its source text
+(`007`, `+5`, `0x1F`, `1e3`, quotes and escapes, the line breaks of a block or
+wrapped string), except for its indentation and line endings. The layout around
+them may change:
+
+- CRLF line endings become LF, the file ends with a line break, and a byte order
+  mark is dropped;
+- indentation becomes two spaces per level, a list under a key is indented, and
+  the following lines of a wrapped or block string move with it;
+- text that starts on the line after its key may move up to the line of the key;
+- runs of blank lines become one, and spaces at the end of a line or before a
+  comment are removed or reduced;
+- `[a,b]` and `{a: b}` become `[ a, b ]` and `{ a: b }`, and a flow list or map
+  longer than 80 columns is broken into one item per line.
+
 ### Persisted state
 
-Only the changed values of `.maestro/config.yaml`:
+Only the values of the written keys change in `.maestro/config.yaml`:
 
 ```yaml
 project:

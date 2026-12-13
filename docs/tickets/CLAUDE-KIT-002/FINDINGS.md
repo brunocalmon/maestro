@@ -89,10 +89,10 @@ None.
 | Field | Value |
 |---|---|
 | Type | `FOLLOW-UP` |
-| Evidence | `ensureConfigFile` and `backfillConfigFile` (`src/config/write.ts`) use an in-place write; the truncation reproduced for `config sync` (delegation 004) takes the same path there |
+| Evidence | `ensureConfigFile` and `backfillConfigFile` (`src/config/write.ts`) use an in-place write; the truncation reproduced for `config sync` (delegation 004) takes the same path there; from reading the code, not reproduced, the backfill can also round large numbers and rewrite `007` or `+5` |
 | Needs a new ticket? | No |
 | Order relative to the merge | Post-merge follow-up |
-| Instructions | reuse `replaceFile` for the backfill, in the next ticket that touches the config |
+| Instructions | reuse `replaceFile` and `keepScalarText` for the backfill, in the next ticket that touches the config |
 
 ## Unrelated errors
 

@@ -95,3 +95,9 @@
 - Delegation 006: `CHANGES_REQUIRED`, precision lost in untouched values. Verification has used two of its three rounds (Rounds 2 and 3).
 - Delegation 007 (executor, sonnet) fixes it; no result yet.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/006-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/007-executor-brief.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
+
+## 2026-12-13 — precision defect fixed; last verification round delegated
+
+- Delegation 007: RED 11 failures, GREEN, `npm run verify` 2410 tests, version 2.1.124. F-06 extended.
+- Delegation 008 (antagonist, sonnet, same criteria as delegation 004) is the third and last verification round; no verdict yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/007-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/delegations/008-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`

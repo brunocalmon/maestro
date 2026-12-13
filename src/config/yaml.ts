@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readFileSync } from "node:fs";
-import { CST, Document, isAlias, isMap, isScalar, isSeq, Lexer, parseDocument, type Node } from "yaml";
+import { isDeepStrictEqual } from "node:util";
+import { CST, Document, isAlias, isMap, isScalar, isSeq, Lexer, parseDocument, visit, type Node } from "yaml";
 import { SCHEMA_KEYS, type ConfigDocument } from "./schema.js";
 
 const SECTION_COMMENTS: Record<string, string> = {
@@ -47,6 +48,79 @@ export function losesComment(source: string, written: string): boolean {
     if (at >= 0) left.splice(at, 1);
     return at < 0;
   });
+}
+
+interface ScalarText {
+  from: number;
+  to: number;
+  text: string;
+}
+
+/** The source text of every scalar, in order, but the `project` pairs named in `keys`. */
+function scalarTexts(source: string, keys: string[]): ScalarText[] {
+  const document = parse(source);
+  if (hasNoContent(document)) return [];
+  const project = document.getIn(["project"], true);
+  const found: ScalarText[] = [];
+  visit(document, {
+    Pair: (_, { key }, path) =>
+      path.at(-1) === project && isScalar(key) && keys.includes(String(key.value)) ? visit.SKIP : undefined,
+    Scalar: (at, node, path) => {
+      // The `project` key is new when the block is.
+      if (at === "key" && node.value === "project" && path.at(-2) === document.contents) return;
+      const [from, end] = node.range!;
+      // A block string's range takes the line breaks after it.
+      const text = source.slice(from, end).trimEnd();
+      found.push({ from, to: from + text.length, text });
+    },
+  });
+  return found;
+}
+
+/** The column the following lines of a scalar starting at `from` have to be indented past. */
+function parentColumn(text: string, from: number): number {
+  const before = text.slice(text.lastIndexOf("\n", from - 1) + 1, from);
+  const lead = /^[ -]*/.exec(before)![0];
+  // A list item itself hangs from its dash.
+  return lead === before && lead.includes("-") ? lead.lastIndexOf("-") : lead.length;
+}
+
+/** The text with the lines after the first moved `by` columns, and further if they would leave the scalar. */
+function reindented(text: string, by: number, column: number): string {
+  const [first, ...rest] = text.split("\n");
+  const indent = (line: string) => line.length - line.trimStart().length;
+  const least = Math.min(...rest.filter((line) => line.trim()).map(indent));
+  const shift = least + by > column ? by : column + 2 - least;
+  const moved = rest.map((line) => {
+    if (!line) return line;
+    return shift > 0 ? " ".repeat(shift) + line : line.slice(Math.min(-shift, indent(line)));
+  });
+  return [first, ...moved].join("\n");
+}
+
+/**
+ * The rewritten text with the scalars of `source` as `source` writes them:
+ * serializing would round a long number, drop a `+` or a leading zero and
+ * rewrap a string.
+ */
+export function keepScalarText(source: string, written: string, keys: string[]): string {
+  const lf = source.replace(/\r\n/g, "\n");
+  const from = scalarTexts(lf, keys);
+  const to = scalarTexts(written, keys);
+  if (from.length !== to.length) return written;
+  return to.reduceRight((result, target, at) => {
+    const scalar = from[at]!;
+    if (scalar.text === target.text) return result;
+    const column = parentColumn(written, target.from);
+    const text = reindented(scalar.text, column - parentColumn(lf, scalar.from), column);
+    return result.slice(0, target.from) + text + result.slice(target.to);
+  }, written);
+}
+
+/** Whether every scalar but the written ones has the same text, indentation and line endings aside. */
+export function sameScalarText(source: string, written: string, keys: string[]): boolean {
+  const texts = (of: string) => scalarTexts(of, keys).map(({ text }) => text.replace(/\r?\n[ \t]*/g, "\n"));
+  return isDeepStrictEqual(texts(source), texts(written));
 }
 
 /** Nothing, only comments, or a null document. */

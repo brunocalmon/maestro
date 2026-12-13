@@ -8,11 +8,13 @@ import {
   findInvalidBlocks,
   hasNoContent,
   keepNewMappingsPlain,
+  keepScalarText,
   loadConfig,
   loadConfigFile,
   losesComment,
   parse,
   renderMerged,
+  sameScalarText,
   type InvalidBlock,
 } from "./yaml.js";
 
@@ -43,7 +45,7 @@ function withProjectValues(text: string, values: Record<string, string>): string
   if (hasNoContent(document)) return commentHeader(document) + new Document({ project: values }).toString();
   keepNewMappingsPlain(document);
   for (const [key, value] of Object.entries(values)) document.setIn(["project", key], value);
-  return renderMerged(document, text);
+  return keepScalarText(text, renderMerged(document, text), Object.keys(values));
 }
 
 /** Whether the written text holds `values` in `project` and every other value as it was. */
@@ -52,7 +54,7 @@ function onlyChanges(written: string, data: Record<string, any>, values: Record<
   return "data" in reread && isDeepStrictEqual(reread.data, { ...data, project: { ...data.project, ...values } });
 }
 
-/** Why the rewritten text holds other data: only an anchor on a written value can carry it elsewhere. */
+/** Why the rewritten text holds other data or another text of a value: only an anchor on a written value can carry it elsewhere. */
 function changedValueReason(text: string, keys: string[]): string {
   const document = parse(text);
   const anchored = [["project"], ...keys.map((key) => ["project", key])].some(
@@ -92,7 +94,10 @@ export function syncConfig(root: string): { output: string; exitCode: number } {
     }
     try {
       const output = withProjectValues(text, values);
-      if (!onlyChanges(output, data, values)) return notWritten(changedValueReason(text, Object.keys(values)));
+      const keys = Object.keys(values);
+      if (!onlyChanges(output, data, values) || !sameScalarText(text, output, keys)) {
+        return notWritten(changedValueReason(text, keys));
+      }
       if (losesComment(text, output)) return notWritten("a comment would be lost");
       replaceFile(full, output);
     } catch (error) {

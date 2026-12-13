@@ -374,3 +374,77 @@ describe("config sync saves the whole file or nothing", () => {
     expect(readdirSync(join(root, "shared"))).toEqual(["real.yaml"]);
   });
 });
+
+/** A sync of `text` that fills `prog_lang`, its only empty value. */
+const synced = (text: string) => {
+  const root = folder({ [CONFIG]: text, "tsconfig.json": "{}" });
+  return { r: sync(root), written: config(root) };
+};
+const filled = (text: string) => text.replace('prog_lang: ""', 'prog_lang: "TypeScript"');
+
+const EMPTY_LANG = 'project:\n  prog_lang: ""\n';
+
+describe("config sync keeps the text of every value it does not write", () => {
+  it("keeps a large integer, a long decimal and a timestamp", () => {
+    const text = `# ids
+project:
+  prog_lang: ""
+  framework: 9007199254740993
+channel_id: 1234567890123456789 # chat
+ratio: 0.12345678901234567890
+at: !!timestamp 2001-01-01T10:00:00.123456Z
+`;
+
+    const { r, written } = synced(text);
+
+    expect(r.exitCode).toBe(0);
+    expect(written).toBe(filled(text));
+  });
+
+  it.each([
+    ["numbers in a map", "a: 007\nb: +5\nc: 0x1F\nd: 0o017\ne: 1e3\nf: 6.02E+23\ng: .NaN\nh: +.inf\ni: 1.50\n"],
+    ["numbers in lists", "a:\n  - 007\n  - +5\n  - 9007199254740993\nb: [ 0x1F, 1e3, 0.10000000000000000001 ]\n"],
+    ["tagged values", "a: !!int 0b11\nb: !!str 007\nc: !!float 1\n"],
+    ["keys", "007: a\n0x1F: b\n9007199254740993: c\n"],
+    ["quoted strings", 'a: "\\x41\\u00e9\\t"\nb: \'it\'\'s\'\nc: "007"\n'],
+    ["a long line", `a: ${"word ".repeat(30)}end\nb: "${"word ".repeat(30)}"\n`],
+    ["wrapped plain and quoted strings", 'a: one two\n  three\nb: "four\n  five"\n'],
+    ["a folded block string", "a: >\n  one two\n  three\n\n  four\nb: >-\n  five\n  six\n"],
+    ["literal block strings", "a: |\n  x\n    y\nb:\n  - |-\n    z\nc: |+\n  w\n\n"],
+  ])("%s", (_name, rest) => {
+    const text = `${EMPTY_LANG}${rest}`;
+
+    const { r, written } = synced(text);
+
+    expect(r.exitCode).toBe(0);
+    expect(written).toBe(filled(text));
+  });
+
+  it.each([
+    ["four spaces", 'project:\n    prog_lang: ""\nx:\n    a: >\n        one\n          two\n        three\n'],
+    ["a list that is not indented", 'project:\n  prog_lang: ""\nx:\n- a: >\n    one\n    two\n  b: 007\n'],
+  ])("keeps a block string when the layout changes: %s", (_name, text) => {
+    const { r, written } = synced(text);
+
+    expect(r.exitCode).toBe(0);
+    expect(parse(written).x).toEqual(parse(text).x);
+    const lines = (of: string) => of.split("\n").map((line) => line.replace(/^[ -]+/, ""));
+    expect(lines(written)).toEqual(lines(filled(text)));
+  });
+
+  it("keeps a wrapped string that moves up to the line of its key", () => {
+    const { r, written } = synced(`${EMPTY_LANG}c:\n  one\n  two\n`);
+
+    expect(r.exitCode).toBe(0);
+    expect(written).toBe('project:\n  prog_lang: "TypeScript"\nc: one\n  two\n');
+  });
+
+  it("writes LF line endings and keeps the values of a CRLF file", () => {
+    const text = `${EMPTY_LANG}a: 007\nb: >\n  one\n  two\n`;
+
+    const { r, written } = synced(text.replaceAll("\n", "\r\n"));
+
+    expect(r.exitCode).toBe(0);
+    expect(written).toBe(filled(text));
+  });
+});
