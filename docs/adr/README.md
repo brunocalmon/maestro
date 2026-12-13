@@ -33,9 +33,9 @@ The ADRs of this project. The rules below are decided in
 | 0032 | The Antagonist fails a delivery only on its contract or on a critical finding | ACCEPTED | Review gate | [0032-antagonist-judges-against-a-contract.md](0032-antagonist-judges-against-a-contract.md) |
 | 0033 | `setup` refreshes a delivered template, runbook or skill that nobody edited | ACCEPTED | Setup | [0033-setup-refreshes-unedited-templates.md](0033-setup-refreshes-unedited-templates.md) |
 | 0034 | The skill projection writes only where the delivery may write | ACCEPTED | Setup | [0034-skill-projection-writes-like-the-delivery.md](0034-skill-projection-writes-like-the-delivery.md) |
-| 0035 | `maestro config sync` fills the empty `project` values it can detect | PROPOSED | `maestro config` | [0035-config-sync-fills-empty-project-values.md](0035-config-sync-fills-empty-project-values.md) |
-| 0036 | `maestro context` reports the drift of the config and writes nothing | PROPOSED | `maestro context` | [0036-context-reports-config-drift.md](0036-context-reports-config-drift.md) |
-| 0037 | A `session-start` hook gives `maestro context` to the maestro session | PROPOSED | Hooks | [0037-session-start-hook-gives-context-to-the-maestro.md](0037-session-start-hook-gives-context-to-the-maestro.md) |
+| 0035 | `maestro config sync` fills the empty `project` values it can detect | ACCEPTED | `maestro config` | [0035-config-sync-fills-empty-project-values.md](0035-config-sync-fills-empty-project-values.md) |
+| 0036 | `maestro context` reports the drift of the config and writes nothing | ACCEPTED | `maestro context` | [0036-context-reports-config-drift.md](0036-context-reports-config-drift.md) |
+| 0037 | A `session-start` hook gives `maestro context` to the maestro session | ACCEPTED | Hooks | [0037-session-start-hook-gives-context-to-the-maestro.md](0037-session-start-hook-gives-context-to-the-maestro.md) |
 
 An ADR's status is written in its front matter, in its `## Status` section, in
 this table and, for a ticket's ADRs, in the ticket's `adr/000-index.md`. Change

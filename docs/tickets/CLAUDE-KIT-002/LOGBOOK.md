@@ -37,3 +37,16 @@
 - `maestro ticket check` at the hand-back: 28 OK, `WARN C9` (files the branch already had), `FAIL C11` (the result not yet recorded).
 - Three follow-ups recorded as F-01 to F-03.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/001-executor-result.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/adr/README.md`
+
+## 2026-12-13 — analysis committed; audit delegated
+
+- Analysis documents committed on the ticket branch (`8caea8b`); `maestro ticket check`: 29 OK, 1 WARN, 0 FAIL.
+- Delegation 002 (antagonist, sonnet) audits the wiki and ADRs; no verdict yet.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/002-antagonist-brief.md`
+
+## 2026-12-13 — analysis approved
+
+- Audit round 1: `APPROVED`, no `FAIL`. F-04 added for criterion 1.
+- The human's advance approval of recommended steps is applied: `status` `ANALYSIS` to `APPROVED`, ADRs 0035 to 0037 `ACCEPTED`.
+- Commits the branch already had (setup refresh, brainstorm) ship in this ticket's PR, which keeps the `WARN C9`.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/002-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/adr/0035-config-sync-fills-empty-project-values.md`, `docs/adr/0036-context-reports-config-drift.md`, `docs/adr/0037-session-start-hook-gives-context-to-the-maestro.md`

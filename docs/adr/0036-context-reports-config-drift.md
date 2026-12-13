@@ -1,13 +1,13 @@
 ---
 ticket: CLAUDE-KIT-002
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-13
 ---
 
 # 0036. `maestro context` reports the drift of the config and writes nothing
 
-**Status:** PROPOSED
+**Status:** ACCEPTED
 
 Origin: the [RFC on the life cycle of config, agents, skills and docs](../rfcs/config-agents-skills-docs-lifecycle.md), section "Config that lives".
 

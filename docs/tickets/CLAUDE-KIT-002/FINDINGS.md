@@ -64,6 +64,16 @@ None.
 | Order relative to the merge | Post-merge follow-up |
 | Instructions | nothing is lost without the hook but the report; add a line if the person wants it |
 
+### F-04 — The rest of "Config that lives" is not in this ticket
+
+| Field | Value |
+|---|---|
+| Type | `FOLLOW-UP` |
+| Evidence | `OVERVIEW.md`, Non-scope: `system` detection, `config show` and `doctor` failing on drift are excluded; FIND-INT-070 names them in its definitive fix |
+| Needs a new ticket? | No |
+| Order relative to the merge | Post-merge follow-up |
+| Instructions | carry them in the next ticket of the RFC |
+
 ## Unrelated errors
 
 None.
