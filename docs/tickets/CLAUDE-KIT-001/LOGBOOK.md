@@ -1312,3 +1312,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - F1 to F7 fixed (2.1.117). ADR 0031 marked `ACCEPTED`, as the human decided.
 - The maestro's `verify` found one flaky assertion (P3 of `ticket progress set` matched `P4` inside a random directory name) and fixed it.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-result.md`, `docs/adr/0031-ticket-check-judges-the-wiki-and-the-repository.md`
+
+## 2026-12-13 — Step 127 delegated: antagonist, round 3, the last
+
+- `verify` green with 2233 tests; `ticket check` 25 OK, 5 WARN, 1 FAIL (`C6`, no approved round yet).
+- The briefing carries the contract agreed with the human: 9 criteria, F1 to F7, the definition of critical, and observations that lower no criterion.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-brief.md`
