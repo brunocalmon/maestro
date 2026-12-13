@@ -46,7 +46,8 @@ structure and an origin, listed wherever 0030 is listed. Correct both for F1, F3
 - F1 to F5 and F7 each have a test seen failing before the change.
 - Spec, `docs/workflow/`, skills, templates and help agree with the code.
 - `npm run verify` exits 0.
-- `node dist/cli.js ticket check` here has no `FAIL` other than `C11` for this step.
+- `node dist/cli.js ticket check` here has no `FAIL` other than `C11` for this step and `C6`
+  "needs a round with VERDICT: APPROVED", which only the last verification can clear.
 
 ## Context
 
