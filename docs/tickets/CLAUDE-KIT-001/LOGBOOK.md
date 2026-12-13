@@ -1268,3 +1268,9 @@ Append-only. Each entry: date, commands, result, decisions and why.
 
 - FIND-INT-086 and `NEXT-SESSION.md` brought up to date.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-001/NEXT-SESSION.md`
+
+## 2026-12-13 — Step 125 delegated again
+
+- The first delegation of step 125 left no result, so it produced no verdict and no round. The same briefing goes to a new `antagonist` session (sonnet, native subagent), inside the approved Phase 9 plan.
+- Before it: `npm install` and `npm run build` pass; `ticket check` 25 OK, 5 WARN, 1 FAIL (`C11`, the missing result of 125); `gh auth status` is logged in.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
