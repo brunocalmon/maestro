@@ -38,7 +38,9 @@ criterion.
   executor add nothing to them. They change only on the human's word. An
   `APPROVED` round closes the contract: the next briefing of a delivery of the
   same name writes a new one.
-- **Unmet:** a contract item with no evidence that it holds.
+- **Unmet:** a contract item with no evidence that it holds. Evidence is what the
+  Antagonist reads or runs itself and, for a command it may not run, the output
+  that the maestro obtained and wrote into the briefing.
 - **Critical finding:** loss or overwrite of the user's files; a security or
   permission failure; a wrong `FAIL` or `OK` on records made as the kit says; a
   broken install or upgrade; a failing verification command of the project. It

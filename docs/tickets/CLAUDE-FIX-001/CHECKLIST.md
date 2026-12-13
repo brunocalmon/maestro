@@ -8,6 +8,6 @@ One point at a time, in this order, one commit each. Source: result 004.
 | 2 | criteria contradict (`FAIL`) | AC-05 against AC-06 and AC-07 | done: exceptions stated |
 | 3 | one decision per ADR | the projection rule inside ADR 0033 | done: moved to ADR 0034 |
 | 4 | two readers, two results | ADR 0032: when a contract closes | done: an `APPROVED` round closes it |
-| 5 | two readers, two results | ADR 0032: whose evidence counts | open |
+| 5 | two readers, two results | ADR 0032: whose evidence counts | done: its own, or the maestro's output for a command it may not run |
 | 6 | cheap observations | wording of ADR 0032 and 0033, criteria without a trace | open |
 | 7 | gate | audit round 5 | open |
