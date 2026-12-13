@@ -1325,3 +1325,4 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - Four observations, none lowering a criterion.
 - Three rounds used: nothing is fixed, pushed or marked ready until the human decides.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md`, `AUDIT.md`
+- Records: docs/tickets/CLAUDE-KIT-001/delegations/127-antagonist-result.md, docs/tickets/CLAUDE-KIT-001/AUDIT.md
