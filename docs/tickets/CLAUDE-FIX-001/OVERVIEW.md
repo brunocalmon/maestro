@@ -19,7 +19,8 @@ critical finding, and that rule reaches installed projects.
 ## Scope
 
 - `resources/agents/antagonist/**`, `resources/skills/**`, `resources/templates/**`
-- `src/setup/**`, `src/docs/init.ts`, `src/agents/delivered.ts`, `tests/**`
+- `src/setup/**`, `src/docs/init.ts`, `src/skills/project.ts`, `src/agents/delivered.ts`,
+  `tests/**`
 - `docs/**`, `package.json`, `package-lock.json`
 
 ## Non-scope
@@ -34,17 +35,19 @@ critical finding, and that rule reaches installed projects.
 | # | Criterion (binary) | How to verify |
 |---|---|---|
 | AC-01 | The delivered Antagonist definition states the rule of ADR 0032: contract, critical list, reproduced, observations, nine `PASS` | read `resources/agents/antagonist/behavior.md`; test |
-| AC-02 | The briefing template tells to carry the contract unchanged and to return observations before the verdict line | read `resources/templates/delegations/briefing.md`; test |
-| AC-03 | Each of the nine texts listed below holds both phrases `unmet contract item` and `critical finding` | test that reads the nine files |
+| AC-02 | The briefing template tells to carry the contract unchanged and to return observations before the verdict line; the output sentence of `docs/workflow/spec.md` names the observations list | read both files; test |
+| AC-03 | Each of the eleven texts listed below holds both phrases `unmet contract item` and `critical finding` | test that reads the eleven files |
 | AC-04 | A never-edited earlier `antagonist/behavior.md` is replaced by `setup` | `tests/agents-seed-refresh.test.ts` |
-| AC-05 | A recorded and unedited template, runbook or skill file that differs from the shipped one is replaced, re-recorded and reported, and a second run changes nothing | test with a temporary project |
-| AC-06 | An edited or unrecorded file that differs is byte for byte unchanged and reported on every run, the already configured one included | test with a temporary project |
+| AC-05 | A recorded and unedited template, runbook or skill file that differs from the shipped one is replaced, re-recorded and reported, and a second run changes no file and no record entry | test with a temporary project |
+| AC-05b | With `.agents` linking to `.claude`, a recorded and unedited older workflow skill is replaced, and after two runs neither `setup` nor `doctor` reports it as kept or diverged, by the full path and by the already configured one | test with a temporary project |
+| AC-06 | An edited or unrecorded file that differs, and any differing file of a workflow skill with a separate projection source, is byte for byte unchanged and reported on every run, the already configured one included | test with a temporary project |
 | AC-07 | No template, runbook or workflow skill file is written outside the project by any part of `setup`, and none is replaced when a symbolic link is in its path | test with a temporary project, one with `docs/` linking outside |
 | AC-08 | `src/ticket/` is unchanged | `git diff main --stat -- src/ticket` is empty |
 | AC-09 | `npm run verify` passes, with the version bumped | command output |
 
-The nine texts of AC-03: `resources/agents/antagonist/behavior.md`,
+The eleven texts of AC-03: `resources/agents/antagonist/behavior.md`,
 `resources/skills/delegate/SKILL.md`, `resources/skills/delegate/workflow-rules.md`,
-`resources/skills/ticket-analyze/SKILL.md`, `resources/templates/delegations/briefing.md`,
+`resources/skills/ticket-analyze/SKILL.md`, `resources/skills/ticket-tdd/SKILL.md`,
+`resources/skills/ticket-verify/SKILL.md`, `resources/templates/delegations/briefing.md`,
 `resources/templates/AUDIT.md`, `docs/workflow/spec.md`,
 `docs/workflow/operating-guide.md`, `docs/workflow/enforcement-matrix.md`.

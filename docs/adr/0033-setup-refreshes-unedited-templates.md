@@ -19,6 +19,12 @@ ticket template, a `how-to/` runbook or a workflow skill never reaches a project
 that already has the file. `.maestro/install.json` already records the checksum
 of what was delivered.
 
+`setup` also copies each skill of `.agents/skills` into `.claude/skills`
+(`projectSkills`, `src/skills/project.ts`) and records the copy under
+`projections`; `doctor` reports a recorded copy whose content changed. A project
+may link `.agents` to `.claude`, as this repository does, and then both paths of a
+skill are one folder.
+
 ## Options evaluated
 
 | Option | Pros | Cons |
@@ -29,23 +35,30 @@ of what was delivered.
 
 ## Decision
 
-`setup` never writes a delivered file outside the project, and replaces an
-existing one only when its checksum equals the one recorded in
-`.maestro/install.json` and no symbolic link is in its path.
+`setup` writes a delivered file only when nobody else's content is at stake: the
+file is absent from a real folder inside the project, or its checksum equals the
+one recorded in `.maestro/install.json` and no symbolic link is in its path, and
+in both cases no separate projection source fills that folder.
 
 - A **delivered file** is one that `setup` copies from the package into the ticket
   template folder, `how-to/` or the folder of a workflow skill in
   `.claude/skills/`. The rule holds for every part of `setup` that writes one:
   `deliverTemplates` and the docs layout (`createLayout`, `src/docs/init.ts`).
-  Copies projected from these to another tool's folder keep their own rule.
-- An absent file is written and recorded when its real folder is inside the
-  project.
+- A workflow skill has a **separate projection source** when
+  `.agents/skills/<name>` exists and is not the same real folder as
+  `.claude/skills/<name>`. The projection fills that folder: the delivery writes
+  nothing there and reports as kept each file that is not the shipped one.
+- When both paths are one real folder, it is not a projection: the delivery
+  applies the rule above, and `projectSkills` neither reports the folder nor keeps
+  an entry for it in `projections`, so an earlier entry is dropped and `doctor`
+  has nothing to compare.
+- An absent file that the rule allows is written and recorded.
 - A file equal to the shipped one is left, and recorded with that checksum even
   when the record holds an older one.
 - Every other delivered file that is not the shipped one is left byte for byte
   and reported: edited, without an entry, a symbolic link (dangling included) or
-  behind one, not a regular file, or absent in a folder that resolves outside the
-  project.
+  behind one, not a regular file, absent in a folder that resolves outside the
+  project, or in a folder with a separate projection source.
 - A replaced file gets the new checksum; a kept file keeps its entry, so `doctor`
   reports it as edited when its content differs from that entry.
 
@@ -55,8 +68,12 @@ existing one only when its checksum equals the one recorded in
 - **Paid:** someone who wants to stay on an old text must change the file. A
   file without a record stays old until the person removes it and runs `setup`.
   Running an older version of the package that has this rule puts the older text
-  back into files nobody edited. A project whose `.claude` links outside it receives no new
-  workflow skill, only the report.
+  back into files nobody edited. A project whose `.claude` links outside it
+  receives no new workflow skill, only the report; one whose `.claude` links to
+  another folder inside it is never refreshed either. A project with its own
+  source for a workflow skill gets no new text for it. A skill of any origin whose
+  two paths are one folder loses its `projections` entry, which only served to
+  tell a copy from an edit.
 
 ## Validation criteria
 
@@ -64,7 +81,11 @@ Tests with real temporary folders: a recorded and unedited file is replaced and
 re-recorded; an edited one, an unrecorded one and one behind a symbolic link are
 unchanged and reported; an absent one behind a link that leaves the project is not
 written, also when `docs/` itself is that link; a second run changes no file and
-no entry. The RF-02 row of
+no entry. With `.agents` linking to `.claude`, a recorded and unedited older
+workflow skill is replaced, and after two runs neither `setup` nor `doctor`
+reports it as kept or diverged, by the full path and by the already configured
+one. A workflow skill with a separate projection source is unchanged and
+reported. The RF-02 row of
 `docs/workflow/enforcement-matrix.md` says that `setup` replaces unedited files.
 
 ## Contracts and payloads
