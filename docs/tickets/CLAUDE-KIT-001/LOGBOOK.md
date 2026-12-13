@@ -1274,3 +1274,10 @@ Append-only. Each entry: date, commands, result, decisions and why.
 - The first delegation of step 125 left no result, so it produced no verdict and no round. The same briefing goes to a new `antagonist` session (sonnet, native subagent), inside the approved Phase 9 plan.
 - Before it: `npm install` and `npm run build` pass; `ticket check` 25 OK, 5 WARN, 1 FAIL (`C11`, the missing result of 125); `gh auth status` is logged in.
 - Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`
+
+## 2026-12-13 — Phase 9: round 2 CHANGES_REQUIRED; step 126 delegated
+
+- The antagonist failed criteria 1 to 3 and warned on 4 and 9 (findings F1 to F7); `npm run verify` green with 2218 tests.
+- Step 126 (executor, sonnet) fixes them, inside the approved plan, and moves the wiki-check extension of ADR 0030 to ADR 0031, `PROPOSED`.
+- Waiting for the human: accept ADR 0031. One verification round is left.
+- Records: `docs/tickets/CLAUDE-KIT-001/delegations/125-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-001/delegations/126-executor-brief.md`, `docs/tickets/CLAUDE-KIT-001/AUDIT.md`

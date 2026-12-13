@@ -670,3 +670,22 @@ VERDICT: REJECTED
 | antagonist | step 125: round 2 of at most 3, read only | nine criteria, the diff, the evidence | sonnet | sonnet | reads and judges |
 
 **Decision:** approved by the human (2026-12-12, "aprovo"), with option A: `FAIL` as the task prompt asks from a delegation number recorded in the ticket, `WARN` before it. Native subagents. Commit and push to `feat/CLAUDE-KIT-001`. No merge.
+
+## Round 2 — Phase 9 verification (delegation 125, 2026-12-13)
+
+Result: `delegations/125-antagonist-result.md`. Fixes: step 126, inside the approved plan.
+One round is left.
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| 1 | Criterion 9, the 14 checks with tests | FAIL | All exist with tests. `C4` passes vacuously (F3); `C6` accepts a superseded approval (F4) |
+| 2 | Checks right at the edges; effect on existing tickets documented | FAIL | False `FAIL` on sound records (F1, F2, F5), false `OK` on broken ones (F3, F4) |
+| 3 | Documents, skills, router and help say what the code does | FAIL | Delegate skill contradicts `C6` (F1); RF-08 row and `doctor --help` (F6) |
+| 4 | Decisions in `docs/adr/`, one subject each; findings recorded | WARN | ADR 0030 holds two subjects; its extension was not put to the human |
+| 5 | Setup, agents, config and hooks | PASS | `verify` and hook tests green; `setup` in an empty project works |
+| 6 | Claude-only cleanup and history | PASS | Phase 1 search repeated: 59 lines, no unjustified hit |
+| 7 | Delegation discipline and task wiki | PASS | Only `FAIL` is the expected `C11` of step 125 |
+| 8 | `npm run verify` green; tests real | PASS | 206 files, 2218 tests; tree clean afterwards |
+| 9 | Phase 9, items 1 to 4 | WARN | Matrix not final (F6); the upgrade path was never run (F2) |
+
+VERDICT: CHANGES_REQUIRED
