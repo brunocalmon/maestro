@@ -59,3 +59,8 @@ Append-only. This page belongs to the Maestro.
 - Points 2 to 6 fixed, one commit each.
 - Delegated round 5 to the antagonist (sonnet, new session, briefing 005). The contract C1 to C6 is that of briefing 001; the task, the context and one reading note name ADR 0034.
 - Records: `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/adr/0034-skill-projection-writes-like-the-delivery.md`, `docs/tickets/CLAUDE-FIX-001/delegations/005-antagonist-brief.md`
+
+## 2026-12-13 — audit round 5: not approved
+
+- Result 005: 5 PASS, 4 FAIL, `CHANGES_REQUIRED` with 4 points, added to the checklist as 8 to 11.
+- Records: `docs/tickets/CLAUDE-FIX-001/delegations/005-antagonist-result.md`, `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`
