@@ -13,7 +13,7 @@ status` copies it verbatim.
 <!-- maestro:next-session:begin -->
 Ticket: CLAUDE-FIX-001
 Worktree: /home/bcalmon/Projects/maestro-wt-fix001
-State: ANALYSIS, mode full. ADR 0032, 0033 and 0034 PROPOSED. Seven audit rounds without APPROVED (round 7: 7 PASS, 2 WARN, 0 FAIL); the human keeps one ticket. Checklist points 1 to 16 done; the fixes of points 15 and 16 are not audited.
+State: analysis accepted by the human over a CHANGES_REQUIRED verdict (round 7). ADR 0032 to 0034 ACCEPTED. No code yet; fixes of points 15 and 16 not audited.
 Read first: docs/tickets/CLAUDE-FIX-001/INDEX.md, CHECKLIST.md, LOGBOOK.md, AUDIT.md, delegations/007-antagonist-result.md, adr/000-index.md
-Next action: audit round 8 (point 17), only on the human's word. No code before the human approves the ADRs.
+Next action: the human merges the PR; then implement AC-01 to AC-09 in a new branch from the updated main.
 <!-- maestro:next-session:end -->

@@ -1,13 +1,13 @@
 ---
 ticket: CLAUDE-FIX-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-13
 ---
 
 # ADR 0032 — the Antagonist fails a delivery only on its contract or on a critical finding
 
-**Status:** PROPOSED
+**Status:** ACCEPTED
 
 Origin: the [discussion](../discussions/2026-12-13-antagonist-contract-and-skill-refresh.md).
 Addresses [FIND-INT-094](../findings/internal/FIND-INT-094-antagonist-has-no-contract.md).

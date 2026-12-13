@@ -1,13 +1,13 @@
 ---
 ticket: CLAUDE-FIX-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-13
 ---
 
 # ADR 0034 — The skill projection writes only where the delivery may write
 
-**Status:** PROPOSED
+**Status:** ACCEPTED
 
 Origin: the [discussion](../discussions/2026-12-13-antagonist-contract-and-skill-refresh.md)
 and the audit of this ticket (result 004).

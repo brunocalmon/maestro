@@ -111,3 +111,9 @@ Append-only. This page belongs to the Maestro.
 - ADR 0034 replaces only a recorded, unedited copy and says which list holds the others; AC-05 and AC-06 name the files they cover.
 - Next: audit round 8, on the human's word.
 - Records: `docs/adr/0034-skill-projection-writes-like-the-delivery.md`, `docs/tickets/CLAUDE-FIX-001/OVERVIEW.md`, `docs/tickets/CLAUDE-FIX-001/CHECKLIST.md`, `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`
+
+## 2026-12-13 — analysis accepted by the human, PR opened
+
+- The human accepted the analysis as it is, without round 8. The last verdict stays `CHANGES_REQUIRED` (result 007); no audit approved it. ADR 0032 to 0034 are ACCEPTED on the human's word.
+- Nothing is implemented: the PR holds documents only.
+- Records: `docs/adr/README.md`, `docs/tickets/CLAUDE-FIX-001/INDEX.md`

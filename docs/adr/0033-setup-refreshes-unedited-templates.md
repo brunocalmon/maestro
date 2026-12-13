@@ -1,13 +1,13 @@
 ---
 ticket: CLAUDE-FIX-001
 mode: full
-status: PROPOSED
+status: ACCEPTED
 updated: 2026-12-13
 ---
 
 # ADR 0033 — `setup` refreshes a delivered template, runbook or skill that nobody edited
 
-**Status:** PROPOSED
+**Status:** ACCEPTED
 
 Origin: the [discussion](../discussions/2026-12-13-antagonist-contract-and-skill-refresh.md).
 Addresses [FIND-INT-093](../findings/internal/FIND-INT-093-workflow-skills-are-never-refreshed.md).

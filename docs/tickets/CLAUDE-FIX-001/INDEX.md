@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-FIX-001
 mode: full
-status: ANALYSIS
+status: APPROVED
 updated: 2026-12-13
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-12-13
 
 Every page of this wiki is linked here; a page outside this table does not exist.
 
-**Task status:** `ANALYSIS`. Three ADRs are proposed and wait for the Antagonist and the human.
+**Task status:** `ANALYSIS`. Three ADRs are accepted and wait for the Antagonist and the human.
 **MODE:** FULL
 
 ## Pages
