@@ -164,3 +164,12 @@
 - Acceptance: AC-01 to AC-09 by the tests and the cases of `EVIDENCE.md`; AC-10 by `npm run verify`, exit 0, 2418 tests.
 - Phase 2 stays in progress until the merge. PR 16 leaves draft once CI passes.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/015-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`
+
+## 2026-12-14 — PR 16 merged; task closed; phase 2 and ticket DONE
+
+- PR 16 merged into `main` (`7f3f9dc`); CI `test` passed on the PR and on `main`.
+- task close refused ignored path skills-lock.json, retried with --allow-ignored skills-lock.json, reason: generated hash lock of the skills copied by setup, regenerable, no secrets.
+- The same close also used --allow-ignored node_modules, dist, .code-review-graph, .maestro/state, as in CLAUDE-FIX-001: disposable artifacts, `.maestro/state` holding only a hash of the code graph (reported by the human; this session did not see the command run).
+- The human asked to set DONE after checking it. Checked: merge, CI, task close, verification rounds 6 and 7 `APPROVED`, `ticket check` with no `FAIL`, F-01 done. No consolidated comment posted to PR 16 by this session.
+- Still open, after the merge: F-02 to F-06, F-08 (marked as needing a ticket; `docs/issues/docs-migrate-corrupts-non-utf8-files.md`), F-09, F-11, F-12; FIND-INT-070 stays open for its remaining part; the session-start hook was not seen in a live `claude --agent maestro` session (A-01 unconfirmed).
+- Records: `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`

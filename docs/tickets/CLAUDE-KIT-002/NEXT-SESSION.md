@@ -1,7 +1,7 @@
 ---
 ticket: CLAUDE-KIT-002
 mode: full
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Next session — CLAUDE-KIT-002
@@ -11,9 +11,5 @@ below, as plain text, and replaces the whole block each time. `maestro ticket
 status` copies it verbatim.
 
 <!-- maestro:next-session:begin -->
-Ticket: CLAUDE-KIT-002 (full, split_prs true), PR 16.
-Worktree: /home/bcalmon/Projects/maestro-wt-kit002, branch feat/CLAUDE-KIT-002.
-State: verified and approved (AUDIT.md rounds 6 and 7), version 2.1.126; PR 16 is for review. Only warnings are open (F-11, F-12) and follow-ups F-04 to F-06, F-08, F-09. The session-start hook has not been seen in a live `claude --agent maestro` session.
-Read first: docs/tickets/CLAUDE-KIT-002/FINDINGS.md, EVIDENCE.md, LOGBOOK.md.
-Next action: wait for the human's review and merge; never merge. After the merge: confirm it, run `maestro task close` from the primary checkout, set phase 2 done on the records branch, show the consolidated comment and set DONE.
+CLAUDE-KIT-002 is closed: PR 16 merged into `main` (`7f3f9dc`). Nothing is left to do in this ticket. Open follow-ups are in FINDINGS.md (F-02 to F-06, F-08, F-09, F-11, F-12); the next ticket is not agreed yet.
 <!-- maestro:next-session:end -->

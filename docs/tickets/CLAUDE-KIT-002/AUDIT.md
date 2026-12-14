@@ -18,6 +18,8 @@
 
 **Second extension, 2026-12-13:** the human accepted ("Ok do it. Let try another") the F-10 fix (executor, sonnet), one more verification round (antagonist, sonnet) and the escalation line on Round 4.
 
+**Third extension, 2026-12-14:** for the closing records of CLAUDE-FIX-001 and CLAUDE-KIT-002 the human chose one verification round ("B. Kit-002 - 2"): antagonist, sonnet, native subagent, over the diff of the records; executor work stays with the maestro.
+
 ## Skips and overrides
 
 | Date | Skip or override | Reason |
