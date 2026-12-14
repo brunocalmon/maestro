@@ -22,6 +22,7 @@ import { repairExtension, realQuarantineEnvironment } from "./extensions/repair.
 import { formatTask } from "./task/command.js";
 import { formatDocs } from "./docs/command.js";
 import { formatTicket } from "./ticket/command.js";
+import { formatConfig, formatContext } from "./config/command.js";
 import { GUARDS, runGuard, type GuardName } from "./guards/run.js";
 
 export interface CommandOutcome {
@@ -99,6 +100,8 @@ const USAGE_TOP =
   "  doctor                Report every dependency this project's layers need.\n" +
   "  setup [--target ...]  Configure this project: hooks and skills.\n" +
   "  extension <create|repair> ...   Manage one extension artifact.\n" +
+  "  config sync           Fill the empty project values of .maestro/config.yaml.\n" +
+  "  context               Report where .maestro/config.yaml drifted; writes nothing.\n" +
   "  guard <name> <dir>    Judge one hook event (called by the installed hooks).\n" +
   "  task <open|close|tmp> ... Start or finish a task; a temporary root per project.\n" +
   "  ticket <init|progress set|status|check> ... Start a ticket, keep its progress cache, print the Wayfinder.\n" +
@@ -301,6 +304,8 @@ export const COMMANDS: Record<string, (args: readonly string[]) => CommandOutcom
   task: formatTask,
   ticket: formatTicket,
   docs: formatDocs,
+  config: formatConfig,
+  context: formatContext,
 };
 
 const ALIASES: Record<string, string> = {
@@ -314,6 +319,8 @@ const ALIASES: Record<string, string> = {
   task: "task",
   ticket: "ticket",
   docs: "docs",
+  config: "config",
+  context: "context",
 };
 
 /** Resolves the received argument to a known command, or null. */
@@ -366,6 +373,7 @@ function realEntryPath(path: string | undefined): string | undefined {
 // side effect.
 if (fileURLToPath(import.meta.url) === realEntryPath(argv[1])) {
   const { output, exitCode } = run(argv.slice(2));
-  (exitCode === 0 ? stdout : stderr).write(`${output}\n`);
+  // An empty output is no output: `context` with no drift writes zero bytes.
+  if (output !== "") (exitCode === 0 ? stdout : stderr).write(`${output}\n`);
   exit(exitCode);
 }

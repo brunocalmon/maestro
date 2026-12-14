@@ -1,5 +1,7 @@
+import { isUtf8 } from "node:buffer";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
-import { Document, isAlias, isMap, isScalar, isSeq, parseDocument, type Node } from "yaml";
+import { isDeepStrictEqual } from "node:util";
+import { CST, Document, isAlias, isMap, isScalar, isSeq, Lexer, parseDocument, visit, type Node } from "yaml";
 import { SCHEMA_KEYS, type ConfigDocument } from "./schema.js";
 
 const SECTION_COMMENTS: Record<string, string> = {
@@ -32,18 +34,112 @@ export function parse(text: string): Document.Parsed {
   return parseDocument(text);
 }
 
+/** The text of every comment, in order. */
+function comments(text: string): string[] {
+  const tokens = [...new Lexer().lex(text)];
+  // A block scalar line may start with `#`: the lexer marks it as a value.
+  return tokens.filter((token, at) => token.startsWith("#") && tokens[at - 1] !== CST.SCALAR).map((token) => token.trimEnd());
+}
+
+/** Whether a comment of `source` is not in `written`. */
+export function losesComment(source: string, written: string): boolean {
+  const left = comments(written);
+  return comments(source).some((comment) => {
+    const at = left.indexOf(comment);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
+}
+
+interface ScalarText {
+  from: number;
+  to: number;
+  text: string;
+}
+
+/** The source text of every scalar, in order, but the `project` pairs named in `keys`. */
+function scalarTexts(source: string, keys: string[]): ScalarText[] {
+  const document = parse(source);
+  if (hasNoContent(document)) return [];
+  const project = document.getIn(["project"], true);
+  const found: ScalarText[] = [];
+  visit(document, {
+    Pair: (_, { key }, path) =>
+      path.at(-1) === project && isScalar(key) && keys.includes(String(key.value)) ? visit.SKIP : undefined,
+    Scalar: (at, node, path) => {
+      // The `project` key is new when the block is.
+      if (at === "key" && node.value === "project" && path.at(-2) === document.contents) return;
+      const [from, end] = node.range!;
+      // A block string's range takes the line breaks after it.
+      const text = source.slice(from, end).trimEnd();
+      found.push({ from, to: from + text.length, text });
+    },
+  });
+  return found;
+}
+
+/** The column the following lines of a scalar starting at `from` have to be indented past. */
+function parentColumn(text: string, from: number): number {
+  const before = text.slice(text.lastIndexOf("\n", from - 1) + 1, from);
+  const lead = /^[ -]*/.exec(before)![0];
+  // A list item itself hangs from its dash.
+  return lead === before && lead.includes("-") ? lead.lastIndexOf("-") : lead.length;
+}
+
+/** The text with the lines after the first moved `by` columns, and further if they would leave the scalar. */
+function reindented(text: string, by: number, column: number): string {
+  const [first, ...rest] = text.split("\n");
+  const indent = (line: string) => line.length - line.trimStart().length;
+  const least = Math.min(...rest.filter((line) => line.trim()).map(indent));
+  const shift = least + by > column ? by : column + 2 - least;
+  const moved = rest.map((line) => {
+    if (!line) return line;
+    return shift > 0 ? " ".repeat(shift) + line : line.slice(Math.min(-shift, indent(line)));
+  });
+  return [first, ...moved].join("\n");
+}
+
+/**
+ * The rewritten text with the scalars of `source` as `source` writes them:
+ * serializing would round a long number, drop a `+` or a leading zero and
+ * rewrap a string.
+ */
+export function keepScalarText(source: string, written: string, keys: string[]): string {
+  const lf = source.replace(/\r\n/g, "\n");
+  const from = scalarTexts(lf, keys);
+  const to = scalarTexts(written, keys);
+  if (from.length !== to.length) return written;
+  return to.reduceRight((result, target, at) => {
+    const scalar = from[at]!;
+    if (scalar.text === target.text) return result;
+    const column = parentColumn(written, target.from);
+    const text = reindented(scalar.text, column - parentColumn(lf, scalar.from), column);
+    return result.slice(0, target.from) + text + result.slice(target.to);
+  }, written);
+}
+
+/** Whether every scalar but the written ones has the same text, indentation and line endings aside. */
+export function sameScalarText(source: string, written: string, keys: string[]): boolean {
+  const texts = (of: string) => scalarTexts(of, keys).map(({ text }) => text.replace(/\r?\n[ \t]*/g, "\n"));
+  return isDeepStrictEqual(texts(source), texts(written));
+}
+
 /** Nothing, only comments, or a null document. */
 export function hasNoContent({ contents }: Document.Parsed): boolean {
   return contents === null || (isScalar(contents) && contents.value === null);
 }
 
-/** A fresh document under the comments of one with no content. */
-export function serializeOver(empty: Document.Parsed, doc: ConfigDocument): string {
+/** The comments of a document with no content, as the header of a new one. */
+export function commentHeader(empty: Document.Parsed): string {
   const comments = [empty.commentBefore, empty.contents?.commentBefore, empty.contents?.comment, empty.comment]
     .filter(Boolean)
     .join("\n");
-  const header = comments && `${comments.replace(/^(?!$)/gm, "#")}\n\n`;
-  return header + serialize(doc);
+  return comments && `${comments.replace(/^(?!$)/gm, "#")}\n\n`;
+}
+
+/** A fresh document under the comments of one with no content. */
+export function serializeOver(empty: Document.Parsed, doc: ConfigDocument): string {
+  return commentHeader(empty) + serialize(doc);
 }
 
 /** The config file as data, or why it cannot be read. Never throws. */
@@ -85,7 +181,23 @@ export interface ConfigFiles {
   read(path: string): string;
 }
 
+const NOT_UTF8 = "NOT_UTF8";
+
 const realFiles: ConfigFiles = { exists: existsSync, read: (path) => readFileSync(path, "utf8") };
+
+/**
+ * How a command that writes the config reads it, and one that reports on that
+ * write: decoding turns a byte that is not UTF-8 into U+FFFD, which a write
+ * would save.
+ */
+export const filesToRewrite: ConfigFiles = {
+  exists: existsSync,
+  read(path) {
+    const bytes = readFileSync(path);
+    if (!isUtf8(bytes)) throw Object.assign(new Error(), { code: NOT_UTF8 });
+    return bytes.toString("utf8");
+  },
+};
 
 /** Whether anything is at the path: a symlink counts, even a dangling one. */
 export function isPresent(path: string, files: ConfigFiles = realFiles): boolean {
@@ -101,6 +213,7 @@ const OPEN_ERRORS: Record<string, string> = {
   EISDIR: "is a directory, not a file",
   EACCES: "permission denied",
   ENOENT: "is a symbolic link to a file that does not exist",
+  [NOT_UTF8]: "is not valid UTF-8",
 };
 
 /** The file at `path` as text and data, why it cannot be read, or `null` when there is none. Never throws. */
@@ -166,16 +279,20 @@ export function findInvalidBlocks(document: Document.Parsed): InvalidBlock[] {
     .map(({ path, node }) => ({ path, reason: reasonFor(node) }));
 }
 
+/** An `!!omap` anywhere in the file makes the schema build every new mapping as one; this stops it. */
+export function keepNewMappingsPlain(document: Document.Parsed): void {
+  document.schema.tags = document.schema.tags.map((tag) =>
+    tag.tag === "tag:yaml.org,2002:omap" ? { ...tag, identify: undefined } : tag,
+  );
+}
+
 /**
  * Adds only the keys `SCHEMA_KEYS` declares missing — never touches a key
  * already present, nor anything under a block that is not a mapping.
  */
 export function mergeMissingKeys(document: Document.Parsed, defaults: ConfigDocument): boolean {
   const closed = nonMappingBlocks(document).map(({ path }) => `${path}.`);
-  // An `!!omap` anywhere in the file makes the schema build every new mapping as one.
-  document.schema.tags = document.schema.tags.map((tag) =>
-    tag.tag === "tag:yaml.org,2002:omap" ? { ...tag, identify: undefined } : tag,
-  );
+  keepNewMappingsPlain(document);
   let changed = false;
   for (const path of SCHEMA_KEYS) {
     const segments = path.split(".");

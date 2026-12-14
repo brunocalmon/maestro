@@ -58,6 +58,8 @@
 <exact format of the return>
 
 <!-- Antagonist: one verdict per criterion, each with evidence; the table of the 9 criteria and the final line
-     `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. APPROVED only with 9 × PASS; otherwise
-     CHANGES_REQUIRED with the list of items. ESCALATE_TO_HUMAN when a criterion depends on a decision
+     `VERDICT: APPROVED | CHANGES_REQUIRED | ESCALATE_TO_HUMAN`. FAIL only for an unmet contract item (the acceptance criteria above,
+     carried unchanged in every round) or a reproduced critical finding; WARN is a suggestion that blocks
+     nothing. APPROVED with no FAIL;
+     CHANGES_REQUIRED only with a FAIL, listing the items. ESCALATE_TO_HUMAN when a criterion depends on a decision
      only the human can make. -->

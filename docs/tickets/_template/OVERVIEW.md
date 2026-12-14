@@ -16,7 +16,7 @@
 
 ## Scope
 
-- <in scope>
+- <in scope; write the paths or globs of the files it changes between backticks>
 
 ## Non-scope
 

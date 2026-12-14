@@ -44,8 +44,11 @@ A ticket (id) is about to be worked on, new or already started.
    | Bugfix | Error logs, affected data, ticket that introduced the bug |
    | Sequence | Previous tickets of the chain and their ADRs |
 
+   For a **new task**, before any further step of this skill: set `type: new-task` in the front matter of `INDEX.md` and link its PRD there (`[PRD](../../prds/<slug>.md)`). With no PRD yet, create it with `maestro docs new prd <slug> --ticket <ticket-id>` and write it with the human. Any other type keeps `type: other`.
+
+   At the end of the grilling, when the session explored options, record them in a brainstorm: `maestro docs new brainstorm <slug> --ticket <ticket-id>`. A conversation with a decision that becomes no ADR is a discussion (`maestro docs new discussion <slug> --ticket <ticket-id>`).
 9. For reading code, logs and the dev/stg database, use `delegate`.
-10. Record the answers in `QUESTIONS.md` and `REFERENCES.md`, and the worktree path, commands and results in `LOGBOOK.md`.
+10. Record the answers in `QUESTIONS.md` and `REFERENCES.md`, and the worktree path, commands and results in `LOGBOOK.md`, with its `Records:` line (the PRD, brainstorm or discussion created, or `none: <reason>`).
 
 ## Exit criterion
 
