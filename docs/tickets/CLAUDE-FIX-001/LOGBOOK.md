@@ -195,3 +195,11 @@ Append-only. This page belongs to the Maestro.
 - FIND-INT-093 and FIND-INT-094 moved to `docs/findings/archived/`. Checklist point 17 was never run as its own round; it stays as written.
 - The human approved every recommended step in advance; the consolidated comment goes to PR 15.
 - Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`, `docs/findings/archived/FIND-INT-093-workflow-skills-are-never-refreshed.md`, `docs/findings/archived/FIND-INT-094-antagonist-has-no-contract.md`
+
+## 2026-12-14 — records committed; main merged; verification delegated
+
+- The records branch was renamed from `chore/CLAUDE-FIX-001-records` to `feat/CLAUDE-FIX-001`: `guard-ticket-branch` refused the commit on the `chore/` name.
+- `origin/main` (`7f3f9dc`) merged without conflict. The CLAUDE-KIT-002 closing records are committed on this branch too.
+- `ticket check` of CLAUDE-FIX-001: 30 OK, 0 FAIL.
+- Delegation 016 of CLAUDE-KIT-002 (antagonist, sonnet) verifies the records of both tickets; result pending. Push and PR come after it.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/LOGBOOK.md`
