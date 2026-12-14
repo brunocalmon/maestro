@@ -1,7 +1,9 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { accessSync, chmodSync, constants, mkdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildDefaultConfig } from "./schema.js";
 import {
+  filesToRewrite,
   findInvalidBlocks,
   hasNoContent,
   isPresent,
@@ -15,6 +17,28 @@ import {
 } from "./yaml.js";
 
 export const CONFIG_PATH = ".maestro/config.yaml";
+
+/**
+ * Replaces the content of the existing file at `path`, whole or not at all:
+ * a temporary file beside the target is renamed over it. A symbolic link stays
+ * a link, and the mode is kept.
+ */
+export function replaceFile(path: string, text: string): void {
+  const target = realpathSync(path);
+  // A rename would get past a read-only file.
+  accessSync(target, constants.W_OK);
+  const mode = statSync(target).mode & 0o7777;
+  const temporary = `${target}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, text, { flag: "wx", mode });
+    // The umask narrows the mode given at creation.
+    chmodSync(temporary, mode);
+    renameSync(temporary, target);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
+}
 
 /** Creates `.maestro/config.yaml` only when absent — never overwrites an existing file. */
 export function ensureConfigFile(root: string): void {
@@ -37,9 +61,9 @@ function invalidBlocksOf(loaded: NonNullable<ReturnType<typeof loadConfigFile>>)
   return "reason" in loaded ? [{ path: "", reason: loaded.reason }] : findInvalidBlocks(parse(loaded.text));
 }
 
-/** Reads only. */
+/** Why the backfill would leave the file or a block of it as it is. Reads only. */
 export function diagnoseConfigFile(root: string): InvalidBlock[] {
-  const loaded = loadConfigFile(join(root, CONFIG_PATH));
+  const loaded = loadConfigFile(join(root, CONFIG_PATH), filesToRewrite);
   return loaded ? invalidBlocksOf(loaded) : [];
 }
 
@@ -54,7 +78,7 @@ export function diagnoseConfigFile(root: string): InvalidBlock[] {
 export function backfillConfigFile(root: string): InvalidBlock[] {
   ensureConfigFile(root);
   const full = join(root, CONFIG_PATH);
-  const loaded = loadConfigFile(full)!;
+  const loaded = loadConfigFile(full, filesToRewrite)!;
   const invalid = invalidBlocksOf(loaded);
   if ("reason" in loaded) return invalid;
   const current = loaded.text;
