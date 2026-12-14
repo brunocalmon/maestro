@@ -186,3 +186,10 @@
 - The human approved a contract of seven items and one more round (delegation 017 of CLAUDE-KIT-002, antagonist, sonnet). The tree is frozen until the verdict.
 - What went wrong in the first round, and the guard that would prevent it, is FIND-INT-095. No guard is built in this delivery: it is code and needs its own ticket.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-brief.md`, `docs/findings/internal/FIND-INT-095-delegation-guard-does-not-check-the-contract.md`
+
+## 2026-12-14 — round 9 of CLAUDE-KIT-002: APPROVED
+
+- Delegation 017 returned `APPROVED`: seven `PASS`, two `WARN`, no `FAIL`. It reported that it read a diff of `AUDIT.md` against its constraints; the briefing had asked for a diff that contained it (FIND-INT-095).
+- Still owed: the consolidated comments of PR 15 and PR 16 have not been shown to the human or posted, although both next-session blocks say nothing is left to do.
+- `FIND-INT-095` gained that constraint clash after the verdict, the only change to the judged content besides the records of this round.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`

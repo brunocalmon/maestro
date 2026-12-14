@@ -177,3 +177,21 @@ VERDICT: APPROVED
 Delegation 016, antagonist, sonnet: the closing records. One `FAIL` (criterion 7), corrected by the maestro; details in `delegations/016-antagonist-result.md`.
 
 VERDICT: CHANGES_REQUIRED
+
+## Round 9 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Facts against git and GitHub | `PASS` |
+| 2 | State records agree | `WARN` |
+| 3 | Task close notes | `PASS` |
+| 4 | Links and moved findings | `PASS` |
+| 5 | Logbooks only gain lines | `PASS` |
+| 6 | Scope: documents only | `PASS` |
+| 7 | Ticket checks | `PASS` |
+| 8 | No secret or e-mail address added | `PASS` |
+| 9 | No claim beyond what was checked | `WARN` |
+
+Contract of seven items (delegation 017). The `WARN` results are suggestions; the Antagonist's breach of a read constraint is in `delegations/017-antagonist-result.md`.
+
+VERDICT: APPROVED
