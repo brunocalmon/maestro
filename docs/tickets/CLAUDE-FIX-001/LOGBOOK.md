@@ -187,3 +187,39 @@ Append-only. This page belongs to the Maestro.
 
 - Result 009: no `FAIL`, three `WARN`s, recorded and left for the human. Status `VERIFYING`; PR 15 goes to ready for review.
 - Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/delegations/009-antagonist-result.md`
+
+## 2026-12-13 — PR 15 merged; task closed; ticket DONE
+
+- PR 15 merged into `main` (`3f82df4`).
+- task close run with --allow-ignored node_modules, dist, .code-review-graph, .maestro/state, reason: disposable artifacts (reported by the human; this session did not see the command run).
+- FIND-INT-093 and FIND-INT-094 moved to `docs/findings/archived/`. Checklist point 17 was never run as its own round; it stays as written.
+- The human approved every recommended step in advance; the consolidated comment goes to PR 15.
+- Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`, `docs/findings/archived/FIND-INT-093-workflow-skills-are-never-refreshed.md`, `docs/findings/archived/FIND-INT-094-antagonist-has-no-contract.md`
+
+## 2026-12-14 — records committed; main merged; verification delegated
+
+- The records branch was renamed from `chore/CLAUDE-FIX-001-records` to `feat/CLAUDE-FIX-001`: `guard-ticket-branch` refused the commit on the `chore/` name.
+- `origin/main` (`7f3f9dc`) merged without conflict. The CLAUDE-KIT-002 closing records are committed on this branch too.
+- `ticket check` of CLAUDE-FIX-001: 30 OK, 0 FAIL.
+- Delegation 016 of CLAUDE-KIT-002 (antagonist, sonnet) verifies the records of both tickets; result pending. Push and PR come after it.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/LOGBOOK.md`
+
+## 2026-12-14 — verification round returned CHANGES_REQUIRED; records corrected
+
+- Delegation 016 of CLAUDE-KIT-002: one `FAIL`, the next-session block of this ticket was stale. An edit meant to fix it never ran: the hook refused the whole command. Corrected now.
+- Detail of the task close entry: `.maestro/state` held only a hash of the code graph (reported by the human).
+- The consolidated comment announced for PR 15 has not been posted.
+- Records: `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`, `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-result.md`
+
+## 2026-12-14 — second verification round of the closing records delegated
+
+- The human approved a contract of seven items and one more round (delegation 017 of CLAUDE-KIT-002, antagonist, sonnet). The tree is frozen until the verdict.
+- What went wrong in the first round, and the guard that would prevent it, is FIND-INT-095. No guard is built in this delivery: it is code and needs its own ticket.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-brief.md`, `docs/findings/internal/FIND-INT-095-delegation-guard-does-not-check-the-contract.md`
+
+## 2026-12-14 — round 9 of CLAUDE-KIT-002: APPROVED
+
+- Delegation 017 returned `APPROVED`: seven `PASS`, two `WARN`, no `FAIL`. It reported that it read a diff of `AUDIT.md` against its constraints; the briefing had asked for a diff that contained it (FIND-INT-095).
+- Still owed: the consolidated comments of PR 15 and PR 16 have not been shown to the human or posted, although both next-session blocks say nothing is left to do.
+- `FIND-INT-095` gained that constraint clash after the verdict, the only change to the judged content besides the records of this round.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`

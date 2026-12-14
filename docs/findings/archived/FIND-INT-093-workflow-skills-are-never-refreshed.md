@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | ID | FIND-INT-093 |
-| Status | open, priority high |
+| Status | fixed by CLAUDE-FIX-001, PR 15 (`3f82df4`), ADR 0033 |
 | Target | `src/setup/templates.ts` (`deliverTemplates`), maestro 2.1.118 |
 | Evidence | 2026-12-13, main checkout after PR 13: `.claude/skills/delegate/SKILL.md` has SHA-256 `55d0200d…`, equal to the one in `.maestro/install.json` (never edited), while `resources/skills/delegate/SKILL.md` is `f376785f…`. `ticket-analyze`, `ticket-tdd` and `ticket-verify` differ the same way. `setup` reports nothing about them. |
 | Effect | A fix in a workflow skill (here, the round limit of ADR 0030) never reaches an installed project, which keeps following the old rule. |

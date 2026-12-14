@@ -1,15 +1,15 @@
 ---
 ticket: CLAUDE-KIT-002
 mode: full
-status: VERIFYING
-updated: 2026-12-13
+status: DONE
+updated: 2026-12-14
 ---
 
 # CLAUDE-KIT-002 — a config that stays current
 
 > Every page of this Wiki is linked here with a description; a page outside this table counts as nonexistent.
 
-**Task status:** `VERIFYING`. Implementation approved; delivery in verification.
+**Task status:** `DONE`. PR 16 merged into `main` (`7f3f9dc`).
 **MODE:** FULL
 
 ## Pages

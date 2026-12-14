@@ -10,7 +10,7 @@ updated: 2026-12-13
 **Status:** ACCEPTED
 
 Origin: the [discussion](../discussions/2026-12-13-antagonist-contract-and-skill-refresh.md).
-Addresses [FIND-INT-093](../findings/internal/FIND-INT-093-workflow-skills-are-never-refreshed.md).
+Addresses [FIND-INT-093](../findings/archived/FIND-INT-093-workflow-skills-are-never-refreshed.md).
 
 ## Context
 

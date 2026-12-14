@@ -164,3 +164,32 @@
 - Acceptance: AC-01 to AC-09 by the tests and the cases of `EVIDENCE.md`; AC-10 by `npm run verify`, exit 0, 2418 tests.
 - Phase 2 stays in progress until the merge. PR 16 leaves draft once CI passes.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/015-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/NEXT-SESSION.md`
+
+## 2026-12-14 — PR 16 merged; task closed; phase 2 and ticket DONE
+
+- PR 16 merged into `main` (`7f3f9dc`); CI `test` passed on the PR and on `main`.
+- task close refused ignored path skills-lock.json, retried with --allow-ignored skills-lock.json, reason: generated hash lock of the skills copied by setup, regenerable, no secrets.
+- The same close also used --allow-ignored node_modules, dist, .code-review-graph, .maestro/state, as in CLAUDE-FIX-001: disposable artifacts, `.maestro/state` holding only a hash of the code graph (reported by the human; this session did not see the command run).
+- The human asked to set DONE after checking it. Checked: merge, CI, task close, verification rounds 6 and 7 `APPROVED`, `ticket check` with no `FAIL`, F-01 done. No consolidated comment posted to PR 16 by this session.
+- Still open, after the merge: F-02 to F-06, F-08 (marked as needing a ticket; `docs/issues/docs-migrate-corrupts-non-utf8-files.md`), F-09, F-11, F-12; FIND-INT-070 stays open for its remaining part; the session-start hook was not seen in a live `claude --agent maestro` session (A-01 unconfirmed).
+- Records: `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
+
+## 2026-12-14 — verification of the closing records: CHANGES_REQUIRED
+
+- Delegation 016 (antagonist, sonnet): 6 `PASS`, 2 `WARN`, 1 `FAIL` (criterion 7, a stale block in CLAUDE-FIX-001, corrected). Recorded as Round 8.
+- Precisions to the entry above: the `skills-lock.json` line is also reported by the human, not seen by this session; the check of task close was that the worktree and local branch of this ticket are gone.
+- A new round is waiting for the human's approval; no push and no PR until then.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
+
+## 2026-12-14 — second verification round of the closing records delegated
+
+- The human approved a contract of seven items and one more round (delegation 017 of CLAUDE-KIT-002, antagonist, sonnet). The tree is frozen until the verdict.
+- What went wrong in the first round, and the guard that would prevent it, is FIND-INT-095. No guard is built in this delivery: it is code and needs its own ticket.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-brief.md`, `docs/findings/internal/FIND-INT-095-delegation-guard-does-not-check-the-contract.md`
+
+## 2026-12-14 — round 9 of CLAUDE-KIT-002: APPROVED
+
+- Delegation 017 returned `APPROVED`: seven `PASS`, two `WARN`, no `FAIL`. It reported that it read a diff of `AUDIT.md` against its constraints; the briefing had asked for a diff that contained it (FIND-INT-095).
+- Still owed: the consolidated comments of PR 15 and PR 16 have not been shown to the human or posted, although both next-session blocks say nothing is left to do.
+- `FIND-INT-095` gained that constraint clash after the verdict, the only change to the judged content besides the records of this round.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`

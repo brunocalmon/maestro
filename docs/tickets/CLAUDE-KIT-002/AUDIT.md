@@ -18,6 +18,15 @@
 
 **Second extension, 2026-12-13:** the human accepted ("Ok do it. Let try another") the F-10 fix (executor, sonnet), one more verification round (antagonist, sonnet) and the escalation line on Round 4.
 
+**Third extension, 2026-12-14:** for the closing records of CLAUDE-FIX-001 and CLAUDE-KIT-002 the human chose one verification round ("B. Kit-002 - 2"): antagonist, sonnet, native subagent, over the diff of the records; executor work stays with the maestro.
+
+| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+|---|---|---|---|---|---|
+| antagonist | delegation 017: closing records of CLAUDE-FIX-001 and CLAUDE-KIT-002, contract of seven items | briefing 017 and the diff | sonnet | sonnet | judgment over documents and git facts |
+
+**Date:** 2026-12-14
+**Decision:** approved by the human ("pode continuar com mais uma"), after being shown the seven items of the contract, which replace the contract of briefing 016.
+
 ## Skips and overrides
 
 | Date | Skip or override | Reason |
@@ -148,5 +157,41 @@ VERDICT: APPROVED
 | 9 | No secret, e-mail or temporary file | `PASS` |
 
 Delegation 015, antagonist, sonnet: validation of the end-to-end evidence. No `FAIL`; `WARN` on criteria 1, 5, 7 and 8, carried as F-12.
+
+VERDICT: APPROVED
+
+## Round 8 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Merge facts match git and GitHub | `PASS` |
+| 2 | Both `DONE` states are supported | `WARN` |
+| 3 | No blocking finding left open | `PASS` |
+| 4 | Task close notes | `PASS` |
+| 5 | Moved findings | `PASS` |
+| 6 | `LOGBOOK.md` pages only gain lines | `PASS` |
+| 7 | INDEX, PROGRESS, NEXT-SESSION and LOGBOOK agree | `FAIL` |
+| 8 | Nothing outside `docs/` changes | `PASS` |
+| 9 | No secret or e-mail; no over-claim | `WARN` |
+
+Delegation 016, antagonist, sonnet: the closing records. One `FAIL` (criterion 7), corrected by the maestro; details in `delegations/016-antagonist-result.md`.
+
+VERDICT: CHANGES_REQUIRED
+
+## Round 9 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Facts against git and GitHub | `PASS` |
+| 2 | State records agree | `WARN` |
+| 3 | Task close notes | `PASS` |
+| 4 | Links and moved findings | `PASS` |
+| 5 | Logbooks only gain lines | `PASS` |
+| 6 | Scope: documents only | `PASS` |
+| 7 | Ticket checks | `PASS` |
+| 8 | No secret or e-mail address added | `PASS` |
+| 9 | No claim beyond what was checked | `WARN` |
+
+Contract of seven items (delegation 017). The `WARN` results are suggestions; the Antagonist's breach of a read constraint is in `delegations/017-antagonist-result.md`.
 
 VERDICT: APPROVED
