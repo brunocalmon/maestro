@@ -10,7 +10,7 @@ updated: 2026-12-13
 **Status:** ACCEPTED
 
 Origin: the [discussion](../discussions/2026-12-13-antagonist-contract-and-skill-refresh.md).
-Addresses [FIND-INT-094](../findings/internal/FIND-INT-094-antagonist-has-no-contract.md).
+Addresses [FIND-INT-094](../findings/archived/FIND-INT-094-antagonist-has-no-contract.md).
 
 ## Context
 

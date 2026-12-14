@@ -11,9 +11,5 @@ below, as plain text, and replaces the whole block each time. `maestro ticket
 status` copies it verbatim.
 
 <!-- maestro:next-session:begin -->
-Ticket: CLAUDE-FIX-001
-Worktree: /home/bcalmon/Projects/maestro-wt-fix001
-State: analysis accepted by the human over a CHANGES_REQUIRED verdict (round 7). ADR 0032 to 0034 ACCEPTED. No code yet; fixes of points 15 and 16 not audited.
-Read first: docs/tickets/CLAUDE-FIX-001/INDEX.md, CHECKLIST.md, LOGBOOK.md, AUDIT.md, delegations/007-antagonist-result.md, adr/000-index.md
-Next action: the human merges the PR; then implement AC-01 to AC-09 in a new branch from the updated main.
+CLAUDE-FIX-001 is closed: PR 15 merged into `main` (`3f82df4`). Nothing is left to do in this ticket. Next work: CLAUDE-KIT-002, in /home/bcalmon/Projects/maestro-wt-kit002.
 <!-- maestro:next-session:end -->

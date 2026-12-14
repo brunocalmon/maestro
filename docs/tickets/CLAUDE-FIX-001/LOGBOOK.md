@@ -187,3 +187,11 @@ Append-only. This page belongs to the Maestro.
 
 - Result 009: no `FAIL`, three `WARN`s, recorded and left for the human. Status `VERIFYING`; PR 15 goes to ready for review.
 - Records: `docs/tickets/CLAUDE-FIX-001/AUDIT.md`, `docs/tickets/CLAUDE-FIX-001/delegations/009-antagonist-result.md`
+
+## 2026-12-13 — PR 15 merged; task closed; ticket DONE
+
+- PR 15 merged into `main` (`3f82df4`).
+- task close run with --allow-ignored node_modules, dist, .code-review-graph, .maestro/state, reason: disposable artifacts (reported by the human; this session did not see the command run).
+- FIND-INT-093 and FIND-INT-094 moved to `docs/findings/archived/`. Checklist point 17 was never run as its own round; it stays as written.
+- The human approved every recommended step in advance; the consolidated comment goes to PR 15.
+- Records: `docs/tickets/CLAUDE-FIX-001/INDEX.md`, `docs/findings/archived/FIND-INT-093-workflow-skills-are-never-refreshed.md`, `docs/findings/archived/FIND-INT-094-antagonist-has-no-contract.md`
