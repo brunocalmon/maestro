@@ -20,6 +20,13 @@
 
 **Third extension, 2026-12-14:** for the closing records of CLAUDE-FIX-001 and CLAUDE-KIT-002 the human chose one verification round ("B. Kit-002 - 2"): antagonist, sonnet, native subagent, over the diff of the records; executor work stays with the maestro.
 
+| Agent | Task | Stipulated context | Chosen model | Recommended model | Justification |
+|---|---|---|---|---|---|
+| antagonist | delegation 017: closing records of CLAUDE-FIX-001 and CLAUDE-KIT-002, contract of seven items | briefing 017 and the diff | sonnet | sonnet | judgment over documents and git facts |
+
+**Date:** 2026-12-14
+**Decision:** approved by the human ("pode continuar com mais uma"), after being shown the seven items of the contract, which replace the contract of briefing 016.
+
 ## Skips and overrides
 
 | Date | Skip or override | Reason |

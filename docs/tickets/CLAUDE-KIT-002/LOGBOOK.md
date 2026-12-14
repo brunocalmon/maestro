@@ -180,3 +180,9 @@
 - Precisions to the entry above: the `skills-lock.json` line is also reported by the human, not seen by this session; the check of task close was that the worktree and local branch of this ticket are gone.
 - A new round is waiting for the human's approval; no push and no PR until then.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
+
+## 2026-12-14 — second verification round of the closing records delegated
+
+- The human approved a contract of seven items and one more round (delegation 017 of CLAUDE-KIT-002, antagonist, sonnet). The tree is frozen until the verdict.
+- What went wrong in the first round, and the guard that would prevent it, is FIND-INT-095. No guard is built in this delivery: it is code and needs its own ticket.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-brief.md`, `docs/findings/internal/FIND-INT-095-delegation-guard-does-not-check-the-contract.md`

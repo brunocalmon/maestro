@@ -210,3 +210,9 @@ Append-only. This page belongs to the Maestro.
 - Detail of the task close entry: `.maestro/state` held only a hash of the code graph (reported by the human).
 - The consolidated comment announced for PR 15 has not been posted.
 - Records: `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`, `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-result.md`
+
+## 2026-12-14 — second verification round of the closing records delegated
+
+- The human approved a contract of seven items and one more round (delegation 017 of CLAUDE-KIT-002, antagonist, sonnet). The tree is frozen until the verdict.
+- What went wrong in the first round, and the guard that would prevent it, is FIND-INT-095. No guard is built in this delivery: it is code and needs its own ticket.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/017-antagonist-brief.md`, `docs/findings/internal/FIND-INT-095-delegation-guard-does-not-check-the-contract.md`
