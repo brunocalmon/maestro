@@ -2,7 +2,7 @@
 ticket: CLAUDE-FIX-001
 mode: full
 status: DONE
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # CLAUDE-FIX-001 — Antagonist contract and refresh of unedited files

@@ -203,3 +203,10 @@ Append-only. This page belongs to the Maestro.
 - `ticket check` of CLAUDE-FIX-001: 30 OK, 0 FAIL.
 - Delegation 016 of CLAUDE-KIT-002 (antagonist, sonnet) verifies the records of both tickets; result pending. Push and PR come after it.
 - Records: `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-brief.md`, `docs/tickets/CLAUDE-KIT-002/LOGBOOK.md`
+
+## 2026-12-14 — verification round returned CHANGES_REQUIRED; records corrected
+
+- Delegation 016 of CLAUDE-KIT-002: one `FAIL`, the next-session block of this ticket was stale. An edit meant to fix it never ran: the hook refused the whole command. Corrected now.
+- Detail of the task close entry: `.maestro/state` held only a hash of the code graph (reported by the human).
+- The consolidated comment announced for PR 15 has not been posted.
+- Records: `docs/tickets/CLAUDE-FIX-001/NEXT-SESSION.md`, `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-result.md`

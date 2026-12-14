@@ -152,3 +152,21 @@ VERDICT: APPROVED
 Delegation 015, antagonist, sonnet: validation of the end-to-end evidence. No `FAIL`; `WARN` on criteria 1, 5, 7 and 8, carried as F-12.
 
 VERDICT: APPROVED
+
+## Round 8 — verification
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Merge facts match git and GitHub | `PASS` |
+| 2 | Both `DONE` states are supported | `WARN` |
+| 3 | No blocking finding left open | `PASS` |
+| 4 | Task close notes | `PASS` |
+| 5 | Moved findings | `PASS` |
+| 6 | `LOGBOOK.md` pages only gain lines | `PASS` |
+| 7 | INDEX, PROGRESS, NEXT-SESSION and LOGBOOK agree | `FAIL` |
+| 8 | Nothing outside `docs/` changes | `PASS` |
+| 9 | No secret or e-mail; no over-claim | `WARN` |
+
+Delegation 016, antagonist, sonnet: the closing records. One `FAIL` (criterion 7), corrected by the maestro; details in `delegations/016-antagonist-result.md`.
+
+VERDICT: CHANGES_REQUIRED

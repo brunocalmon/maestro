@@ -173,3 +173,10 @@
 - The human asked to set DONE after checking it. Checked: merge, CI, task close, verification rounds 6 and 7 `APPROVED`, `ticket check` with no `FAIL`, F-01 done. No consolidated comment posted to PR 16 by this session.
 - Still open, after the merge: F-02 to F-06, F-08 (marked as needing a ticket; `docs/issues/docs-migrate-corrupts-non-utf8-files.md`), F-09, F-11, F-12; FIND-INT-070 stays open for its remaining part; the session-start hook was not seen in a live `claude --agent maestro` session (A-01 unconfirmed).
 - Records: `docs/tickets/CLAUDE-KIT-002/INDEX.md`, `docs/tickets/CLAUDE-KIT-002/FINDINGS.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
+
+## 2026-12-14 — verification of the closing records: CHANGES_REQUIRED
+
+- Delegation 016 (antagonist, sonnet): 6 `PASS`, 2 `WARN`, 1 `FAIL` (criterion 7, a stale block in CLAUDE-FIX-001, corrected). Recorded as Round 8.
+- Precisions to the entry above: the `skills-lock.json` line is also reported by the human, not seen by this session; the check of task close was that the worktree and local branch of this ticket are gone.
+- A new round is waiting for the human's approval; no push and no PR until then.
+- Records: `docs/tickets/CLAUDE-KIT-002/delegations/016-antagonist-result.md`, `docs/tickets/CLAUDE-KIT-002/AUDIT.md`
